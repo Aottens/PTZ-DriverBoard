@@ -49,6 +49,7 @@ Covers S2-01 to S3-03 below. The research questions and slice 1 stay open: the r
 | --- | --- | --- | --- | --- |
 | S1-01 | The owner approves the PRD with no OPEN line left and the research closed (gate 1). | CORE-01 | S | todo |
 | S1-02 | The first 3D design of the new head holds the agreed board, heat path, bore and sensor positions. | MEC-01..07, BRD-01 | L | todo |
+| S1-03 | The pan stage (deck, pan motor, pulley, hollow shaft on two bearings, sensor take-off, flange) is modelled on the base shell and every PAN criterion has its result. | PAN-01..26, MEC-02..04, MEC-07 | L | doing: spec written (`specs/modules/pan.md`), waits for gate 1 |
 
 ## Slice 2 — schematic
 

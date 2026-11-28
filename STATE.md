@@ -27,9 +27,10 @@ The research phase goes on beside it: findings in `docs/research/README.md`. The
 3. Bring-up from `tests/hardware/bringup-rev-b.md`, soldering section by section (RB-04).
 4. Rig: the owner prints `pulley_120T`, `fit_seat` and `fit_shaft` and orders the parts in `specs/modules/rig.md`;
    then R-TR, the rig firmware and its checklists.
-5. Base: the owner prints `mechanica/base/export/fit_test.stl` first, then the shell, from
+5. Pan stage (S1-03): the owner approves or changes `specs/modules/pan.md` (gate 1); then it is modelled on the shell.
+6. Base: the owner prints `mechanica/base/export/fit_test.stl` first, then the shell, from
    `tests/hardware/base-fit-test.md`.
-6. The first firmware spec (FW-01): four axes of step pulses on the ESP32-S3, with `firmware/include/pins.h` as given.
+7. The first firmware spec (FW-01): four axes of step pulses on the ESP32-S3, with `firmware/include/pins.h` as given.
 
 ## Waiting for a run on hardware (gate 3, owner)
 - Rev B bring-up: `tests/hardware/bringup-rev-b.md` (after the order arrives).
