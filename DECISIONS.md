@@ -4,6 +4,18 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-11-28 — The base shell: round, two tripod threads, 42 mm tall
+
+**Decision (owner, in chat):** the base takes a 3/8"-16 and a 1/4"-20 tripod thread side by side, so it cannot turn on a plate, and rubber feet for a table. The shape was left to Claude. **Decision (Claude):** it stays round at Ø165 mm, with two flat recesses for the Ethernet and USB plugs; the rim is 36 mm above the floor instead of the 35 mm in `specs/modules/board.md`; the floor is 6 mm with a grid of ribs and the wall 3 mm, after the owner doubted the stiffness of a 4 mm floor and 2.5 mm wall and `mechanica/base/stiffness.py` put that floor's wobble at 9 to 11 Hz; the board stands on Ø8 posts, not the Ø6 of `hardware/ASSEMBLY.md`. Spec and results: `mechanica/base/base-spec.md`.
+
+**Alternatives considered:** plugs reaching 30 mm in through holes in a round wall; a 35 mm rim, at which a 38 mm pan motor touches the floor; Ø6 posts, which leave 1 mm of plastic round an insert.
+
+**Reasoning:** the head turns above the base, and the pulley, motor and board already fill the circle (MEC-08). A plug in a recess can be gripped. Nothing is printed: every figure is from the model.
+
+**Reversal trigger:** the fit test or the first print shows a fit or the plug access wrong; or the deck's design (S1-02) needs the motor to slide more than the 0.85 mm the board leaves it.
+
+---
+
 ## 2026-11-12 — Rev B: what was done with the third blind review
 
 The board was routed again after the second review, so a fresh reviewer saw the board as it is ordered
