@@ -35,8 +35,8 @@ def solve(m, v):
     return [m[i][n] / m[i][i] for i in range(n)]
 
 
-def stiffness(t, held):
-    """N·m per radian, for a floor of solid thickness t (mm)."""
+def stiffness(t, held, A=A, B=B):
+    """N·m per radian, for a ring of plate of solid thickness t (mm) between a rigid centre of radius B and an edge at A."""
     D = E * t ** 3 / (12 * (1 - NU ** 2))
     f = lambda r: [r, r ** 3, 1 / r, r * math.log(r)]
     f1 = lambda r: [1, 3 * r ** 2, -1 / r ** 2, math.log(r) + 1]
