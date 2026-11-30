@@ -6,8 +6,8 @@ A driver board for PTZ camera heads and its firmware, designed together: one pri
 Rev B of the board is designed and checked, and ready for a JLC quote: a cheap two-layer carrier for plug-in
 drivers, MCU and Ethernet, estimated at €68 to €90 for five assembled boards. It is not ordered and not measured.
 Rev A, which would have cost almost €400, is under the git tag `rev-a`. There is no firmware yet.
-The test rig for the mechanics is modelled, not printed. The base shell that holds the board is modelled and
-checked in Fusion, not printed.
+The test rig for the mechanics is modelled, not printed. The base shell that holds the board and the
+pan stage on it are modelled and checked in Fusion, not printed.
 Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
 
 ## What works today
@@ -20,6 +20,8 @@ Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
 - `hardware/calc/`: the power calculations and the cost estimate of one JLC order, from the real BOM.
 - `tests/hardware/bringup-rev-b.md`: the current-limited first power-up, for the owner to run on the real board.
 - `mechanica/rig/`: the test rig model and its checks.
+- `mechanica/pan/`: the pan stage on that shell (deck, motor, hollow shaft on two bearings, sensor take-off, flange),
+  built in Fusion by `build_pan.py`, with its checks, STL files, and parts and assembly in `pan-build.md`.
 - `mechanica/base/`: the base shell for Rev B (Ø165 × 42 mm), built in Fusion by `build_base.py` with its sizes as
   user parameters, its checks (`check_base.py`, `stiffness.py`), STL files with a fit test, and the parts and
   assembly order in `base-bom-en-montage.md`.
