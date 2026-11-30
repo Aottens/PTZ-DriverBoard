@@ -1,6 +1,6 @@
 # PTZ driver board — State
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-30_
 
 This file is the handoff: where we are, what is next, what waits. It is not a log.
 
@@ -15,7 +15,8 @@ Rev A is under the git tag `rev-a`; `hardware/` now holds Rev B.
 **The base shell for Rev B is modelled** (RB-05): Ø165 × 42 mm, in Fusion from `mechanica/base/build_base.py`, with
 spec, results and open points in `mechanica/base/base-spec.md`. Checked in the model only; nothing is printed. **The pan stage
 is modelled on it** (S1-03, `specs/modules/pan.md`): flange 49.8 mm above the rim, under a cover, 93.9 mm in all. PAN-03, PAN-11 and PAN-14
-are not met as written; the results say why.
+are not met as written; the results say why. A blind review of the cover (`mechanica/pan/review/cover-blind-review.md`) is worked into
+model and spec; what it asks of the yoke is listed under the spec's open points.
 
 The research phase goes on beside it: findings in `docs/research/README.md`. The rig can still overturn part choices
 (the sensor, the belt ratio). The rig's frame is modelled and reviewed on paper: `specs/modules/rig.md`.

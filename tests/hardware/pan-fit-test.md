@@ -26,14 +26,19 @@ parts, printing and the 14 assembly steps: `mechanica/pan/pan-build.md`. Nothing
 - [ ] 3.5 Both belts can be tensioned; the motor's inner screws can be tightened with the belt on.
 - [ ] 3.6 24 wires with their plugs go through the bore; at both stops no wire is pulled tight or pinched.
 - [ ] 3.7 The sensor board sits in its seat, chip over the magnet; note the board's real size and holes.
-- [ ] 3.8 The cover goes on with both belts tensioned and the carriage where it ended up; its 0.8 mm skin printed
-      whole; the flange turns from stop to stop with the cover on, nothing rubbing.
+- [ ] 3.8 The cover goes on with both belts tensioned and the carriage where it ended up, and also with the carriage
+      pulled fully north, without pushing on its 1.2 mm skin; the skin printed whole; the flange turns from stop to
+      stop with the cover on, nothing rubbing.
+- [ ] 3.8a The cover sits on its four posts: a seam to the deck all round, the rim touching nowhere. Note its width.
+- [ ] 3.8b The four screw heads are below the lid's face; the drilled seats held.
+- [ ] 3.8c The cover's top measures 165 mm or less across, and the lid lies flat on a table.
+- [ ] 3.8d With the stage tipped and shaken, each of the six rim screws stays in its hole under its guide.
 - [ ] 3.9 A finger still reaches the Ethernet plug's latch with the cover on.
 
 ## 4. On the base
 
 - [ ] 4.1 The stage goes down onto the shell with the cables plugged; six screws reached through the lid's holes
-      with a long 2.5 mm key, and loosened again without one falling out of reach.
+      with a long 2.5 mm key, each guide steering the key onto its screw, and loosened again with every screw staying in its hole.
 - [ ] 4.2 On a tripod, press on the flange in four directions, towards the motor above all. Note what moves.
 - [ ] 4.3 Drive slowly into each stop at the current the head will use. Note what the tooth looks like afterwards.
 

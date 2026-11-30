@@ -46,7 +46,7 @@ STL files in `export/`, each already turned the way it prints. One part needs su
 | `idler_spacer_top_1`, `_2` | turned over: step up | | |
 | `sensor_pulley` | turned over: magnet pocket down | Journal and teeth upright | Its belt flange is a 1 mm lip that prints in the air: a slightly rough edge is fine |
 | `sensor_carriage` | on its side | One profile, so the arm and the upright are loaded along their layers | |
-| `cover` | turned over: lid down | A cup: the wall, the four posts and the walls round the recesses stand up from the lid | The screw heads' seats are 1.4 mm ledges that print in the air, 3.4 mm up. Over the sensor carriage's foot the wall is a 0.8 mm skin, 29 × 7 mm |
+| `cover` | turned over: lid down | A cup: the wall, the four posts and the walls round the recesses stand up from the lid | Each screw hole is closed by a 0.2 mm skin under its head's seat, so the seat prints as a bridge: drill the four through with 3.5 mm afterwards. Over the sensor carriage's foot the wall is a 1.2 mm skin, 29 × 7 mm. Set the slicer's elephant-foot compensation (about 0.2 mm) or break the lid's edges with a knife: the lid's rim and its Ø66 hole are on the bed |
 | `sensor_seat`, `sensor_clamp` | as drawn | | Placeholders until the board is chosen: see open points in the spec |
 
 ## The fit test
@@ -62,7 +62,7 @@ STL files in `export/`, each already turned the way it prints. One part needs su
 ## Assembly
 
 On the bench, with the deck **not** on the shell. Tools: soldering iron with an insert tip, 2.5 mm hex key, a 2 mm
-ball-end key for the button heads, a 5.5 mm spanner or pliers for the nuts.
+ball-end key for the button heads, a long 2.5 mm key (60 mm of shaft or more) for the rim screws, a 3.5 mm drill, a 5.5 mm spanner or pliers for the nuts.
 
 1. **Inserts.** Eight into the ends of the frame's legs, two into the deck's top face at its north edge, three into
    the top of the carriage's upright, six into the top face of the shaft's flange, four into the top of the frame's plate. Every insert in the head is pressed in
@@ -91,16 +91,21 @@ ball-end key for the button heads, a 5.5 mm spanner or pliers for the nuts.
 11. **Drive belt.** Pull the motor outwards until the belt is taut and tighten the four motor screws: the outer
     two from above, the inner two with the ball-end key at an angle through the plate's slots.
 12. **Turn the flange by hand** from stop to stop: 170° each way from the middle, nothing touching.
-13. **Cover.** Stand the six M3 × 12 rim screws in their holes in the deck first: under the cover they cannot be put in.
-    Lower the cover over the stage, its two cut-outs over the deck's, and fit four M3 × 20 through the lid into the plate.
+13. **Cover.** Drill the four skins out of its screw holes. Stand the six M3 × 12 rim screws in their holes in the deck
+    first: under the cover they cannot be put in. Lower the cover over the stage, the arrow in its lid to the north
+    (over the sensor carriage, away from the motor), its two cut-outs over the deck's and a guide over each rim screw,
+    and fit four M3 × 20 through the lid into the plate.
     Turn the flange again from stop to stop.
 14. **Onto the base.** Cables down through the bore and into the board, tied to the three arches under the deck.
     Lower the stage onto the shell, the motor to the south. Tighten the six rim screws with a long 2.5 mm hex key
     through the six small holes in the lid.
 
 The stage comes off the base with the cover and the yoke on: the six rim screws are loosened through the lid and
-stay inside. Anything else needs the cover off, and the cover only lifts off with the yoke off: tensioning a belt,
-the three preload screws, the sensor.
+each stays in its hole under its guide.
+
+**Service order, as decided:** anything else needs the cover off: tensioning a belt, the three preload screws, the
+sensor. The cover is a ring round the yoke's cables, so first unplug the cables at the yoke's foot and take the yoke
+off (six screws), then the cover (four). Expect to do this once, after the belts have bedded in.
 
 Changing the belt or the reduction: off the base, cover off, take out the shaft (steps 8 and 7 backwards) after
 sliding the sensor carriage out, then the frame.

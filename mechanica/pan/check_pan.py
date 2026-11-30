@@ -11,6 +11,7 @@ EXPECTED = [("ref_pan_belt", "koop_pan_F623", "the belt is drawn as the hull of 
             ("ref_pan_belt", "print_pan_shaft", "the belt lies on its pulley"), ("ref_pan_belt", "print_pan_sensor_pulley", "the belt lies on its pulley"),
             ("ref_pan_stop_at_limits", "print_pan_stop_disc", "the same tooth, drawn at both ends of travel"),
             ("koop_pan_screws", "ref_pan_belt_drive", "the idlers' bolts stand inside the belt path that is drawn for the set-up without idlers"),
+            ("koop_pan_cover_screws", "print_pan_cover", "a 0.2 mm skin under each head seat, drilled out after printing"),
             ("koop_insert", "print_base_shell", "inserts are drawn at the hole's size"), ("koop_M3x6", "ref_board_step", "screws pass through the board"),
             ("koop_M3x6", "koop_insert", "screws thread into the inserts"), ("ref_board_boxes", "ref_plugs_and_ports", "a plug in its jack"),
             ("ref_board_boxes", "ref_board_step", "check_fit's boxes round the same parts"), ("ref_board_step", "ref_board_step", "the board's own parts"),
@@ -36,14 +37,14 @@ GAPS = [("print_pan_", "ref_board_boxes", 2.0, "PAN-03"), ("print_pan_", "print_
         ("print_pan_sensor_pulley", "print_pan_sensor_seat", 0.5, "pulley under the seat"), ("koop_pan_screws", "print_pan_sensor_carriage", 0.0, "carriage screws"),
         ("print_pan_sensor_clamp", "print_pan_shaft", 1.0, "clamp to flange"),
         ("ref_pan_motor", "print_pan_", 0.0, "the motor in its pocket"),
-        # the cover: its posts stand on the frame's plate, so that pair is left to the interference check
+        # the cover: its posts stand on the frame's plate; the rest of it against the frame is measured apart, below
         ("print_pan_cover", "print_pan_shaft", 1.5, "PAN-29: turning"), ("print_pan_cover", "print_pan_sensor_pulley", 1.5, "PAN-29: turning"),
         ("print_pan_cover", "print_pan_stop_disc", 1.5, "PAN-29: turning"), ("print_pan_cover", "print_pan_pulley_120T", 1.5, "PAN-29: turning"),
         ("print_pan_cover", "ref_pan_belt", 1.5, "PAN-29: belts"), ("print_pan_cover", "koop_pan_GT2_16T", 1.5, "PAN-29: turning"),
         ("print_pan_cover", "print_pan_sensor_carriage", 1.4, "PAN-29: 0.4 mm left after 1.0 mm of travel"),
         ("print_pan_cover", "print_pan_sensor_seat", 1.4, "PAN-29: moves with the carriage"), ("print_pan_cover", "print_pan_sensor_clamp", 1.4, "PAN-29: moves with the carriage"),
         ("print_pan_cover", "ref_pan_sensor_board", 1.4, "PAN-29: moves with the carriage"),
-        ("print_pan_cover", "print_pan_deck", 0.25, "PAN-29: the posts set the height, not the rim"), ("print_pan_cover", "koop_pan_screws", 0.4, "PAN-29: screw heads under the cover"),
+        ("print_pan_cover", "print_pan_deck", 0.4, "PAN-29: the posts set the height, not the rim"), ("print_pan_cover", "koop_pan_screws", 0.4, "PAN-29: screw heads under the cover"),
         ("print_pan_cover", "koop_pan_6806", 0.4, "PAN-29"), ("print_pan_cover", "print_pan_idler", 0.4, "PAN-29")]
 
 
@@ -98,6 +99,15 @@ def check():
         if rows:
             v, na, an, nb, bn = rows[0]
             print(f"{'ok  ' if v >= least - 1e-6 else 'FAIL'} gap {pa} to {pb}: {v:.2f} mm, at least {least} ({what}); nearest {na}/{an} to {nb}/{bn}")
+
+    # the cover against the frame, without the four posts that stand on it (r 47 at 45, 135, 225, 315 degrees)
+    cover, frame = [[b for n, b in inside if n == name][0] for name in ("print_pan_cover", "print_pan_frame")]
+    k = 4.7 / 2 ** 0.5   # cm
+    def post(f):
+        lo, hi = f.boundingBox.minPoint, f.boundingBox.maxPoint
+        return any(max(abs(lo.x - sx * k), abs(hi.x - sx * k), abs(lo.y - sy * k), abs(hi.y - sy * k)) < 0.5 for sx in (-1, 1) for sy in (-1, 1))
+    v = min(mm.measureMinimumDistance(f, frame).value * 10 for f in cover.faces if not post(f))
+    print(f"{'ok  ' if v >= 0.4 - 1e-6 else 'FAIL'} gap print_pan_cover without its posts to print_pan_frame: {v:.2f} mm, at least 0.4 (PAN-29)")
 
     for n, b in sorted(inside + loose, key=lambda t: t[0]):
         if not n.startswith("print_pan_"):
