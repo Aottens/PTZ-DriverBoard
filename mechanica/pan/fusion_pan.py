@@ -16,7 +16,7 @@ import fusion_base as fb  # noqa: E402
 RUN = f"""
     path = os.path.join({HERE!r}, '%s.py')
     g = {{'__name__': '%s', 'HERE': {HERE!r}}}
-    exec(compile(open(path).read(), path, 'exec'), g)
+    exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), g)
     g['%s']()
 """
 BUILD = fb.HEAD + """

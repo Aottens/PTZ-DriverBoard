@@ -23,7 +23,7 @@ import adsk.fusion
 def _load(path, name):
     m = types.ModuleType(name)
     m.__dict__["HERE"] = os.path.dirname(path)
-    exec(compile(open(path).read(), path, "exec"), m.__dict__)
+    exec(compile(open(path, encoding="utf-8").read(), path, "exec"), m.__dict__)
     return m
 
 
