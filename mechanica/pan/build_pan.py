@@ -70,6 +70,7 @@ PLATE_R = 55.0
 GROOVES, TIES, YOKE = [90, 210, 330], [30, 150, 270], [0, 60, 120, 180, 240, 300]
 GROOVE_W, GROOVE_R = 5.2, 12.95
 TIE_R, YOKE_R, FLANGE_D = 12.0, 25.0, 62.0
+CENTRE_D, CENTRE_H = 20.0, 1.2             # a recess at the bore's mouth that centres the yoke's spigot (PAN-19)
 STOP_R, STOP_TOOTH, STOP_BLOCK = (36.0, 41.0), 6.0, 4.0   # half angles: together 20 degrees, so 340 of travel
 STOP_BLOCK_Z = 21.1                        # the block ends 0.6 mm above the pulley
 STOP_AT = 0.0                              # the block is on the east leg, joined to leg and plate; the tooth starts opposite
@@ -77,11 +78,13 @@ SENSOR_Y, SENSOR_TRAVEL = 45.0, 1.0        # 60T to 60T on a 210 mm belt
 CARRIAGE_W = 13.0                          # half width
 LOOSE_X = 330.0                            # beyond the base's own fit test
 # --- Cover (PAN-27..30) ---
-COVER = (8.3, 50.3, 51.9)                  # lower edge, 0.3 above the deck: the posts set the height; under the lid; top
+COVER = (8.5, 50.3, 51.9)                  # lower edge, 0.5 above the deck: the posts set the height; under the lid; top
 COVER_WALL, COVER_INNER = 2.0, 1.6         # the round wall; the walls round the two recesses
 COVER_POSTS, COVER_POST_R = [45, 135, 225, 315], 47.0   # on the frame's plate
 COVER_HOLE_D = 66.0                        # round the flange, and the yoke's boss
-COVER_SKIN = 0.8                           # what is left of the wall outside the sensor carriage's foot
+COVER_POST_D = 9.6                         # 1.7 mm of wall round the screw head's seat
+COVER_SKIN = 1.2                           # what is left of the wall outside the sensor carriage's foot
+COVER_TUBE = (17.0, 9.4)                   # lower end and diameter of the guides over the rim screws: a head can rise 6 mm
 
 
 def Z(zr):
@@ -236,11 +239,15 @@ def build_cover(root, D):
         poly(c, [(s * (x - t), y0 - t), (s * a, y0 - t), (s * a, y0), (s * x, y0), (s * x, y1), (s * b, y1), (s * b, y1 + t), (s * (x - t), y1 + t)], zb, zl - zb, JOIN)
     posts = [polar(COVER_POST_R, a) for a in COVER_POSTS]
     for x, y in posts:
-        cyl(c, x, y, 9.0, PLATE[1], zl - PLATE[1], JOIN)
-    holes(c, posts, "m3_clear_d", PLATE[1], zt - PLATE[1])
+        cyl(c, x, y, COVER_POST_D, PLATE[1], zl - PLATE[1], JOIN)
+    holes(c, posts, "m3_clear_d", PLATE[1], zt - 3.4 - 0.2 - PLATE[1])      # a 0.2 mm skin under each seat, so the seat prints as a bridge: drilled out after printing
     holes(c, posts, 6.2, zt, -3.4)                                          # heads under the lid's face: the yoke turns above it
     r_rim = P["base_od"] / 2 - P["wall_t"] - bb.BOSS_R_IN
-    holes(c, [polar(r_rim, a) for a in bb.BOSS_ANGLES], 4.0, zl, zt - zl)   # a hex key to the rim screws, which stay inside (PAN-28)
+    rim = [polar(r_rim, a) for a in bb.BOSS_ANGLES]
+    for x, y in rim:   # a guide over each rim screw, joined to the wall: it steers the key and keeps the loosened screw in its hole (PAN-28)
+        cyl(c, x, y, COVER_TUBE[1], COVER_TUBE[0], zl - COVER_TUBE[0], JOIN)
+    holes(c, rim, 4.0, COVER_TUBE[0], zt - COVER_TUBE[0])                   # the key passes, the Ø5.5 head does not
+    poly(c, [(-3.0, 60.0), (3.0, 60.0), (0.0, 67.0)], zt, -0.4, CUT)       # an arrow in the lid: north, over the sensor carriage
     # the sensor carriage's foot and its screw heads reach beyond the wall's inner face: a skin is left outside them
     poly(c, arc(ri - 0.1, ro - COVER_SKIN, 79.5, 100.5, 8), zb, 15.6 - zb, CUT)
     return c
@@ -275,12 +282,15 @@ def build_shaft(root, cx=0.0, name="print_pan_shaft"):
     cyl(s, cx, 0, "shaft_d", SHAFT_END, BOSS[0] - SHAFT_END, JOIN)
     shaft_grooves(s, cx, 0, SHAFT_END, HUB_TOP + 0.2 - SHAFT_END)
     cyl(s, cx, 0, "cable_bore_d", SHAFT_END, FLANGE[1] - SHAFT_END, CUT)
+    # the yoke's centring: a short wall of Ø20 at the bore's mouth, under a 45 degree roof, so it prints flange down without support
+    cyl(s, cx, 0, CENTRE_D, FLANGE[1], -CENTRE_H, CUT)
+    chamfer_bore(s, [SHAFT_END])
+    chamfer_bore(s, [FLANGE[1] - CENTRE_H], (CENTRE_D - P["cable_bore_d"]) / 2 - 0.1)
     ties = [(cx + x, y) for x, y in (polar(TIE_R, a) for a in TIES)]
     holes(s, ties, "m3_clear_d", SHAFT_END, FLANGE[1] - SHAFT_END)
     holes(s, ties, 5.8, FLANGE[1], -5.2)                                   # heads 2 mm under the flange's face
     yoke = [(cx + x, y) for x, y in (polar(YOKE_R, a) for a in YOKE)]
     holes(s, yoke, "insert_hole_d", FLANGE[1], "-insert_depth")            # pressed from the top face, where the yoke's screws enter: blind, 2.1 mm left under them
-    chamfer_bore(s, [SHAFT_END, FLANGE[1]])
     return s
 
 
@@ -336,7 +346,7 @@ def build_sensor(root):
     cyl(p, 0, y, 6.1, S_TEETH[1], -2.6, CUT)                                  # the magnet, on the axis, no steel near
 
     c = Part(root, "print_pan_sensor_carriage")                               # one profile, 26 mm wide: prints on its side
-    poly(c, [(-w, 66.0), (w, 66.0), (w, 79.0), (5.0, 80.0), (-5.0, 80.0), (-w, 79.0)], DECK[1], 4.0, NEW)   # corners off: 0.5 mm to the cover's skin at full travel
+    poly(c, [(-w, 66.0), (w, 66.0), (w, 78.0), (5.0, 79.0), (-5.0, 79.0), (-w, 78.0)], DECK[1], 4.0, NEW)   # corners off: inside the cover's full wall at full travel
     poly(c, box(-w, 66.0, w, 73.0), DECK[1], seat[0] - DECK[1], JOIN)
     poly(c, box(-w, 37.5, w, 67.0), arm[0], arm[1] - arm[0], JOIN)
     cyl(c, 0, y, "sensor_journal_d + sensor_journal_fit", arm[0], arm[1] - arm[0], CUT)

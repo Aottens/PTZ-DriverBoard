@@ -1,6 +1,6 @@
 # Module spec: the pan stage (PAN)
 
-Status: **approved by the owner on 2026-11-28 (gate 1); modelled the same day; a cover added on 2026-11-29 (PAN-27..30). Results and open points are at the end.**
+Status: **approved by the owner on 2026-11-28 (gate 1); modelled the same day; a cover added on 2026-11-29 (PAN-27..30). A blind review of the cover on 2026-11-30 changed A8, PAN-19, PAN-27 and PAN-28, which the owner approved in chat. Results and open points are at the end.**
 Nothing is printed or built.
 Grows out of MEC-02..08 and TGT-01..05 in `specs/PRD.md`. Stands on the base shell (`mechanica/base/base-spec.md`,
 BASE-13) and reuses the rig's geometry and parts (`specs/modules/rig.md`, `mechanica/rig/build_rig.py`).
@@ -41,7 +41,7 @@ shell's rim, so the deck starts at z = 0 and the base is below.
   the flange: a moment of 1.5 N·m at rest. The base shell's stiffness calculation used the same head.
 - **A7 Printing and fasteners** as for the base shell: PETG, 0.4 mm nozzle, 0.2 mm layers, M3 screws and
   Ø4.6 × 5.7 mm heat-set inserts. The 120T and 100T pulleys print at 0.12 mm layers, as on the rig.
-- **A8 The yoke** bolts onto the flange with M4 screws on a circle; its design does not exist.
+- **A8 The yoke** bolts onto the flange with M3 screws on a circle, the head's one insert size; its design does not exist.
 
 ## Acceptance criteria
 
@@ -97,8 +97,8 @@ shell's rim, so the deck starts at z = 0 and the base is below.
   only has to find the right motor step after a restart, ENC-06.)
 
 ### Flange and loads
-- **PAN-19** A flange on the shaft's top carries the yoke: at least six M4 inserts on a circle, a centring
-  shoulder, and the bore open through it.
+- **PAN-19** A flange on the shaft's top carries the yoke: at least six M3 inserts on a circle, a centring
+  recess at the bore's mouth for a spigot on the yoke, and the bore open through it.
 - **PAN-20** Stiffness, by calculation in the manner of `mechanica/base/stiffness.py` and with its assumptions
   listed: the flange tips at most 0.03° per N·m against the rim (deck, bearing seats and shaft together). With
   the shell's 0.012 to 0.058° per N·m that keeps the wobble of a 2 kg camera above about 12 Hz. A loaded print is
@@ -123,10 +123,11 @@ shell's rim, so the deck starts at z = 0 and the base is below.
 
 ### Cover (asked for by the owner on 2026-11-29, who approved adding and modelling it in chat)
 - **PAN-27** A printed cover closes the stage from the deck's top face to above its highest fixed part, inside
-  Ø165 mm. From outside only the flange shows, through one hole at most 2.5 mm wider all round than the flange.
-  The cover's top is at most 2.5 mm above the flange's face, so a yoke needs a boss of no more than that.
+  Ø165 mm. From outside only the flange shows, through one hole at most 2.5 mm wider all round than the flange; six key
+  holes of at most Ø4 for PAN-28 are allowed beside it. The cover's top is at most 2.5 mm above the flange's
+  face, so with the 1.5 mm of PAN-29 a yoke's underside is 3.6 mm or more above that face, on a boss through the hole.
 - **PAN-28** The cover takes nothing away: both recesses stay open from above as in PAN-04, and the six rim
-  screws of PAN-01 are still reached with a 2.5 mm hex key with the cover on.
+  screws of PAN-01 are still reached with a 2.5 mm hex key with the cover on. A loosened rim screw cannot leave its hole.
 - **PAN-29** The cover comes off with at most four screws from above, without touching a belt or the sensor. It
   clears every turning part and both belts by at least 1.5 mm and every fixed part by at least 0.4 mm, with the
   sensor carriage at both ends of its travel.
@@ -176,7 +177,7 @@ subagent that had only the criteria. **Every figure is from the model or a calcu
 | PAN-16 | partly | No steel within 20 mm of the magnet (the journal is printed; nearest is a screw). Magnet off-centre by 0.23 mm by calculation (0.15 mm of bore play, leaning under belt pull). The board lies in a pocket between shims, under a bar on three screws: gap 0.85 to 2.75 mm, not 0.5 to 3. **The board's own holes are not used and its size is assumed** |
 | PAN-17 | met | The carriage slides ±1.0 mm in two forks; pulley and board move together. The belt runs 1.2 mm above the plate, 1.1 above the arm, 0.8 under the seat, 15 mm from the drive belt |
 | PAN-18 | met by calculation, on assumed inputs | Friction of the printed journal stretches the belt 0.014°; tooth play of 0.05 mm (assumed) is 0.15° on reversal. Sum 0.16°, against a window of ±0.48° to find the motor's electrical cycle at 7.5:1 |
-| PAN-19 | met, with M3 | Six M3 inserts on r 25, pressed into the flange's top face in blind holes, the ordinary way (the owner's practice; a first version pressed them from below, which needs an insert threaded right through, and that could not be confirmed for this type). Calculated load 59 N per screw at three times the load. One insert size in the whole head. Centring is the flange's own Ø62. Bore open |
+| PAN-19 | met in the model | Six M3 inserts on r 25, pressed into the flange's top face in blind holes, the ordinary way (the owner's practice). Calculated load 59 N per screw at three times the load. One insert size in the whole head. Centring: a recess of Ø20 × 1.2 mm at the bore's mouth, its wall interrupted by the three tie-screw counterbores (three arcs of about 98° are left), under a 45° roof of 1.9 mm, so the only faces in the air are two slivers of 0.1 mm. Bore open. The fit of a yoke's spigot in it is not tried |
 | PAN-20 | met by calculation | Deck (r 51 to 76) and top plate (r 21 to 43) as rings of plate: 0.004 to 0.009° per N·m. With the shell: 0.027° per N·m (about 24 Hz), and 0.067 (about 15 Hz) towards the motor. Left out: the legs are two arcs, open to the south; two notches in the plate; bearings in printed seats |
 | PAN-21 | met by calculation | 4.4 N·m and 74 N: each bearing 173 N (a fifth of its rating is 730); a tie screw 212 N of 2900; deck 2.8 and plate 5.0 N/mm² along layers; rim screws 19 N, yoke screws 59 N |
 | PAN-22 | **partly** | One support: the ring under the upper bearing's ledge, 1.6 mm wide. One 1 mm lip in the air on the sensor pulley. All other downward faces are bridges of at most 9 mm. Walls under 1.6 mm: 0.95 beside the cap's nut pockets, 1.1 beside the screw heads in the flange, 1.25 outside the screw holes in the shaft, 1.0 at the idler spacer's nut, 1.3 at the board pocket: all beside holes, pressed, not pulled |
@@ -184,10 +185,10 @@ subagent that had only the criteria. **Every figure is from the model or a calcu
 | PAN-24 | met, stock not checked | `pan-build.md` |
 | PAN-25 | met on paper | `pan-build.md`, 13 steps; the order is the one the blind review found to work |
 | PAN-26 | met | No interference among the bodies of the assembly: shell, board, modules and plugs, bought parts and every printed part. The stop tooth is drawn at -170° and +170°; everything else that turns is round. The 100T pulley and all fit tests stand beyond x = 140 mm, and the check confirms it |
-| PAN-27 | met in the model | A cup of Ø165 from 0.3 mm above the deck to 51.9 mm above the rim: 2.1 mm above the flange's face. One hole of Ø66 round the Ø62 flange. Six Ø4 key holes in the lid (PAN-28) and four sunk screw heads are the only other openings. Base and stage together: 93.9 mm |
-| PAN-28 | met in the model, not tried | The cover has the deck's two cut-outs over its whole height, with walls of 1.6 mm round them; the frame's plate got two flats for those walls (0.9 mm apart by geometry). Six Ø4 holes in the lid stand over the rim screws, 39 mm above their heads: a long 2.5 mm key reaches, the screws stay inside |
-| PAN-29 | met in the model | Four M3 × 20 from above into inserts in the plate. Measured in Fusion: 2.06 mm to the flange, 8.8 to the nearest belt, 10.3 or more to every other turning part; 1.52 to the carriage's foot (0.5 left at full travel), 2.40 over the clamp bar, 0.69 over a carriage screw's head, 0.30 to the deck. The carriage's foot lost its corners for this |
-| PAN-30 | met, two exceptions | Printed lid down: the only faces in the air are the four screw-head seats, rings 1.4 mm wide, 3.4 mm up. Walls 2.0 and 1.6 mm, except a skin of 0.8 mm, 29 × 7.3 mm, outside the carriage's foot |
+| PAN-27 | met in the model | A cup of Ø165 from 0.5 mm above the deck to 51.9 mm above the rim: 2.1 mm above the flange's face. One hole of Ø66 round the Ø62 flange. Six Ø4 key holes in the lid (PAN-28), four sunk screw heads and an arrow 0.4 mm deep are the only other marks. Base and stage together: 93.9 mm |
+| PAN-28 | met in the model, not tried | The cover has the deck's two cut-outs over its whole height, with walls of 1.6 mm round them; the frame's plate got two flats for those walls. Under each of the six Ø4 holes in the lid a guide of Ø9.4, joined to the wall, runs down to 17 mm above the rim: 6.0 mm above a seated screw's head (Ø5.5, so it cannot pass), which frees its 4 mm of thread and leaves its tip 2 mm inside the deck. A long 2.5 mm key goes through 34.9 mm of Ø4 bore |
+| PAN-29 | met in the model | Four M3 × 20 from above into inserts in the plate. Measured in Fusion: 2.06 mm to the flange, 8.5 to the nearest belt, 10.3 or more to every other turning part; 2.03 to the carriage's foot (1.0 left at full travel), 2.40 over the clamp bar, 0.69 over a carriage screw's head, 0.50 to the deck, 0.90 to the frame apart from the posts that stand on it |
+| PAN-30 | met, one exception | Printed lid down. Faces in the air: the four head seats, now bridges of 6.2 mm over a 0.2 mm skin that is drilled out, and the arrow's roof, 6 × 7 mm at 0.4 mm. Walls 2.0 and 1.6 mm, 1.7 round the head seats, except a skin of 1.2 mm, 29 × 7 mm, outside the carriage's foot |
 
 ## What the blind review changed
 
@@ -197,9 +198,30 @@ where it is joined on two faces. Key holes to the motor's inner screws became sl
 seat were moved so it can travel; the seat got walls and a bar on three screws; the journal's fit went from 0.3 to
 0.15 mm. Parts on the bearings' inner rings went from Ø34 to Ø33. One cable arch moved off a module.
 
+## What the cover's blind review changed
+
+Report: `mechanica/pan/review/cover-blind-review.md` (2026-11-30, three BELANGRIJK, twelve KLEIN, none KRITIEK).
+
+| Finding | What was done |
+| --- | --- |
+| B1 rim screws loose under the cover | Six guides of Ø9.4 with a Ø4 bore under the lid's key holes, joined to the wall, down to 17 mm above the rim: a head can rise 6 mm, 2 mm more than its thread, and the key is steered onto it |
+| B2 the cover is a ring round the yoke's cables | A requirement on the yoke: every cable passes a plug at the yoke's foot, so yoke and cables lift off together. Not a slot in the lid, which PAN-27 forbids. → S1-02 |
+| B3 no centring; M4 in the text, M3 in the model | A recess of Ø20 × 1.2 mm at the bore's mouth, under a 45° roof so the shaft still prints flange down without support. PAN-19 and A8 now say M3 and a recess |
+| K1 0.30 mm to the deck | The cover's edge is 0.5 mm above the deck; the check asks 0.4 |
+| K2 cover to frame not checked | `check_pan.py` measures the cover without its four posts against the frame |
+| K3 post wall 1.4 mm | Posts Ø9.6: 1.7 mm round the head's seat |
+| K4 head seats print in the air | A skin of 0.2 mm closes each screw hole under its seat, so the seat is a bridge of 6.2 mm; drilled out with 3.5 mm after printing |
+| K5 0.55 mm from carriage to skin | The carriage's foot is 1 mm shorter; the skin is 1.2 mm, three lines |
+| K6 the cover fits 180° wrong, nearly | An arrow in the lid points north, and step 13 says so |
+| K7 elephant's foot | A line in the build notes: compensate in the slicer or break the edges. Not modelled |
+| K8, K9 PAN-27's text | Reworded: key holes allowed, and the yoke's 3.6 mm |
+| K10 the yoke over the key holes | A requirement on the yoke. → S1-02 |
+| K11 checklist | Four lines added to `tests/hardware/pan-fit-test.md` |
+| K12 service order | Stated in `pan-build.md`: no more holes |
+
 ## Open points
 
-- **The yoke does not exist.** Outside r 31 it must stay 2.6 mm or more above the flange's face, clear of the cover's lid; it should overlap the lid's Ø66 hole, which is otherwise a 2 mm gap round the flange. With the yoke on, the cover cannot be lifted off. Its screws go at most 6 mm into the flange. → S1-02
+- **The yoke does not exist.** What this stage asks of it: (1) a boss of at most Ø63 through the lid's hole, and outside it an underside 3.6 mm or more above the flange's face, overlapping the Ø66 hole; (2) a spigot of Ø20, at most 1.0 mm high, with the cable bore through it, into the flange's recess; (3) six M3 screws on r 25, at most 6 mm into the flange; (4) every cable through a plug at the yoke's foot, because the cover is a ring round the cables and comes off only with yoke and cables gone; (5) at some pan angle, nothing of the yoke within r 72 to 80 for 60 mm above each of the six key holes. → S1-02
 - **The sensor board is assumed** (23 × 23 mm, chip central, 1.6 mm thick): seat, shims and bar are placeholders until
   the rig has chosen it. → R-T2
 - **Bore of 16 mm, and no cable loop.** Whether 24 wires with their plugs go through, and survive ±170° of twist. → `tests/hardware/pan-fit-test.md`
@@ -209,5 +231,5 @@ seat were moved so it can travel; the seat got walls and a bar on three screws; 
 - **Preload through printed plastic** relaxes. → `tests/hardware/pan-fit-test.md`
 - **The 16T pulley's size is an estimate**, as on the rig; its hub must clear the plate's notch. → `tests/hardware/pan-fit-test.md`
 - **The rig has not run:** reduction, motor and sensor can still change. → R-T1
-- **The cover was added after the blind review** and has not had one; whether a finger still reaches the Ethernet latch between its walls is not known. → `tests/hardware/pan-fit-test.md`
+- **The cover's fits are estimates:** the seam to the deck, the flange in its hole, the key through 33 mm of guide, and a finger at the Ethernet latch between the cover's walls (open upwards and outwards by geometry, not tried). → `tests/hardware/pan-fit-test.md`
 - **Stock of the parts** was not looked up. The three belt lengths were found for sale on 2026-11-29. → `tests/hardware/pan-fit-test.md`
