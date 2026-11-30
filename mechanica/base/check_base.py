@@ -10,6 +10,7 @@ import adsk.fusion
 
 # pairs that are meant to touch or overlap, with the reason
 EXPECTED = [("koop_insert", "print_base_shell", "inserts are drawn at the hole's size"),
+            ("koop_tripod", "print_base_shell", "inserts are drawn at the hole's size"),
             ("koop_M3x6", "ref_board_step", "screws pass through the board"),
             ("koop_M3x6", "koop_insert", "screws thread into the inserts")]
 
@@ -61,15 +62,23 @@ def check():
 
     # --- clearances from the shell ---
     mm = app.measureManager
-    for prefix in ("ref_board_step", "ref_board_boxes", "koop_tripod_nuts", "koop_fan", "ref_plugs", "ref_pan_motor", "koop_M3x6"):
+    for prefix in ("ref_board_step", "ref_board_boxes", "koop_tripod_inserts", "koop_fan", "ref_plugs", "ref_pan_motor", "koop_M3x6"):
         rows = sorted((mm.measureMinimumDistance(shell, b).value * 10, b.name) for _, b in bodies(prefix))
         print(f"clearance shell to {prefix}: " + ", ".join(f"{n} {v:.2f}" for v, n in rows[:5]))
     walls = [f for f in shell.faces if not (f.geometry.surfaceType == adsk.core.SurfaceTypes.PlaneSurfaceType and abs(f.pointOnFace.z * 10 - par["floor_t"]) < 0.01)]
     for _, m in bodies("ref_pan_motor"):
         print(f"{m.name}: {min(mm.measureMinimumDistance(m, f).value for f in walls) * 10:.2f} mm to the shell apart from the floor's top face")
-    for _, r in bodies("print_nut_retainer"):
-        for prefix in ("ref_board_step", "koop_tripod_nuts", "print_base_shell"):
-            print(f"retainer to {prefix}: {min(mm.measureMinimumDistance(r, b).value for _, b in bodies(prefix)) * 10:.2f} mm")
+    # BASE-11: each tripod hole and its roof end under the board's pins, which hang 1.85 mm under the board
+    pins = par["floor_t"] + par["standoff_h"] - 1.85
+    for n in ("tripod38", "tripod14"):
+        gap = pins - par[n + "_depth"] - par["tripod_roof"]
+        print(f"{'ok  ' if gap >= 0.5 else 'FAIL'} {n}: roof top {gap:.2f} mm under the pin tips, at least 0.5 (BASE-11)")
+    print(f"{'ok  ' if (par['tripod38_boss_d'] - par['tripod38_hole_d']) / 2 >= 6.0 else 'FAIL'} tripod38: wall {(par['tripod38_boss_d'] - par['tripod38_hole_d']) / 2:.2f} mm, at least 6.0 (BASE-11)")
+    for n, length in (("tripod38", 12.7), ("tripod14", 6.4)):   # in plan the 3/8 insert lies under the MCU module's pin rows
+        print(f"{'ok  ' if pins - length >= 2.0 else 'FAIL'} {n}: brass ends {pins - length:.2f} mm under the pin tips, at least 2.0 (BASE-11)")
+    for _, i in bodies("koop_tripod_inserts"):
+        for prefix in ("ref_board_step", "ref_board_boxes", "ref_pan_motor", "koop_fan"):
+            print(f"{i.name} to {prefix}: {min(mm.measureMinimumDistance(i, b).value for _, b in bodies(prefix)) * 10:.2f} mm")
     board = max((b for _, b in bodies("ref_board_step")), key=lambda b: b.volume)
     print("clearance shell to the bare board: %.2f mm" % (mm.measureMinimumDistance(shell, board).value * 10))
     rim = par["floor_t"] + par["interior_h"]
@@ -78,7 +87,7 @@ def check():
 
     # --- through-hole pads against everything printed that stands under the board ---
     printed = [("post", x, y, par["standoff_d"] / 2) for x, y in D["holes"]]
-    for x, y, r, name in ((0.0, -5.63, 10.0, "3/8 boss"), (-25.0, -5.63, 8.5, "1/4 boss"), (0.0, -5.63, par["nut38_af"] / math.sqrt(3), "3/8 nut"), (-25.0, -5.63, par["nut14_af"] / math.sqrt(3), "1/4 nut")):
+    for x, y, r, name in ((0.0, 0.0, 6.3, "3/8 insert, brass"), (-25.0, 0.0, 4.35, "1/4 insert, brass")):   # both end below the pins; BASE-11 asks 2.0 mm all the same
         printed.append((name, x, y, r))
     for name, x, y, r in printed:
         gap, ref = min((math.hypot(p[1] - x, p[2] - y) - p[3] - r, p[0]) for p in D["tht_pads"])

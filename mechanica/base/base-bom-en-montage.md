@@ -9,8 +9,8 @@ Nothing was ordered, and no shop's stock was looked up.
 | --- | --- | --- | --- |
 | 4 | Socket head cap screw M3 × 6 | DIN 912 / ISO 4762, steel 8.8 or A2 | Board onto its posts. Engages 4.4 mm of the insert; a button head ISO 7380 M3 × 6 fits too |
 | 10 | Heat-set insert M3, brass, Ø4.6 × 5.7 mm | Ruthex RX-M3x5.7, or CNC Kitchen M3 "standard" | 4 in the board posts, 6 in the rim for the deck |
-| 1 | Hex nut 3/8"-16 UNC, 9/16" across flats, 8.3 mm high | ASME B18.2.2 (finished hex nut), steel or A2 | Tripod thread |
-| 1 | Hex nut 1/4"-20 UNC, 7/16" across flats, 5.6 mm high | ASME B18.2.2, steel or A2 | Second tripod thread, against turning |
+| 1 | Heat-set insert 3/8"-16 UNC, brass, Ø12.6 × 12.7 mm | Ruthex RX-3/8-16x12.7 (owned) | Tripod thread, on the pan axis |
+| 1 | Heat-set insert 1/4"-20 UNC, brass, Ø8.7 × 6.4 mm | Ruthex RX-1/4x6.4 (owned) | Second tripod thread, against turning |
 | 4 | Self-adhesive rubber foot Ø12.7 × 3.5 mm | 3M Bumpon SJ5012 | Table use |
 | 1 | Panel socket and cable plug, 2 pin, 12 mm thread | GX12-2 ("aviation connector"), 5 A | Supply inlet; inside, a lead to a JST VHR-2N plug, pin 1 plus |
 | 1 | SMA bulkhead to U.FL lead | already on `hardware/sourcing/owner_bom.md` | Antenna |
@@ -26,8 +26,7 @@ no support, no brim. STL files are in `export/`, each already lying the way it p
 | File | Size on the bed | Orientation and why | Notes |
 | --- | --- | --- | --- |
 | `fit_test.stl` | 108 × 88 × 30 mm, 30 cm³ | As exported. **Print this first** | See "The fit test" |
-| `base_shell.stl` | Ø165 × 42 mm, 230 cm³ of plastic if solid (about 290 g at 1.27 g/cm³; less with infill) | Floor on the bed, open side up: every wall, post and boss stands upright, so screws load them along their length and the tripod nuts press on the floor's flat layers | Bridges: the Ethernet window 18 mm and the vent slots 3.5 mm. The two round wall holes print without support; their top edge may sag a little, which the 0.3 mm of extra diameter allows for |
-| `nut_retainer.stl` | 44 × 16 × 6.5 mm | Turned over: flat plate on the bed, both plugs up. 100 % infill | Its plate is 2.8 mm thick |
+| `base_shell.stl` | Ø165 × 45 mm, 296 cm³ of plastic if solid (about 376 g at 1.27 g/cm³; less with infill) | Floor on the bed, open side up: every wall, post and boss stands upright, so screws load them along their length and the tripod inserts sit across the floor's flat layers | Bridges: the Ethernet window 18 mm and the vent slots 3.5 mm. The two round wall holes print without support; their top edge may sag a little, which the 0.3 mm of extra diameter allows for |
 
 ## The fit test
 
@@ -38,8 +37,7 @@ then `python3 mechanica/base/fusion_base.py export`.
 | --- | --- | --- |
 | Lay the board on the four posts and start all four M3 screws by hand (press the four inserts first) | All four start without forcing | The posts' pitch is the board's and is not a parameter: correct the slicer's X-Y shrinkage compensation instead (PETG shrinks about 0.3 %, 0.35 mm on this diagonal) |
 | Press an insert into a post and into the boss | Goes in straight with the iron at about 230 °C, flush, no split in the post | `insert_hole_d` (4.0) |
-| Drop the 3/8" and the 1/4" nut into their pockets | Each goes in by hand and cannot turn | `fit_clr` (0.3) |
-| Lay the retainer over both nuts | Both plugs drop into their pockets and it cannot turn | `fit_clr` |
+| Press the 3/8" and the 1/4" insert in from below | Each goes in straight with the iron, ends flush or up to 0.2 mm under the face, never proud, and no crack shows round the hole | `tripod38_hole_d` (11.9), `tripod14_hole_d` (8.0) |
 | Push an M3 screw through the plain hole | Passes freely | `m3_clear_d` (3.4) |
 | Put the GX12 socket and the SMA bulkhead through the upright wall | Pass by hand, nuts seat | `gx12_hole_d` (12.3), `sma_hole_d` (6.6) |
 
@@ -50,10 +48,10 @@ Tools: soldering iron with an insert tip, 2.5 mm hex key, a small spanner or pli
 1. **Inserts.** Press four inserts into the board posts and six into the rim bosses, all from above, iron upright.
    The post beside the Ethernet recess has 6.2 mm from its centre to the recess's corner; the one beside the fan
    seat 6.1 mm to the seat's rail.
-2. **Tripod nuts.** Drop the 3/8" nut into the pocket at the centre and the 1/4" nut into the one west of it.
-   Lay the retainer over them, a plug in each pocket. The board holds it down afterwards, with 0.27 mm of
-   play. Without the retainer a tripod screw can push a steel nut up against the board's underside.
-   A tripod screw may enter at most 10 mm (3/8") or 7 mm (1/4").
+2. **Tripod inserts.** Turn the shell over and press the 3/8" insert into the hole at the centre and the 1/4" one into the
+   hole west of it, iron upright, before anything else is in the shell. Press each flat with a cold steel plate while it is
+   warm: flush or up to 0.2 mm under the face, never proud, or the shell rocks on it. Wide end outwards, as Ruthex draws it.
+   A tripod screw may enter at most 13.7 mm (3/8") or 7.4 mm (1/4").
 3. **Supply socket.** Push the GX12 socket in from outside, east side between the Ethernet recess and the vent
    slots, and tighten its nut inside by hand and with pliers: there is no room to swing a spanner. Then solder the
    lead to it inside the shell, which is still empty: a lead with its VH plug already on may not pass the nut.

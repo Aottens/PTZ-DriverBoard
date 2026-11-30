@@ -55,7 +55,7 @@ EXPORT = HEAD + f"""
     em.execute(em.createFusionArchiveExportOptions(os.path.join(out, 'base.f3d')))
     print(sorted(os.listdir(out)))
 """
-TURN_OVER = {"nut_retainer"}  # drawn as assembled, printed with its flat top on the bed
+TURN_OVER = set()  # every part prints as drawn
 
 
 def to_bed(path, flip):

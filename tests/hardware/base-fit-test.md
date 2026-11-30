@@ -8,17 +8,18 @@ Nothing in the model has been printed: every fit below is an assumption until it
 
 - [ ] 1.1 Four inserts go into the posts with the iron, flush, and no post splits. Else: `insert_hole_d`.
 - [ ] 1.2 The board lies on the four posts and all four M3 × 6 screws start by hand. Else: the slicer's X-Y shrinkage.
-- [ ] 1.3 The 3/8" and 1/4" nuts drop into their pockets by hand and cannot turn. Else: `fit_clr`.
-- [ ] 1.4 The retainer (`nut_retainer.stl`) lies over both nuts with a plug in each pocket and cannot turn.
+- [ ] 1.3 The 3/8" and the 1/4" insert go in from below with the iron, straight, flush or up to 0.2 mm under the face, and no
+      crack shows round either hole. Else: `tripod38_hole_d`, `tripod14_hole_d`.
+- [ ] 1.4 Cold: a 3/8" screw tightened by hand against a plate does not turn or lift its insert; the same for the 1/4".
 - [ ] 1.5 An insert goes into the single boss; an M3 screw passes the plain hole. Else: `insert_hole_d`, `m3_clear_d`.
 - [ ] 1.6 The GX12 socket and the SMA bulkhead pass the upright wall and their nuts seat. Else: `gx12_hole_d`, `sma_hole_d`.
-- [ ] 1.7 A tripod screw catches each nut through the 1.5 mm skin: note how many turns. Else: `tripod_skin`.
+- [ ] 1.7 A tripod screw runs into each insert: note how many turns before it bottoms on the roof (13.7 and 7.4 mm deep).
 
 ## 2. The shell (`base_shell.stl`), before the board goes in
 
 - [ ] 2.1 Printed without support; both windows, the vent slots and the two round holes are clean enough to use.
 - [ ] 2.2 On a tripod, both screws in: press on the rim towards and away from the motor side, and sideways. Note
-      what moves, and where (floor, nuts, wall). The calculation says 0.012 to 0.058° per N·m; this is the check.
+      what moves, and where (floor, inserts, wall). The calculation says 0.005 to 0.017° per N·m; this is the check.
 - [ ] 2.3 An Ethernet cable with its boot goes into the recess, clicks, and comes out again with a finger on the latch.
 - [ ] 2.4 A USB-C cable reaches both sockets of the MCU module through the slot.
 - [ ] 2.5 The GX12 nut can be tightened inside, and the socket does not turn when the plug's collar is screwed on.

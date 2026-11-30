@@ -22,7 +22,7 @@ Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
 - `mechanica/rig/`: the test rig model and its checks.
 - `mechanica/pan/`: the pan stage on that shell (deck, motor, hollow shaft on two bearings, sensor take-off, flange),
   built in Fusion by `build_pan.py`, with its checks, STL files, and parts and assembly in `pan-build.md`.
-- `mechanica/base/`: the base shell for Rev B (Ø165 × 42 mm), built in Fusion by `build_base.py` with its sizes as
+- `mechanica/base/`: the base shell for Rev B (Ø165 × 45 mm), built in Fusion by `build_base.py` with its sizes as
   user parameters, its checks (`check_base.py`, `stiffness.py`), STL files with a fit test, and the parts and
   assembly order in `base-bom-en-montage.md`.
 
