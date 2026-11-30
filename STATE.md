@@ -14,7 +14,7 @@ Rev A is under the git tag `rev-a`; `hardware/` now holds Rev B.
 
 **The base shell for Rev B is modelled** (RB-05, RB-10): Ø165 × 45 mm with Ruthex tripod inserts in a 9 mm floor, in Fusion from `mechanica/base/build_base.py`, with
 spec, results and open points in `mechanica/base/base-spec.md`. Checked in the model only; nothing is printed. **The pan stage
-is modelled on it** (S1-03, `specs/modules/pan.md`): flange 49.8 mm above the rim, under a cover, 93.9 mm in all. PAN-03, PAN-11 and PAN-14
+is modelled on it** (S1-03, `specs/modules/pan.md`): flange 49.8 mm above the rim, under a cover, 96.9 mm in all on the 45 mm base. PAN-03, PAN-11 and PAN-14
 are not met as written; the results say why. A blind review of the cover (`mechanica/pan/review/cover-blind-review.md`) is worked into
 model and spec; what it asks of the yoke is listed under the spec's open points.
 

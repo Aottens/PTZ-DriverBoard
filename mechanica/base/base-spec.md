@@ -6,7 +6,7 @@ floor 6 mm with a rib grid and wall 3 mm (BASE-19), and the fit test moved out o
 through the base. Closes backlog row RB-05.
 **Revised 2026-11-30 (RB-10): the owner chose Ruthex heat-set inserts for the two tripod threads instead of captive nuts,
 and a floor of 9 mm so that the 3/8" one sits on the pan axis; approved in chat. A3, A4, BASE-11 and BASE-15 are reworded,
-the model is rebuilt and the results of BASE-02, BASE-11 and BASE-19 are new. The pictures in `export/` still show the nuts.**
+the model is rebuilt and the results of BASE-01, BASE-02, BASE-11, BASE-13 and BASE-19 are new. The pan stage was rebuilt on it: its check is unchanged. The pictures in `export/` still show the nuts.**
 Sources: `hardware/ptz-driver.kicad_pcb` (read only), `hardware/ASSEMBLY.md`, `specs/modules/board.md`,
 `specs/PRD.md` (MEC-01..08), `hardware/check_fit.py`. Model: `mechanica/base/build_base.py`, run in Fusion.
 
@@ -86,7 +86,7 @@ or built: every figure is from the model or a calculation.** "Measured" below me
 
 | Id | Result | What was checked, and the figure |
 | --- | --- | --- |
-| BASE-01 | met | Bounding box 165.0 × 165.0 × 42.0 mm; inner radius 79.5 mm with the 3 mm wall |
+| BASE-01 | met | Bounding box 165.0 × 165.0 × 45.0 mm (RB-10, was 42.0); inner radius 79.5 mm with the 3 mm wall |
 | BASE-02 | met, with a change | `interior_h` is 36 mm, not 35: a 38 mm motor touched the floor at 35 (0.00 mm measured), and the posts are 8 mm. Board top to rim 26.4 mm; the tallest box (a driver with a 12 mm heat sink, assumed) ends 1.8 mm under the rim. With the 9 mm floor (RB-10) the base is 45 mm tall |
 | BASE-03 | met, with a deviation | Posts at the PCB file's hole positions, 8.0 mm tall, Ø8 at the board. `ASSEMBLY.md` says at most Ø6; that would leave 1.0 mm of plastic round an insert. Nearest through-hole pad to a post: C101, 1.09 mm clear |
 | BASE-04 | met | No interference between the shell and the board's STEP or boxes. Board edge to wall 1.0 mm (measured 1.25 mm to the module boxes). Ribs end 0.66 mm under the lowest pin. The 3/8" boss is 0.64 mm sideways from the nearest pad; the nuts 2.39 and 4.19 mm |
@@ -98,7 +98,7 @@ or built: every figure is from the model or a calculation.** "Measured" below me
 | BASE-10 | met | Nothing of the shell stands above the board inside the board's outline: interference check and views |
 | BASE-11 | met in the model (RB-10) | Both inserts go in from below, flush. The 3/8" hole (Ø11.9 × 13.7) stands in a boss of Ø24 on the pan axis: wall 6.05 mm, roof top 0.65 mm under the pin tips, brass 2.45 mm under them. The 1/4" hole (Ø8.0 × 7.4) ends inside the 9 mm floor, 25 mm west. Measured in Fusion: 3/8" insert 4.30 mm to the board, 9.55 to the nearest part box. Both roofs print as round bridges of 11.9 and 8.0 mm. **Pull-out and torque are not calculated**; stiffness is BASE-19 |
 | BASE-12 | **not met as written** | Nominal: 1.35 mm to the nearest rib, 1.00 mm to the floor. Slid out 2 mm: 0.14 mm left at the wall relief, with the corner chamfers assumed. Slid in: the motor meets the board's edge after 0.85 mm. See open points |
-| BASE-13 | met | Flat rim at 42.0 mm; six Ø9 bosses joined to the wall at 56°, 124°, -30°, -150°, -65°, -115°: one mirror axis |
+| BASE-13 | met | Flat rim at 45.0 mm (RB-10, was 42.0); six Ø9 bosses joined to the wall at 56°, 124°, -30°, -150°, -65°, -115°: one mirror axis |
 | BASE-14 | met | All 31 downward faces are flat bridges: the Ethernet window 18 mm, vent tops 3.5 mm. No other overhang. Thinnest walls: 1.6 mm at the motor relief; 1.4 mm at four corners of the 3/8" pocket (the other two have 2.4 mm), which is under the 1.6 mm asked. The two round wall holes print without support; the check does not count them |
 | BASE-15 | met by review | Board and deck screws pull inserts along z, in posts and bosses that stand on the floor or join the wall over their height; a tripod screw clamps the floor between nut and tripod plate |
 | BASE-16 | met by walk-through and blind review | Every insert and screw is reached from above: nearest wall to a post's axis 6.2 mm (south-east) and 6.1 mm (north-west). M3 × 6 engages 4.4 mm and ends 2.3 mm above the hole's bottom. Order of work: `base-bom-en-montage.md` |
@@ -129,8 +129,6 @@ Ethernet recess widened to the north; the 3/8" boss thickened at two corners; tw
 - **Heat.** The vent area is a rule of thumb. Bring-up steps 4.4 and 4.8 read the drivers before the base closes. → RB-04
 - **The tripod inserts' pull-out and torque in PETG are not known** (Ruthex states none on the pack). A tripod screw that enters
   further than 13.7 mm (3/8") or 7.4 mm (1/4") bottoms on the 0.8 mm roof. → `tests/hardware/base-fit-test.md`
-- **The pan stage is not rebuilt on the 9 mm floor.** Everything in it hangs from the rim, which rose 3 mm with the board, so no
-  fit should change, but its totals (93.9 mm) and its check have not been rerun. → S1-03, after PR 12
 - **Fits.** Insert holes, the tripod holes, the posts' pitch and the two round holes are assumptions until
   `fit_test.stl` is printed. → `tests/hardware/base-fit-test.md`
 - **The GX12 nut bears on two lines** inside the curved wall, and only its lock washer stops the socket turning. → `tests/hardware/base-fit-test.md`
