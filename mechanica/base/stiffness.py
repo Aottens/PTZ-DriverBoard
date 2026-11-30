@@ -69,6 +69,8 @@ if __name__ == "__main__":
              ("floor 4 mm + ribs 5.5 x 2.4 every 10 mm", ribbed(4.0, 5.5, 2.4, 10.0)),
              ("floor 6 mm + ribs 5.5 x 2.4 every 10 mm", ribbed(6.0, 5.5, 2.4, 10.0)),
              ("floor 6 mm + ribs 5.5 x 3.2 every 8 mm", ribbed(6.0, 5.5, 3.2, 8.0)),
+             ("floor 9 mm, plain (as built where the pan motor hangs, RB-10)", 9.0),
+             ("floor 9 mm + ribs 5.5 x 2.4 every 10 mm (as built, RB-10)", ribbed(9.0, 5.5, 2.4, 10.0)),
              ("floor 8 mm, solid", 8.0), ("floor 10 mm, solid", 10.0)]
     print(f"{'case':58} {'as solid':>8}   edge free / held:  N·m/rad      deg per N·m     wobble Hz")
     for name, t in cases:

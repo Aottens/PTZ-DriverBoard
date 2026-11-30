@@ -24,7 +24,7 @@ PARAMS = [
     ("base_od", 165.0, "Outer diameter of the base (MEC-08)"),
     ("wall_t", 3.0, "Wall thickness"),
     ("recess_wall_t", 2.5, "Walls of the two recesses: thinner, so a plug reaches its socket"),
-    ("floor_t", 6.0, "Floor thickness, under a grid of ribs (stiffness.py)"),
+    ("floor_t", 9.0, "Floor thickness, under a grid of ribs (stiffness.py): 9 mm puts the 3/8 insert's hole under the MCU module's pins"),
     ("interior_h", 36.0, "Floor to rim: 1 mm more than board.md, so a 38 mm pan motor clears the floor"),
     ("standoff_h", 8.0, "Board posts: floor to the board's underside"),
     ("standoff_d", 8.0, "Board posts: diameter at the board"),
@@ -37,11 +37,12 @@ PARAMS = [
     ("insert_hole_d", 4.0, "Hole for an M3 heat-set insert of 4.6 mm (Ruthex RX-M3x5.7)"),
     ("insert_depth", 6.7, "Depth of an insert hole: insert length + 1"),
     ("boss_d", 9.0, "Deck bosses on the wall"),
-    ("tripod_skin", 1.5, "Floor left under a tripod nut"),
-    ("nut38_af", 14.29, "3/8-16 UNC hex nut, across flats (9/16 in)"),
-    ("nut38_h", 8.33, "3/8-16 UNC hex nut, height (21/64 in)"),
-    ("nut14_af", 11.11, "1/4-20 UNC hex nut, across flats (7/16 in)"),
-    ("nut14_h", 5.56, "1/4-20 UNC hex nut, height (7/32 in)"),
+    ("tripod38_hole_d", 11.9, "Hole for a Ruthex RX-3/8-16x12.7 (knurl 12.6 mm), as Ruthex draws it"),
+    ("tripod38_depth", 13.7, "Its depth: insert length + 1"),
+    ("tripod38_boss_d", 24.0, "Its boss: 6 mm of wall, as Ruthex asks"),
+    ("tripod14_hole_d", 8.0, "Hole for a Ruthex RX-1/4x6.4 (knurl 8.7 mm), as Ruthex draws it"),
+    ("tripod14_depth", 7.4, "Its depth: insert length + 1"),
+    ("tripod_roof", 0.8, "Closed roof over a tripod insert's hole, so no screw reaches the board"),
     ("gx12_hole_d", 12.3, "Hole for the GX12 supply socket"),
     ("sma_hole_d", 6.6, "Hole for the SMA bulkhead"),
     ("motor_relief", 1.4, "Depth of the wall relief at the pan motor's corners"),
@@ -49,8 +50,7 @@ PARAMS = [
 P = {n: v for n, v, _ in PARAMS}
 
 # --- Layout, baked in ---
-TRIPOD_Y = -5.63                 # between the MCU module's pin rows (A4)
-RETAINER_PLUG = 1.0                    # each nut pocket is this much deeper than its nut, for a plug of the retainer
+TRIPOD_Y = 0.0                   # the 3/8 thread is on the pan axis (A4)
 RIB_H, RIB_T, RIB_PITCH = 5.5, 2.4, 10.0   # a grid of floor ribs; their tops stay 0.65 mm below the board's pins
 TRIPOD_PITCH = 25.0              # 3/8 at x = 0, 1/4 at x = -25 (A3)
 BOSS_R_IN = 3.5                  # deck boss centre, inside the inner wall
@@ -203,21 +203,17 @@ def post(part, x, y, z0):
     part.extrude(sk, "-insert_depth", CUT)
 
 
-def tripod_nut(part, x, y, af, h, boss_d, hole_d, floor="floor_t", extra=0.0, lobe=0.0):
-    """A hexagonal pocket for a captive nut, open upwards, on a skin of tripod_skin, with the screw's hole below."""
-    sk = part.sketch(floor)
-    part.circle(sk, x, y, boss_d)
-    part.extrude(sk, f"tripod_skin + {h} + {extra} mm - ({ex(floor)})", JOIN)
-    if lobe:  # more wall at the hexagon's two corners on the x axis, where a round boss is thinnest
+def tripod_insert(part, x, y, hole_d, depth, boss_d, floor="floor_t"):
+    """A blind hole from the underside for a Ruthex heat-set insert, set flush from below, under a roof of tripod_roof.
+    Where hole and roof end above the floor, a boss carries them."""
+    top = f"{depth} + tripod_roof"
+    if val(top) > val(floor):
         sk = part.sketch(floor)
-        part.rect(sk, x - lobe, y - 6.0, x + lobe, y + 6.0)
-        part.extrude(sk, f"tripod_skin + {h} + {extra} mm - ({ex(floor)})", JOIN)
-    sk = part.sketch("tripod_skin")
-    part.hexagon(sk, x, y, af, "fit_clr")
-    part.extrude(sk, f"{h} + {extra} mm", CUT)
+        part.circle(sk, x, y, boss_d)
+        part.extrude(sk, f"{top} - ({ex(floor)})", JOIN)
     sk = part.sketch(0.0)
     part.circle(sk, x, y, hole_d)
-    part.extrude(sk, "tripod_skin", CUT)
+    part.extrude(sk, depth, CUT)
 
 
 def build_shell(root, D):
@@ -243,10 +239,9 @@ def build_shell(root, D):
     s.extrude(sk, "interior_h", CUT)
 
     # A grid of floor ribs, before everything that is cut into the floor or stands on it. None where the pan motor
-    # hangs 1 mm above the floor, in the fan's seat, or round the two tripod nuts, which rest on the tripod's plate.
+    # hangs 1 mm above the floor, or in the fan's seat.
     uy_ = (box["A201"]["xy"][1] + box["A201"]["xy"][3]) / 2
-    keep_out = [(-22.5, -82.0, 22.5, -31.3), (-70.0, uy_ + RECESS["west"][1], -51.5, uy_ + RECESS["west"][1] + 36.0),
-                (-TRIPOD_PITCH - 9.5, TRIPOD_Y - 10.5, 11.5, TRIPOD_Y + 10.5)]
+    keep_out = [(-22.5, -82.0, 22.5, -31.3), (-70.0, uy_ + RECESS["west"][1], -51.5, uy_ + RECESS["west"][1] + 36.0)]
 
     def free(x, y):
         return math.hypot(x, y) < r_in + 0.5 and not any(x0 < x < x1 and y0 < y < y1 for x0, y0, x1, y1 in keep_out)
@@ -254,7 +249,7 @@ def build_shell(root, D):
     for along_x in (True, False):
         sk = s.sketch("floor_t")
         for k in range(-8, 9):
-            c = k * RIB_PITCH + (TRIPOD_Y if along_x else 0.0)   # one line runs through both nut bosses
+            c = k * RIB_PITCH + (TRIPOD_Y if along_x else 0.0)   # one line runs through the 3/8 boss
             run = None
             for i in range(-340, 341):
                 u = i * 0.25
@@ -297,8 +292,8 @@ def build_shell(root, D):
 
     for x, y in D["holes"]:
         post(s, x, y, "floor_t")
-    tripod_nut(s, 0.0, TRIPOD_Y, "nut38_af", "nut38_h", 20.0, 10.0, extra=RETAINER_PLUG, lobe=11.0)
-    tripod_nut(s, -TRIPOD_PITCH, TRIPOD_Y, "nut14_af", "nut14_h", 17.0, 7.0, extra=RETAINER_PLUG)
+    tripod_insert(s, 0.0, TRIPOD_Y, "tripod38_hole_d", "tripod38_depth", "tripod38_boss_d")
+    tripod_insert(s, -TRIPOD_PITCH, TRIPOD_Y, "tripod14_hole_d", "tripod14_depth", 0.0)   # ends inside the floor: no boss
 
     # Deck bosses with their inserts
     sk = s.sketch("floor_t")
@@ -348,24 +343,8 @@ def build_shell(root, D):
     return s
 
 
-def build_retainer(root):
-    """A plate over both tripod nuts, trapped under the board, so a tripod screw cannot push a steel nut up against
-    the board's underside. A hexagonal plug in each pocket locates it. Drawn in place; printed upside down."""
-    r = Part(root, "print_nut_retainer")
-    z = f"tripod_skin + nut38_h + {RETAINER_PLUG + 0.1} mm"
-    sk = r.sketch(z)
-    r.rect(sk, -TRIPOD_PITCH - 9.0, TRIPOD_Y - 8.0, 10.0, TRIPOD_Y + 8.0)
-    r.extrude(sk, f"floor_t + standoff_h - 0.27 mm - ({z})", NEW)   # up to 0.27 mm under the board
-    for x, af, h in ((0.0, "nut38_af", "nut38_h"), (-TRIPOD_PITCH, "nut14_af", "nut14_h")):   # each plug ends 0.2 mm above its nut
-        sk = r.sketch(z)
-        a = (P[af] - 0.5) / math.sqrt(3)
-        r.poly(sk, [(x + a * math.cos(math.radians(60 * k)), TRIPOD_Y + a * math.sin(math.radians(60 * k))) for k in range(6)])
-        r.extrude(sk, f"-(nut38_h + {RETAINER_PLUG + 0.1} mm - {h} - 0.2 mm)", JOIN)
-    return r
-
-
 def build_fit_test(root, D):
-    """The critical fits on one small print: the board's four posts at their real pitch, both nut pockets, an insert
+    """The critical fits on one small print: the board's four posts at their real pitch, both tripod insert holes, an insert
     in a deck boss, an M3 clearance hole, and the two round wall holes in a wall printed upright."""
     t = Part(root, "print_fit_test")
     xs, ys = [h[0] for h in D["holes"]], [h[1] for h in D["holes"]]
@@ -380,8 +359,8 @@ def build_fit_test(root, D):
     t.extrude(sk, "floor_t", CUT)
     for x, y in D["holes"]:
         post(t, X + x - cx, y - cy, "floor_t")
-    tripod_nut(t, X + 4.0, -18.0, "nut38_af", "nut38_h", 20.0, 10.0, extra=RETAINER_PLUG, lobe=11.0)
-    tripod_nut(t, X - 18.0, -18.0, "nut14_af", "nut14_h", 17.0, 7.0, extra=RETAINER_PLUG)
+    tripod_insert(t, X + 4.0, -18.0, "tripod38_hole_d", "tripod38_depth", "tripod38_boss_d")
+    tripod_insert(t, X - 18.0, -18.0, "tripod14_hole_d", "tripod14_depth", 0.0)
     sk = t.sketch("floor_t")
     t.circle(sk, X - 34.0, -24.0, "boss_d")
     t.extrude(sk, 8.0, JOIN)
@@ -450,9 +429,9 @@ def refs(root, D, step_path):
     add("koop_M3x6_DIN912", screws)
     # drawn at the hole's diameter, not the insert's 4.6 mm: the press fit is meant, and would hide real clashes
     add("koop_insert_M3x5.7", inserts)
-    sk = P["tripod_skin"]
-    add("koop_tripod_nuts", [("3/8-16 UNC nut", cyl((0, TRIPOD_Y, sk), (0, TRIPOD_Y, sk + P["nut38_h"]), P["nut38_af"], 9.5)),
-                             ("1/4-20 UNC nut", cyl((-TRIPOD_PITCH, TRIPOD_Y, sk), (-TRIPOD_PITCH, TRIPOD_Y, sk + P["nut14_h"]), P["nut14_af"], 6.35))])
+    # like the M3 inserts, drawn at the hole's diameter, flush with the underside
+    add("koop_tripod_inserts", [("RX-3/8-16x12.7", cyl((0, TRIPOD_Y, 0), (0, TRIPOD_Y, 12.7), P["tripod38_hole_d"], 9.5)),
+                                ("RX-1/4x6.4", cyl((-TRIPOD_PITCH, TRIPOD_Y, 0), (-TRIPOD_PITCH, TRIPOD_Y, 6.4), P["tripod14_hole_d"], 6.35))])
     add("koop_feet_12.7x3.5", [(f"foot {i + 1}", cyl((x, y, -3.5), (x, y, 0), 12.7)) for i, (x, y) in enumerate(FEET)])
 
     bx = {b["ref"]: b for b in D["boxes"]}
@@ -509,7 +488,6 @@ def build():
         design.userParameters.add(name, VI.createByString(f"{v} mm"), "mm", comment)
     D = json.load(open(os.path.join(HERE, "board_data.json")))  # noqa: F821 (HERE is set by the caller)
     build_shell(root, D)
-    build_retainer(root)
     build_fit_test(root, D)
     refs(root, D, os.path.join(HERE, "ref", "ptz-driver.step"))  # noqa: F821
     if design.snapshots.hasPendingSnapshot:

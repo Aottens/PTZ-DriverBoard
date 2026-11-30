@@ -458,3 +458,17 @@ loop with its tracking from `ColourmotionDMX` and `Kikkuh`. Not the separate `Ha
 the same loop as a test against code.
 
 **Reversal trigger:** the loop slows hardware work down without catching defects.
+
+## 2026-11-30 — Ruthex heat-set inserts for the tripod threads
+
+**Decision:** The base shell carries its 3/8"-16 and 1/4"-20 threads in Ruthex inserts (RX-3/8-16x12.7, RX-1/4x6.4) that the
+owner has, set from below and flush with the underside. The floor goes from 6 to 9 mm so that the 3/8" hole ends under the MCU
+module's pins and the thread can sit on the pan axis: 3 mm of height and about 85 g of PETG if solid. The owner decided both in chat.
+
+**Alternatives considered:** the two captive steel nuts with a printed retainer, as modelled in RB-05. Claude advised to keep
+them, since a nut clamps the floor in compression.
+
+**Reasoning:** the owner's choice; the parts are in the house, and two nuts, two pockets and one printed part go. Set flush
+from below, the screw clamps brass against the tripod's plate, so clamping does not pull on the knurl.
+
+**Reversal trigger:** an insert turns or creeps out in the fit test or on a tripod (`tests/hardware/base-fit-test.md`).

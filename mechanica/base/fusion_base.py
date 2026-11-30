@@ -24,7 +24,7 @@ HEAD = "import adsk.core, adsk.fusion, os\n\ndef run(_context: str):\n    app = 
 EXEC = f"""
     path = os.path.join({HERE!r}, '%s.py')
     g = {{'__name__': '%s', 'HERE': {HERE!r}}}
-    exec(compile(open(path).read(), path, 'exec'), g)
+    exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), g)
     g['%s']()
 """
 BUILD = HEAD + """
@@ -55,7 +55,7 @@ EXPORT = HEAD + f"""
     em.execute(em.createFusionArchiveExportOptions(os.path.join(out, 'base.f3d')))
     print(sorted(os.listdir(out)))
 """
-TURN_OVER = {"nut_retainer"}  # drawn as assembled, printed with its flat top on the bed
+TURN_OVER = set()  # every part prints as drawn
 
 
 def to_bed(path, flip):

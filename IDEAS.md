@@ -14,6 +14,7 @@ How an idea moves: **new** → **triaged** → **specced** → **backlog** → *
 | IDEA-02 | Remote axis node above pan | new | decide in R-06 | hardware |
 | IDEA-03 | Power over Ethernet | new | after v1 | hardware |
 | IDEA-04 | Capstan drive instead of a belt | new | if the rig shows a visible wave | mechanics |
+| IDEA-05 | Ruthex tripod inserts instead of the two captive nuts | planned | RB-10 | mechanics |
 
 ### IDEA-01 — Field control box with joystick over ESP-NOW
 From the June work in `PTZ-head` (`controlbox_main.cpp`, `ptz_link_packet.h`), which measured the raw link. The board
@@ -30,3 +31,6 @@ in slice 1 shows?
 
 ### IDEA-04 — Capstan drive instead of a belt
 A thin cable around a small shaft and a large drum: about 18:1 in one stage on a Ø100 mm drum, fitting the base of Ø165 mm, with no teeth to hear and almost no backlash. A limited pan range suits it. Open questions, none researched yet: cable wear and stretch, how to mount and tension it, and whether it stays quiet.
+
+### IDEA-05 — Ruthex tripod inserts instead of the two captive nuts
+The owner has Ruthex heat-set inserts for 1/4"-20 and 3/8"-16 (chat, 2026-11-30). They would replace the two steel nuts, their pockets and the retainer in the base shell (BASE-11). The owner decided for them the same day (`DECISIONS.md`); the sizes are in `mechanica/base/base-spec.md`, A3. Still open: their pull-out load in PETG.
