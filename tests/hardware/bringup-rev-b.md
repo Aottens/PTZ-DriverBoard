@@ -12,8 +12,8 @@ connecting. The board comes from JLC with its SMD parts only; the steps say when
 
 - [ ] 0.1 Look at the board next to `hardware/fab/render_top.png`: every SMD part present, no bridges on U701 (the
       24-pin chip) and on the five six-pin ESD arrays (U301, U401, U501, U601, U702).
-- [ ] 0.2 **Polarity and pin 1 of every polar part.** The JLC preview was not checked before the order
-      (`DECISIONS.md`, 2026-11-30), so this is the first look at the placement. Hold the board with the north edge
+- [ ] 0.2 **Polarity and pin 1 of every polar part.** The JLC preview matched this list (`DECISIONS.md`,
+      2026-11-30), but a preview is a drawing: this is the first look at the placed parts. Hold the board with the north edge
       (motor connectors) up, compare with `render_top.png`, and check both boards:
   - [ ] D101 (TVS, north-east corner): band towards the north edge. D103 (TVS, beside the 5 V module): band south.
         D102 (SS34, south of the 5 V module): band west.

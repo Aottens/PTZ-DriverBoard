@@ -6,9 +6,8 @@ This file is the handoff: where we are, what is next, what waits. It is not a lo
 
 ## Current focus
 **Rev B of the board is ordered** (RB-03, 2026-11-30): five bare boards, two assembled, €56.04 in all, inside the
-€100 of COST-01. Expected in the first week of December. The JLC preview was not checked before paying, so step 0.2 of
-`tests/hardware/bringup-rev-b.md` checks pin 1 and polarity of every polar part on the real boards before any power
-(`DECISIONS.md`, 2026-11-30). Nothing is measured.
+€100 of COST-01. Expected in the first week of December. The JLC preview was checked after paying and matches every polar
+part; step 0.2 of `tests/hardware/bringup-rev-b.md` repeats it on the real boards before any power (`DECISIONS.md`). Nothing is measured.
 
 Rev A is under the git tag `rev-a`; `hardware/` now holds Rev B.
 
