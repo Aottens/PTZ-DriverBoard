@@ -472,3 +472,19 @@ them, since a nut clamps the floor in compression.
 from below, the screw clamps brass against the tripod's plate, so clamping does not pull on the knurl.
 
 **Reversal trigger:** an insert turns or creeps out in the fit test or on a tripod (`tests/hardware/base-fit-test.md`).
+
+## 2026-11-30 — Rev B ordered without the JLC preview check
+
+**Decision:** The owner ordered Rev B at JLC on 2026-11-30: five bare boards, two of them assembled, €56.04 with VAT,
+import charge and shipping, inside COST-01's €100. All lines were in stock. Order gate item 5, the check of pin 1 and
+rotation in JLC's preview (the checklist in PR #5), was not done; the owner took the placement as right.
+
+**Alternatives considered:** check the preview before paying, as the order gate asks.
+
+**Reasoning:** done after the fact. The rotations come from `hardware/fab/make_jlc.py`, fitted on the EasyEDA
+footprints JLC uses, so the calculation expects them right; nothing has looked at them since. The same list now
+runs on the real boards as step 0.2 of `tests/hardware/bringup-rev-b.md`, before any power. A turned part costs a
+rework, not a board, as long as no power goes on first.
+
+**Reversal trigger:** step 0.2 finds a part turned. Then the preview check becomes a hard stop before paying for the
+next order, and the footprint's rotation is fixed in `make_jlc.py`.

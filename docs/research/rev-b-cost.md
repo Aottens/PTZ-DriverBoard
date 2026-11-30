@@ -4,6 +4,10 @@ First made on 2026-11-11 before any design (about €58 to €92), redone the sa
 before the schematic (€59 to €75), and **redone from the real BOM at the end of the build** (this version).
 The numbers come from `hardware/calc/cost.py`; rerun it to refresh them. It is an estimate until JLC's quote.
 
+**The real order, 2026-11-30:** €56.04 with VAT, import charge and shipping, for five bare boards of which **two**
+are assembled, not five as estimated below. That is €12 under the low end of the estimate, with fewer boards
+assembled; the order page does not split the parts, so the cost of one assembled board cannot be read from it.
+
 **Tags:** `[page]` = read on jlcpcb.com on 2026-11-11. `[api]` = JLC's parts API that day
 (`hardware/sourcing/jlc_api.py`). `[schatting]` = Claude's estimate, not looked up; the JLC quote settles it.
 
