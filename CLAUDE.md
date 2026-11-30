@@ -36,7 +36,8 @@ Talk to the owner in **Dutch**; write specs, code, comments and commits in **Eng
    in CI. **Every PR description has a `## Tracking` section** with the output of
    `scripts/check-tracking.py --summary origin/main`.
 6. **Clean up after the merge.** In the owner's checkout on `main`:
-   `git fetch --prune && git branch -vv | awk '/: gone]/{print $1}' | xargs git branch -D`.
+   `git fetch --prune && git branch -vv | awk '/: gone]/ && $1 !~ /^[+*]$/ {print $1}' | xargs git branch -D`.
+   A branch that is checked out, here (`*`) or in a session's worktree (`+`), is skipped and goes with its worktree.
 
 Use the `project-orchestrator` agent in `.claude/agents/` for pre-flight and post-flight checks.
 
