@@ -5,10 +5,9 @@ _Last updated: 2026-11-30_
 This file is the handoff: where we are, what is next, what waits. It is not a log.
 
 ## Current focus
-**Rev B of the board is designed and ready for a JLC quote** (RB-02, PR #5): a two-layer carrier of 100 × 80 mm for
-plug-in drivers, MCU and Ethernet. The estimate for five assembled boards is €68 to €90, of the €100 in COST-01
-(`docs/research/rev-b-cost.md`). A third blind review of the board as ordered says order, with nothing to change
-(`hardware/review/HANDLED.md`). Nothing is ordered and nothing is measured.
+**Rev B of the board is ordered** (RB-03, 2026-11-30): five bare boards, two assembled, €56.04 in all, inside the
+€100 of COST-01. Expected in the first week of December. The JLC preview was checked after paying and matches every polar
+part; step 0.2 of `tests/hardware/bringup-rev-b.md` repeats it on the real boards before any power (`DECISIONS.md`). Nothing is measured.
 
 Rev A is under the git tag `rev-a`; `hardware/` now holds Rev B.
 
@@ -22,21 +21,19 @@ The research phase goes on beside it: findings in `docs/research/README.md`. The
 (the sensor, the belt ratio). The rig's frame is modelled and reviewed on paper: `specs/modules/rig.md`.
 
 ## Next
-1. The owner reviews and merges PR #5, then uploads `hardware/fab/ptz-driver_gerbers.zip` and the two files in
-   `hardware/fab/jlc/` to JLC for the real quote, ticks the preview checklist in the PR, and orders (RB-03).
-2. The owner buys the modules and through-hole parts for one head: `hardware/sourcing/owner_bom.md`. The loose parts
+1. While the boards travel: the owner buys the modules and through-hole parts for one head: `hardware/sourcing/owner_bom.md`. The loose parts
    come from Reichelt (`owner_bom_reichelt.csv`), the modules and socket strips from TinyTronics.
-3. Bring-up from `tests/hardware/bringup-rev-b.md`, soldering section by section (RB-04).
-4. Rig: the owner prints `pulley_120T`, `fit_seat` and `fit_shaft` and orders the parts in `specs/modules/rig.md`;
+2. When they arrive: bring-up from `tests/hardware/bringup-rev-b.md`, step 0.2 first, soldering section by section (RB-04).
+3. Rig: the owner prints `pulley_120T`, `fit_seat` and `fit_shaft` and orders the parts in `specs/modules/rig.md`;
    then R-TR, the rig firmware and its checklists.
-5. Pan stage (S1-03): modelled on the shell and checked in the model. The owner prints the three fit tests first, then
+4. Pan stage (S1-03): modelled on the shell and checked in the model. The owner prints the three fit tests first, then
    builds it from `mechanica/pan/pan-build.md` and `tests/hardware/pan-fit-test.md`. The yoke is next (S1-02).
-6. Base: the owner prints `mechanica/base/export/fit_test.stl` first, then the shell, from
+5. Base: the owner prints `mechanica/base/export/fit_test.stl` first, then the shell, from
    `tests/hardware/base-fit-test.md`.
-7. The first firmware spec (FW-01): four axes of step pulses on the ESP32-S3, with `firmware/include/pins.h` as given.
+6. The first firmware spec (FW-01): four axes of step pulses on the ESP32-S3, with `firmware/include/pins.h` as given.
 
 ## Waiting for a run on hardware (gate 3, owner)
-- Rev B bring-up: `tests/hardware/bringup-rev-b.md` (after the order arrives).
+- Rev B bring-up: `tests/hardware/bringup-rev-b.md` (boards expected the first week of December).
 - Base shell fit test and first print: `tests/hardware/base-fit-test.md`.
 - Pan stage fit test and first build: `tests/hardware/pan-fit-test.md`.
 

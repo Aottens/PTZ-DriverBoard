@@ -12,9 +12,22 @@ connecting. The board comes from JLC with its SMD parts only; the steps say when
 
 - [ ] 0.1 Look at the board next to `hardware/fab/render_top.png`: every SMD part present, no bridges on U701 (the
       24-pin chip) and on the five six-pin ESD arrays (U301, U401, U501, U601, U702).
-- [ ] 0.2 **Polarity as in the JLC preview list in the pull request:** the stripe of the six tantalum capacitors
-      (three beside each 3.3 V regulator: C111, C116, C117 and C114, C118, C119; the stripe is the plus) is on the
-      side the render shows; D101 (TVS) has its band towards the north edge; D102 has its band towards the west.
+- [ ] 0.2 **Polarity and pin 1 of every polar part.** The JLC preview matched this list (`DECISIONS.md`,
+      2026-11-30), but a preview is a drawing: this is the first look at the placed parts. Hold the board with the north edge
+      (motor connectors) up, compare with `render_top.png`, and check both boards:
+  - [ ] D101 (TVS, north-east corner): band towards the north edge. D103 (TVS, beside the 5 V module): band south.
+        D102 (SS34, south of the 5 V module): band west.
+  - [ ] C111, C116, C117 (tantalum, under the MCU module's east end): stripe (plus) east. C114, C118, C119 (west
+        end): stripe (plus) west.
+  - [ ] Q101 (TO-252): tab south, the two leads north.
+  - [ ] U102 (SOT-223, east end): tab south, three leads north. U103 (west end): tab east, three leads west.
+  - [ ] U701 (TSSOP-24): pin 1 dot at its north-west corner.
+  - [ ] U301, U401, U501, U601, U702 (SOT-23-6): pin 1 at the north-west corner.
+  - [ ] D302, D402, D502, D602 (BAV99) and Q801 (SOT-23): the single lead east.
+  - [ ] D301, D401, D501, D601 (SOD-123, under the driver sockets): band east. D201 and D801: band south.
+  - [ ] Every part sits on its pads: nothing shifted or turned a quarter against `render_top.png`.
+  A part that is turned is a rework with hot air before step 1, or the board waits. Note it under *Open points*,
+  and rerun `hardware/fab/make_jlc.py` on that footprint's rotation before any next order.
 - [ ] 0.3 **TVS direction.** Multimeter on diode test: red lead on `GND`, black on `VM` reads 0.5 to 0.8 V; leads
       swapped reads open. If it is the other way round, D101 is fitted reversed: turn it before going on. The same
       for D103, the second TVS beside the 5 V module: red on `GND`, black on the module's `IN` pad.

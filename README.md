@@ -3,8 +3,8 @@
 A driver board for PTZ camera heads and its firmware, designed together: one print that can drive any head.
 
 ## Status
-Rev B of the board is designed and checked, and ready for a JLC quote: a cheap two-layer carrier for plug-in
-drivers, MCU and Ethernet, estimated at €68 to €90 for five assembled boards. It is not ordered and not measured.
+Rev B of the board is ordered at JLC: a cheap two-layer carrier for plug-in drivers, MCU and Ethernet, five
+boards of which two assembled, €56.04 in all. Expected early December; nothing is measured yet.
 Rev A, which would have cost almost €400, is under the git tag `rev-a`. There is no firmware yet.
 The test rig for the mechanics is modelled, not printed. The base shell that holds the board and the
 pan stage on it are modelled and checked in Fusion, not printed.

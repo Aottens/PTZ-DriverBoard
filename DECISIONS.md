@@ -472,3 +472,22 @@ them, since a nut clamps the floor in compression.
 from below, the screw clamps brass against the tripod's plate, so clamping does not pull on the knurl.
 
 **Reversal trigger:** an insert turns or creeps out in the fit test or on a tripod (`tests/hardware/base-fit-test.md`).
+
+## 2026-11-30 — Rev B ordered before the JLC preview check
+
+**Decision:** The owner ordered Rev B at JLC on 2026-11-30: five bare boards, two of them assembled, €56.04 with VAT,
+import charge and shipping, inside COST-01's €100. All lines were in stock. Order gate item 5, the check of pin 1 and
+rotation in JLC's preview (the checklist in PR #5), was done after paying, the same day: Claude read the owner's
+screenshot of the preview against the list, part by part. Every polar part matches: D101 band north, D103 south,
+D102 west; tantalum plus east for C111, C116, C117 and west for C114, C118, C119; Q101 and U102 tab south, U103 tab
+east; JLC's pin 1 at the north-west corner of U701 and the five SOT-23-6 arrays; the single lead east on the four
+BAV99s and Q801; band east on D301 to D601, south on D201 and D801. Nothing sits off its pads in the picture.
+
+**Alternatives considered:** check the preview before paying, as the order gate asks.
+
+**Reasoning:** the check still came before assembly, so a turned part could have been corrected in the order. A
+preview is JLC's drawing, not the board, so step 0.2 of `tests/hardware/bringup-rev-b.md` repeats the list on the
+real boards before any power.
+
+**Reversal trigger:** step 0.2 finds a part turned on a real board. Then the preview does not show what JLC places,
+and the footprint's rotation is fixed in `make_jlc.py` before the next order.
