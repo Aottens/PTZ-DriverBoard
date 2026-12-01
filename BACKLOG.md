@@ -50,7 +50,8 @@ Covers S2-01 to S3-03 below. The research questions and slice 1 stay open: the r
 | S1-01 | The owner approves the PRD with no OPEN line left and the research closed (gate 1). | CORE-01 | S | todo |
 | S1-02 | The first 3D design of the new head holds the agreed board, heat path, bore and sensor positions. | MEC-01..07, BRD-01 | L | todo |
 | S1-03 | The pan stage (deck, pan motor, pulley, hollow shaft on two bearings, sensor take-off, flange) is modelled on the base shell and every PAN criterion has its result. | PAN-01..30, MEC-02..04, MEC-07 | L | gate3: `tests/hardware/pan-fit-test.md` |
-| S1-04 | The tilt stage (yoke, tilt motor, pulley, shaft on two bearings, sensor on the axis, cradle and camera plate) is modelled on the pan flange and every TLT criterion has its result. | TLT-01..36, MEC-02..04 | L | todo (spec approved 2026-12-01, gate 1) |
+| S1-04 | The tilt stage (yoke, tilt motor, pulley, shaft on two bearings, sensor on the axis, cradle and camera plate) has a first model on the pan flange with its check, calculations, build notes, fit checklist and blind review, and every TLT criterion has its result. | TLT-01..36, MEC-02..04 | L | doing (first pass 2026-12-02: modelled and reviewed, not ready to print; the rest is S1-05) |
+| S1-05 | The tilt stage's second pass: the owner's choice for stiffness (TLT-26) is worked in, every KRITIEK and BELANGRIJK finding of `mechanica/tilt/review/blind-review.md` is fixed or accepted in `DECISIONS.md`, and the cable route, the other hand and the 6.25:1 set-up are in model and check. | TLT-04, TLT-07, TLT-24..28, TLT-33, TLT-35, TLT-36 | L | todo (waits for the owner's choice on stiffness) |
 
 ## Slice 2 — schematic
 

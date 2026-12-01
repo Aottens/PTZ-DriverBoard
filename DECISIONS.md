@@ -4,6 +4,26 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-02 — The tilt stage's first pass: axis at 115 mm, belts of 320 and 300 mm, shipped as not ready
+
+**Decision:** The tilt axis is 115 mm above the flange, not P2's 110. Both set-ups run on closed 6 mm GT2 belts
+that TinyTronics sells: 320 mm at 7.5:1 and 300 mm at 6.25:1, on one motor slot, without idlers. The first model
+(S1-04) is shipped with its findings open instead of patched further: three KRITIEK points in the cable route and
+TLT-26 missed about all three axes by calculation. The second pass is S1-05 and waits for the owner's choice
+between printing and measuring first, an aluminium upright, and two arms.
+
+**Alternatives considered:** keep 110 mm and give up 5 mm of swing; a 296 mm belt (not found for sale); a second
+and third fix round inside S1-04.
+
+**Reasoning:** P2 counted no foot under the swing cylinder: with 105 mm of swing and 3 mm of air, 110 leaves 2 mm
+for the foot, and 115 is TLT-06's own limit. The belts follow the owner's rule to price EU shops first. One round
+of fixes made the screws reachable and did not make the head stiffer (roll 0.187 to 0.207° per N·m); the arm
+cannot be closed at the motor inside TLT-07's 95 mm. That is a defect in the approach, so CLAUDE.md's rule
+applies: ship what is done, move the rest to the next build.
+
+**Reversal trigger:** a loaded print shows the wobble does not show in the picture: then one arm in PETG stays and
+TLT-26's figure is rewritten to what was measured.
+
 ## 2026-12-01 — The tilt stage: one arm, axis at 110 mm, magnet on the shaft
 
 **Decision (owner, in chat):** `specs/modules/tilt.md` is approved as written (gate 1), with Claude's five proposals: one arm with the camera beside it on an L-shaped cradle (P1); the tilt axis 110 mm above the pan flange, ±90° for a camera that swings 105 mm or less and less down for a longer one, on movable hard stops (P2); the sensor's magnet on the tilt shaft's outer end, the zoom and focus cables in a loop outside the shaft (P3); the lens looks west at pan 0, away from the plugs (P4); the camera on one 1/4"-20 screw in a slot with a stop against twisting (P5).
