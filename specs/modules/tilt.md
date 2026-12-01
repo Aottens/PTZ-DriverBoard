@@ -1,6 +1,6 @@
 # Module spec: the tilt stage (TLT)
 
-Status: **approved by the owner on 2026-12-01 (gate 1), the five proposals P1 to P5 included. Nothing is modelled, printed or built.**
+Status: **approved by the owner on 2026-12-01 (gate 1), the five proposals P1 to P5 included. Revised the same day on the owner's remark that the head must carry more than one camera: the criteria are set on a camera envelope (A2), not on one lens. Nothing is modelled, printed or built.**
 Grows out of MEC-02..04 and TGT-01..05 in `specs/PRD.md`. Stands on the pan stage's flange
 (`specs/modules/pan.md`, PAN-19, PAN-27 and its open point on the yoke) and reuses its parts and geometry
 (`mechanica/pan/build_pan.py`). To be built by backlog row S1-04.
@@ -21,7 +21,8 @@ positive is nose up. Along the lens: u, forward from the lens mount's face. Up f
 
 ## What it does to the size of the head
 
-Calculated from the assumptions below, before any model. With the Panasonic G7 and its 14-140 mm:
+Calculated from the assumptions below, before any model. The widths are for a camera 125 mm wide, such as the
+first camera, a Panasonic G7; a wider one adds its extra width:
 
 | | One arm, as proposed | Two arms, for comparison |
 | --- | --- | --- |
@@ -31,21 +32,26 @@ Calculated from the assumptions below, before any model. With the Panasonic G7 a
 | Arm outside the base's Ø165 when panning | about 10 mm, at the pulley | about 30 to 40 mm, both sides |
 | Height, underside of the base to the top of the arm | about 250 mm: 94.8 + axis at 110 + pulley and cover 43 | the same |
 
-The tilt axis's height is set by the lens swinging down over the pan cover, not by the drive:
+The tilt axis's height is set by the camera swinging down over the pan cover, not by the drive. What counts is
+a camera's **swing radius**: the farthest point of camera, lens and plate from the tilt axis, once balanced.
+For the full ±90° the axis is that radius plus 5.1 mm above the flange (2.1 mm of cover, 3 mm of air):
 
-| Nose down, lens at 140 mm (120 mm long, assumed) | 30° | 45° | 90° |
+| Swing radius | 80 mm | 105 mm | 125 mm |
 | --- | --- | --- | --- |
-| Tilt axis above the flange, with 3 mm to the cover | 90 mm | 110 mm | 128 mm |
+| Tilt axis above the flange for ±90° | 86 mm | 110 mm | 130 mm |
 
-At 14 mm (lens 75 mm long) 86 mm is enough for the full ±90°. Nose up never sets it: the camera's back needs 75 mm.
+A camera that swings wider still fits: its stop is set to a smaller angle down (TLT-08). As an example, from
+memory and not measured: the G7 with its 14-140 mm swings about 80 mm at 14 mm and about 123 mm at 140 mm, which
+on an axis at 110 mm is ±90° and about 45° down.
 
 ## Decided by the owner (Claude's proposals, approved in chat, 2026-12-01)
 
 - **P1 One arm.** The camera hangs beside a single arm on an L-shaped cradle. Smaller, and any camera width fits.
   What it costs: the cradle is a cantilever, so stiffness is the risk (TLT-26), and the camera sits about 42 mm
   off the pan axis. Two arms would be stiffer and centred, and 35 to 60 mm wider.
-- **P2 Tilt axis 110 mm above the flange:** ±90° with the lens at 14 mm, 45° down and 90° up at 140 mm. Hard
-  stops that the owner can move in steps (TLT-08). Each row of the table above is a valid other choice.
+- **P2 Tilt axis 110 mm above the flange:** ±90° for every camera that swings 105 mm or less; a longer one
+  gets less down, on hard stops that the owner can move in steps (TLT-08). Each row of the table above is a
+  valid other choice.
 - **P3 The magnet on the tilt shaft itself,** on its outer end, as MEC-02 and MEC-03 ask. Tilt needs no hollow
   shaft: the zoom and focus cables go to the cradle in a loop outside it, which ±90° allows. So no second belt
   and no sensor shaft, unlike pan.
@@ -58,10 +64,11 @@ At 14 mm (lens 75 mm long) 86 mm is enough for the full ±90°. Nose up never se
 
 - **A1 Reduction, motor and belts** as on the rig and the pan stage: 7.5:1 (16T to 120T) or 6.25:1 (16T to
   100T), GT2 6 mm, a NEMA 17 of up to 38 mm (17HE15-1504S, 0.42 N·m), shaft Ø5 × 24 mm. The rig has not run.
-- **A2 The camera,** from memory and not measured: G7 body 125 × 86 × 77 mm, 410 g; lens Ø67 × 75 mm, 265 g,
-  120 mm long at 140 mm; optical axis 40 mm above the camera's base; tripod thread 20 mm behind the mount's
-  face, under the optical axis; EVF 55 mm behind the mount's face. Centre of mass at the mount's face, 35 mm
-  above the base. **The owner measures these before the model is trusted** (TLT-22).
+- **A2 The camera is an envelope, not one camera** (owner, chat, 2026-12-01: several cameras, no single lens).
+  Any camera with its lens of up to 2 kg (TGT-01) and 150 mm wide, a lens up to Ø90, a 1/4"-20 tripod thread,
+  its centre of mass 25 to 60 mm above its base and from 10 mm behind to 70 mm ahead of that thread. Those two
+  ranges and the 105 mm of P2 are Claude's guesses at what covers a mirrorless camera or DSLR with a zoom.
+  No size of the head is taken from one camera or lens; the G7 is only the first to go on.
 - **A3 Design load:** 2.5 kg on the plate (TGT-01), a camera up to 150 mm wide, its centre of mass up to 60 mm
   from the tilt axis when badly balanced: 1.5 N·m, the worst case of `docs/research/README.md`, R-08.
 - **A4 Bearings, shaft and drive shape** as on the pan stage: two 6806-2RS, a printed shaft of Ø29.9 with three
@@ -97,11 +104,12 @@ At 14 mm (lens 75 mm long) 86 mm is enough for the full ±90°. Nose up never se
 - **TLT-06** The tilt axis is at most 115 mm above the flange's face (P2 asks 110; the model reports the real
   figure and what sets it).
 - **TLT-07** The foot is inside Ø165. The arm stays within 95 mm of the pan axis at every pan angle. The
-  centre of mass of the camera of A2 is at most 45 mm off the pan axis, and of a camera 150 mm wide at most 60.
+  centre of mass of a camera 125 mm wide is at most 45 mm off the pan axis, and of one 150 mm wide at most 60.
 - **TLT-08** The cradle turns from -90° to +90° between hard printed stops. Each stop moves on its own in steps
-  of 15° from 30° to 90°, without taking the shaft out. With the camera of A2 nothing comes within 3 mm of the
-  pan cover, the base or the yoke: over the whole ±90° with the lens 75 mm long, and from 45° down to 90° up
-  with the lens 120 mm long.
+  of 15° from 30° to 90°, without taking the shaft out. A cylinder of 105 mm radius about the tilt axis, as wide
+  as the widest camera of A2, comes nowhere within 3 mm of the pan cover, the base or the yoke: so every camera
+  that swings 105 mm or less turns the whole ±90°. For longer ones the build notes carry a table from swing
+  radius, up to 160 mm, to the stop setting that keeps 3 mm.
 - **TLT-09** A stop holds three times the motor's stall torque through the reduction (0.42 N·m × 7.5 × 3 =
   9.45 N·m), by calculation, in every position of TLT-08. The pan stage's tooth reached a factor of 1.9 to 3;
   this one has room to be longer.
@@ -140,11 +148,11 @@ At 14 mm (lens 75 mm long) 86 mm is enough for the full ±90°. Nose up never se
 
 ### Cradle and camera
 - **TLT-21** The cradle bolts onto the shaft's flange and carries a plate with a slot along the lens for one
-  1/4"-20 screw, at least 30 mm each way from its nominal place. The plate's top can be set from 25 to 60 mm
-  below the tilt axis in steps of at most 5 mm, in holes and not by friction.
-- **TLT-22** With the camera of A2, once measured, the centre of mass can be put on the tilt axis within 2 mm
-  along the lens and in height, by calculation. Both adjustments carry a scale, so a setting can be written
-  down and found again.
+  1/4"-20 screw, which can sit anywhere from 10 mm ahead of the tilt axis to 70 mm behind it. The plate's top
+  can be set from 25 to 60 mm below the tilt axis in steps of at most 4 mm, in holes and not by friction.
+- **TLT-22** Every camera inside A2 can have its centre of mass put on the tilt axis within 2 mm, along the
+  lens and in height, by the ranges of TLT-21. Both adjustments carry a scale, so each camera's setting can be
+  written down and found again, and the build notes say how to find a camera's centre of mass without a drawing.
 - **TLT-23** The camera cannot turn on its screw: a stop that slides and locks rests against its base or back.
   The screw is reached by hand with the head assembled, at a tilt angle the build notes state.
 - **TLT-24** Nothing of the cradle reaches under the lens: a lens of up to Ø90 clears it at every height
@@ -177,9 +185,9 @@ At 14 mm (lens 75 mm long) 86 mm is enough for the full ±90°. Nose up never se
   threads into and which tool reaches it; how the belt goes on; how the cables go through; how the head comes
   apart again.
 - **TLT-33** The model is checked in Fusion on the base and pan stage as they are, with every bought part and
-  the camera of A2 as a box and a lens cylinder, at pan -170°, 0° and +170°, at tilt -90°, -45°, 0° and +90°
+  the swing cylinder of TLT-08, at pan -170°, 0° and +170°, at tilt -90°, -45°, 0° and +90°
   and in both set-ups: no interference, and reference copies stand outside the assembly, which the check confirms.
-- **TLT-34** With the drivers off, the balanced camera of TLT-22 stays where it is put at 0° and at 45° up and
+- **TLT-34** With the drivers off, a camera balanced as in TLT-22 stays where it is put at 0° and at 45° up and
   down. Only the owner's build can show this.
 
 ## How each will be checked
@@ -192,8 +200,8 @@ was measured and what was not.
 
 ## Open points
 
-- **The camera's sizes are from memory** (A2): body, lens length at 140 mm, the height of the optical axis and
-  where the tripod thread is. They set the axis height (P2) and the balance range (TLT-21). → S1-04
+- **The camera envelope is a guess** (A2): a swing of 105 mm for the full range, and where a camera's centre
+  of mass lies from its tripod thread. A camera outside it shows on the first try. → S1-04
 - **The rig has not run:** reduction, motor and sensor can still change. → R-T1
 - **The pan stage is not printed:** its flange, recess and lid hole are the model's (A8). → `tests/hardware/pan-fit-test.md`
 - **The whole head's stiffness** was budgeted in PAN-20 without a yoke; TLT-26 lowers the expected wobble from
