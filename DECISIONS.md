@@ -4,6 +4,18 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-01 — The tilt stage: one arm, axis at 110 mm, magnet on the shaft
+
+**Decision (owner, in chat):** `specs/modules/tilt.md` is approved as written (gate 1), with Claude's five proposals: one arm with the camera beside it on an L-shaped cradle (P1); the tilt axis 110 mm above the pan flange, ±90° with the lens at 14 mm and 45° down at 140 mm, on movable hard stops (P2); the sensor's magnet on the tilt shaft's outer end, the zoom and focus cables in a loop outside the shaft (P3); the lens looks west at pan 0, away from the plugs (P4); the camera on one 1/4"-20 screw in a slot with a stop against twisting (P5).
+
+**Alternatives considered:** two arms, stiffer and centred but 35 to 60 mm wider and fixed to one camera width; an axis at 90 mm (30° down at 140 mm) or 128 mm (90° down); a hollow tilt shaft with a 1:1 belt to a sensor shaft, as on pan; a quick-release clamp.
+
+**Reasoning:** small comes first, and any camera width fits one arm. Tilt turns half a turn, so a cable loop works and the magnet can sit on the axis itself (MEC-02, MEC-03). Every figure is a calculation on camera sizes from memory (the spec's A2); nothing is modelled.
+
+**Reversal trigger:** the owner's measurements of the camera move the axis height or the balance range; the stiffness calculation or a loaded print puts one arm well under the 0.06° per N·m of TLT-26; the rig changes reduction, motor or sensor.
+
+---
+
 ## 2026-11-28 — The base shell: round, two tripod threads, 42 mm tall
 
 **Decision (owner, in chat):** the base takes a 3/8"-16 and a 1/4"-20 tripod thread side by side, so it cannot turn on a plate, and rubber feet for a table. The shape was left to Claude. **Decision (Claude):** it stays round at Ø165 mm, with two flat recesses for the Ethernet and USB plugs; the rim is 36 mm above the floor instead of the 35 mm in `specs/modules/board.md`; the floor is 6 mm with a grid of ribs and the wall 3 mm, after the owner doubted the stiffness of a 4 mm floor and 2.5 mm wall and `mechanica/base/stiffness.py` put that floor's wobble at 9 to 11 Hz; the board stands on Ø8 posts, not the Ø6 of `hardware/ASSEMBLY.md`. Spec and results: `mechanica/base/base-spec.md`.
