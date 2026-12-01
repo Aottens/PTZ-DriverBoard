@@ -16,7 +16,10 @@ import adsk.core
 import adsk.fusion
 
 sys.path.insert(0, HERE)  # noqa: F821 (set by the caller)
+import importlib  # noqa: E402
 import tilt_geom as tg  # noqa: E402
+
+tg = importlib.reload(tg)   # Fusion keeps modules between runs: read the numbers as they are now
 
 LOOSE_FROM_X = 140.0
 TURNING = ("print_tilt_shaft", "print_tilt_cap", "print_tilt_spacer", "print_tilt_pulley", "print_tilt_upright", "print_tilt_shelf",
@@ -150,6 +153,46 @@ def check():
                 if v > 0.05:
                     hits[(n, fn)] = hits.get((n, fn), 0.0) + v
         line(not hits, "TLT-33 cradle at %+d degrees: %s" % (ang, "no interference" if not hits else {k: round(v, 1) for k, v in hits.items()}))
+
+    # --- tools (TLT-02's kind of question for TLT-10 and TLT-21): a cylinder where the key is, which must hit nothing ---
+    def rod(p, q, d):
+        return tb.createCylinderOrCone(adsk.core.Point3D.create(p[0] / 10, p[1] / 10, (z0 + p[2]) / 10), d / 20, adsk.core.Point3D.create(q[0] / 10, q[1] / 10, (z0 + q[2]) / 10), d / 20)
+
+    def turn(ang):
+        m = adsk.core.Matrix3D.create()
+        m.setToRotation(math.radians(ang), adsk.core.Vector3D.create(0, 1, 0), adsk.core.Point3D.create(0, 0, za / 10))
+        return m
+
+    def hit(t, bodies):
+        return sorted(set(n + "/" + b.name for n, b in bodies if overlap(t, b) > 0.01))
+
+    # the shelf's screws: a straight 2.5 mm key (a tool of 4 x 60 mm) behind the upright, cradle at SHELF_TOOL_TILT, camera off
+    back = tg.y_of(tg.UPRIGHT[0])
+    for depth in tg.PLATE_DEPTHS:
+        hits = []
+        for x, v in tg.shelf_screws(depth):
+            t = rod((x, back, tg.H - v), (x, back + 60.0, tg.H - v), 4.0)
+            tb.transform(t, turn(tg.SHELF_TOOL_TILT))
+            hits += ["screw at %.0f, %.0f: %s" % (x, v, h) for h in hit(t, still)]
+        line(not hits, "TLT-21 plate %d mm below the axis: a straight key from behind to the shelf's four screws at tilt %+d: %s" % (depth, tg.SHELF_TOOL_TILT, "free" if not hits else hits))
+
+    # the motor's screws, belt cover off, cradle at TENSION_TILT, at both ends of the slot: the upper two with a straight 2 mm key
+    # (a tool of 3 mm), the lower two with a ball-end key at KEY_ANGLE and 1 mm clear all round (a tool of 4 mm)
+    cradle = []
+    for n, b in turning:
+        if not n.startswith(("ref_tilt_",)):
+            c = tb.copy(b)
+            tb.transform(c, turn(tg.TENSION_TILT))
+            cradle.append((n, c))
+    around = [(n, b) for n, b in still if not n.startswith("print_tilt_belt_cover") and not b.name.startswith("motor M3")]
+    head, pivot, k = tg.y_of(tg.WALL_I[0] + tg.MOTOR_WALL + 1.65), tg.y_of(tg.KEY_PIVOT_T), math.radians(tg.KEY_ANGLE)
+    for c in f["slot"]:
+        hits = []
+        for sx in (-tg.MOTOR_SCREW_X, tg.MOTOR_SCREW_X):
+            zu, zl = tg.H - c + tg.MOTOR_SCREW_X, tg.H - c - tg.MOTOR_SCREW_X
+            for what, t in (("upper", rod((sx, head, zu), (sx, head - 60.0, zu), 3.0)), ("lower", rod((sx, pivot, zl), (sx, pivot - 60.0 * math.cos(k), zl + 60.0 * math.sin(k)), 4.0))):
+                hits += ["%s screw at x %+.1f: %s" % (what, sx, h) for h in hit(t, around) + [n for n, b in cradle if overlap(t, b) > 0.01]]
+        line(not hits, "TLT-10 motor %.2f mm below the tilt axis: keys to its four screws, the lower two at %d degrees, cradle at %+d: %s" % (c, tg.KEY_ANGLE, tg.TENSION_TILT, "free" if not hits else hits))
 
     # --- gaps at tilt 0 ---
     mm = app.measureManager

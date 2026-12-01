@@ -88,7 +88,8 @@ STOP_RIM_T = (32.5, 38.0)     # the rim, along the axis: low, so the blocks on i
 STOP_BLOCK_T = (38.0, 48.1)   # a block: from the rim's face to the belt cover's outer face
 STOP_TAB_R = 47.0             # the tab's finger reaches back over the rim from this radius outwards
 STOP_PCD_R = 50.5
-STOP_TAB_HALF, STOP_BLOCK_HALF = 5.0, 11.0   # degrees; a block has two M3 screws 15 degrees apart
+STOP_TAB_HALF, STOP_BLOCK_HALF = 8.0, 11.0   # degrees; a block has two M3 screws 15 degrees apart. The tab was 5: its finger is
+#   now 14.2 mm deep in the direction of the force at r 51, where it was 8.9 (TLT-09)
 STOP_SETTINGS = [30, 45, 60, 75, 90]
 
 # --- cradle (TLT-21..24, TLT-35) ---
@@ -99,15 +100,21 @@ SHELF_Y_LEN = 117.0           # from the upright's face
 CRADLE_R_MAX = 104.0          # nothing of upright, shelf or plate beyond this from the tilt axis
 SLOT_X = (-10.0, 70.0)        # the 1/4" screw: 10 mm ahead of the tilt axis to 70 behind (ahead is -x)
 PLATE_X = (-22.0, 82.0)       # its rear lower edge chamfered, inside r 104
-GRID_PITCH = 8.0              # the upright's through holes; two column sets, 4 mm apart in height
-GRID_COLS_A, GRID_COLS_B = [16.0, 52.0], [8.0, 44.0]      # |x|: the upright carries them at + and -
-SHELF_ROWS_A, SHELF_ROWS_B = (5.0, 13.0), (9.0, 17.0)     # insert rows in the shelf's end, below its top face. Were 5/21 and
-#   9/25: the lower row then lay on r 104 at the deepest setting, outside the shelf's taper. Set A carries plate depths
-#   25, 33, .. 57 and set B 29, 37, .. 61; the upright's rows are at 38, 46, .. 86 mm below the axis
+GRID_PITCH = 8.0              # the upright's through holes; two sets of shelf screws, 4 mm apart in height
+# The shelf's screws: (x, mm below the shelf's top face), for the hand that is drawn; the other hand mirrors them in x.
+# Set A carries plate depths 25, 33, .. 57 and set B 29, 37, .. 61. Every hole is at least 58 mm from the tilt axis, so a
+# straight key reaches its screw from behind, past the stop rim's r 55, with the cradle at +90 degrees. That is why all
+# four are in the half of the shelf away from the lens: a hole nearer the lens than x = 18 would have to be 55 mm below
+# the axis, and the shelf is only 16 to 19 mm deep there. Were columns at |x| 16/52 and 8/44, rows 5/21 and 9/25.
+SHELF_SETS = {"A": [(52.0, 5.0), (52.0, 13.0), (36.0, 13.0), (28.0, 21.0)], "B": [(44.0, 9.0), (44.0, 17.0), (36.0, 9.0), (28.0, 17.0)]}
+SHELF_TOOL_TILT = 90.0        # degrees, nose up: where the shelf's screws are reached (the other hand: -90)
 GRID_ROWS = [38.0 + 8.0 * k for k in range(7)]
 UPRIGHT_R_MAX = 101.5         # the upright's own outline: the foot under it can then be higher than under the camera
 FOOT_TOP_N = H - UPRIGHT_R_MAX - 1.0   # 12.5: the foot north of the camera's swing, under the upright
 PLATE_W, PLATE_CHAMFER = 50.0, 5.0     # across the lens; the rear lower edge (4 mm left it at r 104.6)
+PLATE_YC = -55.35             # the plate's middle, world y: one place on the shelf, over the shelf's window
+SLOT_DY = 6.25                # two slots, this far either side of the plate's middle: the tripod thread of a camera
+#   125 or 150 mm wide, 3 mm from the upright, if that thread is in the middle of the camera's width
 
 # --- cables (TLT-04, TLT-25, TLT-36) ---
 CHANNEL = (14.5, 6.2)         # width and depth of the cable channel in the foot: an XHP-4 plug lies flat in it
@@ -116,7 +123,17 @@ BAY = (42.3, 16.5, 43.9)      # x, y, z: between the walls, above the motor; six
 #   and two deep. Was 46 x 17.5 x 46: the side walls stand at the motor's 42.3, the walls are 16.5 apart, and the
 #   floor over the motor (3 mm) and the shaft above take the height
 MOTOR_WALL, MOTOR_SCREW = 3.0, 6.0   # what is left of the inner wall under a motor screw's head; M3 x 6: 3 mm in the motor
+BAY_LID_T = 2.4               # the bay's lid closes the arm's section there: on four screws, one in each corner
+MOTOR_SCREW_X = 15.5          # NEMA 17: holes on a 31 mm square
+KEY_ANGLE, KEY_PIVOT_T = 25.0, 29.0   # the lower motor screws: a 2 mm ball-end key, this steep, turning about this point in the head
+TENSION_TILT = 90.0           # the cradle's angle while the motor screws are reached
 CAMERA_W = (125.0, 150.0)
+
+
+def shelf_screws(depth):
+    """The four screws that hold the shelf at this plate depth: (x, mm below the tilt axis)."""
+    top = depth + PLATE_T
+    return [(x, top + r) for x, r in SHELF_SETS["A" if (depth - PLATE_DEPTHS[0]) % GRID_PITCH == 0 else "B"]]
 
 
 def centres(teeth, belt):

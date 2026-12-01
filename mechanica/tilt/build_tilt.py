@@ -21,7 +21,10 @@ import adsk.core
 import adsk.fusion
 
 sys.path.insert(0, HERE)  # noqa: F821 (set by the caller)
+import importlib  # noqa: E402
 import tilt_geom as tg  # noqa: E402
+
+tg = importlib.reload(tg)   # Fusion keeps modules between runs: read the numbers as they are now
 
 
 def _load(path, name):
@@ -61,25 +64,28 @@ BLOCK_Z = (84.0, 98.5, 148.0)                    # the bearing block: its unders
 DUCT_X, TOWER_X, TOWER_TOP = (29.0, 35.2), (27.4, 38.4), 74.0
 DUCT_Y = (FRONT_Y + 0.8, FRONT_Y + 0.8 + tg.CHANNEL_SIDE_W)
 PASS_Z = (55.0, 72.4)                            # the passage from the duct through the inner wall into the bay
-SCREW_X = 15.5                                   # NEMA 17: holes on a 31 mm square
+SCREW_X = tg.MOTOR_SCREW_X
 SLOT_V = (-tg.figures()["slot"][1], -tg.figures()["slot"][0])   # the motor's axis, from the tilt axis
 C_NOM = tg.centres(*tg.SETUPS["7.5:1"])          # the motor is drawn here
 # --- belt enclosure, in the tilt frame ---
 CAV_R, CAV_R2, ENC_R, ENC_R2 = 40.6, 8.6, tg.STOP_RIM_R[0], 11.0
-RIM_ARC = (-30.0, 210.0)
+RIM_ARC = (-31.0, 211.0)
 POSTS = [-42.0, 222.0]                           # the cover's two upper screws, on the stop circle beyond the rim's ends
-COVER_TAB = (-10.5, 10.5 - H)                    # its third screw, in the heel's front
-STOP_INSERTS = [90 - s * (38.5 + 15 * k) for s in (1, -1) for k in range(6)]
+COVER_TAB = (-9.5, 14.2 - H)                     # its third screw, in the heel's front, above the cable channel
+CROSS_Y, CROSS_X1, DUCT_X0 = (28.8, 43.0), 23.5, 19.5   # the channel's leg east: south of the lower motor screw's key, then north again to the duct
+KEY_Y = tg.y_of(tg.KEY_PIVOT_T)                  # 51.0: where the ball-end key turns in a lower motor screw's head
+STOP_INSERTS = [90 - s * (tg.STOP_SETTINGS[0] + tg.STOP_TAB_HALF + tg.STOP_BLOCK_HALF - 7.5 + 15 * k) for s in (1, -1) for k in range(6)]
+BAY_SCREWS = [(s * 17.0, z - H) for s in (1, -1) for z in (57.6, 87.5)]   # the bay lid's four corners
 STOP_AT = [90 - s * (90 + tg.STOP_TAB_HALF + tg.STOP_BLOCK_HALF) for s in (1, -1)]   # the blocks, drawn at +-90 degrees
 # --- cradle ---
 SHELF_TOP = tg.PLATE_DEPTHS[-1] + tg.PLATE_T     # 69 below the axis: the deepest setting
 SHELF_MID = sum(tg.SHELF_X) / 2
 SHELF_T = (tg.UPRIGHT[1], tg.UPRIGHT[1] + tg.SHELF_Y_LEN)
-PLATE_YC = -46.6                                 # the plate's middle, on the shelf's rows of holes
-PLATE_ROWS = [3.4 - 10.0 * k for k in range(10)]  # world y of the shelf's holes for the plate
-PLATE_HOLES_X = (SHELF_MID - 30.0, SHELF_MID + 30.0)
-STOP_SLOT_DY = 12.0
-
+PLATE_YC = tg.PLATE_YC
+SLOTS_Y = (PLATE_YC - tg.SLOT_DY, PLATE_YC + tg.SLOT_DY)
+PLATE_HOLES = [(SHELF_MID + o, PLATE_YC + s * 20.0) for o in (-28.0, 28.0) for s in (1, -1)]   # the plate's four screws, either side of the window
+WINDOW = (12.75, 9.5, 10.0)                      # the shelf's window under the slots: half width in the top, in the bottom, depth of the top one
+SIDE_WALL = 7.0                                  # the shelf's long sides: thick enough for the inserts of TLT-25
 
 def W(z):
     """A height above the flange's face, as bp's helpers take it: above the shell's rim."""
@@ -204,8 +210,11 @@ def build_yoke(root):
     polys(y, [box(WALL_X, Y_WI[0], TOWER_X[1], Y_WI[1]), box(TOWER_X[0], FRONT_Y, TOWER_X[1], Y_WI[0]), gusset], W(UNDER), TOWER_TOP - UNDER, JOIN)
     polys(y, [box(tg.MOTOR_SQ / 2, Y_WI[1], WALL_X, tg.Y_OUT), box(-WALL_X, Y_WI[1], -tg.MOTOR_SQ / 2, tg.Y_OUT)], W(SIDE_Z0), BLOCK_Z[1] + 1.5 - SIDE_Z0, JOIN)
     poly(y, box(-WALL_X, Y_WI[1], WALL_X, tg.Y_OUT), W(FLOOR_Z[0]), FLOOR_Z[1] - FLOOR_Z[0], JOIN)    # a floor over the motor
+    polys(y, [box(13.0, 80.0, WALL_X, tg.Y_OUT), box(-WALL_X, 80.0, -13.0, tg.Y_OUT)], W(FLOOR_Z[1]), 7.0, JOIN)   # on it, a boss in each corner for the bay lid's lower screws
     poly(y, box(-WALL_X, Y_WO, WALL_X, tg.Y_OUT), W(BLOCK_Z[0]), BLOCK_Z[2] - BLOCK_Z[0], JOIN)       # the outer wall, round the well
     poly(y, box(-WALL_X, Y_WI[1], WALL_X, Y_WO), W(BLOCK_Z[1]), BLOCK_Z[2] - BLOCK_Z[1], JOIN)        # solid between the walls, round the shaft
+    polys(y, [box(-36.0, 40.0, -33.6, 45.0), box(-28.4, 40.0, -26.0, 45.0)], W(HEEL_TOP), 7.1, JOIN)   # an arch on the heel, west: the camera's cables are tied here (TLT-36)
+    poly(y, box(-36.0, 40.0, -26.0, 45.0), W(HEEL_TOP + 5.5), 1.6, JOIN)
     cyl(y, 0, 0, "cable_bore_d", W(-1.0), tg.FOOT_TOP + 1.0, CUT)
     bp.chamfer_bore(y, [W(-1.0), W(tg.FOOT_TOP)])                                       # the bore's mouth, both ends (TLT-04)
     main = y.body
@@ -234,8 +243,9 @@ def build_yoke(root):
     cut += tool(y, polys, both(pocket), t_wi[0] + tg.MOTOR_WALL, enc[1] - t_wi[0] - tg.MOTOR_WALL)
     cut += tool(y, poly, box(-13.2, -31.2, 13.2, 31.2), t_wo[0], 4.6)                                 # the sensor seat's ears and the lid, sunk
     cut += tool(y, discs, [(0, -26.5), (0, 26.5)], "insert_hole_d", t_wo[0] + 4.6, "insert_depth")
-    cut += tool(y, poly, box(-tg.MOTOR_SQ / 2 - 0.05, FLOOR_Z[1] - H, tg.MOTOR_SQ / 2 + 0.05, BLOCK_Z[0] + 8.0 - H), t_wo[0], 1.6)   # the bay's lid, between the side walls
-    cut += tool(y, discs, [(-17.0, BLOCK_Z[0] + 3.5 - H), (17.0, BLOCK_Z[0] + 3.5 - H)], "insert_hole_d", t_wo[0] + 1.6, "insert_depth")
+    half = tg.MOTOR_SQ / 2 + 0.05                                                                     # the bay's lid, between the side walls
+    cut += tool(y, poly, box(-half, FLOOR_Z[1] - H, half, BLOCK_Z[0] + 8.0 - H), t_wo[0], tg.BAY_LID_T)
+    cut += tool(y, discs, BAY_SCREWS, "insert_hole_d", t_wo[0] + tg.BAY_LID_T, "insert_depth")
     cut += tool(y, discs, [polar(tg.STOP_PCD_R, a) for a in STOP_INSERTS], "insert_hole_d", tg.STOP_RIM_T[1], "-insert_depth")
     cut += tool(y, discs, [polar(tg.STOP_PCD_R, a) for a in POSTS], "insert_hole_d", enc[1], "-insert_depth")
     cut += tool(y, discs, [COVER_TAB], "insert_hole_d", enc[1], "-insert_depth")
@@ -256,17 +266,22 @@ def build_yoke(root):
     for k in range(n):
         y0 = STEP_Y + (FRONT_Y - STEP_Y) * k / n
         poly(y, box(-CH_W / 2, y0 - 0.01, CH_W / 2, y0 + (FRONT_Y - STEP_Y) / n), W(CH_FLOOR * k / n), CH_H + 0.3 + CH_FLOOR / n, CUT)
-    polys(y, [box(-CH_W / 2, FRONT_Y - 0.01, CH_W / 2, DUCT_Y[1]), box(0.0, DUCT_Y[0], DUCT_X[1], DUCT_Y[1])], W(CH_FLOOR), CH_H, CUT)
+    polys(y, [box(-CH_W / 2, FRONT_Y - 0.01, CH_W / 2, CROSS_Y[1]), box(0.0, CROSS_Y[0], CROSS_X1, CROSS_Y[1]), box(DUCT_X0, DUCT_Y[0], DUCT_X[1], DUCT_Y[1])], W(CH_FLOOR), CH_H, CUT)
     poly(y, box(DUCT_X[0], DUCT_Y[0], DUCT_X[1], DUCT_Y[1]), W(CH_FLOOR), PASS_Z[1] - CH_FLOOR, CUT)   # the duct, up the enclosure's east edge
     passage = [(DUCT_X[0], 44.0), (DUCT_X[1], 44.0), (DUCT_X[1], 49.0), (27.5, 63.5), (tg.MOTOR_SQ / 2 - 0.05, 63.5), (tg.MOTOR_SQ / 2 - 0.05, 57.0), (22.5, 57.0), (26.5, 49.5), (DUCT_X[0], 49.5)]
     poly(y, passage, W(PASS_Z[0]), PASS_Z[1] - PASS_Z[0], CUT)                          # through the inner wall and the side wall into the bay
     poly(y, box(-6.0, 85.0, 6.0, tg.Y_OUT), W(FLOOR_Z[0]), FLOOR_Z[1] - FLOOR_Z[0], CUT)   # the motor's wires, up into the bay
-    # the lower motor screws: their heads in pockets in the wall, open underneath; a 2 mm ball-end key comes down at 30 degrees
+    # the lower motor screws: their heads in pockets in the wall, open underneath. A 2 mm ball-end key comes down to each at
+    # KEY_ANGLE through a notch in the heel that leaves it 1 mm all round, at the lowest place of the motor (TLT-10)
     lo = SLOT_V[0] - SCREW_X + H
     polys(y, [box(s * SCREW_X - 3.2, Y_WI[0], s * SCREW_X + 3.2, Y_WI[1] - tg.MOTOR_WALL) for s in (1, -1)], W(UNDER), SLOT_V[1] - SCREW_X + H + 4.1 - UNDER, CUT)
-    polys(y, [box(s * SCREW_X - 2.0, 38.0, s * SCREW_X + 2.0, Y_WI[0]) for s in (1, -1)], W(lo + 1.4), HEEL_TOP - lo - 1.4, CUT)
-    poly(y, box(COVER_TAB[0] - 4.5, FRONT_Y, COVER_TAB[0] + 4.5, FRONT_Y + 1.6), W(6.0), HEEL_TOP - 6.0, CUT)   # the cover's tab, sunk in the heel's front
-    poly(y, [(-3.0, -FOOT_R + 2.0), (3.0, -FOOT_R + 2.0), (0.0, -FOOT_R + 8.0)], W(tg.FOOT_TOP), -0.4, CUT)    # a mark: the side away from the arm (TLT-05)
+    for y0, y1 in ((46.0, Y_WI[0]), (45.0, 46.0), (44.0, 45.0), (CROSS_Y[1], 44.0), (38.0, CROSS_Y[1]), (33.0, 38.0), (FRONT_Y, 33.0)):
+        floor = lo + (KEY_Y - y1) * math.tan(math.radians(tg.KEY_ANGLE)) - 2.3      # under a tool of 4 mm: the key and 1 mm round it
+        if floor < HEEL_TOP:
+            polys(y, [box(s * SCREW_X - 2.2, y0, s * SCREW_X + 2.2, y1 + 0.01) for s in (1, -1)], W(floor), HEEL_TOP - floor, CUT)
+    poly(y, box(COVER_TAB[0] - 3.7, FRONT_Y, COVER_TAB[0] + 3.7, FRONT_Y + 1.6), W(11.3), HEEL_TOP - 11.3, CUT)   # the cover's tab, sunk in the heel's front
+    poly(y, [(-3.0, -FOOT_R + 2.0), (3.0, -FOOT_R + 2.0), (0.0, -FOOT_R + 8.0)], W(tg.FOOT_TOP), -0.4, CUT)    # one arrow in the foot's south edge and two beside the arm: either lines up with the
+    polys(y, [[(x - 3.0, 22.0), (x + 3.0, 22.0), (x, 28.0)] for x in (-33.0, -25.0)], W(tg.FOOT_TOP_N), -0.4, CUT)   # arrow in the pan cover, half a turn apart (TLT-05)
     return y
 
 
@@ -327,23 +342,23 @@ def build_axis(root):
 
     bay = Part(root, "print_tilt_bay_lid")
     half = tg.MOTOR_SQ / 2 - 0.15
-    poly(bay, box(-half, FLOOR_Z[1] + 0.2 - H, half, BLOCK_Z[0] + 7.8 - H), lid_t[0], lid_t[1] - lid_t[0], NEW)
-    poly(bay, box(-13.6, -31.6, 13.6, 0.0), lid_t[0], lid_t[1] - lid_t[0], CUT)                    # round the sensor's lid: a screw in each corner beside it
-    holes(bay, [(-17.0, BLOCK_Z[0] + 3.5 - H), (17.0, BLOCK_Z[0] + 3.5 - H)], "m3_clear_d", lid_t[0], lid_t[1] - lid_t[0])
+    poly(bay, box(-half, FLOOR_Z[1] + 0.2 - H, half, BLOCK_Z[0] + 7.8 - H), lid_t[0], tg.BAY_LID_T, NEW)   # closes the arm's box over the bay: a screw in each corner
+    poly(bay, box(-13.6, -31.6, 13.6, 0.0), lid_t[0], tg.BAY_LID_T, CUT)                    # round the sensor's lid: a screw in each corner beside it
+    holes(bay, BAY_SCREWS, "m3_clear_d", lid_t[0], tg.BAY_LID_T)
     move(bay, [bay.body])
-    countersink(bay, tg.Y_OUT, 2)
+    countersink(bay, tg.Y_OUT, 4)
 
     cov = Part(root, "print_tilt_belt_cover")                                 # flat; three countersunk screws (TLT-31)
     t0, th = tg.COVER[0], tg.COVER[1] - tg.COVER[0]
     bump = box(11.0, SLOT_V[0] + SCREW_X - 5.6, 21.1, SLOT_V[1] + SCREW_X + 5.6)
-    ear = arc(44.0, tg.STOP_RIM_R[1] - 0.2, POSTS[0] - 4.0, RIM_ARC[0] - 0.5, 6)
-    tab = box(COVER_TAB[0] - 4.3, COVER_TAB[1] - 4.3, COVER_TAB[0] + 4.3, SLOT_V[0] + 2.0)
+    ear = arc(44.0, tg.STOP_RIM_R[1] - 0.2, POSTS[0] - 4.0, RIM_ARC[0] - 1.0, 6)
+    tab = box(COVER_TAB[0] - 3.5, 11.45 - H, COVER_TAB[0] + 3.5, SLOT_V[0] + 2.0)
     polys(cov, [hull((0, 0), ENC_R - 0.2, (0, SLOT_V[0]), ENC_R2 - 0.2)] + both(bump) + both(ear) + [tab], t0, th, NEW)
     cyl(cov, 0, 0, bp.COVER_HOLE_D, t0, th, CUT)                              # round the cradle's boss
     poly(cov, stadium(0.0, SLOT_V[0], SLOT_V[1], 7.0), t0, th, CUT)           # the motor shaft's tip
     poly(cov, box(TOWER_X[0] - 0.2, -H, 60.0, TOWER_TOP + 0.2 - H), t0, th, CUT)   # the duct's tower stands beside it
     low = HEEL_TOP + 0.3 - H                                                  # and the heel's front under it, but for the tab
-    polys(cov, [box(COVER_TAB[0] + 4.3, -H, 60.0, low), box(-60.0, -H, COVER_TAB[0] - 4.3, low)], t0, th, CUT)
+    polys(cov, [box(COVER_TAB[0] + 3.5, -H, 60.0, low), box(-60.0, -H, COVER_TAB[0] - 3.5, low)], t0, th, CUT)
     screws = [polar(tg.STOP_PCD_R, a) for a in POSTS] + [COVER_TAB]
     holes(cov, screws, "m3_clear_d", t0, th)
     move(cov, [cov.body])
@@ -376,7 +391,7 @@ def build_cradle(root):
     holes(u, six, "m3_clear_d", back, t0 + th - back)
     holes(u, six, 6.2, t0 + th, -(t0 + th - back - 10.5))                     # M3 x 16: 10.5 mm under the head, 5.5 in the pulley's insert
     holes(u, [polar(tg.TIE_R, a) for a in tg.TIES], 4.0, back, t0 + th - back)   # a 2.5 mm key to the tie screws: preload with the cradle on (TLT-16)
-    grid = [(s * x, -v) for s in (1, -1) for x in tg.GRID_COLS_A for v in tg.GRID_ROWS[:-1]] + [(s * x, -v) for s in (1, -1) for x in tg.GRID_COLS_B for v in tg.GRID_ROWS[1:]]
+    grid = sorted(set((s * x, -v) for s in (1, -1) for d in tg.PLATE_DEPTHS for x, v in tg.shelf_screws(d)))   # every setting, both hands
     holes(u, grid, "m3_clear_d", t0, th)
     holes(u, grid, 6.2, t0, 3.4)                                              # heads sunk in the back
     ticks = [box(s * 26.0, -(d + tg.PLATE_T) - 0.3, s * 34.0, -(d + tg.PLATE_T) + 0.3) if s > 0 else box(-34.0, -(d + tg.PLATE_T) - 0.3, -26.0, -(d + tg.PLATE_T) + 0.3) for s in (1, -1) for d in tg.PLATE_DEPTHS]
@@ -391,22 +406,26 @@ def build_cradle(root):
         return [(m + o, top - d) for o, d in pts]
 
     poly(sh, prof([(-w, 0), (w, 0), (w, 16.0), (13.5, tg.SHELF_H), (-13.5, tg.SHELF_H), (-w, 16.0)]), SHELF_T[0], tg.SHELF_Y_LEN, NEW)
-    poly(sh, prof([(-w + 3, 8.0), (w - 3, 8.0), (w - 3, 14.5), (12.3, tg.SHELF_H - 3), (-12.3, tg.SHELF_H - 3), (-w + 3, 14.5)]), SHELF_T[0] + 8.0, tg.SHELF_Y_LEN - 16.0, CUT)
-    ends = [(m + s * (x - m), top - r) for s in (1, -1) for x, rows in ((tg.GRID_COLS_A[1], tg.SHELF_ROWS_A), (tg.GRID_COLS_B[1], tg.SHELF_ROWS_B)) for r in rows]
+    wi = w - SIDE_WALL
+    poly(sh, prof([(-wi, 8.0), (wi, 8.0), (wi, 14.5), (12.3, tg.SHELF_H - 3), (-12.3, tg.SHELF_H - 3), (-wi, 14.5)]), SHELF_T[0] + 8.0, tg.SHELF_Y_LEN - 16.0, CUT)
+    ends = [(m + s * (x - m), top - r) for s in (1, -1) for rows in tg.SHELF_SETS.values() for x, r in rows]
     holes(sh, ends, "insert_hole_d", SHELF_T[0], "insert_depth")              # both sets, in the end against the upright
     clamp = [(m - 15.0, top - 15.0), (m + 15.0, top - 15.0)]
     holes(sh, clamp, "insert_hole_d", SHELF_T[1], "-insert_depth")
     move(sh, [sh.body])
     za = H + top
-    rows = [(x, yy) for x in PLATE_HOLES_X for yy in PLATE_ROWS]
-    holes(sh, rows, 6.5, W(za - tg.SHELF_H - 1.0), 14.0)                      # a key from below, through the bottom wall
-    holes(sh, rows, "m3_clear_d", W(za - 8.0), 8.0)                           # the plate's screws, up through the top wall
-    holes(sh, rows, 6.2, W(za - 8.0), 3.5)
+    holes(sh, PLATE_HOLES, 6.5, W(za - tg.SHELF_H - 1.0), 16.0)               # a key from below, through the bottom wall
+    holes(sh, PLATE_HOLES, "m3_clear_d", W(za - 8.0), 8.0)                    # the plate's screws, up through the top wall
+    holes(sh, PLATE_HOLES, 6.2, W(za - 8.0), 3.5)
+    # a window under the plate's two slots, so the camera's screw is turned from below with the camera on (TLT-23): through
+    # the top over the shelf's whole width, 10 mm deep, and through the bottom between the side walls
+    poly(sh, box(tg.SHELF_X[0], PLATE_YC - WINDOW[0], tg.SHELF_X[1], PLATE_YC + WINDOW[0]), W(za), -WINDOW[2], CUT)
+    poly(sh, box(m - wi, PLATE_YC - WINDOW[1], m + wi, PLATE_YC + WINDOW[1]), W(za - tg.SHELF_H), tg.SHELF_H - 8.0, CUT)
     y_free = tg.y_of(SHELF_T[1])
     grooves = [(m - 7.0, y_free), (m + 7.0, y_free)]
     holes(sh, grooves, 8.4, W(za - tg.SHELF_H), tg.SHELF_H)                   # two cables of 8 mm, clamped on the free end (TLT-36)
     holes(sh, [(m - 3.0, y_free + 16.0), (m + 3.0, y_free + 16.0)], 4.0, W(za - tg.SHELF_H), 3.5)   # a tie point: a strap through the bottom wall
-    side = [(-1.6 - 20.0 * k, za - 4.0) for k in range(4)]                    # four inserts at 20 mm pitch in each long side (TLT-25)
+    side = [(-1.6 - 20.0 * k, za - 12.5) for k in range(4)]                    # four inserts at 20 mm pitch in each long side (TLT-25)
     x_holes(sh, side, "insert_hole_d", tg.SHELF_X[0], P["insert_depth"])
     x_holes(sh, side, "insert_hole_d", tg.SHELF_X[1], -P["insert_depth"])
 
@@ -422,17 +441,17 @@ def build_cradle(root):
     poly(pl, prof_pl, tg.Y_T0 - PLATE_YC - tg.PLATE_W / 2, tg.PLATE_W, NEW)
     move(pl, [pl.body])
     zb = H + d0 - tg.PLATE_T
-    poly(pl, stadium_x(tg.SLOT_X[0], tg.SLOT_X[1], PLATE_YC, 6.6), W(zb), tg.PLATE_T, CUT)           # the 1/4" screw, anywhere along the lens (TLT-21)
-    poly(pl, stadium_x(tg.SLOT_X[0], tg.SLOT_X[1], PLATE_YC, 12.8), W(zb), 3.0, CUT)                 # its countersunk head, drawn as a step
-    ys = PLATE_YC + STOP_SLOT_DY
-    poly(pl, stadium_x(30.0, 76.0, ys, P["m3_clear_d"]), W(zb), tg.PLATE_T, CUT)                     # the camera stop's screw
-    poly(pl, box(27.0, ys - 2.9, tg.PLATE_X[1], ys + 2.9), W(zb), 2.6, CUT)                          # its hex head, held in a channel
-    holes(pl, [(x, PLATE_YC + s * 20.0) for x in PLATE_HOLES_X for s in (1, -1)], "insert_hole_d", W(zb), "insert_depth")
-    polys(pl, [box(x - 0.3, PLATE_YC + 5.0, x + 0.3, PLATE_YC + (10.0 if x % 10 == 0 else 8.0)) for x in range(int(tg.SLOT_X[0]), int(tg.SLOT_X[1]) + 1, 5)], W(zb + tg.PLATE_T), -0.4, CUT)   # a scale along the slot
+    for ys in SLOTS_Y:                                                         # two slots for the 1/4" screw, anywhere along the lens (TLT-21)
+        poly(pl, stadium_x(tg.SLOT_X[0], tg.SLOT_X[1], ys, 6.6), W(zb), tg.PLATE_T, CUT)
+        poly(pl, stadium_x(tg.SLOT_X[0], tg.SLOT_X[1], ys, 11.6), W(zb), 3.5, CUT)                   # its button head, sunk in the underside
+    holes(pl, PLATE_HOLES, "insert_hole_d", W(zb), "insert_depth")
+    polys(pl, [box(x - 0.3, PLATE_YC + 13.0, x + 0.3, PLATE_YC + (18.0 if x % 10 == 0 else 16.0)) for x in range(int(tg.SLOT_X[0]), int(tg.SLOT_X[1]) + 1, 5)], W(zb + tg.PLATE_T), -0.4, CUT)   # a scale along the slots
 
-    st = Part(root, "print_tilt_camera_stop")                                 # slides along the plate, against the camera's back or base (TLT-23)
-    poly(st, box(66.0, PLATE_YC - 20.0, 76.0, PLATE_YC + 20.0), W(H + d0), 14.0, NEW)
-    holes(st, [(71.0, ys)], "m3_clear_d", W(H + d0), 14.0)
+    st = Part(root, "print_tilt_camera_stop")                                 # slides along the slots, against the camera's back or base (TLT-23)
+    poly(st, box(59.0, PLATE_YC - 20.0, 69.0, PLATE_YC + 20.0), W(H + d0), 14.0, NEW)
+    holes(st, [(64.0, ys) for ys in SLOTS_Y], 6.4, W(H + d0), 14.0)           # an M6 screw up through either slot
+    r = (10.0 + 2 * P["fit_clr"]) / math.sqrt(3)
+    polys(st, [[(64.0 + r * math.cos(math.radians(60 * k)), ys + r * math.sin(math.radians(60 * k))) for k in range(6)] for ys in SLOTS_Y], W(H + d0 + 14.0), -5.2, CUT)   # its nut, held
 
 
 def refs(root):
@@ -502,23 +521,20 @@ def refs(root):
         turning.append((f"cradle M3x16 DIN 912 at {a}", t_screw(x, v, face + 10.5, 16.0)))
         turning.append((f"insert pulley at {a}", t_insert(x, v, face, -1)))
     top = -SHELF_TOP
-    for x, rows in ((tg.GRID_COLS_B[1], tg.SHELF_ROWS_B), (2 * SHELF_MID - tg.GRID_COLS_B[1], tg.SHELF_ROWS_B)):
-        for r in rows:   # head in the upright's back, so drawn the other way round
-            turning.append((f"shelf M3x16 DIN 912 at {x:.0f}, row {r:.0f}", join(rod(tp(x, top - r, tg.UPRIGHT[0] + 3.4), tp(x, top - r, tg.UPRIGHT[0] + 19.4), 3.0), rod(tp(x, top - r, tg.UPRIGHT[0] + 0.4), tp(x, top - r, tg.UPRIGHT[0] + 3.4), 5.4))))
+    for x, v in tg.shelf_screws(tg.PLATE_DEPTHS[-1]):   # head in the upright's back, so drawn the other way round
+        turning.append((f"shelf M3x16 DIN 912 at {x:.0f}, {v:.0f} below the axis", join(rod(tp(x, -v, tg.UPRIGHT[0] + 3.4), tp(x, -v, tg.UPRIGHT[0] + 19.4), 3.0), rod(tp(x, -v, tg.UPRIGHT[0] + 0.4), tp(x, -v, tg.UPRIGHT[0] + 3.4), 5.4))))
     for s in (1, -1):
-        for x, rows in ((tg.GRID_COLS_A[1], tg.SHELF_ROWS_A), (tg.GRID_COLS_B[1], tg.SHELF_ROWS_B)):
-            for r in rows:
-                turning.append((f"insert shelf end {s * x:+.0f}, row {r:.0f}", t_insert(SHELF_MID + s * (x - SHELF_MID), top - r, back, 1)))
+        for rows in tg.SHELF_SETS.values():
+            for x, r in rows:
+                turning.append((f"insert shelf end {s * (x - SHELF_MID):+.0f}, row {r:.0f}", t_insert(SHELF_MID + s * (x - SHELF_MID), top - r, back, 1)))
     za, zp = H + top, H - tg.PLATE_DEPTHS[-1]
-    for x in PLATE_HOLES_X:
-        for s in (1, -1):
-            yy = PLATE_YC + s * 20.0
-            turning.append((f"plate M3x10 DIN 912 at {x:.0f}, {yy:.1f}", join(rod(wp(x, yy, za - 4.5), wp(x, yy, za + 5.5), 3.0), rod(wp(x, yy, za - 7.5), wp(x, yy, za - 4.5), 5.4))))
-            turning.append((f"insert plate at {x:.0f}, {yy:.1f}", rod(wp(x, yy, za), wp(x, yy, za + 5.7), P["insert_hole_d"] - 0.1, bore=3.1)))
-    turning.append(("camera screw 1/4-20 x 1/2 flat head, in the slot", join(rod(wp(30.0, PLATE_YC, za + 2.9), wp(30.0, PLATE_YC, za + 12.7), 6.3), rod(wp(30.0, PLATE_YC, za + 0.1), wp(30.0, PLATE_YC, za + 2.9), 12.4))))
-    ys = PLATE_YC + STOP_SLOT_DY
-    turning.append(("stop M3x25 DIN 933, head in the plate's channel", join(rod(wp(71.0, ys, za + 2.4), wp(71.0, ys, za + 25.4), 3.0), rod(wp(71.0, ys, za + 0.1), wp(71.0, ys, za + 2.4), 5.4))))
-    turning.append(("stop nut M3", rod(wp(71.0, ys, zp + 14.0), wp(71.0, ys, zp + 16.4), 5.5, bore=3.1)))
+    for x, yy in PLATE_HOLES:
+        turning.append((f"plate M3x10 DIN 912 at {x:.0f}, {yy:.1f}", join(rod(wp(x, yy, za - 4.5), wp(x, yy, za + 5.5), 3.0), rod(wp(x, yy, za - 7.5), wp(x, yy, za - 4.5), 5.4))))
+        turning.append((f"insert plate at {x:.0f}, {yy:.1f}", rod(wp(x, yy, za), wp(x, yy, za + 5.7), P["insert_hole_d"] - 0.1, bore=3.1)))
+    ys = SLOTS_Y[1]
+    turning.append(("camera screw 1/4-20 x 3/8 button head, 5/32 key, in the slot for a 125 mm camera", join(rod(wp(30.0, ys, za + 3.4), wp(30.0, ys, za + 13.0), 6.3), rod(wp(30.0, ys, za + 0.1), wp(30.0, ys, za + 3.4), 11.0))))
+    turning.append(("stop M6x20 ISO 7380, 4 mm key", join(rod(wp(64.0, ys, za + 3.4), wp(64.0, ys, za + 23.4), 5.9), rod(wp(64.0, ys, za + 0.1), wp(64.0, ys, za + 3.4), 10.4))))
+    turning.append(("stop nut M6 DIN 934", rod(wp(64.0, ys, zp + 9.0), wp(64.0, ys, zp + 14.0), 9.9, bore=6.1)))
     for o in (-15.0, 15.0):
         x, v = SHELF_MID + o, top - 15.0
         turning.append((f"clamp M3x12 ISO 7380 at {o:+.0f}", join(rod(tp(x, v, SHELF_T[1] + 6.0 - 12.0), tp(x, v, SHELF_T[1] + 6.0), 3.0), rod(tp(x, v, SHELF_T[1] + 6.0), tp(x, v, SHELF_T[1] + 7.65), 5.7))))
@@ -526,7 +542,7 @@ def refs(root):
     for xs, s in ((tg.SHELF_X[0], 1), (tg.SHELF_X[1], -1)):
         for k in range(4):
             yy = -1.6 - 20.0 * k
-            turning.append((f"insert shelf side {xs:.0f}, {yy:.1f}", rod(wp(xs, yy, za - 4.0), wp(xs + s * 5.7, yy, za - 4.0), P["insert_hole_d"] - 0.1, bore=3.1)))
+            turning.append((f"insert shelf side {xs:.0f}, {yy:.1f}", rod(wp(xs, yy, za - 12.5), wp(xs + s * 5.7, yy, za - 12.5), P["insert_hole_d"] - 0.1, bore=3.1)))
     add("koop_tilt_turning", turning)
 
     # --- what does not ---
@@ -548,10 +564,9 @@ def refs(root):
     for v in (-26.5, 26.5):
         fixed.append((f"lid M3x10 DIN 7991 at {v:+.1f}", t_flat(0, v, tg.LID[0], 10.0)))
         fixed.append((f"insert lid at {v:+.1f}", t_insert(0, v, tg.LID[0] + 4.6, 1)))
-    for x in (-17.0, 17.0):
-        v = BLOCK_Z[0] + 3.5 - H
-        fixed.append((f"bay lid M3x6 DIN 7991 at {x:+.0f}", t_flat(x, v, tg.LID[0], 6.0)))
-        fixed.append((f"insert bay lid at {x:+.0f}", t_insert(x, v, tg.LID[1], 1)))
+    for x, v in BAY_SCREWS:
+        fixed.append((f"bay lid M3x8 DIN 7991 at {x:+.0f}, {v:+.1f}", t_flat(x, v, tg.LID[0], 8.0)))
+        fixed.append((f"insert bay lid at {x:+.0f}, {v:+.1f}", t_insert(x, v, tg.LID[0] + tg.BAY_LID_T, 1)))
     add("koop_tilt_fixed", fixed)
 
     # --- references ---
