@@ -28,7 +28,7 @@ The research phase goes on beside it: findings in `docs/research/README.md`. The
    then R-TR, the rig firmware and its checklists.
 4. Pan stage (S1-03): modelled on the shell and checked in the model. The owner prints the three fit tests first, then
    builds it from `mechanica/pan/pan-build.md` and `tests/hardware/pan-fit-test.md`. The tilt stage is next (S1-04): its spec,
-   `specs/modules/tilt.md`, is approved (gate 1, 2026-12-01); the model comes next, after the owner measures the camera (its A2).
+   `specs/modules/tilt.md`, is approved (gate 1, 2026-12-01); the model comes next. It is sized on a camera envelope (its A2), not on one camera.
 5. Base: the owner prints `mechanica/base/export/fit_test.stl` first, then the shell, from
    `tests/hardware/base-fit-test.md`.
 6. The first firmware spec (FW-01): four axes of step pulses on the ESP32-S3, with `firmware/include/pins.h` as given.

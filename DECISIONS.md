@@ -6,13 +6,13 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ## 2026-12-01 — The tilt stage: one arm, axis at 110 mm, magnet on the shaft
 
-**Decision (owner, in chat):** `specs/modules/tilt.md` is approved as written (gate 1), with Claude's five proposals: one arm with the camera beside it on an L-shaped cradle (P1); the tilt axis 110 mm above the pan flange, ±90° with the lens at 14 mm and 45° down at 140 mm, on movable hard stops (P2); the sensor's magnet on the tilt shaft's outer end, the zoom and focus cables in a loop outside the shaft (P3); the lens looks west at pan 0, away from the plugs (P4); the camera on one 1/4"-20 screw in a slot with a stop against twisting (P5).
+**Decision (owner, in chat):** `specs/modules/tilt.md` is approved as written (gate 1), with Claude's five proposals: one arm with the camera beside it on an L-shaped cradle (P1); the tilt axis 110 mm above the pan flange, ±90° for a camera that swings 105 mm or less and less down for a longer one, on movable hard stops (P2); the sensor's magnet on the tilt shaft's outer end, the zoom and focus cables in a loop outside the shaft (P3); the lens looks west at pan 0, away from the plugs (P4); the camera on one 1/4"-20 screw in a slot with a stop against twisting (P5).
 
-**Alternatives considered:** two arms, stiffer and centred but 35 to 60 mm wider and fixed to one camera width; an axis at 90 mm (30° down at 140 mm) or 128 mm (90° down); a hollow tilt shaft with a 1:1 belt to a sensor shaft, as on pan; a quick-release clamp.
+**Alternatives considered:** two arms, stiffer and centred but 35 to 60 mm wider and fixed to one camera width; an axis at 86 mm (±90° for a swing of 80 mm) or 130 mm (for 125 mm); a hollow tilt shaft with a 1:1 belt to a sensor shaft, as on pan; a quick-release clamp.
 
-**Reasoning:** small comes first, and any camera width fits one arm. Tilt turns half a turn, so a cable loop works and the magnet can sit on the axis itself (MEC-02, MEC-03). Every figure is a calculation on camera sizes from memory (the spec's A2); nothing is modelled.
+**Reasoning:** small comes first, and any camera width fits one arm. Tilt turns half a turn, so a cable loop works and the magnet can sit on the axis itself (MEC-02, MEC-03). The heads will livestream, so the camera's HDMI port stays reachable on the side away from the arm (TLT-35, TLT-36; owner, the same day), which two arms would close. The head must carry several cameras, so no size comes from one lens (owner, the same day): the criteria are set on a camera envelope, the spec's A2, which is Claude's guess. Nothing is modelled.
 
-**Reversal trigger:** the owner's measurements of the camera move the axis height or the balance range; the stiffness calculation or a loaded print puts one arm well under the 0.06° per N·m of TLT-26; the rig changes reduction, motor or sensor.
+**Reversal trigger:** a camera the owner wants on the head falls outside the envelope; the stiffness calculation or a loaded print puts one arm well under the 0.06° per N·m of TLT-26; the rig changes reduction, motor or sensor.
 
 ---
 
