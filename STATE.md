@@ -1,6 +1,6 @@
 # PTZ driver board — State
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 This file is the handoff: where we are, what is next, what waits. It is not a log.
 
@@ -27,7 +27,8 @@ The research phase goes on beside it: findings in `docs/research/README.md`. The
 3. Rig: the owner prints `pulley_120T`, `fit_seat` and `fit_shaft` and orders the parts in `specs/modules/rig.md`;
    then R-TR, the rig firmware and its checklists.
 4. Pan stage (S1-03): modelled on the shell and checked in the model. The owner prints the three fit tests first, then
-   builds it from `mechanica/pan/pan-build.md` and `tests/hardware/pan-fit-test.md`. The yoke is next (S1-02).
+   builds it from `mechanica/pan/pan-build.md` and `tests/hardware/pan-fit-test.md`. The tilt stage is next (S1-04): its spec,
+   `specs/modules/tilt.md`, is approved (gate 1, 2026-12-01); the model comes next, after the owner measures the camera (its A2).
 5. Base: the owner prints `mechanica/base/export/fit_test.stl` first, then the shell, from
    `tests/hardware/base-fit-test.md`.
 6. The first firmware spec (FW-01): four axes of step pulses on the ESP32-S3, with `firmware/include/pins.h` as given.
