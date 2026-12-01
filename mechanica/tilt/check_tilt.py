@@ -29,7 +29,10 @@ EXPECTED = [("ref_tilt_belt", "print_tilt_pulley", "the belt lies on its pulley"
             ("ref_tilt_", "ref_tilt_", "references drawn through each other"), ("koop_tilt_", "koop_tilt_", "screws in their inserts and nuts"),
             ("koop_tilt_", "koop_pan_", "the yoke's screws in the flange's inserts")]
 # how each printed part lies on the bed: which way is down. The builder fills this in; it is a statement, not a limit
-BED = {}
+BED = {"print_tilt_yoke": "+y", "print_tilt_bay_lid": "+y", "print_tilt_lid": "+y", "print_tilt_sensor_seat": "+y", "print_tilt_belt_cover": "+y",
+       "print_tilt_shaft": "-y", "print_tilt_cap": "-y", "print_tilt_spacer": "+y", "print_tilt_pulley_120T": "+y", "print_tilt_pulley_100T": "+y",
+       "print_tilt_upright": "-y", "print_tilt_shelf": "-x", "print_tilt_shelf_clamp": "-y", "print_tilt_plate": "+z", "print_tilt_camera_stop": "-z",
+       "print_tilt_stop_block_1": "+y", "print_tilt_stop_block_2": "+y"}
 # smallest gaps that are a criterion: (a, b, at least, criterion)
 GAPS = [("ref_tilt_swing", "print_tilt_yoke", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_belt_cover", 3.0, "TLT-08"),
         ("ref_tilt_swing", "print_tilt_stop_block", 3.0, "TLT-08"), ("ref_tilt_swing", "print_pan_cover", 3.0, "TLT-08"),

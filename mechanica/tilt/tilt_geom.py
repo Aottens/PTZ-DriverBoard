@@ -71,7 +71,8 @@ CAMERA_Y = y_of(UPRIGHT[1] + CAMERA_GAP)   # the camera's near side
 
 # --- shaft, as the pan stage's ---
 SHAFT_D, BORE_D, RING_D = 29.9, 16.0, 33.0
-TIE_R, TIES, TIE_LEN = 12.0, [30, 150, 270], 45.0   # M3 x 45, A2: heads 5.2 under the collar's face, nuts in the cap
+TIE_R, TIES, TIE_LEN = 12.0, [30, 150, 270], 45.0   # M3 x 45, A2: nuts in the cap
+TIE_SINK = 4.4                # the head's seat under the collar's face: the tip then ends 0.2 mm inside the cap's outer face
 COLLAR_D, COLLAR_T = 38.0, 3.0                      # flush in the pulley's face
 GROOVES = [90, 210, 330]
 CRADLE_BOSS_D = 62.0          # through the belt cover's hole of 66
@@ -83,6 +84,9 @@ MOTOR_STALL, EFFICIENCY, UNBALANCE = 0.42, 0.9, 1.5   # N·m, -, N·m (A1, A3)
 
 # --- stops (TLT-08) ---
 STOP_RIM_R = (46.0, 55.0)     # the arm's rim round the upper half of the pulley; the cradle's tab runs over its face
+STOP_RIM_T = (32.5, 38.0)     # the rim, along the axis: low, so the blocks on its face end under the cradle's back
+STOP_BLOCK_T = (38.0, 48.1)   # a block: from the rim's face to the belt cover's outer face
+STOP_TAB_R = 47.0             # the tab's finger reaches back over the rim from this radius outwards
 STOP_PCD_R = 50.5
 STOP_TAB_HALF, STOP_BLOCK_HALF = 5.0, 11.0   # degrees; a block has two M3 screws 15 degrees apart
 STOP_SETTINGS = [30, 45, 60, 75, 90]
@@ -94,14 +98,24 @@ SHELF_X = (-22.0, 58.0)       # along the lens; mirrored for the other hand. Bot
 SHELF_Y_LEN = 117.0           # from the upright's face
 CRADLE_R_MAX = 104.0          # nothing of upright, shelf or plate beyond this from the tilt axis
 SLOT_X = (-10.0, 70.0)        # the 1/4" screw: 10 mm ahead of the tilt axis to 70 behind (ahead is -x)
-PLATE_X = (-22.0, 82.0)       # its rear lower edge chamfered 4 mm, inside r 104
+PLATE_X = (-22.0, 82.0)       # its rear lower edge chamfered, inside r 104
 GRID_PITCH = 8.0              # the upright's through holes; two column sets, 4 mm apart in height
 GRID_COLS_A, GRID_COLS_B = [16.0, 52.0], [8.0, 44.0]      # |x|: the upright carries them at + and -
-SHELF_ROWS_A, SHELF_ROWS_B = (5.0, 21.0), (9.0, 25.0)     # insert rows in the shelf's end, below its top face
+SHELF_ROWS_A, SHELF_ROWS_B = (5.0, 13.0), (9.0, 17.0)     # insert rows in the shelf's end, below its top face. Were 5/21 and
+#   9/25: the lower row then lay on r 104 at the deepest setting, outside the shelf's taper. Set A carries plate depths
+#   25, 33, .. 57 and set B 29, 37, .. 61; the upright's rows are at 38, 46, .. 86 mm below the axis
+GRID_ROWS = [38.0 + 8.0 * k for k in range(7)]
+UPRIGHT_R_MAX = 101.5         # the upright's own outline: the foot under it can then be higher than under the camera
+FOOT_TOP_N = H - UPRIGHT_R_MAX - 1.0   # 12.5: the foot north of the camera's swing, under the upright
+PLATE_W, PLATE_CHAMFER = 50.0, 5.0     # across the lens; the rear lower edge (4 mm left it at r 104.6)
 
 # --- cables (TLT-04, TLT-25, TLT-36) ---
 CHANNEL = (14.5, 6.2)         # width and depth of the cable channel in the foot: an XHP-4 plug lies flat in it
-BAY = (46.0, 17.5, 46.0)      # x, y, z: between the walls, above the motor; six pairs of 42 x 11.2 x 6.5
+CHANNEL_SIDE_W = 14.2         # the leg across to the duct: between the heel's front and the lower motor screws' pockets
+BAY = (42.3, 16.5, 43.9)      # x, y, z: between the walls, above the motor; six pairs of 42 x 11.2 x 6.5, three across
+#   and two deep. Was 46 x 17.5 x 46: the side walls stand at the motor's 42.3, the walls are 16.5 apart, and the
+#   floor over the motor (3 mm) and the shaft above take the height
+MOTOR_WALL, MOTOR_SCREW = 3.0, 6.0   # what is left of the inner wall under a motor screw's head; M3 x 6: 3 mm in the motor
 CAMERA_W = (125.0, 150.0)
 
 
