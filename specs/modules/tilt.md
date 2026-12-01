@@ -1,6 +1,6 @@
 # Module spec: the tilt stage (TLT)
 
-Status: **approved by the owner on 2026-12-01 (gate 1), the five proposals P1 to P5 included. Revised the same day on the owner's remark that the head must carry more than one camera: the criteria are set on a camera envelope (A2), not on one lens. Nothing is modelled, printed or built.**
+Status: **approved by the owner on 2026-12-01 (gate 1), the five proposals P1 to P5 included. Revised the same day on the owner's remark that the head must carry more than one camera: the criteria are set on a camera envelope (A2), not on one lens; and that the heads will livestream, so a camera's HDMI port stays reachable (TLT-35, TLT-36). Nothing is modelled, printed or built.**
 Grows out of MEC-02..04 and TGT-01..05 in `specs/PRD.md`. Stands on the pan stage's flange
 (`specs/modules/pan.md`, PAN-19, PAN-27 and its open point on the yoke) and reuses its parts and geometry
 (`mechanica/pan/build_pan.py`). To be built by backlog row S1-04.
@@ -11,7 +11,8 @@ Everything between the pan stage's flange and the camera's tripod thread: the yo
 arm), the tilt motor with its belt tension, the output pulley, the tilt shaft on two bearings, the tilt sensor,
 the end stops, the cradle with its camera plate, the plug bay at the yoke's foot, and the belt cover.
 **Not in scope:** the zoom and focus drives (the cradle only leaves them a place and a cable route, TLT-25); the
-camera's own cables (HDMI, power), which hang outside the head; the firmware; the choice between the two
+camera's own cables (HDMI, power), which stay outside the head and only get access and tie points (TLT-35,
+TLT-36); the firmware; the choice between the two
 reductions and the two sensors, which the rig makes (R-T1, R-T2).
 
 Coordinates as in the base and the pan stage: origin on the pan axis, x east, y north. Here **z = 0 is the top
@@ -60,13 +61,18 @@ on an axis at 110 mm is ±90° and about 45° down.
 - **P5 The camera is held by one 1/4"-20 screw in a slot,** with a stop against twisting. No quick release; a
   bought Arca-type clamp can go on the same slot later.
 
+- **Livestreaming (owner, chat, 2026-12-01):** the heads will livestream, so the HDMI port of whatever camera
+  is on the head can be reached and stays plugged in while it moves (TLT-35, TLT-36). One arm (P1) leaves one
+  side of the camera free; two arms would close both.
+
 ## Assumptions (each a guess until the owner, the rig or a print says otherwise)
 
 - **A1 Reduction, motor and belts** as on the rig and the pan stage: 7.5:1 (16T to 120T) or 6.25:1 (16T to
   100T), GT2 6 mm, a NEMA 17 of up to 38 mm (17HE15-1504S, 0.42 N·m), shaft Ø5 × 24 mm. The rig has not run.
 - **A2 The camera is an envelope, not one camera** (owner, chat, 2026-12-01: several cameras, no single lens).
   Any camera with its lens of up to 2 kg (TGT-01) and 150 mm wide, a lens up to Ø90, a 1/4"-20 tripod thread,
-  its centre of mass 25 to 60 mm above its base and from 10 mm behind to 70 mm ahead of that thread. Those two
+  its centre of mass 25 to 60 mm above its base and from 10 mm behind to 70 mm ahead of that thread, and its
+  HDMI port in its left or its right side. Those two
   ranges and the 105 mm of P2 are Claude's guesses at what covers a mirrorless camera or DSLR with a zoom.
   No size of the head is taken from one camera or lens; the G7 is only the first to go on.
 - **A3 Design load:** 2.5 kg on the plate (TGT-01), a camera up to 150 mm wide, its centre of mass up to 60 mm
@@ -97,8 +103,8 @@ on an axis at 110 mm is ±90° and about 45° down.
   names, in a bay with a lid and room for six pairs. The half from below passes the 16 mm bore. With the
   plugs apart the yoke lifts off and no wire is cut or unsoldered. The bore's mouth is rounded and no screw
   tip stands in the cables' path.
-- **TLT-05** At pan 0 the lens looks west (P4). The foot fits the flange one way only, or carries a mark that
-  the build notes name.
+- **TLT-05** At pan 0 the lens looks west (P4). The foot fits the flange two ways, half a turn apart, so the
+  arm can stand on either side of the camera (TLT-35); a mark for each is named in the build notes.
 
 ### Size and range
 - **TLT-06** The tilt axis is at most 115 mm above the flange's face (P2 asks 110; the model reports the real
@@ -161,6 +167,15 @@ on an axis at 110 mm is ±90° and about 45° down.
   and a route for 16 wires from the bay to the cradle. A model of that loop at -90° and +90° shows it neither
   pulled tight nor in the belt, nor between cradle and arm; it is tied at the arm and at the cradle.
 
+- **TLT-35** The camera's port side is the side away from the arm, whichever side that is: the plate turns
+  end for end on the cradle and the yoke half a turn on the flange (TLT-05), and every criterion holds both
+  ways round. On that side nothing of the head is within 60 mm of the camera, at any tilt angle, so a straight
+  HDMI plug goes in and out with the camera on the head.
+- **TLT-36** Two cables of up to Ø8 (HDMI, and power from a dummy battery) are clamped on the cradle within
+  80 mm of the port, so a pull never reaches the plug, and tied once more on the yoke. A model of the loop
+  between the two at -90° and +90° shows it neither pulled tight nor in the belt, nor between cradle and arm.
+  From the yoke they hang free; the build notes say how much slack ±170° of pan needs.
+
 ### Loads
 - **TLT-26** Stiffness, by calculation in the manner of `mechanica/pan/pan_calc.py`, assumptions listed: between
   the pan flange and the camera plate the camera turns at most 0.06° per N·m, about each of the three axes
@@ -206,4 +221,5 @@ was measured and what was not.
 - **The pan stage is not printed:** its flange, recess and lid hole are the model's (A8). → `tests/hardware/pan-fit-test.md`
 - **The whole head's stiffness** was budgeted in PAN-20 without a yoke; TLT-26 lowers the expected wobble from
   15 Hz to about 11 Hz. → S1-04
+- **Ports in a camera's base or back,** or in both sides at once, are not covered: TLT-35 frees one side. → S1-04
 - **Zoom and focus have no design:** TLT-25 is a guess at what they will need. → S1-02
