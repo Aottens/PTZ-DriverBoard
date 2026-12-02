@@ -4,6 +4,23 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-02 — The tilt yoke is two prints: a sole plate and the arm
+
+**Decision:** The owner chose, in chat: the yoke is a flat sole plate and an arm (box and bay block in one
+piece), bolted together from below with about ten M3; the motor goes in before the sole goes on.
+
+**Alternatives considered:** one piece with a screwed lid in the back wall for the motor (the box is then open
+at the motor and yaw fails); one piece with a hole in the sole (the second pass's weak foot); the motor outside
+the box (a new architecture, the motor in the swing's clearance). A 280 mm belt to lift the motor clear of a
+12 mm sole (a new part, stock not looked up): instead the sole is 10 mm under the box.
+
+**Reasoning:** the only option that keeps both the sole solid and the box closed. The plate prints flat, without
+support and with its layers along the bending. The wires can leave while the bottom is open, which answers the
+second review's K1. By `tilt_calc.py`'s screw stiffness the joint adds about 0.001° per N·m.
+
+**Reversal trigger:** the joint creeps or loosens on a loaded print, or lifting the yoke and ten screws to reach
+the motor proves too much on the rig.
+
 ## 2026-12-02 — The tilt axis goes to 125 mm; the pan flange is a given
 
 **Decision:** The owner chose, in chat: the tilt axis at up to 125 mm above the flange (was at most 115), all

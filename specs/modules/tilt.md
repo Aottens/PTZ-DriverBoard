@@ -306,6 +306,13 @@ Decided by the owner in chat, 2026-12-02:
 - **O5 The tilt axis goes to 125 mm, everything printed,** rather than an aluminium sole plate or a smaller
   swing radius. The head is 10 mm taller than the second pass.
 - **O6 Buildability is checked at every step,** not only at the end.
+- **O7 The yoke is two prints** (owner, chat, 2026-12-02, on the builder's report that a solid sole, a closed
+  box and the motor inside the arm cannot be had in one piece): a flat sole plate, and the arm with box and bay
+  block in one piece, bolted together from below. The motor goes into the box before the sole goes on. TLT-37's
+  "printed in one piece" holds for the arm; TLT-40's sole is the plate. Under the box, beyond the flange, the
+  sole may be 10 mm where the motor at the 300 mm belt needs the room; under the camera it keeps its 12 mm.
+  The bolted joint is in the calculation and on the fit checklist. An opening closed by material printed in one
+  piece with the box (the hood over the shaft's slit) counts as closed in TLT-37; every other one counts.
 
 Where each number comes from. A chosen number is a starting value: when it pulls against strength, stiffness or
 buildability, the builder stops and reports the trade instead of thinning a part.
