@@ -4,6 +4,22 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-02 — The tilt stage's second pass: the motor goes into the box from below; shipped as not ready
+
+**Decision:** The arm is a box closed on four sides and open at its lower end, and the motor enters there before
+the yoke goes onto the pan flange. The clamp's mount is two printed parts. The pass is recorded with its failing
+results (TLT-26, TLT-27, the second review's K1) rather than patched further in the same run.
+
+**Alternatives considered:** a side opening with a screwed lid for the motor (TLT-37 does not count a lid as
+closed); one mount part (the flange's six screws lie under the clamp).
+
+**Reasoning:** only an opening at the end keeps the box's wall whole, which the calculation shows as a torsion
+constant of about 300 000 mm⁴ against 8 400. The price is that motor and belt come out only with the yoke off
+the flange, and that the wires must leave before the box is closed, which the notes did not provide for.
+
+**Reversal trigger:** the owner finds lifting the yoke to change the reduction unacceptable on the rig, or a
+third round cannot lead the wires out: then the box gets an opening and TLT-37's count is revisited.
+
 ## 2026-12-02 — The tilt stage's cradle is the owner's aluminium bracket in a clamp; the arm a closed housing
 
 **Decision:** The owner chose, in chat: the part the camera stands on is aluminium he already has, his L-bracket

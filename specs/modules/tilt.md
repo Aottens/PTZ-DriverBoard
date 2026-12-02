@@ -1,6 +1,6 @@
 # Module spec: the tilt stage (TLT)
 
-Status: **revised on 2026-12-02 for the second pass (S1-05) and approved by the owner the same day (gate 1), P6 to P8 included: the cradle becomes the owner's aluminium L-bracket in his SmallRig clamp, and the arm a closed hollow housing ("Second pass" below; TLT-07, TLT-21, TLT-23, TLT-25 and TLT-26 are rewritten, TLT-37 to TLT-39 are new). The first version was approved on 2026-12-01 (gate 1) and its first pass was modelled and found not ready to print (S1-04, results below). Nothing is printed or built.**
+Status: **revised on 2026-12-02 for the second pass (S1-05) and approved by the owner the same day (gate 1), P6 to P8 included: the cradle becomes the owner's aluminium L-bracket in his SmallRig clamp, and the arm a closed hollow housing ("Second pass" below; TLT-07, TLT-21, TLT-23, TLT-25 and TLT-26 are rewritten, TLT-37 to TLT-39 are new). The first version was approved on 2026-12-01 (gate 1) and its first pass was modelled and found not ready to print (S1-04). The second pass is modelled, calculated and blind-reviewed and is also not ready to print (S1-05, "Results (second pass)" below): TLT-26 and TLT-27 fail by calculation, and the wires cannot be laid in the order of the build notes. Nothing is printed or built.**
 Grows out of MEC-02..04 and TGT-01..05 in `specs/PRD.md`. Stands on the pan stage's flange
 (`specs/modules/pan.md`, PAN-19, PAN-27 and its open point on the yoke) and reuses its parts and geometry
 (`mechanica/pan/build_pan.py`). To be built by backlog row S1-04.
@@ -293,6 +293,58 @@ Unchanged and still to be met in the second pass: every other criterion above, T
 TLT-28, TLT-33, TLT-35 and TLT-36 among them. The drive stays the belt of A1 until the rig says otherwise;
 `PanTilt-v3` drives the axis directly through an 8:1 gear, which is not weighed here.
 
+## Results (second pass, 2026-12-02)
+
+In the model means: `fusion_tilt.py build` run end to end once in a new document (885 timeline items, no errors)
+and `fusion_tilt.py check` on it: 113 lines, 1 FAIL. By calculation means `python3 mechanica/tilt/tilt_calc.py`,
+which exits non-zero with 5 FAIL lines. The review is `mechanica/tilt/review/blind-review-2.md`: 1 KRITIEK,
+13 BELANGRIJK, 13 KLEIN. Nothing is measured. **Not ready to print.**
+
+The design in short: the arm is a box of 49.3 × 47.5 mm printed in one piece with the foot and the bay block,
+open only at its lower end, where the motor goes in from below; the printed upright, shelf and plate are gone,
+and the clamp sits on a mount and a clamp plate (two printed parts) on the shaft's flange, in two positions a
+quarter turn apart. The cables go from the pan bore through a channel in the foot into a bay beside the arm.
+
+| Id | Result | What was found |
+| --- | --- | --- |
+| TLT-02 | partly | Tools reach all six foot screws at tilt 0, but with a 2 mm key (countersunk heads), not the 2.5 mm named; the two north screws have 56.5 mm of height under the cable clamp's bar and are covered once the bay is filled (review S6). |
+| TLT-04 | partly | Six pairs are drawn in the bay without interference, but fill 84.8 of its 85.2 mm with no room for the wires out of their ends (review B8). |
+| TLT-07 | met, on an assumed bracket | Arm 99.4 mm from the pan axis (100); foot 81.8 (82.5); camera's centre 59.1 / 71.6 mm (60 / 72). The margins of 0.9 and 0.4 mm rest on the bracket's assumed sizes. |
+| TLT-10..12 | met in the model | Both set-ups in place without interference; belt to the nearest fixed part 1.57 / 2.95 mm. At 7.5:1 the slot leaves 0.5 mm of slack to mount the belt (review B11, a suspicion). The motor and the belt come out only with the yoke off the flange. |
+| TLT-20 | not met | 0.61° against ±0.48° at the smallest gap, as the first pass; the shims are the knob. |
+| TLT-21, TLT-22, TLT-34 | not shown | The ranges are the bracket's (A9). With the bracket as assumed, jaws upright give the height but not the 80 mm along the lens (review B13). |
+| TLT-23 | not met | Nothing printed stops the bracket sliding out of a loosened clamp. The knob's grip test was loosened to half a ball after its first run and leaves out the plate behind the knob (review B4, B6). |
+| TLT-24 | not shown | No lens body and no check (review B13). |
+| TLT-25 | partly | Inserts and both loops at ±90° are modelled without interference, but the drawn loops differ in length (194 / 115 mm), so they are not one cable (review B9); the roof slot passes two plugs after each other, not four (review S7). |
+| TLT-26 | not met | Roll 0.102° per N·m and yaw 0.203 (limit 0.08; first pass 0.207 and 0.761); head 9.5 Hz with 2 kg (limit 10). 51 % of the roll is the clamp plate's 3 mm flange, counted as if the clamp did not stiffen it; counted as covered by the clamp, roll is 0.056 and the head 11.1 Hz. 49 % of the yaw is the arm's open 4.6 mm below the box; yaw fails with either count (0.158). About the tilt axis, no limit: 0.574 / 0.842. The foot is taken as rigid, which the review disputes (B2, about 0.04 more). |
+| TLT-27 | not met | Foot where it meets the bay block: 38.2 N/mm² across layers (limit 10), a roof of 0.8 mm over the cable channel; the full moment is put on the thin foot, which is conservative. Shaft, bearings and screws within their limits. |
+| TLT-28 | not met | Walls of 0.8 to 1.5 mm that the notes do not list; the yoke needs support in more places than listed and bridges 43 mm inside the box (review S1, S2). Unproven until printed. |
+| TLT-31 | not met | The belt cover is captive behind the mount: taking it off is 14 screws (review B7). |
+| TLT-32 | not met | After the motor is in, box and duct are closed and the motor's and sensor's wires cannot be led out as the notes say (review K1). |
+| TLT-33 | partly | Tilt ±90°, pan ±170°, both set-ups, both clamp positions and the turned stage are each checked without interference, not in combination. The 3/8" screw as drawn stands 0.9 mm into the bracket, hidden by the check's list of allowed overlaps (review B5). |
+| TLT-35 | partly | "The other hand" is checked as the whole stage turned half a turn, not as the camera facing the other way on the yoke (review B10). |
+| TLT-36 | not met | The cable clamp is 148 / 173 mm from the camera's port side (limit 80): the head ends at the clamp. |
+| TLT-37 | met by calculation, disputed | Torsion constant 298 499 mm⁴ above the motor and 337 326 at the motor's shaft (limit 250 000); an estimate of its own in `tilt_calc.py` differs 0.0 and 1.2 %. Closed over 92 % as the model counts; 83 % with the upper screw slots, 75 % with the sensor's tunnel, which the list of openings lacks (review B3). The foot's section where it bends most is in TLT-27. |
+| TLT-38 | partly | Mount and clamp plate take the clamp in both positions without interference, a tool reaches the four screws; the test piece is `fit_clamp.stl`. Screw depth into the clamp is unknown. |
+| TLT-39 | not met | Below. |
+
+TLT-39, the first review's findings: K1, K2, K3 fixed in the model (channel 24 × 6.2 mm, an own tunnel for the
+sensor's wires), though the second review finds the plug's stations are not the route the notes follow (S8) and
+raises a new KRITIEK on the order of wiring. B1 met under P6 and P7. B2, B3, B4, B7, K13, K16: the parts are
+gone. B5 half fixed (a real clamp, too far from the port). B6, B8, B9, B11, B12, K4, K6, K7, K9, K11, K12, K14
+fixed, B11 and B12 only in part by the second review's reading (B10, B13 there). B10 fixed for the arm, not for
+the foot. K5 not fixed (2 mm key). K8 by construction. K10 listed. K15 not fixed. None is accepted in
+`DECISIONS.md` yet.
+
+`fusion_pan.py check` has two FAILs with the tilt stage present (PAN-03 gap 1.76 mm against 2.0; PAN-07 belt to an
+idler screw 0.00 mm) and the same two on a pan-only build: they are the pan stage's own.
+
+What a third round has to change, by these results: lead the wires out before the box closes or give them an
+opening (K1); a thicker foot and a way for the cables that does not cut it to 0.8 mm (TLT-27, B2); close or
+remove the open zone under the box (yaw); a thicker clamp plate flange (roll); the screw into the bracket (B5);
+a stop for the bracket (TLT-23); the belt cover free of the mount (B7); and the check's knob, loop-length and
+other-hand tests (B6, B9, B10).
+
 ## The first pass's design, in one paragraph
 
 One arm north of the camera, on the pan flange by a foot of at most 7 mm under the camera's swing. From the outside
@@ -365,8 +417,8 @@ last change.
   15 Hz to about 11 Hz; the first pass calculates about 7.5 Hz. → S1-05
 - **Ports in a camera's base or back,** or in both sides at once, are not covered: TLT-35 frees one side. → S1-05
 - **Zoom and focus have no design:** TLT-25 is a guess at what they will need. → S1-02
-- **The cable route does not pass its plugs** (review K1 to K3, K6): channel to duct, the duct's width, the sensor's
-  wires, the bay's ceiling. → S1-05
+- **The wires cannot be laid in the order of the build notes** (second review, K1), and the bay has no room for
+  the wires out of the pairs (B8). → S1-05
 - **Stiffness, TLT-26:** one arm in PETG as first modelled is three to thirteen times softer than the 0.06 guessed.
   The owner chose an aluminium cradle and a closed arm (O1, O2). → S1-05
 - **The bracket's sizes are not known** (A9): whether it reaches TLT-21's ranges and how stiff it is shows on
@@ -375,8 +427,12 @@ last change.
   from a design. → S1-05
 - **The limit of 95 mm round the pan axis (TLT-07) and the stiffness pull against each other:** the arm cannot be
   closed at the motor without going to 98.8 mm. → S1-05
-- **Every BELANGRIJK and KLEIN finding of the blind review** is open. → S1-05
-- **`fusion_pan.py check` with the tilt stage present** fails on `ref_pan_belt_drive to koop_pan_screws 0.00 mm`
-  (an idler bolt); whether that was there before the tilt stage is not established. → S1-05
+- **Every KRITIEK, BELANGRIJK and KLEIN finding of the second blind review** (`mechanica/tilt/review/blind-review-2.md`)
+  is open, and none of the first review's unfixed ones is accepted in `DECISIONS.md`. → S1-05
+- **TLT-26 and TLT-27 fail by calculation** in the second pass: the clamp plate's flange, the open zone under
+  the box and the foot over the cable channel. → S1-05
+- **Taking the motor or the belt out takes the yoke off the flange** in the second pass. → S1-05
+- **`fusion_pan.py check` fails on two lines, with and without the tilt stage:** PAN-03 (1.76 mm against 2.0) and
+  PAN-07 (belt to an idler screw 0.00 mm). → S1-03
 - **Stiffness about the tilt axis** is the belt's stretch for the most part; 0.06 there was a wrong guess for a
   6 mm GT2 belt, and what the drive needs is the rig's to show. → R-T1

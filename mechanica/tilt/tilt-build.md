@@ -245,7 +245,7 @@ passes it.
 - **The camera's own, HDMI and power (TLT-36):** clamped under the bar on the mount's lower lobe, tied to the east
   arch, hanging free from there. **The clamp is 148 mm from the port side of a camera 125 mm wide (173 mm at
   150), not within 80:** the head ends at the clamp, and nothing of it reaches the camera's far side.
-- Loop lengths and the slack ±170° of pan needs: `tilt_calc.py`, once it is rewritten for this pass.
+- Loop lengths and the slack ±170° of pan needs are not calculated.
 
 ## Not solved
 
@@ -261,6 +261,6 @@ passes it.
 - **The foot under the swing (3.4 mm plate on the 3.6 mm boss) bends across its layers** (review B10); the bay block carries the arm to the two north screws.
 - **The yoke needs support** under the enclosure's wings and in the motor room, and bridges 39 mm inside the box.
 - **Parameters (review K15):** hole and fit diameters are user parameters; lengths and positions are not.
-- **`tilt_calc.py`** still reads the first pass and does not run.
+- **`tilt_calc.py`** ends in FAIL for TLT-20, TLT-26 and TLT-27; the results are in `specs/modules/tilt.md`.
 - **Assumed:** bracket, clamp knob, the direction of the clamp's hole pair, the pair's size, the plug's length,
   the sensor board (23 × 23 mm, chip central) until the rig has chosen it (R-T2).

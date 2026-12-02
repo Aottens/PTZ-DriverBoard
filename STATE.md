@@ -31,7 +31,9 @@ The research phase goes on beside it: findings in `docs/research/README.md`. The
 5. Tilt stage: a first pass is modelled on the pan flange (S1-04, `mechanica/tilt/`) and is **not ready to print**: the blind review
    (`mechanica/tilt/review/blind-review.md`) found the cable route does not pass its plugs, and `tilt_calc.py` shows TLT-26 missed about all
    three axes. Results per criterion in `specs/modules/tilt.md`. The owner chose an aluminium cradle (his L-bracket in his SmallRig clamp) and a closed arm; the spec's
-   second pass is approved (gate 1, 2026-12-02); the head ends at the clamp, so its model does not wait for the bracket's sizes (S1-05).
+   second pass is approved (gate 1, 2026-12-02); the head ends at the clamp. The second pass is modelled with a closed box arm and a clamp mount, and is also **not ready to print** (S1-05):
+   `tilt_calc.py` shows TLT-26 (roll 0.102, yaw 0.203 against 0.08; 9.5 Hz) and TLT-27 (the foot) missed, and the second blind review
+   (`mechanica/tilt/review/blind-review-2.md`) found the wires cannot be laid in the notes' order. A third round is open.
 6. Base: the owner prints `mechanica/base/export/fit_test.stl` first, then the shell, from
    `tests/hardware/base-fit-test.md`.
 7. The first firmware spec (FW-01): four axes of step pulses on the ESP32-S3, with `firmware/include/pins.h` as given.
