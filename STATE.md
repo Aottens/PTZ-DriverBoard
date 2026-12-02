@@ -30,7 +30,8 @@ The research phase goes on beside it: findings in `docs/research/README.md`. The
    builds it from `mechanica/pan/pan-build.md` and `tests/hardware/pan-fit-test.md`.
 5. Tilt stage: a first pass is modelled on the pan flange (S1-04, `mechanica/tilt/`) and is **not ready to print**: the blind review
    (`mechanica/tilt/review/blind-review.md`) found the cable route does not pass its plugs, and `tilt_calc.py` shows TLT-26 missed about all
-   three axes. Results per criterion in `specs/modules/tilt.md`. The second pass is S1-05 and waits for the owner's choice on stiffness.
+   three axes. Results per criterion in `specs/modules/tilt.md`. The owner chose an aluminium cradle (his L-bracket in his SmallRig clamp) and a closed arm; the spec's
+   second pass is approved (gate 1, 2026-12-02) and its model waits for the bracket's sizes (S1-05).
 6. Base: the owner prints `mechanica/base/export/fit_test.stl` first, then the shell, from
    `tests/hardware/base-fit-test.md`.
 7. The first firmware spec (FW-01): four axes of step pulses on the ESP32-S3, with `firmware/include/pins.h` as given.
@@ -44,7 +45,8 @@ The research phase goes on beside it: findings in `docs/research/README.md`. The
 - none
 
 ## Owner decisions open
-- Tilt stage stiffness (S1-05): print the one-arm PETG stage and measure first, an aluminium upright, or two arms (`specs/modules/tilt.md`, TLT-26).
+- Tilt stage, second pass (S1-05): measure the L-bracket and the clamp's threads (`specs/modules/tilt.md`, A9), and say which leg goes in the clamp (A10).
+- Confirm the phase of IDEA-06 (a machined cradle): after a loaded print.
 - The remaining **[OPEN]** lines in `specs/PRD.md`.
 - Which W5500 module to buy: two are named, with what differs.
 - Confirm owned: lab supply to 17 V with a current limit, 1/4" camera bolt, ball-end hex key. Which 14-140 mm: 265 g or 460 g.

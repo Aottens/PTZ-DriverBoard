@@ -4,6 +4,25 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-02 — The tilt stage's cradle is the owner's aluminium bracket in a clamp; the arm a closed housing
+
+**Decision:** The owner chose, in chat: the part the camera stands on is aluminium he already has, his L-bracket
+(MAMEN C03835) in his SmallRig 2280 clamp, on a printed mount on the tilt shaft's flange; the arm becomes a hollow,
+closed housing as in his earlier `PanTilt-v3`. A thicker machined cradle is for later (IDEA-06). The spec's second
+pass (`specs/modules/tilt.md`) writes this down with Claude's proposals P6 to P8; the owner approved it the same day (gate 1).
+
+**Alternatives considered:** print the first pass and measure first (Claude's preference); an aluminium upright only;
+two arms.
+
+**Reasoning:** the first pass's calculation put 91 % of the yaw compliance in the arm's open section and about half
+of the roll in the printed cradle. The owner pointed at the thin foot and arm himself, and has the bracket, the
+clamp and a mount pattern that fits it. The bracket also gives stepless adjustment and takes the camera screw out
+of the head, which answers the review's B2 to B4 and K13.
+
+**Reversal trigger:** the bracket, once measured, cannot give both height and position along the lens, or the
+calculation from its section shows it is the soft link for a 2.5 kg camera: then the mount gets the missing
+adjustment or IDEA-06 comes forward.
+
 ## 2026-12-02 — The tilt stage's first pass: axis at 115 mm, belts of 320 and 300 mm, shipped as not ready
 
 **Decision:** The tilt axis is 115 mm above the flange, not P2's 110. Both set-ups run on closed 6 mm GT2 belts

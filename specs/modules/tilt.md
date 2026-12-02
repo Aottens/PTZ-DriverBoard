@@ -1,6 +1,6 @@
 # Module spec: the tilt stage (TLT)
 
-Status: **approved by the owner on 2026-12-01 (gate 1), P1 to P5 included; revised the same day to a camera envelope (A2) and a reachable HDMI port (TLT-35, TLT-36). A first pass is modelled in Fusion and checked (S1-04, 2026-12-02): it is not ready to print. The blind review found three KRITIEK points in the cable route, and the calculation shows the stiffness of TLT-26 missed about all three axes. Results below; the second pass is S1-05. Nothing is printed or built.**
+Status: **revised on 2026-12-02 for the second pass (S1-05) and approved by the owner the same day (gate 1), P6 to P8 included: the cradle becomes the owner's aluminium L-bracket in his SmallRig clamp, and the arm a closed hollow housing ("Second pass" below; TLT-07, TLT-21, TLT-23, TLT-25 and TLT-26 are rewritten, TLT-37 to TLT-39 are new). The first version was approved on 2026-12-01 (gate 1) and its first pass was modelled and found not ready to print (S1-04, results below). Nothing is printed or built.**
 Grows out of MEC-02..04 and TGT-01..05 in `specs/PRD.md`. Stands on the pan stage's flange
 (`specs/modules/pan.md`, PAN-19, PAN-27 and its open point on the yoke) and reuses its parts and geometry
 (`mechanica/pan/build_pan.py`). To be built by backlog row S1-04.
@@ -213,7 +213,84 @@ and TLT-27, each a script with its inputs written down. By the owner on a print:
 `tests/hardware/`, with TLT-34 and the fits on it. Results go in this file under each criterion's id, with what
 was measured and what was not.
 
-## The design, in one paragraph
+## Second pass: what the owner decided and what Claude proposes (2026-12-02)
+
+Decided by the owner in chat, after the first pass's results:
+
+- **O1 The cradle is aluminium the owner already has,** not print: his L-bracket (MAMEN C03835, 100 g; the
+  shop's page gives no sizes) held in his SmallRig 2280 clamp (DBC2280: 68 × 50 × 14 mm, aluminium, threads
+  1/4"-20 and 3/8"-16). The clamp sits on a printed mount on the shaft's flange, as `CameraMount` does in his
+  earlier design `PanTilt-v3`: the 3/8" in the centre, two 1/4" screws beside it. This replaces P5, the printed
+  upright, shelf and plate. The owner's experience: the bracket is stiff enough for his Canon R8. Not measured
+  by us, and an R8 is well under the 2.5 kg of A3.
+- **O2 The arm is a hollow, closed housing,** as the tower of `PanTilt-v3` (there 65 × 80 mm outside with 5 mm
+  walls), not two walls with the motor between them open to the back.
+- **O3 A thicker, machined and anodised cradle is for later,** if the bracket proves too light. → IDEA-06
+
+Claude's proposals, approved by the owner in chat on 2026-12-02:
+
+- **P6 The arm may reach 100 mm from the pan axis, not 95.** The first pass could not close the arm at the
+  motor inside 95 mm: a skin of 2.4 mm puts it at 98.8. The 95 was Claude's own figure, not a size of the head.
+- **P7 The camera's centre may sit up to 60 mm off the pan axis (125 mm wide) and 72 mm (150 mm wide),** not
+  45 and 60. The first pass had 49.1 and 61.6; the clamp (14 mm) and the bracket's leg come on top of that.
+  What it costs: more unbalance about the pan axis. The model reports the real figures.
+- **P8 Stiffness is asked of what we print, and the whole head gets a frequency,** in place of 0.06° per N·m
+  about every axis (TLT-26 below). About the tilt axis the belt sets it, and that is the rig's question (R-T1).
+
+New assumptions:
+
+- **A9 The bracket and the clamp are as the owner's parts, and are measured before the model starts:** both
+  legs' length, width and thickness, where the Arca profile runs, the camera slot's length; the clamp's thread
+  positions. Read from `PanTilt-v3` (read-only, 2026-12-02), to be confirmed on the part: two holes 27.6 mm
+  apart, 11.8 mm off the centre hole. Until then no size of the head is taken from them.
+- **A10 Which way the bracket sits is not settled:** which leg goes in the clamp, and so which two of height,
+  along the lens and across the lens are set by sliding. The model starts when A9 and this are known.
+
+Criteria rewritten for the second pass (each replaces the one of the same number above):
+
+- **TLT-07** The foot is inside Ø165. The arm stays within 100 mm of the pan axis at every pan angle (P6). The
+  centre of mass of a camera 125 mm wide is at most 60 mm off the pan axis, and of one 150 mm wide at most 72 (P7).
+- **TLT-21** The SmallRig clamp bolts onto a printed mount on the shaft's flange by its own threads (TLT-38).
+  The bracket in the clamp carries the camera on its own 1/4"-20 screw. Between clamp, bracket and camera
+  screw the camera can be moved so that its thread sits anywhere from 10 mm ahead of the tilt axis to 70 mm
+  behind it, and its base from 25 to 60 mm below the tilt axis, each stepless or in steps of at most 4 mm. If
+  the owner's bracket gives only one of the two by sliding (A10), the mount gives the other, and the result
+  says how.
+- **TLT-23** The camera cannot turn on its screw, by the bracket's own means or an added stop. With the clamp
+  loosened at any tilt angle the bracket cannot slide out of it: a stop at each end of its travel. Clamp knob
+  and camera screw are reached by hand with the head assembled, at a tilt angle the build notes state.
+- **TLT-25** For zoom and focus, later: at least four M3 inserts at 20 mm pitch on a printed carrier on the
+  clamp's mount, on the lens side, and a route for 16 wires from the arm to it. A model of that loop at -90°
+  and +90° shows it neither pulled tight nor in the belt, nor between cradle and arm; it is tied at the arm
+  and at the carrier.
+- **TLT-26** Stiffness, by calculation in the manner of `mechanica/pan/pan_calc.py`, assumptions listed. From
+  the pan flange to the clamp's seat, the printed parts with shaft and bearings turn at most 0.08° per N·m in
+  roll and in yaw (first pass: 0.09 and 0.71 without its shelf, shelf joint and upright, from the shares in its result). The bracket is calculated
+  apart, from its measured section, and reported without a limit (O1, O3). About the tilt axis the figure is
+  reported without a limit (P8). With the base and pan stage's 0.067° per N·m in series, the head's lowest
+  wobble with a 2 kg camera is at least 10 Hz by calculation; a loaded print is the real check.
+
+New criteria:
+
+- **TLT-37** Between the foot and the bearings the arm is a closed box, printed in one piece, over at least
+  80 % of that height, with a torsion constant of at least 250 000 mm⁴ by calculation (the first pass: 8 400
+  open). Every opening in it is listed with its size and what closes it; a screwed lid does not count as
+  closed. The foot runs on into the arm as a box or gusset wherever the camera's swing leaves room, and the
+  result gives the foot's section where it bends most. How the motor goes in and comes out is a numbered step.
+- **TLT-38** The clamp's mount takes the clamp's own threads: the 3/8"-16 in the centre and two 1/4"-20
+  beside it, so the clamp cannot turn. The pattern is checked on the real clamp with a printed test piece
+  before the mount is printed (`tests/hardware/tilt-fit-test.md`). The mount bolts to the flange's six M3 on
+  r 25 and centres in its Ø20 recess (TLT-17).
+- **TLT-39** Every KRITIEK and BELANGRIJK finding of `mechanica/tilt/review/blind-review.md` is fixed, or
+  accepted in `DECISIONS.md` with its reason, and the result names each one. The cable route passes six plug
+  pairs one after another, shown by a body of the plug's size moved along it in the model (K1, K2), and the
+  sensor's wires have their own way to the bay (K3).
+
+Unchanged and still to be met in the second pass: every other criterion above, TLT-04, TLT-24, TLT-27,
+TLT-28, TLT-33, TLT-35 and TLT-36 among them. The drive stays the belt of A1 until the rig says otherwise;
+`PanTilt-v3` drives the axis directly through an 8:1 gear, which is not weighed here.
+
+## The first pass's design, in one paragraph
 
 One arm north of the camera, on the pan flange by a foot of at most 7 mm under the camera's swing. From the outside
 in along the tilt axis: sensor lid, board and magnet in the outer bearing's well; outer 6806; the motor's body
@@ -287,8 +364,11 @@ last change.
 - **Zoom and focus have no design:** TLT-25 is a guess at what they will need. → S1-02
 - **The cable route does not pass its plugs** (review K1 to K3, K6): channel to duct, the duct's width, the sensor's
   wires, the bay's ceiling. → S1-05
-- **Stiffness, TLT-26:** one arm in PETG as modelled is three to thirteen times softer than the 0.06 guessed. The
-  owner chooses: print and measure first, an aluminium upright, or two arms. → S1-05
+- **Stiffness, TLT-26:** one arm in PETG as first modelled is three to thirteen times softer than the 0.06 guessed.
+  The owner chose an aluminium cradle and a closed arm (O1, O2). → S1-05
+- **The bracket's sizes and which way it sits** (A9, A10) are not known; the second pass's model waits for them. → S1-05
+- **The 0.08° per N·m and the 10 Hz of the rewritten TLT-26** are Claude's figures from the first pass's shares, not
+  from a design. → S1-05
 - **The limit of 95 mm round the pan axis (TLT-07) and the stiffness pull against each other:** the arm cannot be
   closed at the motor without going to 98.8 mm. → S1-05
 - **Every BELANGRIJK and KLEIN finding of the blind review** is open. → S1-05

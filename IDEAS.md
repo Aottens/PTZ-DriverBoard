@@ -14,6 +14,7 @@ How an idea moves: **new** → **triaged** → **specced** → **backlog** → *
 | IDEA-02 | Remote axis node above pan | new | decide in R-06 | hardware |
 | IDEA-03 | Power over Ethernet | new | after v1 | hardware |
 | IDEA-04 | Capstan drive instead of a belt | new | if the rig shows a visible wave | mechanics |
+| IDEA-06 | Machined, anodised, thicker cradle in place of the bought L-bracket | new | after a loaded print of the tilt stage | mechanics |
 | IDEA-05 | Ruthex tripod inserts instead of the two captive nuts | planned | RB-10 | mechanics |
 
 ### IDEA-01 — Field control box with joystick over ESP-NOW
@@ -34,3 +35,8 @@ A thin cable around a small shaft and a large drum: about 18:1 in one stage on a
 
 ### IDEA-05 — Ruthex tripod inserts instead of the two captive nuts
 The owner has Ruthex heat-set inserts for 1/4"-20 and 3/8"-16 (chat, 2026-11-30). They would replace the two steel nuts, their pockets and the retainer in the base shell (BASE-11). The owner decided for them the same day (`DECISIONS.md`); the sizes are in `mechanica/base/base-spec.md`, A3. Still open: their pull-out load in PETG.
+
+### IDEA-06 — Machined, anodised, thicker cradle in place of the bought L-bracket
+The owner (chat, 2026-12-02): the L-bracket he has is stiff enough for his Canon R8; if the head has to be truly
+robust, a thicker machined and anodised part could replace it later. No design or criteria until a loaded print shows
+what the bracket does under a heavier camera (`specs/modules/tilt.md`, O3, TLT-26). The phase is Claude's proposal.
