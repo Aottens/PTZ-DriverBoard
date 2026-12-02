@@ -44,7 +44,8 @@ EXPECTED = [("ref_tilt_belt", "print_tilt_pulley", "the belt lies on its pulley"
             ("ref_tilt_hdmi_zone", "ref_tilt_bracket", "references drawn through each other"),
             ("ref_tilt_bracket", "koop_tilt_turning_clamp", "the bracket's dovetail in the clamp's jaws"),
             ("koop_tilt_turning_clamp", "koop_tilt_turning_clamp", "the clamp's screws in its own threads"),
-            ("ref_tilt_pairs", "ref_tilt_plug", "the last plug station is in the bay, where the pairs lie")]
+            ("ref_tilt_pairs", "ref_tilt_plug", "the last plug station is in the bay, where the pairs lie"),
+            ("ref_tilt_plug", "ref_tilt_plug", "one plug, drawn at each station it passes")]
 # how each printed part lies on the bed: which way is down. The builder fills this in; it is a statement, not a limit
 BED = {"print_tilt_yoke": "+y", "print_tilt_bay_lid": "+y", "print_tilt_lid": "+y", "print_tilt_sensor_seat": "+y", "print_tilt_sensor_shim": "+y",
        "print_tilt_belt_cover": "+y", "print_tilt_shaft": "-y", "print_tilt_cap": "+y", "print_tilt_spacer": "+y", "print_tilt_pulley_120T": "+y",
@@ -197,7 +198,7 @@ def check():
 
     say = lambda h: "no interference" if not h else h
     tilt_m = lambda ang: rot(ang, (0, 1, 0), za)
-    quarter = tilt_m(90)
+    quarter = tilt_m(-90)                                   # the knob goes to the top, away from the cable clamp
     still = [(n, b) for n, b in fixed if n.startswith(("print_tilt_", "koop_tilt_", "ref_tilt_motor", "ref_tilt_belt", "print_pan_", "koop_pan_", "print_base_shell"))]
     refs_skip = lambda a, b: a.startswith(("ref_tilt_swing", "ref_tilt_bracket")) and b.startswith("ref_")
     live = [t for t in turning if not t[0].startswith("ref_tilt_hdmi_zone")]
@@ -300,9 +301,12 @@ def check():
         for n, k in knob:
             bb = k.boundingBox
             c = [(bb.minPoint.x + bb.maxPoint.x) * 5, (bb.minPoint.y + bb.maxPoint.y) * 5, (bb.minPoint.z + bb.maxPoint.z) * 5 - z0]
-            grip = tb.createSphere(P3.create(c[0] / 10, c[1] / 10, (z0 + c[2]) / 10), 1.8)   # fingers: a ball of 36 mm round the knob
+            grip = tb.createSphere(P3.create(c[0] / 10, c[1] / 10, (z0 + c[2]) / 10), 1.8)   # fingers: a ball of 36 mm round the knob, on the camera's side of
+            seat = tg.y_of(tg.CLAMP_SEAT)                                                    # the clamp's seat: the knob lies within the clamp's thickness, on a plate
+            half = adsk.core.OrientedBoundingBox3D.create(P3.create(c[0] / 10, (seat - 20.0) / 10, (z0 + c[2]) / 10), adsk.core.Vector3D.create(1, 0, 0), adsk.core.Vector3D.create(0, 1, 0), 4.0, 4.0, 4.0)
+            tb.booleanOperation(grip, tb.createBox(half), adsk.fusion.BooleanTypes.IntersectionBooleanType)
             hh += blocked(grip, [s for s in solid + there if "knob" not in s[1].name and not s[0].startswith("koop_tilt_turning_clamp") and not s[0].startswith("print_tilt_clamp_plate")])
-        line(bool(knob) and not hh, "TLT-23 fingers round the clamp's knob (a ball of 36 mm), mount at tilt %+d, %s: %s" % (tg.TOOL_TILT, label, "free" if not hh else hh))
+        line(bool(knob) and not hh, "TLT-23 fingers round the clamp's knob (a ball of 36 mm, the half on the camera's side of the clamp's seat), mount at tilt %+d, %s: %s" % (tg.TOOL_TILT, label, "free" if not hh else hh))
 
     # --- gaps at tilt 0 ---
     for pa, pb, least, what in GAPS:

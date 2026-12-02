@@ -2,7 +2,7 @@
 """Builds, checks and exports the tilt stage on the pan stage and base through Fusion's local MCP endpoint.
 
   python3 mechanica/tilt/fusion_tilt.py build    # opens a NEW document and runs build_tilt.py (base and pan stage first)
-  python3 mechanica/tilt/fusion_tilt.py tilt     # only the tilt stage again, on the pan stage in the active UNSAVED document
+  python3 mechanica/tilt/fusion_tilt.py tilt     # only the tilt stage again, on the pan stage in the document `build` made
   python3 mechanica/tilt/fusion_tilt.py check    # check_tilt.py
   python3 mechanica/tilt/fusion_tilt.py export   # STL per printed tilt part, in print orientation, tilt.f3d and five views
 
@@ -25,8 +25,20 @@ RUN = f"""
     exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), g)
     g['%s']()
 """
-UNSAVED = """
-    assert not app.activeDocument.isSaved, 'the active document is a saved one: activate the unsaved build document'
+TAG = ("ptz", "tilt_pass", "2")
+# every command but `build` works in the one unsaved document that `build` tagged, and in no other: the owner's documents stay as they are
+HEAD = "import adsk.core, adsk.fusion, os\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n" + f"""
+    mine = None
+    for doc in app.documents:
+        dd = adsk.fusion.Design.cast(doc.products.itemByProductType('DesignProductType'))
+        if not doc.isSaved and dd and dd.attributes.itemByName({TAG[0]!r}, {TAG[1]!r}):
+            mine = doc
+    assert mine, 'no unsaved document built by fusion_tilt.py build is open'
+    if app.activeDocument != mine:
+        mine.activate()
+    assert app.activeDocument == mine and not app.activeDocument.isSaved
+    d = adsk.fusion.Design.cast(app.activeProduct)
+    root = d.rootComponent
 """
 FADE = """
     for o in root.occurrences:
@@ -34,26 +46,28 @@ FADE = """
             for b in o.bRepBodies:
                 b.opacity = 0.2 if o.component.name in ('ref_tilt_swing', 'ref_tilt_hdmi_zone') else 0.35
 """
-BUILD = "import adsk.core, adsk.fusion, os\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n" + """
-    app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
+BUILD = "import adsk.core, adsk.fusion, os\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n" + f"""
+    doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
+    assert app.activeDocument == doc and not doc.isSaved
     d = adsk.fusion.Design.cast(app.activeProduct)
     d.designType = adsk.fusion.DesignTypes.ParametricDesignType
+    d.attributes.add(*{TAG!r})
     root = d.rootComponent
-""" + UNSAVED + RUN % ("build_tilt", "build_tilt", "build") + FADE
-TILT = fb.HEAD + UNSAVED + """
+""" + RUN % ("build_tilt", "build_tilt", "build") + FADE
+TILT = HEAD + """
     tl = d.timeline
     first = [i for i in range(tl.count) if '_tilt_' in tl.item(i).name or (tl.item(i).entity and '_tilt_' in getattr(tl.item(i).entity, 'name', ''))]
     if first:
         tl.markerPosition = first[0]
         tl.deleteAllAfterMarker()
-    for name in ('yoke_spigot_d', 'collar_pocket_d'):
-        if d.userParameters.itemByName(name):
-            d.userParameters.itemByName(name).deleteMe()
+    for i in range(d.userParameters.count - 1, -1, -1):
+        if d.userParameters.item(i).comment.startswith('Tilt:'):
+            d.userParameters.item(i).deleteMe()
 """ + RUN % ("build_tilt", "build_tilt", "build_tilt") + FADE
-CHECK = fb.HEAD + RUN % ("check_tilt", "check_tilt", "check")
+CHECK = HEAD + RUN % ("check_tilt", "check_tilt", "check")
 VIEWS = {"view_arm_side": ((300, 420, 260), (0, 20, 110)), "view_camera_side": ((-330, -380, 250), (0, 0, 110)), "view_lens_side": ((-520, 40, 160), (0, 0, 110)),
-         "view_top": ((1, -2, 640), (0, 0, 100)), "view_under_cradle": ((-260, -330, 40), (0, 10, 120))}
-EXPORT = fb.HEAD + f"""
+         "view_top": ((1, -2, 640), (0, 0, 100)), "view_under_mount": ((-260, -330, 40), (0, 10, 120))}
+EXPORT = HEAD + f"""
     out = {os.path.join(HERE, 'export')!r}
     os.makedirs(out, exist_ok=True)
     em = d.exportManager
