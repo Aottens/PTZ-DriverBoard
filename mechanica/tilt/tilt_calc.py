@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""The tilt stage's calculations (specs/modules/tilt.md): stops (TLT-09), holding (TLT-14), sensor mount (TLT-20),
-balance range (TLT-22), cable loops (TLT-25, TLT-36), stiffness (TLT-26) and strength (TLT-27). Every input is
-written here, with what is assumed. All sizes of the layout come from tilt_geom.py; the detail sizes marked
-"build_tilt.py:" are COPIES of constants in mechanica/tilt/build_tilt.py (which needs Fusion and cannot be imported)
-and must be kept in step with it by hand.
+"""The tilt stage's calculations, second pass (specs/modules/tilt.md): stops (TLT-09), holding (TLT-14), sensor mount
+(TLT-20), balance range (TLT-22), stiffness and frequency (TLT-26), the box's torsion (TLT-37) and the foot's strength
+(TLT-27). Every input is written here, with what is assumed. Sizes come from tilt_geom.py; the few that live only in
+build_tilt.py (which needs Fusion) are copies marked "build_tilt.py:" and must be kept in step by hand.
 
   python3 mechanica/tilt/tilt_calc.py        (exit 1 when any line is FAIL)
 
-ponytail: hand formulas on idealised sections; holes, notches, the fit of bearings in printed seats and the stiffness of
-screwed joints are left out or lumped into a stated factor, so the real stage is softer and its weak spots are where
-sections change. A loaded print is the check. Compliances are of pure moments, summed in series.
+ponytail: hand formulas on idealised sections, in series, pure moments. Holes, slots and fits are left out or lumped into
+a stated factor, screwed joints are springs of an ASSUMED stiffness, so the real head is softer where sections change
+and its weak spots are the joints. A loaded print is the check. The bracket the owner hangs in the clamp is aluminium
+of unknown stiffness and is taken as rigid here.
 """
 import math
 import os
@@ -20,14 +20,16 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "base")]
 import stiffness as st  # noqa: E402
 import tilt_geom as tg  # noqa: E402
 
-ALONG, ACROSS = 20.0, 10.0   # N/mm2 allowed in PETG along its layers and across them (TLT-27; as pan_calc.py)
-E = st.E                     # N/mm2, PETG as printed (base/stiffness.py: 2000)
+ALONG, ACROSS = 20.0, 10.0   # N/mm2 allowed in PETG along its layers and across them (as pan_calc.py)
+E = st.E                     # N/mm2, PETG as printed (base/stiffness.py)
 G = E / (2 * (1 + st.NU))
-KT = 2.0                     # ASSUMED stress factor on a net section with holes, slots or grooves
+KT = 2.0                     # ASSUMED stress factor on a net section with holes or corners
 KB = 20000.0                 # N/mm: ASSUMED radial stiffness of a 6806-2RS in its printed seat (pan_calc.py has none)
-INSERT, M3_PROOF, M3_SHEAR = 400.0, 2900.0, 1700.0   # N: ASSUMED pull-out of a heat-set M3 insert in PETG; M3 8.8 proof (as pan_calc), shear
-W = 2.5 * 9.81 * 3           # N: 2.5 kg times 3 (TLT-27)
+KS = 5000.0                  # N/mm: ASSUMED axial stiffness of one M3 in PETG with its insert, clamp stack and slip included
+INSERT, M3_SHEAR = 400.0, 1700.0   # N: ASSUMED pull-out of a heat-set M3 insert in PETG; M3 shear (0.6 x the 2900 N proof of pan_calc.py)
+G0 = 9.81
 FAILS = []
+f = tg.figures()
 
 
 def ok(label, v, lim, ge=False):
@@ -52,293 +54,251 @@ def sect(parts):
 
 
 rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-perim = lambda pts: sum(math.dist(a, b) for a, b in zip(pts, pts[1:] + pts[:1]))
-F = tg.figures()
-CAM_W = max(tg.CAMERA_W)                                   # 150: the widest camera of A2, the worst for every lever below
-T_MID = lambda span: sum(span) / 2
-BRG_O, BRG_I = T_MID(tg.BEARING_O), T_MID(tg.BEARING_I)    # 3.5 and 29.0: t of the bearings' middles
-SPAN = BRG_I - BRG_O                                       # 25.5
-COM_T = tg.UPRIGHT[1] + tg.CAMERA_GAP + CAM_W / 2          # t of a 150 mm camera's centre of mass: 141.6
-L_SHELF = tg.CAMERA_GAP + CAM_W / 2                        # 78: from the upright's face to it
-COM_Y = tg.y_of(COM_T)                                     # world y of it: -61.6
-M_TILT3 = tg.UNBALANCE * 3                                 # N·m: A3's 1.5 N·m times 3
-# --- copies of build_tilt.py constants (keep in step) ---
-UNDER, HEEL_TOP, STEP_Y, FOOT_HALF = 3.6, 16.9, 17.0, 38.4          # build_tilt.py: UNDER, HEEL_TOP, STEP_Y, FOOT_HALF
-FRONT_Y = tg.y_of(tg.COVER[1])                                       # build_tilt.py: FRONT_Y (same expression)
-CH_FLOOR = UNDER + 0.8                                               # build_tilt.py: CH_FLOOR
-WALL_X = tg.MOTOR_SQ / 2 + 2.4                                       # build_tilt.py: WALL_X
-Y_WI = (tg.y_of(tg.WALL_I[1]), tg.y_of(tg.WALL_I[0]))                # build_tilt.py: Y_WI
-FINGER_BACK = 0.6                                                    # build_tilt.py: finger starts at STOP_RIM_T[1] + 0.6
-BLOCK_SCREW_DEG, M3_CLEAR, INSERT_HOLE = 7.5, 3.4, 4.0               # build_tilt.py: block screws at a +- 7.5; params m3_clear_d, insert_hole_d
-UPRIGHT_X_MAX, UPRIGHT_LOW = 56.0, 93.0                              # build_tilt.py: print_tilt_upright outline: x clipped at +-56, floor at 93
-SIDE_WALL, WINDOW = 7.0, (12.75, 9.5, 10.0)                         # build_tilt.py: SIDE_WALL; WINDOW = half width in the top, in the bottom, depth of the top cut
-SHELF_OUT = lambda w: [(-w, 0), (w, 0), (w, 16.0), (13.5, tg.SHELF_H), (-13.5, tg.SHELF_H), (-w, 16.0)]   # build_tilt.py: print_tilt_shelf; q = 0 is the TOP face
-SHELF_IN = lambda w: [(-w + SIDE_WALL, 8.0), (w - SIDE_WALL, 8.0), (w - SIDE_WALL, 14.5), (12.3, tg.SHELF_H - 3), (-12.3, tg.SHELF_H - 3), (-w + SIDE_WALL, 14.5)]
-PLATE_SLOT_D, PLATE_ROW_DY, PLATE_SCREW_DX = 6.6, 20.0, 28.0        # build_tilt.py: slot width; plate inserts at PLATE_YC +- 20 and SHELF_MID +- 28
-SHELF_MID = sum(tg.SHELF_X) / 2
-CROSS_Y, CROSS_X1 = (28.8, 43.0), 23.5                               # build_tilt.py: the cable channel's leg east across the heel
-FLOOR_Z, BLOCK_Z0, SIDE_Z0 = (51.6, 54.6), 84.0, 8.2                 # build_tilt.py: floor over the motor; the bearing block's underside; side walls' foot
-HEAD_D, CAM_THREAD = 11.0, 2000.0                                    # build_tilt.py: camera screw's button head; N ASSUMED pull-out of a brass 1/4" camera thread
+circ = lambda x, y, d: [(x + d / 2 * math.cos(a * math.pi / 6), y + d / 2 * math.sin(a * math.pi / 6)) for a in range(12)]
+Jthin = lambda b, t: b * t ** 3 / 3 * (1 - 0.63 * t / b)           # one thin rectangle in torsion
+deg = math.degrees
+bend = lambda L, I: 1000 * L / (E * I)                              # rad per N·m of a beam of length L mm
+tor = lambda L, J: 1000 * L / (G * J)
+
+
+def bredt(pts, ts):
+    """Torsion constant of one closed cell: mid-line polygon pts (closed, in order) and the wall thickness of each edge."""
+    ls = [math.dist(a, b) / t for (a, b), t in zip(zip(pts, pts[1:] + pts[:1]), ts)]
+    return 4 * sect([(pts, 1)])[0] ** 2 / sum(ls)
+
+
+def sd2(rb, cs):
+    """Sum of d2 of screws at coordinates cs about the edge a rigid end turns about, rb away from the centre: the worse of the two senses."""
+    return min(sum((rb + c) ** 2 for c in cs), sum((rb - c) ** 2 for c in cs))
+
+
+# --- sizes: tilt_geom.py unless marked ---
+BH, BW, BB = tg.BOX_HALF, tg.BOX_WALL, tg.BOX_BACK
+Y_F = (tg.y_of(tg.WALL_I[1]), tg.y_of(tg.WALL_I[0]))                # 49.5 .. 57.5 (build_tilt.py: Y_F, same expression)
+Y_M, Y_CB, CHX = tg.y_of(tg.MOTOR_FACE), tg.ARM_BACK - BB, BH - BW   # the motor's face 55.5; the room's back 94.3; the room's half width 21.65
+UNDER, FOOT_R, BOSS_D, Y_OPEN = 3.6, 38.4, 62.8, 78.0              # build_tilt.py: UNDER, FOOT_R, BOSS_D, and the cut that leaves the arm open below z 8.2 behind y 78
+MOUNT_HALF, CLAMP_PLATE_D = (46.0, 36.0), 55.6                      # build_tilt.py: the mount's plate 92 x 72; the clamp plate's boss (param clamp_plate_d)
+TUNNEL_D = 4.0                                                      # build_tilt.py: key holes of 4 mm
+BRG_O, BRG_I = sum(tg.BEARING_O) / 2, sum(tg.BEARING_I) / 2         # 3.5 and 29.0
+SPAN = BRG_I - BRG_O                                                # 25.5
+CAM_W = max(tg.CAMERA_W)                                            # 150: the widest camera, the worst for every lever
+COM_T = tg.CAMERA_T + CAM_W / 2                                     # t of its centre of mass: 153.6 (bracket ASSUMED in tilt_geom)
+COM_Y = tg.y_of(COM_T)                                              # -71.6, TLT-07 allows 72
 ratio = lambda name: tg.SETUPS[name][0] / 16
+W2, W3 = 2.5 * G0 * 2, 2.5 * G0 * 3                                 # N: 2.5 kg with a handling factor of 2 (foot, as asked) and the 3 of TLT-27 (the rest)
 
 print("TLT-09, the stops, at three times the stall torque through the reduction")
-for name, (teeth, belt) in tg.SETUPS.items():
+for name in tg.SETUPS:
     T = tg.MOTOR_STALL * ratio(name) * 3
     rc = (tg.STOP_TAB_R + tg.STOP_RIM_R[1]) / 2                       # contact radius: middle of the finger's reach
     Fs = T * 1000 / rc
-    w = 2 * rc * math.sin(math.radians(tg.STOP_TAB_HALF))             # finger's width, tangential
-    dr = tg.STOP_RIM_R[1] - tg.STOP_TAB_R                             # and radial depth
-    ln = tg.UPRIGHT[0] - (tg.STOP_RIM_T[1] + FINGER_BACK)             # finger's length from the upright's face
-    over = (min(tg.UPRIGHT[0], tg.STOP_BLOCK_T[1]) - (tg.STOP_RIM_T[1] + FINGER_BACK)) * (tg.STOP_RIM_R[1] - tg.STOP_TAB_R)
-    print(f" {name}: torque {T:.2f} N·m gives {Fs:.0f} N at r {rc:.1f}; finger {w:.1f} wide x {dr:.1f} deep x {ln:.1f} long, from the upright's face")
+    w = 2 * rc * math.sin(math.radians(tg.STOP_TAB_HALF))             # finger's width, tangential, in the direction of the force
+    dr = tg.STOP_RIM_R[1] - tg.STOP_TAB_R
+    t_back = tg.STOP_RIM_T[1] + tg.STOP_TAB_GAP                       # build_tilt.py: the finger runs from here to the mount's face
+    ln = tg.MOUNT[0] - t_back
+    over = (min(tg.MOUNT[0], tg.STOP_BLOCK_T[1]) - t_back) * dr
+    print(f" {name}: torque {T:.2f} N·m gives {Fs:.0f} N at r {rc:.2f}; finger {w:.1f} wide x {dr:.1f} deep x {ln:.1f} long")
     sb = Fs * ln / (dr * w * w / 6)
-    print(f"  {ok('TLT-09 finger bending ' + name, sb, ACROSS)} finger root, bending with the force at the tip: {sb:.1f} N/mm2 (limit {ACROSS}, ACROSS layers: ASSUMED the upright prints flat, so the finger stands on the build axis;")
-    print(f"       with the force at the middle of the contact ({ln / 2:.1f} mm) it is {sb / 2:.1f}); that is the upright's one section that must bend across layers")
+    print(f"  {ok('TLT-09 finger bending ' + name, sb, ACROSS)} finger root, bending with the force at the tip: {sb:.1f} N/mm2 (limit {ACROSS}, ACROSS layers: ASSUMED the mount prints flat, so the finger stands on the build axis); with the force at the middle of the contact ({ln / 2:.1f} mm): {sb / 2:.1f}")
     print(f"  {ok('TLT-09 finger shear ' + name, Fs / (w * dr), ALONG)} finger root, shear: {Fs / (w * dr):.1f} N/mm2 on {w * dr:.0f} mm2 (limit {ALONG})")
     print(f"  {ok('TLT-09 contact ' + name, Fs / over, 45.0)} contact pressure finger on block: {Fs / over:.1f} N/mm2 on {over:.0f} mm2 (PETG yields at about 45, as pan_calc.py)")
-    pitch = 2 * tg.STOP_PCD_R * math.sin(math.radians(BLOCK_SCREW_DEG))
-    arm = (tg.STOP_BLOCK_T[0] + tg.STOP_BLOCK_T[1]) / 2 - tg.STOP_BLOCK_T[0]      # the force acts half way up the block
+    pitch = 2 * tg.STOP_PCD_R * math.sin(math.radians(7.5))         # build_tilt.py: a block's two screws at +- 7.5 degrees
     half = tg.STOP_PCD_R * math.sin(math.radians(tg.STOP_BLOCK_HALF))
-    # the block tips about its loaded lower edge: the far screw is (half + pitch/2) from it
-    tip = Fs * arm / (half + pitch / 2)
-    print(f"  {ok('TLT-09 block shear ' + name, Fs / 2, M3_SHEAR)} two M3 of a block, shear {Fs / 2:.0f} N each, if the block's friction on the rim is ignored (limit {M3_SHEAR:.0f}, ASSUMED 0.6 x proof)")
-    print(f"  {ok('TLT-09 block tip ' + name, tip, INSERT)} the block tips about its loaded edge: far screw {tip:.0f} N in tension, into an insert (pull-out {INSERT:.0f}, ASSUMED); screws {pitch:.1f} mm apart")
+    tip = Fs * (tg.STOP_BLOCK_T[1] - tg.STOP_BLOCK_T[0]) / 2 / (half + pitch / 2)
+    print(f"  {ok('TLT-09 block shear ' + name, Fs / 2, M3_SHEAR)} two M3 of a block, shear {Fs / 2:.0f} N each, block's friction on the rim ignored (limit {M3_SHEAR:.0f}, ASSUMED)")
+    print(f"  {ok('TLT-09 block tip ' + name, tip, INSERT)} the block tips about its loaded edge: far screw {tip:.0f} N in tension (insert pull-out {INSERT:.0f}, ASSUMED); screws {pitch:.1f} mm apart")
 print("  every position of TLT-08: the blocks move on the same circle in 15 degree steps, so the loads and sections are the same in all of them")
 
 print("TLT-14, holding the 1.5 N·m of A3")
 for name, (teeth, belt) in tg.SETUPS.items():
-    c, mesh, fac = F[name]
-    print(f"  {ok('TLT-14 ' + name, fac, 1.5, True)} {name}: {tg.MOTOR_STALL} N·m x {teeth / 16:.2f} x {tg.EFFICIENCY} = {tg.MOTOR_STALL * ratio(name) * tg.EFFICIENCY:.2f} N·m against {tg.UNBALANCE}: factor {fac:.2f} (limit 1.5)")
-I_T = 2.5 * (150.0 ** 2 + 100.0 ** 2) / 12 * 1e-6
-spare = tg.MOTOR_STALL * ratio("6.25:1") * tg.EFFICIENCY - tg.UNBALANCE
-print(f"  the spec states no acceleration, so none is tested. For a camera of 2.5 kg, a 150 x 100 mm box (ASSUMED) balanced on the axis: {I_T * 1e3:.2f} g·m2;")
-print(f"  what the 6.25:1 set-up has left over, {spare:.2f} N·m at stall, would give {spare / I_T:.0f} rad/s2 (stall torque; a stepper has far less at speed)")
+    fac = f[name][2]
+    print(f"  {ok('TLT-14 ' + name, fac, 1.5, True)} {name}: {tg.MOTOR_STALL} N·m x {ratio(name):.2f} x {tg.EFFICIENCY} = {tg.MOTOR_STALL * ratio(name) * tg.EFFICIENCY:.2f} N·m against {tg.UNBALANCE}: factor {fac:.2f} (limit 1.5)")
+print("  the spec states no acceleration, so none is tested")
 
 print("TLT-20, what the sensor mount adds to the tilt angle")
-fit, h = 0.15, BRG_O - (sum(tg.MAGNET) / 2)    # mm: diametral play of the printed journal in a bearing ring (as pan_calc.py's 0.15); magnet's centre beyond the outer bearing
-lean = fit / SPAN                              # rad: the shaft leans at most this between the two rings
+fit, h = 0.15, BRG_O - sum(tg.MAGNET) / 2      # mm: diametral play of the printed journal in a bearing ring (as pan_calc.py's 0.15); magnet's centre beyond the outer bearing
+lean = fit / SPAN
 off = fit / 2 + lean * h
-print(f"  the shaft plays in its two rings: {fit / 2:.3f} sideways and {lean * h:.3f} by leaning ({math.degrees(lean):.2f} degrees) over the {h:.2f} mm to the magnet = {off:.3f} mm {ok('TLT-20 offset', off, 0.3)} (limit 0.3, TLT-19)")
+print(f"  the shaft plays in its two rings: {fit / 2:.3f} sideways and {lean * h:.3f} by leaning ({math.degrees(lean):.2f} degrees) over {h:.2f} mm to the magnet = {off:.3f} mm {ok('TLT-20 offset', off, 0.3)} (limit 0.3, TLT-19)")
 
 
 def dipole(ex, gc, tm, tb):
-    """Peak error in degrees of the in-plane field angle of a point dipole (diametric magnet) at a lateral offset ex, centre gap gc (mm), tilted tm and a board tilted tb (degrees)."""
+    """Peak error in degrees of the in-plane field angle of a point dipole (diametric magnet), lateral offset ex, centre gap gc (mm), magnet tilted tm, board tilted tb (degrees)."""
     tm, tb, errs = math.radians(tm), math.radians(tb), []
     for k in range(360):
-        f = math.radians(k)
-        m = (math.cos(f) * math.cos(tm), math.sin(f), -math.cos(f) * math.sin(tm))
+        a = math.radians(k)
+        m = (math.cos(a) * math.cos(tm), math.sin(a), -math.cos(a) * math.sin(tm))
         r = (ex, 0.0, -gc)
         r2 = ex * ex + gc * gc
-        d = sum(a * b for a, b in zip(m, r))
+        d = sum(p * q for p, q in zip(m, r))
         b = [(3 * d * r[i] - m[i] * r2) / r2 ** 2.5 for i in range(3)]
         bx, by = b[0] * math.cos(tb) - b[2] * math.sin(tb), b[1]
-        errs.append((math.degrees(math.atan2(-by, -bx) - f) + 180 + 360) % 360 - 180)   # the in-plane field of a dipole on its axis points against the moment: turned back
+        errs.append((math.degrees(math.atan2(-by, -bx) - a) + 180 + 360) % 360 - 180)   # the in-plane field of a dipole on its axis points against the moment: turned back
     return (max(errs) - min(errs)) / 2
 
 
-CHIP = 1.5      # mm: ASSUMED height of the sensor package above the board face (an 8-pin SOP); tilt_geom's own comment says "gap 1.0 mm"
-nom = -tg.BOARD_T[1] + tg.MAGNET[0] - CHIP
-BT, LSB = 1.0, 360 / 4096          # degrees: ASSUMED board seating tilt; one step of a 12-bit sensor (as pan_calc.py)
+g0 = tg.MAGNET[0] - tg.BOARD_T[1] - tg.CHIP_H     # gap with no shim under the board: 0.5
+BT, LSB = 1.0, 360 / 4096                          # degrees: ASSUMED board seating tilt; one step of a 12-bit sensor (as pan_calc.py)
 win = {n: 360 / 200 * 4 / ratio(n) / 2 for n in tg.SETUPS}
-print(f"  gap magnet face to board face {-tg.BOARD_T[1] + tg.MAGNET[0]:.2f} mm, less the package {CHIP} = {nom:.2f} mm at the sensor (the shims move it 0.5 to 3); board tilt {BT} degree ASSUMED")
+print(f"  gap {g0:.2f} mm with no shim, {tg.SHIM} per shim under the board up to {g0 + 5 * tg.SHIM:.1f}; board tilt {BT} degree ASSUMED")
 worst = 0.0
-for g in (0.5, nom, 3.0):
-    e0, e1 = dipole(0, g + 1.25, 0, 0), dipole(off, g + 1.25, math.degrees(lean), BT)
+for k in range(6):
+    g = g0 + k * tg.SHIM
+    e1 = dipole(off, g + (tg.MAGNET[1] - tg.MAGNET[0]) / 2, math.degrees(lean), BT)
     worst = max(worst, e1)
-    print(f"  gap {g:.2f}: error of the field angle {e1:.2f} degrees with offset, lean and board tilt ({e0:.2f} with none)")
-print(f"  {ok('TLT-20 window', worst + LSB, min(win.values()))} worst {worst:.2f} + one step {LSB:.2f} = {worst + LSB:.2f} degrees against the window +-{win['7.5:1']:.2f} (7.5:1) and +-{win['6.25:1']:.2f} (6.25:1), the smaller counts")
-print("  a point dipole is a far-field model; a magnet of 6 mm at 1 to 3 mm is not far-field, so this is a size of the effect and the sensor's own offset/gap chart is the check")
+    print(f"  gap {g:.2f}: error of the field angle {e1:.2f} degrees with offset, lean and board tilt ({dipole(0, g + 1.25, 0, 0):.2f} with none)")
+print(f"  {ok('TLT-20 window', worst + LSB, min(win.values()))} worst {worst:.2f} + one step {LSB:.2f} = {worst + LSB:.2f} degrees against the window +-{win['7.5:1']:.2f} (7.5:1) and +-{win['6.25:1']:.2f} (6.25:1), the smaller counts; the shims are the knob: the error at the larger gaps is lower")
+print("  a point dipole is a far-field model; a magnet of 6 mm at 0.5 to 3 mm is not far-field, so this is a size of the effect and the sensor's own offset/gap chart is the check")
 
-print("TLT-22, the camera's centre of mass onto the tilt axis, the corners of A2")
-res = 0.0
-for hh in (25.0, 60.0):
-    for a in (-10.0, 70.0):
-        d = min(tg.PLATE_DEPTHS, key=lambda D: abs(D - hh))
-        rx = max(tg.SLOT_X[0] - a, a - tg.SLOT_X[1], 0.0)      # the thread must stand at x = a behind the axis (ahead is -x)
-        res = max(res, abs(d - hh), rx)
-        print(f"  COM {hh:.0f} above the base, {a:+.0f} ahead of the thread: plate top {d} below the axis, slot at {a:+.0f} behind the axis; residual {d - hh:+.0f} high, {rx:.0f} along")
-sweep = max(min(abs(D - hh / 2) for D in tg.PLATE_DEPTHS) for hh in range(50, 121))  # hh in half millimetres: heights 25.0 to 60.0
-print(f"  {ok('TLT-22 corners', res, 2.0)} worst corner residual {res:.1f} mm (limit 2.0); over every height 25 to 60 the worst is {sweep:.1f} mm (steps of {tg.PLATE_DEPTHS[1] - tg.PLATE_DEPTHS[0]})")
-print(f"  slot {tg.SLOT_X[0]} to {tg.SLOT_X[1]} covers the whole range of A2, so the slot leaves no residual along the lens; only the depth steps do")
+print("TLT-22 and TLT-07, the camera's centre of mass")
+print("  the printed plate and its slot are gone (O1): the camera's place on the tilt axis now comes from the clamp, the bracket and the camera's own screw, whose")
+print("  travel is the owner's (A9). What the three together must give (TLT-21): thread from 10 mm ahead of the axis to 70 behind, base 25 to 60 below it; not calculable from this file")
+print(f"  {ok('TLT-07 COM 125', f['com_off_pan'][0], tg.COM_MAX[0])} centre of mass of a camera 125 mm wide: {f['com_off_pan'][0]:.1f} mm off the pan axis (limit {tg.COM_MAX[0]:.0f}; bracket ASSUMED in tilt_geom)")
+print(f"  {ok('TLT-07 COM 150', f['com_off_pan'][1], tg.COM_MAX[1])} centre of mass of a camera 150 mm wide: {f['com_off_pan'][1]:.1f} mm off the pan axis (limit {tg.COM_MAX[1]:.0f})")
+print(f"  {ok('TLT-07 arm', f['corner_r'], tg.ARM_R_MAX)} arm's back corner {f['corner_r']:.1f} mm from the pan axis (limit {tg.ARM_R_MAX:.0f})")
 
-print("TLT-26, stiffness: degrees per N·m between the pan flange and the camera plate, 150 mm camera")
-t_up = tg.UPRIGHT[1] - tg.UPRIGHT[0]
-bw = 2 * UPRIGHT_X_MAX                                         # upright's width where the shelf sits
-Lu = tg.PLATE_DEPTHS[-1] + tg.PLATE_T + tg.SHELF_H / 2 - tg.CRADLE_BOSS_D / 2   # the plate from the boss's edge down to the shelf's middle at the deepest setting
-Jpl = bw * t_up ** 3 / 3 * (1 - 0.63 * t_up / bw)
-Dsh = tg.SHAFT_D, tg.BORE_D
-Itube = math.pi / 64 * (Dsh[0] ** 4 - Dsh[1] ** 4)
-Lsh = tg.PULLEY[1] - BRG_I                                     # the shaft's overhang from the inner bearing to the cradle's face
-bh, th, Lh = 2 * FOOT_HALF, HEEL_TOP - UNDER, Y_WI[0] - tg.YOKE_R                  # heel as a beam from the screws' line to the arm
-deg = lambda rad_per_Nm: math.degrees(rad_per_Nm)
-tor = lambda L, GJ: 1000 * L / GJ
-bend = lambda L, I: 1000 * L / (E * I)
+print("TLT-37, the box's torsion constant: tilt_geom.box_j() against an estimate made here from the wall mid-lines")
+xm = BH - BW / 2                                  # mid-line of a side wall
+yb = tg.ARM_BACK - BB / 2                         # mid-line of the back wall
+cell = lambda front_t, y0: [(-xm, yb), (xm, yb), (xm, y0 + front_t / 2), (-xm, y0 + front_t / 2)]   # a plain box: y0 is the front wall's outer face
+J_plain = lambda front_t: bredt(cell(front_t, Y_F[0]), [BB, BW, front_t, BW])
+xh, yh = tg.HOOD_HALF + tg.HOOD_WALL / 2, tg.y_of(sum(tg.HOOD_T) / 2)
+yf = Y_F[0] + (Y_M - Y_F[0]) / 2                  # front wall at the motor: 6.0 thick, mid-line
+hood_t = tg.HOOD_T[1] - tg.HOOD_T[0]              # the hood's front wall as printed: 2.5, where box_j() uses the 2.8 of its sides
+J_hood = bredt([(-xm, yb), (xm, yb), (xm, yf), (xh, yf), (xh, yh), (-xh, yh), (-xh, yf), (-xm, yf)], [BB, BW, 6.0, tg.HOOD_WALL, hood_t, tg.HOOD_WALL, 6.0, BW])
+mine = {"above the motor": J_plain(tg.WALL_I[1] - tg.WALL_I[0]), "at the motor's shaft": J_hood}
+BJ = tg.box_j()
+for k in BJ:
+    d = 100 * (mine[k] - BJ[k]) / BJ[k]
+    print(f"  {k}: box_j() {BJ[k]:.0f}, this file {mine[k]:.0f} mm4, difference {d:+.1f} %{'  <-- more than 10 %' if abs(d) > 10 else ''}; limit {tg.J_MIN:.0f}, the smaller of the two counts: {ok('TLT-37 J ' + k, min(BJ[k], mine[k]), tg.J_MIN, True)}")
+J_motor_plain = J_plain(Y_M - Y_F[0])             # the box over the motor's room above the slit and hood: front wall 6.0
+c1, c2 = tg.closed()
+print(f"  closed over {100 * c1:.0f} % of {tg.BEARING_SEAT_Z - tg.FOOT_Z:.0f} mm (limit {100 * tg.CLOSED_MIN:.0f} %) {ok('TLT-37 closed', c1, tg.CLOSED_MIN, True)}; {100 * c2:.0f} % if every slot counts; lids do not count. Hood walls stand in the bay block: both J are lower bounds")
+print("  walls: sides 3.0, back 2.7, front 8.0 (6.0 at the motor's face, from the code); a box of 49.3 x 47.5 outside")
+
+print("TLT-26, stiffness: degrees per N·m from the pan flange to the clamp's seat, printed parts, shaft and bearings; limit 0.08 in roll and in yaw")
+# --- sections, (x, y) in the arm and (x, z) in the block ---
+outer = rect(-BH, Y_F[0], BH, tg.ARM_BACK)
+slit = (rect(-tg.SLIT_W / 2, Y_F[0], tg.SLIT_W / 2, Y_M), -1)
+secs = {"open": sect([(rect(-BH, Y_F[0], BH, Y_OPEN), 1), (rect(-CHX, Y_M, CHX, Y_OPEN), -1)]),
+        "motor": sect([(outer, 1), (rect(-CHX, Y_M, CHX, Y_CB), -1), slit]), "motor_above": sect([(outer, 1), (rect(-CHX, Y_M, CHX, Y_CB), -1)]),
+        "hollow": sect([(outer, 1), (rect(-CHX, Y_F[1], CHX, Y_CB), -1)]), "solid": sect([(outer, 1)])}
+J_open = Jthin(2 * BH, Y_M - Y_F[0]) + 2 * Jthin(Y_OPEN - Y_M, BW)  # front wall and two sides: a U, open behind and below; warping restraint by the block below is not counted
+a_, b_ = 2 * BH, tg.ARM_BACK - Y_F[0]
+J_solid = a_ * b_ ** 3 * (1 / 3 - 0.21 * (b_ / a_) * (1 - b_ ** 4 / (12 * a_ ** 4)))   # a solid rectangle 49.3 x 47.5
+z_slit = tg.OPENINGS[1][2]                       # the slit reaches up to here (33.2); above it the front wall is whole
+zones = [("arm, open lower zone", tg.BOX_Z[0] - UNDER, "open", J_open), ("arm, motor zone (slit)", z_slit - tg.BOX_Z[0], "motor", min(BJ["at the motor's shaft"], mine["at the motor's shaft"])),
+         ("arm, motor zone (above slit)", tg.MOTOR_ROOF - z_slit, "motor_above", J_motor_plain), ("arm, hollow box", tg.BOX_Z[1] - tg.MOTOR_ROOF, "hollow", min(BJ["above the motor"], mine["above the motor"])),
+         ("bearing block, solid", tg.H - tg.BOX_Z[1], "solid", J_solid)]
+arm = [(n, bend(L, secs[s][4]), bend(L, secs[s][3]), tor(L, J)) for n, L, s, J in zones]   # (name, roll about x, bending about y, yaw torsion)
+# --- the bay block, a beam along y from the north screw line to the arm: (x, z) sections ---
+by1, by2 = tg.BAY_Y[1], tg.BAY_Y[2]
+y_scr = tg.YOKE_R * math.sin(math.radians(60))                      # 21.65: the north screws
+blk = rect(-tg.BLOCK_HALF, UNDER, tg.BLOCK_HALF, tg.BLOCK_TOP)
+ring = sect([(blk, 1), (rect(-tg.BAY_X, tg.BAY_Z[0], tg.BAY_X, tg.BAY_Z[1]), -1), (rect(-tg.CHANNEL_N[0] / 2, UNDER, tg.CHANNEL_N[0] / 2, tg.BAY_Z[0]), -1)])   # the bay's room (lid not counted) and the cut through its floor
+keys = [(s * tg.MOTOR_SCREW_X, z) for s in (1, -1) for z in (10.0, 14.5)]   # ASSUMED: four key tunnels, in the band z 8 to 16.5 where build_tilt.py cuts the keys' slot
+duct = (rect(tg.BOX_HALF, 9.0, tg.BOX_HALF + tg.DUCT[0], 23.0), -1)  # build_tilt.py: DUCT_X, DUCT_Z: the duct's tunnel through the east of the block
+web = sect([(blk, 1), duct] + [(circ(x, z, TUNNEL_D), -1) for x, z in keys])
+webs = sect([(rect(9.5, UNDER, tg.BLOCK_HALF, tg.BLOCK_TOP), 1), (rect(-tg.BLOCK_HALF, UNDER, -9.5, tg.BLOCK_TOP), 1)] + [(circ(x, z, TUNNEL_D), -1) for x, z in keys])
+L_bay, L_web = by2 - y_scr, Y_F[0] - by2
+bayblk = (bend(L_bay, ring[4]) + bend(L_web, web[4]), bend(L_bay, ring[3]) + bend(L_web, web[3]))                    # roll (about x, I of z), yaw (about z, I of x)
+bayblk_alt = (bend(L_bay, ring[4]) + bend(L_web, webs[4]), bend(L_bay, ring[3]) + bend(L_web, webs[3]))
+print(f"  bay block from the north screws: {L_bay:.2f} mm of the bay (ring {ring[4]:.0f} / {ring[3]:.0f} mm4, lid not counted, floor cut through) then {L_web:.1f} mm to the arm (section {web[4]:.0f} / {web[3]:.0f} mm4)")
+print(f"  the builder's webs either side of a 19 mm passage are NOT in the code (it cuts only the duct's tunnel and the keys' slot there): that section would be {webs[4]:.0f} / {webs[3]:.0f} mm4, {deg(bayblk_alt[0]):.4f} roll, {deg(bayblk_alt[1]):.4f} yaw")
+# --- joints and the rest ---
+sx = [tg.YOKE_R * math.sin(math.radians(a)) for a in tg.YOKE_ANGLES]    # the six screws' coordinates, as sin and as cos
+cx = [tg.YOKE_R * math.cos(math.radians(a)) for a in tg.YOKE_ANGLES]
+foot = 1000 / (KS * sd2(BOSS_D / 2, sx))                                # the foot's six screws, the end turning about the boss's edge
+mount6 = 1000 / (KS * min(sd2(tg.MOUNT_BOSS_D / 2, sx), sd2(tg.MOUNT_BOSS_D / 2, cx)))
+cs = [tg.PLATE_SCREW, -tg.PLATE_SCREW, tg.PLATE_SCREW, -tg.PLATE_SCREW]
+dmax, S4 = tg.PLATE_SQ / 2 + tg.PLATE_SCREW, sd2(tg.PLATE_SQ / 2, cs)    # four corner screws about the flange's edge
+Rc = math.hypot(tg.PLATE_SCREW, tg.PLATE_SCREW)
+
+
+def stub(L, t):
+    """A plate cantilever from a boss out to a corner screw: effective width 2 L (45 degree spread, ASSUMED); rad per N·m for the screws' tension."""
+    b = 2 * L
+    return 1000 * dmax / S4 * L ** 3 / (3 * E * b * t ** 3 / 12) / dmax
+
+
+Lm, Lp = Rc - tg.MOUNT_BOSS_D / 2, Rc - CLAMP_PLATE_D / 2
+mount_plate = stub(Lm, tg.MOUNT[1] - tg.MOUNT[0])
+clamp_plate = 1000 / (KS * S4) + stub(Lp, tg.PLATE_FLANGE)
+Itube = math.pi / 64 * (tg.SHAFT_D ** 4 - tg.BORE_D ** 4)
+shaft = bend(tg.FACE - BRG_I, Itube)
 brg = 2 * 1000 / (KB * SPAN ** 2)
-EA = 6000.0                                                    # N: GT2 6 mm belt, as pan_calc.py (ASSUMED there too)
-Jthin = lambda b, t: b * t ** 3 / 3 * (1 - 0.63 * t / b)       # one thin rectangle in torsion
+boss = bend(tg.MOUNT[0] - tg.FACE, math.pi / 64 * tg.MOUNT_BOSS_D ** 4)
+links = {"roll": [("foot: six screws on r 25", foot), ("bay block", bayblk[0])] + [(n, r) for n, r, _, _ in arm] + [("two bearings", brg), ("shaft overhang", shaft), ("mount: boss, six screws", mount6 + boss),
+                                                                                                         ("mount: plate at the corner screws", mount_plate), ("clamp plate: screws and flange", clamp_plate)],
+         "yaw": [("foot: six screws (friction, rigid)", 0.0), ("bay block", bayblk[1])] + [(n, y) for n, _, _, y in arm] + [("two bearings", brg), ("shaft overhang", shaft), ("mount: boss, six screws", mount6 + boss),
+                                                                                                                            ("mount: plate at the corner screws", mount_plate), ("clamp plate: screws and flange", clamp_plate)]}
+for ax, rows in links.items():
+    tot = sum(r for _, r in rows)
+    print(f"  {ok('TLT-26 ' + ax, deg(tot), 0.08)} {ax}: {deg(tot):.3f} degrees per N·m (limit 0.08)")
+    print("       " + "; ".join(f"{n} {100 * r / tot:.0f} % ({deg(r):.4f})" for n, r in rows if r))
+L_edge = tg.PLATE_SCREW - tg.CLAMP[1] / 2                         # the clamp (68 x 50, rigid) covers the flange up to its edge: in its narrow direction the corner screws stand this far outside it
+clamp_alt = 1000 / (KS * S4) + stub(L_edge, tg.PLATE_FLANGE)
+tr, ty = sum(r for _, r in links["roll"]), sum(r for _, r in links["yaw"])
+print(f"  the deciding assumption is the clamp plate's flange: counted as a cantilever from its boss ({Lp:.1f} mm, as if the clamp did not stiffen it) it takes {deg(clamp_plate):.4f}; if the rigid clamp covers it up to its")
+print(f"  edge and only the {L_edge:.1f} mm to the corner screws can bend, it takes {deg(clamp_alt):.4f}: roll {deg(tr - clamp_plate + clamp_alt):.3f}, yaw {deg(ty - clamp_plate + clamp_alt):.3f} degrees per N·m, rocking {math.sqrt(1 / (math.radians(0.067) + tr - clamp_plate + clamp_alt) / st.J) / (2 * math.pi):.1f} Hz. The headline is the conservative one")
+print("  conservative where uncertain: the arm's lower 34 mm stand beside the bay block and are not credited with it; the open lower zone is a U in St Venant torsion (its 4.6 mm fixed to the block would be stiffer); the bay's lid does not count; slots in the arm's walls (duct slot 14 x 7) are not taken out")
+print(f"  section of the arm's hollow box {secs['hollow'][4]:.0f} / {secs['hollow'][3]:.0f} mm4 (about x / y); open lower zone {secs['open'][4]:.0f} / {secs['open'][3]:.0f} mm4, J {J_open:.0f}; solid block J {J_solid:.0f}")
+print(f"  ASSUMED: pure moments in series; M3 {KS:.0f} N/mm each; bearings {KB / 1000:.0f} N/µm each; the end faces of mount and clamp plate turn rigidly about their far edge; corner-screw stubs of effective width 2 L (mount {Lm:.1f} mm x {tg.MOUNT[1] - tg.MOUNT[0]:.0f}, clamp plate {Lp:.1f} x {tg.PLATE_FLANGE:.0f});")
+print("  the foot's yaw is a friction joint on six screws and a spigot, taken as rigid; the aluminium bracket and clamp are rigid; the pan flange is the reference; no play; the shaft is not in the tilt-axis path")
 
+# --- about the tilt axis, no limit ---
+EA = 6000.0                                                         # N: GT2 6 mm belt, as pan_calc.py (ASSUMED there too)
+m, Lc, Wd, Ht = 2.0, 150.0, CAM_W, 100.0                            # kg; ASSUMED camera: a uniform 150 (lens) x 150 (wide) x 100 (high) box, balanced on the tilt axis
+I_tilt = m * (Lc ** 2 + Ht ** 2) / 12 * 1e-6
+tilt = {}
+for name in tg.SETUPS:
+    r = tg.SETUPS[name][0] * 2 / (2 * math.pi)
+    belt = 1000 * (f[name][0] / EA) / r ** 2
+    tilt[name] = belt + sum(a[2] for a in arm)
+    print(f"  about the tilt axis, {name}: belt, one span (pitch r {r:.1f}, span {f[name][0]:.1f} mm, EA {EA:.0f} N): {deg(belt):.3f} degrees per N·m ({deg(belt / 2):.3f} with both spans carrying), the arm's bending about y {deg(sum(a[2] for a in arm)):.4f}; total {deg(tilt[name]):.3f}, first mode {math.sqrt(1 / tilt[name] / I_tilt) / (2 * math.pi):.1f} Hz with a 2 kg camera (no limit, R-T1)")
 
-def arm(lid):
-    """The arm above the foot in four zones by height (z 8.2 to H): open U of the motor, the floor, the bay (lid counted or not), the solid block.
-    Returns compliances in rad per N·m: roll (about x), tilt-axis bending (about y), yaw (torsion about the vertical)."""
-    u = [(rect(tg.MOTOR_SQ / 2, Y_WI[1], WALL_X, tg.Y_OUT), 1), (rect(-WALL_X, Y_WI[1], -tg.MOTOR_SQ / 2, tg.Y_OUT), 1), (rect(-WALL_X, Y_WI[0], WALL_X, Y_WI[1]), 1)]
-    Ju = 2 * (tg.Y_OUT - Y_WI[1]) * 2.4 ** 3 / 3 + 2 * WALL_X * 8.0 ** 3 / 3              # sides and inner wall: open at the back
-    lidr = [(rect(-tg.MOTOR_SQ / 2 - 0.05, tg.Y_OUT - tg.BAY_LID_T, tg.MOTOR_SQ / 2 + 0.05, tg.Y_OUT), 1)]
-    dm, wm = tg.Y_OUT - Y_WI[0] - 5.2, 2 * WALL_X - 2.4
-    Jc = 4 * (dm * wm) ** 2 / (2 * dm / tg.BAY_LID_T + wm / 8.0 + wm / tg.BAY_LID_T)    # Bredt, the lid as the fourth wall
-    a, b = 2 * WALL_X, tg.Y_OUT - Y_WI[0]                                               # the floor and the block: the whole plan, solid
-    Js = a * b ** 3 * (1 / 3 - 0.21 * (b / a) * (1 - b ** 4 / (12 * a ** 4)))
-    so = sect([(rect(-WALL_X, Y_WI[0], WALL_X, tg.Y_OUT), 1)])
-    zs = [(FLOOR_Z[0] - SIDE_Z0, sect(u), Ju), (FLOOR_Z[1] - FLOOR_Z[0], so, Js), (BLOCK_Z0 - FLOOR_Z[1], sect(u + lidr) if lid else sect(u), Jc if lid else Ju), (tg.H - BLOCK_Z0, so, Js)]
-    return (sum(bend(L, s[4]) for L, s, _ in zs), sum(bend(L, s[3]) for L, s, _ in zs), sum(tor(L, G * J) for L, _, J in zs))
+# --- the head's lowest frequency ---
+c_roll = sum(r for _, r in links["roll"])
+c_base = math.radians(0.067)                                        # base and pan stage, from PAN-20
+c_all = c_roll + c_base
+fq = math.sqrt(1 / c_all / st.J) / (2 * math.pi)
+c_lim = 1 / (st.J * (2 * math.pi * 10.0) ** 2)
+print(f"  {ok('TLT-26 frequency', fq, 10.0, True)} rocking of the head about the lens axis with a 2 kg camera: {deg(c_all):.3f} degrees per N·m ({deg(c_base):.3f} base and pan stage + {deg(c_roll):.3f} here) on J {st.J} kg·m2 (base/stiffness.py: 2 kg camera 0.2 m up, 1.5 kg head 0.1 m up): {fq:.1f} Hz (limit 10)")
+print(f"       the aluminium bracket is taken as rigid; 10 Hz is lost with a bracket softer than {deg(c_lim - c_all):.3f} degrees per N·m in series" if c_lim > c_all else
+      f"       the 10 Hz is already lost without any bracket: the budget for 10 Hz is {deg(c_lim):.3f} degrees per N·m, the head and base use {deg(c_all):.3f}")
+print(f"       about the lens axis the whole head with the bracket rigid would reach 10 Hz at a total of {deg(c_lim):.3f} degrees per N·m; yaw about the vertical is not a rocking mode and has no frequency here")
 
-
-def shelf(plate):
-    """The shelf as two zones along y: the box up to the window, then the window's section (two side walls 7 x 6 with the plate, `plate` of its width) to the camera's centre.
-    Returns rad per N·m: roll, yaw (bending sideways), tilt (torsion), and the windowed section's second moment about x and its extreme fibre."""
-    full = sect([(SHELF_OUT(40.0), 1), (SHELF_IN(40.0), -1)])
-    Ao, Ai = sect([(SHELF_OUT(40.0), 1)])[0], sect([(SHELF_IN(40.0), 1)])[0]
-    Pm = (perim(SHELF_OUT(40.0)) + perim(SHELF_IN(40.0))) / 2
-    Jbox = 4 * ((Ao + Ai) / 2) ** 2 * ((Ao - Ai) / Pm) / Pm                              # thin-walled closed section (Bredt), mean wall thickness
-    L1 = tg.y_of(tg.UPRIGHT[1]) - (tg.PLATE_YC + WINDOW[0])                              # from the upright's face to the window: 59
-    L2 = L_SHELF - L1                                                                    # the part of the window under the camera's centre
-    w = 40.0
-    pc, pw = (sum(tg.PLATE_X) / 2 - SHELF_MID), (tg.PLATE_X[1] - tg.PLATE_X[0]) * plate
-    wp = [(rect(w - SIDE_WALL, WINDOW[2], w, 16.0), 1), (rect(-w, WINDOW[2], -w + SIDE_WALL, 16.0), 1)]   # what is left of the sides below the top cut
-    if plate:
-        wp.append((rect(pc - pw / 2, -tg.PLATE_T, pc + pw / 2, 0.0), 1))
-    ws = sect(wp)
-    Jw = 2 * Jthin(SIDE_WALL, 16.0 - WINDOW[2]) + (Jthin(pw, tg.PLATE_T) if plate else 0.0)
-    return ((bend(L1, full[4]) + bend(L2, ws[4]), bend(L1, full[3]) + bend(L2, ws[3]), tor(L1, G * Jbox) + tor(L2, G * Jw)), full, Jbox, ws, L1, L2, Jw)
-
-
-def joint():
-    """The shelf's screws all in x 28 to 52: sum of d2 over the screws, d from the edge the end face turns about, worst case of every depth and both senses; and the largest d / sum d2."""
-    r2 = t2 = 1e18; fr = ft_ = 0.0
-    for D in tg.PLATE_DEPTHS:
-        scr, top = tg.shelf_screws(D), D + tg.PLATE_T
-        for piv, ds in ((top, [abs(v - top) for _, v in scr]), (top + tg.SHELF_H, [abs(top + tg.SHELF_H - v) for _, v in scr])):
-            r2, fr = min(r2, sum(x * x for x in ds)), max(fr, max(ds) / sum(x * x for x in ds))
-        for piv in tg.SHELF_X:
-            ds = [abs(x - piv) for x, _ in scr]
-            t2, ft_ = min(t2, sum(x * x for x in ds)), max(ft_, max(ds) / sum(x * x for x in ds))
-    return r2, t2, fr, ft_
-
-
-SCR_A, SCR_K = 40.0, E * 40.0 / (tg.UPRIGHT[1] - tg.UPRIGHT[0])    # ASSUMED: a screw clamps a cone of PETG of 40 mm2 over the upright's thickness: N/mm per screw
-J_R2, J_T2, J_FR, J_FT = joint()
-arm_o, arm_c = arm(False), arm(True)
-sh_h, sh_n, sh_f = shelf(0.5)[0], shelf(0.0)[0], shelf(1.0)[0]
-full, Jbox, wsec, L1, L2, Jw = shelf(0.5)[1:]
-comp = {"roll (about the lens axis)": [("shelf (box, window at half plate)", sh_h[0]), ("shelf joint (screws x 28-52)", 1000 / (SCR_K * J_R2)), ("upright (plate bending)", bend(Lu, bw * t_up ** 3 / 12)),
-                                       ("shaft overhang", bend(Lsh, Itube)), ("two bearings", brg), ("arm (4 zones, open lid)", arm_o[0]), ("heel (beam)", bend(Lh, bh * th ** 3 / 12))],
-        "yaw (about the vertical)": [("shelf (bending sideways)", sh_h[1]), ("upright (plate torsion)", tor(Lu, G * Jpl)),
-                                     ("shaft overhang", bend(Lsh, Itube)), ("two bearings", brg), ("arm (4 zones, open lid)", arm_o[2])]}
-print(f"  shelf: box {full[4]:.0f} (vertical) / {full[3]:.0f} (sideways) mm4, J {Jbox:.0f} mm4 for the first {L1:.1f} mm; window section (sides 7 x 6 and the plate at half width) {wsec[4]:.0f} / {wsec[3]:.0f} mm4, J {Jw:.0f} mm4 for the last {L2:.1f} mm")
-print(f"  shelf joint: screws all in x 28 to 52, so the end face turns about its far edge; sum of d2 {J_R2:.0f} (roll) and {J_T2:.0f} mm2 (about y), a screw {SCR_K:.0f} N/mm (ASSUMED: 40 mm2 of PETG cone over {tg.UPRIGHT[1] - tg.UPRIGHT[0]:.0f} mm); the yaw share of that joint (screws in shear) is left out")
-pr = lambda ax, rows, lim: print(f"  {ok('TLT-26 ' + ax, deg(sum(r for _, r in rows)), 0.06)} {ax}: {deg(sum(r for _, r in rows)):.3f} degrees per N·m (limit 0.06); " + ", ".join(f"{n} {100 * r / sum(x for _, x in rows):.0f}%" for n, r in rows))
-for ax, rows in comp.items():
-    pr(ax, rows, 0.06)
-print(f"       the arm's bay lid is on four screws and a screwed lid is not proven to carry shear, so the headline counts the arm open there. Closed: roll {deg(arm_c[0]):.4f} (open {deg(arm_o[0]):.4f}), about y {deg(arm_c[1]):.4f} (open {deg(arm_o[1]):.4f}), yaw {deg(arm_c[2]):.4f} (open {deg(arm_o[2]):.4f}) degrees per N·m;")
-print(f"       the shelf's roll with the plate carrying nothing / half / all: {deg(sh_n[0]):.4f} / {deg(sh_h[0]):.4f} / {deg(sh_f[0]):.4f}, its torsion {deg(sh_n[2]):.4f} / {deg(sh_h[2]):.4f} / {deg(sh_f[2]):.4f}; the foot's yaw stiffness is left out")
-tilt_rows = {}
-for name, (teeth, belt) in tg.SETUPS.items():
-    r = teeth * 2 / (2 * math.pi)                              # pitch radius of the output pulley, GT2 pitch 2 mm
-    c = F[name][0]
-    tilt_rows[name] = [("belt, one span", 1000 * (c / EA) / r ** 2), ("shelf (torsion, window)", sh_h[2]), ("shelf joint (screws x 28-52)", 1000 / (SCR_K * J_T2)),
-                       ("upright (in-plane shear)", 1000 / (4 * math.pi * G * t_up) * (1 / (tg.CRADLE_BOSS_D / 2) ** 2 - 1 / 70.0 ** 2)),
-                       ("arm (4 zones, about y)", arm_o[1])]
-    print(f"  pulley r {r:.1f}, belt span {c:.1f} mm, EA {EA:.0f} N; with both spans carrying (preload over half the load) the belt term would halve to {deg(tilt_rows[name][0][1] / 2):.3f}")
-    pr("tilt " + name, tilt_rows[name], 0.06)
-print("  the pan stage's 0.067 and these add for the whole head; ASSUMED: pure moments in series, bearings 20 N/µm each (pan_calc.py has no figure), no play, no motor stiffness (the tilt term is the belt's)")
-# --- natural frequencies, 2 kg ---
-m, L, Wd, Ht = 2.0, 150.0, CAM_W, 100.0       # kg; ASSUMED camera: a uniform 150 (lens) x 150 (wide) x 100 (high) box, balanced on the tilt axis
-d = COM_T - (BRG_O + BRG_I) / 2               # from the bearings' middle to its centre
-inertia = {"roll": m * (Wd ** 2 + Ht ** 2) / 12 + m * d ** 2, "yaw": m * (L ** 2 + Wd ** 2) / 12 + m * d ** 2, "tilt": m * (L ** 2 + Ht ** 2) / 12}
-kk = {"roll": 1 / sum(r for _, r in comp["roll (about the lens axis)"]), "yaw": 1 / sum(r for _, r in comp["yaw (about the vertical)"]),
-      "tilt": 1 / sum(r for _, r in tilt_rows["6.25:1"])}
-for ax in kk:
-    print(f"  first mode about {ax}: {inertia[ax] * 1e-6:.4f} kg·m2{f' (parallel axis {d:.0f} mm)' if ax != 'tilt' else ''}, stiffness {kk[ax]:.0f} N·m/rad: {math.sqrt(kk[ax] / (inertia[ax] * 1e-6)) / (2 * math.pi):.1f} Hz clamped at the flange")
-print(f"  with the base and pan stage's 0.067 degrees per N·m in series, rocking about the base (J {st.J} kg·m2 as base/stiffness.py): {math.sqrt(1 / (math.radians(0.067) + sum(r for _, r in comp['roll (about the lens axis)'])) / st.J) / (2 * math.pi):.1f} Hz (spec: about 11)")
-Msag = 2.5 * 9.81 * d / 1000
-print(f"  static roll sag, 2.5 kg at the centre of a 150 mm camera, {d:.0f} mm from the bearings, {Msag:.2f} N·m on every part (an upper bound: the shelf sees only {L_SHELF} mm): "
-      f"{Msag * deg(sum(r for _, r in comp['roll (about the lens axis)'])):.2f} degrees")
-tw = deg(sum(r for n, r in tilt_rows["6.25:1"] if "belt" not in n)) * tg.UNBALANCE
-print(f"  and the cradle (shelf, upright) twists {tw:.3f} degrees between shaft and camera at the 1.5 N·m; the sensor sees the shaft, so that is a load-dependent offset, not a mount error")
-
-print("TLT-27, strength, with 2.5 kg times 3")
-print(f"  weight {W:.0f} N at {L_SHELF} mm from the upright's face; the camera's centre is at y {COM_Y:.1f} (pan axis 0); tilt moment {M_TILT3:.1f} N·m")
-My = W * (FRONT_Y - COM_Y) / 1000
-ft = tg.FOOT_TOP_N - UNDER
-cut_x1 = CROSS_X1 if CROSS_Y[0] <= FRONT_Y <= CROSS_Y[1] else tg.CHANNEL[0] / 2     # the channel's leg east crosses the heel's front
-fs = sect([(rect(-FOOT_HALF, 0, FOOT_HALF, ft), 1), (rect(-tg.CHANNEL[0] / 2, CH_FLOOR - UNDER, cut_x1, ft), -1)])
-sg = My * 1000 * max(fs[2], ft - fs[2]) / fs[4]
-print(f"  {ok('TLT-27 foot', sg, ACROSS)} foot at the heel (y {FRONT_Y:.1f}, {ft:.1f} thick, cable channel cut to {CH_FLOOR - UNDER:.1f} from x {-tg.CHANNEL[0] / 2:.2f} to {cut_x1:.1f}): {My:.2f} N·m gives {sg:.1f} N/mm2 ACROSS layers (north face down; limit {ACROSS})")
-tt = M_TILT3 * 1000 * (3 + 1.8 * ft / (2 * FOOT_HALF)) / (2 * FOOT_HALF * ft ** 2)
-print(f"  {ok('TLT-27 foot torsion', tt, ALONG)} the same section in torsion from the tilt moment: {tt:.1f} N/mm2 along layers (limit {ALONG})")
-Mu = W * L_SHELF / 1000
-su, where = 0.0, ""
-for D in tg.PLATE_DEPTHS:                       # every setting, every row of screws: the upright's section there, its chord less the heads in that row
-    for v in {v for _, v in tg.shelf_screws(D)}:
-        chord = 2 * min(UPRIGHT_X_MAX, math.sqrt(tg.UPRIGHT_R_MAX ** 2 - v ** 2))
-        bnet = chord - 6.2 * sum(1 for _, vv in tg.shelf_screws(D) if vv == v) * 2        # both hands' columns are drilled in the upright
-        s = KT * 6 * Mu * 1000 / (bnet * t_up ** 2)
-        if s > su:
-            su, where = s, f"depth {D}, row {v:.0f}: chord {chord:.1f}, less the heads {bnet:.1f}"
-print(f"  {ok('TLT-27 upright', su, ALONG)} upright at the worst screw row ({where}) x {t_up:.0f}: {Mu:.2f} N·m, x{KT} for the holes (ASSUMED) = {su:.1f} N/mm2 along layers (limit {ALONG})")
-Fr, Ft = Mu * 1000 * J_FR, M_TILT3 * 1000 * J_FT
-print(f"  {ok('TLT-27 shelf inserts', Fr + Ft, INSERT)} shelf, 4 x M3 all in x 28 to 52: the worst screw takes {Fr:.0f} N from the weight's moment (end face turning about its far edge) and {Ft:.0f} N from the tilt moment, added straight = {Fr + Ft:.0f} N,")
-print(f"       against an insert's {INSERT:.0f} (ASSUMED) and the screw's {M3_PROOF:.0f}; shear {W / 4:.0f} N each")
-Mw = W * (L_SHELF - L1) / 1000                  # at the window's first section, where the moment of the weight is largest
-for lab, pf in (("no plate", 0.0), ("plate at half width, headline (ASSUMED)", 0.5), ("plate whole", 1.0)):
-    ws = shelf(pf)[3]
-    q0, q1 = (-tg.PLATE_T if pf else WINDOW[2]), 16.0
-    sw = KT * Mw * 1000 * max(ws[2] - q0, q1 - ws[2]) / ws[4]
-    print(f"  {ok('TLT-27 shelf window ' + lab[:8], sw, ALONG) if pf == 0.5 else ('ok  ' if sw <= ALONG else 'FAIL') + ' (info)'} shelf at the window's first section, {lab}: {Mw:.2f} N·m, I {ws[4]:.0f} mm4, x{KT} for the corners (ASSUMED) = {sw:.1f} N/mm2, along layers (ASSUMED printed on its top; limit {ALONG})")
-bp = tg.SLOT_X[1] - (SHELF_MID + PLATE_SCREW_DX)   # slot's far end past the plate's far screws
-Mp = W * bp / 1000
-bnp = tg.PLATE_W - 2 * PLATE_SLOT_D - 2 * INSERT_HOLE
-sp = KT * 6 * Mp * 1000 / (bnp * tg.PLATE_T ** 2)
-print(f"  {ok('TLT-27 plate', sp, ALONG)} plate at the slots, {bp:.0f} mm out from its screws, net width {bnp:.1f} x {tg.PLATE_T:.0f}: {Mp:.2f} N·m, x{KT} = {sp:.1f} N/mm2 along layers (limit {ALONG}; ASSUMED printed flat)")
-Tc, wc = 0.0, ""
-for h in (25.0, 60.0):                          # the camera's screw at 90 degrees of tilt: weight along the plate at height h, the camera tipping about the plate's end edge
-    for a in (tg.SLOT_X[0], tg.SLOT_X[1]):      # the thread stands at x = a (TLT-22), so the centre of mass is on the axis
-        for edge in tg.PLATE_X:
-            s = abs(a - edge)
-            if W * h / s > Tc:
-                Tc, wc = W * h / s, f"COM {h:.0f} above the base, thread at x {a:+.0f}, tipping about the plate's edge at x {edge:+.0f}, {s:.0f} mm away"
-print(f"  {ok('TLT-27 camera thread', Tc, CAM_THREAD)} camera screw, 1/4-20 x 3/8 button head, 5 mm into the camera: worst corner ({wc}): {Tc:.0f} N in tension (screw: 20.5 mm2) against {CAM_THREAD:.0f} (brass thread, ASSUMED)")
-yh = (math.pi / 4 * HEAD_D ** 2) - 2 * (3.3 * math.sqrt((HEAD_D / 2) ** 2 - 3.3 ** 2) + (HEAD_D / 2) ** 2 * math.asin(3.3 / (HEAD_D / 2)))   # the head's circle outside the slot's 6.6 width
-print(f"  {ok('TLT-27 head bearing', Tc / yh, 45.0)} its head bears on the ledge beside the slot: {yh:.0f} mm2, {Tc / yh:.1f} N/mm2 (PETG yields at about 45)")
-Ms = W * (COM_T - tg.BEARING_I[1]) / 1000
-Zs = Itube / (tg.SHAFT_D / 2)
-ss = KT * Ms * 1000 / Zs
-print(f"  {ok('TLT-27 shaft', ss, ACROSS)} shaft at the collar: {Ms:.2f} N·m on a tube {tg.SHAFT_D} x {tg.BORE_D}, x{KT} for grooves and tie holes (ASSUMED) = {ss:.1f} N/mm2 ACROSS layers (ASSUMED printed standing; limit {ACROSS})")
-Fo = W * (COM_T - BRG_I) / SPAN
-Fi = W * (COM_T - BRG_O) / SPAN
-Fb = M_TILT3 * 1000 / (min(tg.SETUPS.values())[0] * 2 / (2 * math.pi)) * (39.5 - BRG_O) / SPAN     # belt pull from the tilt moment on the inner bearing (smallest pulley), worst direction
-print(f"  {ok('TLT-27 bearing', Fi + Fb, 730)} bearings: outer {Fo:.0f} N, inner {Fi:.0f} N from the weight, plus {Fb:.0f} N of belt pull on the inner one added straight = {Fi + Fb:.0f} N (a fifth of 3650 N is 730)")
-Mf = math.hypot(W * abs(COM_Y) / 1000, M_TILT3)
+print("TLT-27, strength: the foot, at a handling factor of 2, the camera's centre 72 mm off the pan axis (P7)")
+ft = tg.FOOT_TOP - UNDER
+ch = tg.CHANNEL
+xch = ch[0] / 2
+res = []
+for y_s, holes in ((by1, False), (0.0, True)):
+    parts = [(rect(-FOOT_R, UNDER, FOOT_R, tg.FOOT_TOP), 1), (rect(-xch, UNDER, xch, ch[1]), -1)]
+    if holes:                                                       # the two screws on the x axis: clearance 3.4 through, and the head's pocket 0.5 deep (build_tilt.py: HEAD_TOP 6.5)
+        parts += [(rect(s * tg.YOKE_R - 1.7, UNDER, s * tg.YOKE_R + 1.7, tg.FOOT_TOP), -1) for s in (1, -1)] + [(rect(s * tg.YOKE_R - 3.25, tg.FOOT_HEAD, s * tg.YOKE_R + 3.25, tg.FOOT_TOP), -1) for s in (1, -1)]
+    s_ = sect(parts)
+    M = W2 * (y_s - (-tg.COM_MAX[1])) / 1000
+    sg = M * 1000 * max(s_[2] - UNDER, tg.FOOT_TOP - s_[2]) / s_[4]
+    res.append((sg, y_s, M, holes))
+sg, y_s, M, holes = max(res)
+print(f"  {ok('TLT-27 foot', sg, ACROSS)} foot at y {y_s:.1f}{', through two screws' if holes else ', where it meets the bay block'} ({ft:.1f} thick, a roof of {tg.FOOT_TOP - ch[1]:.1f} over the {ch[0]:.0f} mm channel): {M:.2f} N·m ({W2:.0f} N x {y_s + tg.COM_MAX[1]:.1f} mm) gives {sg:.1f} N/mm2 ACROSS layers (the yoke prints back face down; limit {ACROSS}); both sections: " + ", ".join(f"y {r[1]:.1f}: {r[0]:.1f}" for r in res))
+print("       the full moment is put on the thin foot (the load goes from the arm through the block to the boss; the foot's lever is conservative)")
+tt = tg.UNBALANCE * 2 * 1000 * (3 + 1.8 * ft / (2 * FOOT_R)) / (2 * FOOT_R * ft ** 2)
+print(f"  {ok('TLT-27 foot torsion', tt, ALONG)} the same plate in torsion from 2 x the 1.5 N·m: {tt:.1f} N/mm2 along layers (limit {ALONG}; not reduced for the roof's channel)")
+d = COM_T - (BRG_O + BRG_I) / 2
+Msag = 2.5 * G0 * d / 1000
+sag = deg(Msag * c_roll)
+print(f"  roll sag, 2.5 kg at the centre of a camera 150 mm wide, {d:.0f} mm from the bearings, {Msag:.2f} N·m on every link (an upper bound: nearer links see less; the bracket is rigid): {sag:.2f} degrees ({deg(c_roll):.3f} per N·m); at the clamp's seat alone the lever is {COM_T - tg.CLAMP_SEAT:.0f} mm")
+Ms = W3 * (COM_T - tg.BEARING_I[1]) / 1000
+ss = KT * Ms * 1000 / (Itube / (tg.SHAFT_D / 2))
+Fo, Fi = W3 * (COM_T - BRG_I) / SPAN, W3 * (COM_T - BRG_O) / SPAN
+Fb = tg.UNBALANCE * 3 * 1000 / (min(v[0] for v in tg.SETUPS.values()) * 2 / (2 * math.pi)) * (39.5 - BRG_O) / SPAN
+print(f"  {ok('TLT-27 shaft', ss, ACROSS)} shaft at the inner bearing, 2.5 kg x 3: {Ms:.2f} N·m, x{KT} for grooves and tie holes (ASSUMED) = {ss:.1f} N/mm2 ACROSS layers (ASSUMED printed standing; limit {ACROSS})")
+print(f"  {ok('TLT-27 bearing', Fi + Fb, 730)} bearings: outer {Fo:.0f} N, inner {Fi:.0f} N from the weight, plus {Fb:.0f} N of belt pull on the inner one = {Fi + Fb:.0f} N (a fifth of 3650 N is 730)")
+Mf = math.hypot(W3 * abs(COM_Y) / 1000, tg.UNBALANCE * 3)
 Ff = Mf * 1000 * tg.YOKE_R / (len(tg.YOKE_ANGLES) * tg.YOKE_R ** 2 / 2)
-print(f"  {ok('TLT-27 flange screws', Ff, INSERT)} six M3 on r {tg.YOKE_R:.0f}: moment {Mf:.2f} N·m (weight x {abs(COM_Y):.0f} mm and the tilt moment, added as vectors): {Ff:.0f} N in the worst screw, no preload, shear {W / 6:.0f} N each; against {INSERT:.0f} (insert, ASSUMED) and {M3_PROOF:.0f}")
+print(f"  {ok('TLT-27 flange screws', Ff, INSERT)} six M3 on r {tg.YOKE_R:.0f}: moment {Mf:.2f} N·m (weight x {abs(COM_Y):.0f} mm and the tilt moment as vectors) gives {Ff:.0f} N in the worst screw, no preload, against {INSERT:.0f} (insert, ASSUMED)")
 
-print("TLT-25 and TLT-36, the loops for +-90 degrees")
-SLACK = 20.0                                                   # mm: ASSUMED tie-off and lay at the two ends
-RUN = tg.UPRIGHT[1] + tg.SHELF_Y_LEN - tg.COVER[1]             # clamp at the shelf's free end to the belt cover's face, if run free the whole way
-for lab, dia, rmin, rmax in (("HDMI or power, Ø8, clamp in the middle of the shelf's free end", 8.0, math.hypot(SHELF_MID, tg.PLATE_DEPTHS[0] + tg.PLATE_T + tg.SHELF_H / 2),
-                              math.hypot(SHELF_MID, tg.PLATE_DEPTHS[-1] + tg.PLATE_T + tg.SHELF_H / 2)),
-                             ("16 wires, Ø6 bundle ASSUMED, clamp in the lens-side inserts", 6.0, math.hypot(tg.SHELF_X[0], tg.PLATE_DEPTHS[0] + tg.PLATE_T + 12.5),
-                              math.hypot(tg.SHELF_X[1], tg.PLATE_DEPTHS[-1] + tg.PLATE_T + 12.5))):   # build_tilt.py: the side inserts are 12.5 below the shelf's top
-    bend_r = 6 * dia
-    print(f"  {lab}: clamp radius {rmin:.0f} to {rmax:.0f} mm; arc over 180 degrees {math.pi * rmin:.0f} to {math.pi * rmax:.0f} mm, plus {SLACK:.0f} slack = {math.pi * rmin + SLACK:.0f} to {math.pi * rmax + SLACK:.0f} mm;")
-    print(f"    with the {RUN:.0f} mm straight run to the yoke if it hangs free all the way: {math.pi * rmin + SLACK + RUN:.0f} to {math.pi * rmax + SLACK + RUN:.0f} mm.")
-    print(f"    {ok('TLT-25/36 bend ' + lab[:6], bend_r, rmin)} smallest bend radius needed {bend_r:.0f} mm (6 x diameter, ASSUMED) against the loop's {rmin:.0f}")
-    print(f"    {ok('TLT-25/36 reach', rmax, tg.CRADLE_R_MAX)} the clamp is inside r {tg.CRADLE_R_MAX}: {rmax:.0f}")
-rb, nb, wd = 1.75, 12, 1.0
-for lab, t0 in (("from the inner wall's inner face", tg.WALL_I[0]), ("from the outer wall's inner face", tg.WALL_O[1])):
-    Lt = tg.PULLEY[1] - t0
-    eps = math.sqrt(1 + (rb * math.pi / 2 / Lt) ** 2) - 1
-    print(f"  six pairs through the shaft's bore, tied {lab} (t {t0}) to the cradle's face (t {tg.PULLEY[1]}): {Lt:.1f} mm; 90 degrees = {90 / Lt:.1f} degrees per mm; outer wire at r {rb} ({nb} wires of {wd} mm, ASSUMED) stretches {100 * eps:.2f} % {ok('TLT-25 twist ' + lab[5:11], 100 * eps, 2.0)} (limit 2 %, ASSUMED)")
-print("  the bay and the bore are not designed to the point of a tie position for the 16 wires; the length above is the free twist length if they are tied at that wall")
 print("\nFAIL: " + ", ".join(FAILS) if FAILS else "\nall ok")
 sys.exit(1 if FAILS else 0)
