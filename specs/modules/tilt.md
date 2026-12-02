@@ -239,12 +239,14 @@ Claude's proposals, approved by the owner in chat on 2026-12-02:
 
 New assumptions:
 
-- **A9 The bracket and the clamp are as the owner's parts, and are measured before the model starts:** both
-  legs' length, width and thickness, where the Arca profile runs, the camera slot's length; the clamp's thread
-  positions. Read from `PanTilt-v3` (read-only, 2026-12-02), to be confirmed on the part: two holes 27.6 mm
-  apart, 11.8 mm off the centre hole. Until then no size of the head is taken from them.
-- **A10 Which way the bracket sits is not settled:** which leg goes in the clamp, and so which two of height,
-  along the lens and across the lens are set by sliding. The model starts when A9 and this are known.
+- **A9 The head ends at the clamp** (owner, chat, 2026-12-02: the bracket's sizes are not coming first, design
+  without them). The clamp is the SmallRig 2280 at the shop's sizes, 68 × 50 × 14 mm, and its threads are as
+  `CameraMount` in `PanTilt-v3` has them (read-only, 2026-12-02): the 3/8"-16 in the centre and two holes
+  27.6 mm apart, 11.8 mm off the centre, taken as 1/4"-20 on the owner's word. No size of the head is taken
+  from the bracket: anything with an Arca profile that fits the clamp can carry the camera, and the model
+  draws the bracket only as a reference of assumed size.
+- **A10 Which way the bracket sits in the clamp is the owner's to choose on the part,** so the mount takes
+  the clamp in two positions a quarter turn apart: jaws along the lens or jaws upright.
 
 Criteria rewritten for the second pass (each replaces the one of the same number above):
 
@@ -253,9 +255,10 @@ Criteria rewritten for the second pass (each replaces the one of the same number
 - **TLT-21** The SmallRig clamp bolts onto a printed mount on the shaft's flange by its own threads (TLT-38).
   The bracket in the clamp carries the camera on its own 1/4"-20 screw. Between clamp, bracket and camera
   screw the camera can be moved so that its thread sits anywhere from 10 mm ahead of the tilt axis to 70 mm
-  behind it, and its base from 25 to 60 mm below the tilt axis, each stepless or in steps of at most 4 mm. If
-  the owner's bracket gives only one of the two by sliding (A10), the mount gives the other, and the result
-  says how.
+  behind it, and its base from 25 to 60 mm below the tilt axis, each stepless or in steps of at most 4 mm. The
+  clamp's two positions (A10) and the bracket give these; the mount itself adds a height setting only if the
+  result shows the clamp cannot be placed so that both ranges are reachable, and the result says which part
+  gives which range.
 - **TLT-23** The camera cannot turn on its screw, by the bracket's own means or an added stop. With the clamp
   loosened at any tilt angle the bracket cannot slide out of it: a stop at each end of its travel. Clamp knob
   and camera screw are reached by hand with the head assembled, at a tilt angle the build notes state.
@@ -366,7 +369,8 @@ last change.
   wires, the bay's ceiling. → S1-05
 - **Stiffness, TLT-26:** one arm in PETG as first modelled is three to thirteen times softer than the 0.06 guessed.
   The owner chose an aluminium cradle and a closed arm (O1, O2). → S1-05
-- **The bracket's sizes and which way it sits** (A9, A10) are not known; the second pass's model waits for them. → S1-05
+- **The bracket's sizes are not known** (A9): whether it reaches TLT-21's ranges and how stiff it is shows on
+  the part. → `tests/hardware/tilt-fit-test.md`
 - **The 0.08° per N·m and the 10 Hz of the rewritten TLT-26** are Claude's figures from the first pass's shares, not
   from a design. → S1-05
 - **The limit of 95 mm round the pan axis (TLT-07) and the stiffness pull against each other:** the arm cannot be
