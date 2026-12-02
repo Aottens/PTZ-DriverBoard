@@ -1,6 +1,6 @@
 # Module spec: the tilt stage (TLT)
 
-Status: **revised on 2026-12-02 for the second pass (S1-05) and approved by the owner the same day (gate 1), P6 to P8 included: the cradle becomes the owner's aluminium L-bracket in his SmallRig clamp, and the arm a closed hollow housing ("Second pass" below; TLT-07, TLT-21, TLT-23, TLT-25 and TLT-26 are rewritten, TLT-37 to TLT-39 are new). The first version was approved on 2026-12-01 (gate 1) and its first pass was modelled and found not ready to print (S1-04). The second pass is modelled, calculated and blind-reviewed and is also not ready to print (S1-05, "Results (second pass)" below): TLT-26 and TLT-27 fail by calculation, and the wires cannot be laid in the order of the build notes. Nothing is printed or built.**
+Status: **revised on 2026-12-02 for the second pass (S1-05) and approved by the owner the same day (gate 1), P6 to P8 included: the cradle becomes the owner's aluminium L-bracket in his SmallRig clamp, and the arm a closed hollow housing ("Second pass" below; TLT-07, TLT-21, TLT-23, TLT-25 and TLT-26 are rewritten, TLT-37 to TLT-39 are new). The first version was approved on 2026-12-01 (gate 1) and its first pass was modelled and found not ready to print (S1-04). The second pass is modelled, calculated and blind-reviewed and is also not ready to print (S1-05, "Results (second pass)" below): TLT-26 and TLT-27 fail by calculation, and the wires cannot be laid in the order of the build notes. A third pass is specified ("Third pass" below: TLT-06 and TLT-07 rewritten, TLT-40 to TLT-42 new), its direction chosen by the owner on 2026-12-02; its criteria wait for gate 1. Nothing is printed or built.**
 Grows out of MEC-02..04 and TGT-01..05 in `specs/PRD.md`. Stands on the pan stage's flange
 (`specs/modules/pan.md`, PAN-19, PAN-27 and its open point on the yoke) and reuses its parts and geometry
 (`mechanica/pan/build_pan.py`). To be built by backlog row S1-04.
@@ -293,6 +293,69 @@ Unchanged and still to be met in the second pass: every other criterion above, T
 TLT-28, TLT-33, TLT-35 and TLT-36 among them. The drive stays the belt of A1 until the rig says otherwise;
 `PanTilt-v3` drives the axis directly through an 8:1 gear, which is not weighed here.
 
+## Third pass: the tilt axis goes up, and no carrying part is a leftover (2026-12-02)
+
+Why: in the second pass the foot under the camera came out 3.4 mm thick, and 0.8 mm over the cable channel,
+as what was left of four sizes Claude had chosen itself (axis 115, swing 105, clearance 3, boss 3.6). With the
+foot counted as a plate that bends, `tilt_calc.py --variants` gives roll about 0.30° per N·m at 115 mm.
+
+Decided by the owner in chat, 2026-12-02:
+
+- **O4 The pan stage is done:** its flange of Ø62 with six M3 on r 25 and the lid's hole of Ø66 are given (A8
+  is no longer an assumption to move). The tilt stage is designed onto it.
+- **O5 The tilt axis goes to 125 mm, everything printed,** rather than an aluminium sole plate or a smaller
+  swing radius. The head is 10 mm taller than the second pass.
+- **O6 Buildability is checked at every step,** not only at the end.
+
+Where each number comes from. A chosen number is a starting value: when it pulls against strength, stiffness or
+buildability, the builder stops and reports the trade instead of thinning a part.
+
+| Number | From | To move it costs |
+| --- | --- | --- |
+| Camera up to 2 kg (design load 2.5), several cameras, HDMI reachable | owner | not moved |
+| Pan flange, lid hole, key holes (A8); base Ø165 | the pan stage and base, given (O4) | not moved |
+| Clamp, motor, belts, bearings, inserts | bought parts | another part |
+| Tilt axis at most 125 mm (was 115) | owner's choice among calculated variants (O5) | height of the head |
+| Swing radius 105 mm, clearance 3 mm (A2, TLT-08) | chosen by Claude | range downward for long lenses |
+| Arm within 100 mm of the pan axis (P6) | chosen by Claude | width while panning |
+| Camera's centre off the pan axis (P7) | chosen by Claude | unbalance about the pan axis |
+| One arm (P1); shaft and bearings as the pan stage (A4) | chosen by Claude, approved | width; a new shaft |
+| 0.08° per N·m, 10 Hz (P8) | Claude's estimate | a target, not a measurement |
+
+Criteria rewritten for the third pass:
+
+- **TLT-06** The tilt axis is at most 125 mm above the flange's face (O5). The model reports the real figure.
+- **TLT-07** The foot is inside Ø165. The arm stays within 100 mm of the pan axis at every pan angle (P6). The
+  centre of mass of a camera 125 mm wide is at most 64 mm off the pan axis, and of one 150 mm wide at most 76:
+  the clamp plate's thicker flange (TLT-40) moves the camera out by up to 4 mm.
+
+New criteria:
+
+- **TLT-40** No carrying part between the pan flange and the clamp's seat gets its section as a remainder.
+  `tilt_geom.py` states a least size for each and fails when a size falls under it: the foot's plate above the
+  boss at least 12 mm; the roof over the cable channel at least 8 mm; the foot runs on as one solid sole under
+  the whole bay block and box, with no open zone under the box; the clamp plate's flange at least 5 mm. Where
+  the sole meets the motor's room, the motor moves; the sole is not cut.
+- **TLT-41** The calculation comes before the model: `tilt_calc.py`, reading `tilt_geom.py`, passes TLT-26
+  (with the foot's own bending as a link), TLT-27 and TLT-37 before `fusion_tilt.py build` is run, and the
+  result says so. TLT-37's closed share counts every slot and tunnel through the box's wall.
+- **TLT-42** Buildability is checked by code and by step, before the build and after it:
+  - `mechanica/tilt/check_print.py` reads the exported STLs without Fusion and reports per printed part, lying
+    as the build notes say: the thinnest wall, every downward face steeper than 45° with its area, and the
+    longest bridge. It fails on a wall under 1.6 mm, a bridge over 30 mm or a supported face that the notes'
+    table does not list with how its support comes out.
+  - Every wire has a numbered step in which it is laid, and the model shows a body of the bundle's size along
+    its route with exactly the parts that are present at that step (second review, K1).
+  - Every screw has a tool test with the parts present at its step, the cables' loops included; the belt
+    cover, the stop blocks and the bay lid come off without taking the mount off (second review, B7).
+  - Taking the motor and the belt out is a numbered sequence, and the result states how many screws it takes.
+
+TLT-39 now also covers `mechanica/tilt/review/blind-review-2.md`: each of its KRITIEK and BELANGRIJK findings is
+fixed, or accepted in `DECISIONS.md` with its reason, and the result names each one.
+
+The 12 mm, 8 mm, 5 mm, 30 mm and the 64 / 76 mm are Claude's figures: the first three from the variants at
+125 mm (plate 13.4, roof 10.8 as calculated there), the bridge from A7's printer by rule of thumb.
+
 ## Results (second pass, 2026-12-02)
 
 In the model means: `fusion_tilt.py build` run end to end once in a new document (885 timeline items, no errors)
@@ -429,6 +492,9 @@ last change.
   closed at the motor without going to 98.8 mm. → S1-05
 - **Every KRITIEK, BELANGRIJK and KLEIN finding of the second blind review** (`mechanica/tilt/review/blind-review-2.md`)
   is open, and none of the first review's unfixed ones is accepted in `DECISIONS.md`. → S1-05
+- **The foot's own bending is uncertain by a factor of six** (0.24° per N·m in `tilt_calc.py`, about 0.04 in the
+  second review, at 115 mm): how the plate bears on the flange shows only on a print. → `tests/hardware/tilt-fit-test.md`
+- **A sole under the box stands in the motor's room as now modelled;** the third pass moves the motor (TLT-40). → S1-05
 - **TLT-26 and TLT-27 fail by calculation** in the second pass: the clamp plate's flange, the open zone under
   the box and the foot over the cable channel. → S1-05
 - **Taking the motor or the belt out takes the yoke off the flange** in the second pass. → S1-05

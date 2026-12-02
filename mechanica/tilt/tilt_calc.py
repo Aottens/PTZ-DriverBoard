@@ -272,15 +272,22 @@ print("TLT-27, strength: the foot, at a handling factor of 2, the camera's centr
 ft = tg.FOOT_TOP - UNDER
 ch = tg.CHANNEL
 xch = ch[0] / 2
-res = []
-for y_s, holes in ((by1, False), (0.0, True)):
-    parts = [(rect(-FOOT_R, UNDER, FOOT_R, tg.FOOT_TOP), 1), (rect(-xch, UNDER, xch, ch[1]), -1)]
-    if holes:                                                       # the two screws on the x axis: clearance 3.4 through, and the head's pocket 0.5 deep (build_tilt.py: HEAD_TOP 6.5)
-        parts += [(rect(s * tg.YOKE_R - 1.7, UNDER, s * tg.YOKE_R + 1.7, tg.FOOT_TOP), -1) for s in (1, -1)] + [(rect(s * tg.YOKE_R - 3.25, tg.FOOT_HEAD, s * tg.YOKE_R + 3.25, tg.FOOT_TOP), -1) for s in (1, -1)]
-    s_ = sect(parts)
-    M = W2 * (y_s - (-tg.COM_MAX[1])) / 1000
-    sg = M * 1000 * max(s_[2] - UNDER, tg.FOOT_TOP - s_[2]) / s_[4]
-    res.append((sg, y_s, M, holes))
+
+
+def foot_stress(dH=0.0, ch_top=ch[1]):
+    """[(N/mm2 across layers, y, N·m, through screws?)] of the foot at a tilt axis dH higher and a channel cut up to ch_top."""
+    top, res = tg.FOOT_TOP + dH, []
+    for y_s, holes in ((by1, False), (0.0, True)):
+        parts = [(rect(-FOOT_R, UNDER, FOOT_R, top), 1), (rect(-xch, UNDER, xch, ch_top), -1)]
+        if holes:                                                   # the two screws on the x axis: clearance 3.4 through, and the head's pocket 0.5 deep (build_tilt.py: HEAD_TOP 6.5)
+            parts += [(rect(s * tg.YOKE_R - 1.7, UNDER, s * tg.YOKE_R + 1.7, top), -1) for s in (1, -1)] + [(rect(s * tg.YOKE_R - 3.25, tg.FOOT_HEAD + dH, s * tg.YOKE_R + 3.25, top), -1) for s in (1, -1)]
+        s_ = sect(parts)
+        M = W2 * (y_s - (-tg.COM_MAX[1])) / 1000
+        res.append((M * 1000 * max(s_[2] - UNDER, top - s_[2]) / s_[4], y_s, M, holes))
+    return res
+
+
+res = foot_stress()
 sg, y_s, M, holes = max(res)
 print(f"  {ok('TLT-27 foot', sg, ACROSS)} foot at y {y_s:.1f}{', through two screws' if holes else ', where it meets the bay block'} ({ft:.1f} thick, a roof of {tg.FOOT_TOP - ch[1]:.1f} over the {ch[0]:.0f} mm channel): {M:.2f} N·m ({W2:.0f} N x {y_s + tg.COM_MAX[1]:.1f} mm) gives {sg:.1f} N/mm2 ACROSS layers (the yoke prints back face down; limit {ACROSS}); both sections: " + ", ".join(f"y {r[1]:.1f}: {r[0]:.1f}" for r in res))
 print("       the full moment is put on the thin foot (the load goes from the arm through the block to the boss; the foot's lever is conservative)")
@@ -299,6 +306,73 @@ print(f"  {ok('TLT-27 bearing', Fi + Fb, 730)} bearings: outer {Fo:.0f} N, inner
 Mf = math.hypot(W3 * abs(COM_Y) / 1000, tg.UNBALANCE * 3)
 Ff = Mf * 1000 * tg.YOKE_R / (len(tg.YOKE_ANGLES) * tg.YOKE_R ** 2 / 2)
 print(f"  {ok('TLT-27 flange screws', Ff, INSERT)} six M3 on r {tg.YOKE_R:.0f}: moment {Mf:.2f} N·m (weight x {abs(COM_Y):.0f} mm and the tilt moment as vectors) gives {Ff:.0f} N in the worst screw, no preload, against {INSERT:.0f} (insert, ASSUMED)")
+
+def foot_bend(dH=0.0, ch_top=ch[1], boss_help=True, edges=(1, -1)):
+    """Roll compliance (rad per N·m) of the foot plate's own bending, ASSUMED model (the review's B2). The plate, channel cut out (two halves joined by the
+    roof), with the boss's chord under it, is a cantilever fixed at the bay block's face (y = by1). A unit moment is taken by the six screws and the boss
+    edge as in the rigid-end model: screw i pulls k (y_i - P) about the edge P, the edge takes the rest; the plate between block and loads bends. Worse of the two edges."""
+    R, top, step = BOSS_D / 2, tg.FOOT_TOP + dH, 0.25
+    ys = [tg.YOKE_R * math.sin(math.radians(a)) for a in tg.YOKE_ANGLES]
+
+    def EI(y):
+        w = math.sqrt(max(R * R - y * y, 0.0))
+        return E * sect([(rect(-FOOT_R, UNDER, FOOT_R, top), 1), (rect(-xch, UNDER, xch, ch_top), -1)] + ([(rect(-w, 0.0, w, UNDER), 1)] if w and boss_help else []))[4]
+    worst = 0.0
+    for P in (e * R for e in edges):
+        F =[(y, (y - P) / sum((v - P) ** 2 for v in ys)) for y in ys]
+        loads = [(max(by1 - y, 0.0), q) for y, q in F] + [(max(by1 - P, 0.0), -sum(q for _, q in F))]   # (distance south of the block face, force per N·mm)
+        c = sum(sum(q * (aj - a) for aj, q in loads if aj > a) ** 2 / EI(by1 - a) * step for a in [(i + 0.5) * step for i in range(int(max(aj for aj, _ in loads) / step) + 1)])
+        worst = max(worst, c)
+    return 1000 * worst
+
+
+def variant(H=tg.H, sole=False, flange=tg.PLATE_FLANGE, edge=False, ch_top=ch[1], bend_foot=True):
+    """TLT-26/27 with other sizes. H: tilt axis height (the arm's solid bearing block grows with it, the foot top under the swing is H - 108); sole: the arm's
+    lower zone closed by the foot's plate continued under the box; flange: the clamp plate's flange thickness; edge: the clamp covers that flange up to its edge.
+    Returns roll rows, yaw rows [(name, rad per N·m)], head frequency, foot stress."""
+    dH = H - tg.H
+    z = [(n, L, s, J) for n, L, s, J in zones[:-1]] + [(zones[-1][0], H - tg.BOX_Z[1], "solid", J_solid)]
+    if sole:                                                        # ASSUMED: the sole counts up to the box's floor z 8.2 only; what is left of the 4.6 mm stays an open U
+        ts = min(tg.FOOT_TOP + dH - UNDER, z[0][1])
+        z = [("arm, sole under the box", ts, "solid", J_solid), ("arm, open lower zone", z[0][1] - ts, "open", J_open)] + z[1:]
+    a = [(n, bend(L, secs[s][4]), tor(L, J)) for n, L, s, J in z]
+    cp = 1000 / (KS * S4) + stub(L_edge if edge else Lp, flange)
+    tail = [("two bearings", brg), ("shaft overhang", shaft), ("mount: boss, six screws", mount6 + boss), ("mount: plate at the corner screws", mount_plate), ("clamp plate: screws and flange", cp)]
+    roll = [("foot: six screws", foot)] + ([("foot plate bending", foot_bend(dH, ch_top))] if bend_foot else []) + [("bay block", bayblk[0])] + [(n, r) for n, r, _ in a] + tail
+    yaw = [("bay block", bayblk[1])] + [(n, y) for n, _, y in a] + tail
+    J_h = st.J + 2.0 * ((0.2 + dH / 1000) ** 2 - 0.2 ** 2)          # ASSUMED: the camera's 0.2 m rises with the axis, the head's 0.1 m does not
+    fq_ = math.sqrt(1 / (c_base + sum(r for _, r in roll)) / J_h) / (2 * math.pi)
+    return roll, yaw, fq_, max(foot_stress(dH, ch_top))[0]
+
+
+def variants():
+    big = lambda rows: max(rows, key=lambda r: r[1])
+    r0 = variant(bend_foot=False)
+    print(f"\nVARIANTS (calculation only; tilt_geom.py unchanged). Check: H 115, open, flange 3, conservative, no foot bending gives roll {deg(sum(r for _, r in r0[0])):.3f} yaw {deg(sum(r for _, r in r0[1])):.3f}, as the headline above")
+    print(f"foot plate's own bending at H 115: {deg(foot_bend()):.3f} degrees per N·m (the review estimated about 0.04); with the boss's chord left out it would be {deg(foot_bend(boss_help=False)):.3f}; turning about the north edge {deg(foot_bend(edges=(1,))):.3f}, about the south edge {deg(foot_bend(edges=(-1,))):.3f}")
+    print("limits: roll 0.08, yaw 0.08 degrees per N·m, head 10 Hz with 2 kg, foot 10 N/mm2 across layers; sole = the foot continued under the box; cov = the clamp covers the flange to its edge; the foot-bending link is in roll")
+    for H in (115, 118, 121, 125):
+        dH = H - tg.H
+        print(f"\nH {H}: foot top {tg.FOOT_TOP + dH:.1f}, plate above the boss {tg.FOOT_TOP + dH - UNDER:.1f}, roof over the channel {tg.FOOT_TOP + dH - ch[1]:.1f}, solid bearing block {H - tg.BOX_Z[1]:.0f} mm, foot bending {deg(foot_bend(dH)):.3f}")
+        print("  sole  flange model    roll   yaw    Hz   N/mm2  largest share in roll / yaw                                       pass")
+        for sole in (False, True):
+            for fl in (3, 5, 7):
+                for edge in (False, True):
+                    roll, yaw, fq_, sg_ = variant(H, sole, fl, edge)
+                    tr, ty = sum(r for _, r in roll), sum(r for _, r in yaw)
+                    br, by_ = big(roll), big(yaw)
+                    good = deg(tr) <= 0.08 and deg(ty) <= 0.08 and fq_ >= 10 and sg_ <= ACROSS
+                    print(f"  {'closed' if sole else 'open  '} {fl:>3}   {'cov' if edge else 'cons'}   {deg(tr):6.3f} {deg(ty):6.3f} {fq_:5.1f} {sg_:6.1f}  {br[0]} {100 * br[1] / tr:.0f} % / {by_[0]} {100 * by_[1] / ty:.0f} %".ljust(142) + ("PASS" if good else "fail"))
+    print("\nsmallest whole-mm H (115 to 140) at which roll, yaw, 10 Hz and the foot all pass:")
+    for sole in (True, False):
+        for edge in (False, True):
+            for fl in (3, 5, 7):
+                hs = [H for H in range(115, 141) if (lambda v: deg(sum(r for _, r in v[0])) <= 0.08 and deg(sum(r for _, r in v[1])) <= 0.08 and v[2] >= 10 and v[3] <= ACROSS)(variant(H, sole, fl, edge))]
+                print(f"  {'closed' if sole else 'open  '} sole, flange {fl}, {'covered' if edge else 'conservative'}: " + (f"H {hs[0]}" if hs else "none up to 140"))
+
+
+if "--variants" in sys.argv:
+    variants()
 
 print("\nFAIL: " + ", ".join(FAILS) if FAILS else "\nall ok")
 sys.exit(1 if FAILS else 0)

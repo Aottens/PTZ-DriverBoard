@@ -4,6 +4,23 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-02 — The tilt axis goes to 125 mm; the pan flange is a given
+
+**Decision:** The owner chose, in chat: the tilt axis at up to 125 mm above the flange (was at most 115), all
+parts printed, with the foot as one solid sole under bay block and box. The pan stage counts as done, so its
+flange of Ø62 is not moved. Buildability is checked at every step.
+
+**Alternatives considered:** an aluminium sole plate at 115 to 118 mm (not calculated); a swing radius under
+105 mm; a larger pan flange (ruled out by the owner).
+
+**Reasoning:** `tilt_calc.py --variants` shows the foot's plate, 3.4 mm at 115 mm, as the soft and weak link
+(38 N/mm² across layers; roll about 0.30° per N·m with its bending counted). With a closed sole and a clamp
+plate flange of 5 mm, 125 mm is the lowest axis at which roll, yaw, 10 Hz and the foot's stress all pass with the
+conservative assumptions. The 115 mm was Claude's own figure, not a size of the product.
+
+**Reversal trigger:** a loaded print shows the foot stiffer than calculated (the review's estimate is six times
+lower), so a lower axis would do; or 10 mm of height proves too much on the head.
+
 ## 2026-12-02 — The tilt stage's second pass: the motor goes into the box from below; shipped as not ready
 
 **Decision:** The arm is a box closed on four sides and open at its lower end, and the motor enters there before
