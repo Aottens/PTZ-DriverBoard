@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The tilt stage's layout in numbers (specs/modules/tilt.md, second pass). The one place they live: build_tilt.py,
+"""The tilt stage's layout in numbers (specs/modules/tilt.md, third pass). The one place they live: build_tilt.py,
 check_tilt.py and tilt_calc.py read this file. Run it to print the derived figures: python3 mechanica/tilt/tilt_geom.py
 
 Frame: x east, y north, z up from the pan flange's top face (49.8 mm above the shell's rim). The lens looks west
@@ -11,16 +11,21 @@ World y = Y_T0 - t.
 
 The design, from the outside in:
 - a lid and the sensor board in the bearing's own well; the magnet in a cap on the shaft's end (TLT-18);
-- the arm: a closed box, printed in one piece, open only at its lower end (TLT-37). Its front wall carries the
-  inner 6806 above and the motor below; the motor goes in from below, before the yoke goes on the flange, with its
-  shaft through a slit in the front wall. A hood round the motor's pulley, printed with the box, closes that slit;
-- on the camera side of the front wall: spacer, pulley, belt and a flat belt cover. The pulley's face is the
-  mounting face: six inserts on r 25, and the shaft's collar with the Ø20 recess 0.1 mm proud of it (TLT-17);
-- the clamp's mount on that face, with the stop finger, the carrier holes of TLT-25 and a cable clamp; on it a
-  clamp plate that takes the SmallRig clamp's own threads from behind and bolts on by four screws in a square,
-  so it goes on a quarter turn round as well (A10, TLT-38);
-- under the mount, in front of the belt, a block on the foot that is the cable bay: the cables from the pan bore
-  come straight up into it, and its lid looks at the camera's side (TLT-04).
+- the yoke is two prints (O7). The SOLE is the foot: a flat plate on the pan flange, solid under the camera's swing,
+  the bay block and the box. The ARM is bay block and box in one piece, standing on the sole and bolted to it from
+  below; two printed pins locate the joint;
+- the arm's box is closed all round and by the sole below (TLT-37). Its front wall carries the inner 6806 above and
+  the motor below; the motor goes in from below before the sole goes on, its shaft through a slit in the front
+  wall. A hood round the motor's pulley and the lower motor screws, printed with the box, closes that slit;
+- on the camera side of the front wall: spacer, pulley, belt and a flat belt cover in two halves. The pulley's
+  face is the mounting face: six inserts on r 25, and the shaft's collar 0.1 mm proud of it (TLT-17);
+- the clamp's mount on that face, with the stop finger, the carrier holes of TLT-25, a cable clamp and a stop for
+  the bracket; on it a clamp plate that takes the SmallRig clamp's own threads from behind and bolts on by four
+  screws in a square, so it goes on a quarter turn round as well (A10, TLT-38);
+- under the mount, in front of the belt, the bay: three walls of the arm on the sole, closed by one L-shaped lid
+  in front and on top. The cables from the pan bore come up through the sole into it (TLT-04).
+
+A chosen size is a starting value (TLT-40): the least sizes below are asserted when this file is read.
 """
 import math
 import os
@@ -39,16 +44,21 @@ KEY_HOLES, KEY_R = [56, 124, -30, -150, -65, -115], 76.0   # the pan cover's key
 PAN_ANGLES = (-170, 0, 170)   # TLT-33
 
 # --- the axis ---
-H = 115.0                     # tilt axis above the flange's face (TLT-06: at most 115)
+H = 125.0                     # tilt axis above the flange's face (TLT-06, O5: at most 125)
 SWING_R = 105.0               # the cylinder of TLT-08
 SWING_CLR = 3.0
-FOOT_TOP = H - SWING_R - SWING_CLR   # 7.0: the foot under the camera is no higher than this
+FOOT_TOP = H - SWING_R - SWING_CLR   # 17.0: the sole's top; under the camera it may be no higher than this
 ARM_BACK = 97.0               # the arm's back face, north of the pan axis
 ARM_R_MAX = 100.0             # TLT-07 (P6)
 FOOT_R_MAX = 82.5             # the foot, below FOOT_Z: inside Ø165
 FOOT_Z = 8.0
-COM_MAX = (60.0, 72.0)        # TLT-07 (P7): the camera's centre off the pan axis, 125 and 150 mm wide
+COM_MAX = (64.0, 76.0)        # TLT-07 (P7, third pass): the camera's centre off the pan axis, 125 and 150 mm wide
 Y_T0 = 82.0                   # world y of t = 0
+# --- the sole (TLT-40, O7) ---
+SOLE_CLOSED = True            # one solid sole under the camera's swing, the bay block and the whole box: nothing of the arm hangs open over the flange
+SOLE_UNDER = 3.6              # its underside outside the boss: 1.5 mm above the pan cover
+SOLE_BOX_TOP = 13.9           # its top in the pocket under the motor: the motor's underside comes down to 14.42 (6.25:1, belt tensioned)
+FOOT_PLATE_MIN, CHANNEL_ROOF_MIN, SOLE_BOX_MIN, FLANGE_MIN = 12.0, 8.0, 10.0, 5.0   # least sizes of what carries (TLT-40; 10 under the box by the owner, 2026-12-02)
 
 
 def y_of(t):
@@ -75,8 +85,8 @@ MOTOR_LEN, MOTOR_SQ, MOTOR_SHAFT = 38.0, 42.3, 24.0
 MOTOR_LANE, MOTOR_BACK = 0.5, 0.8   # clear beside the motor, per side (review B8), and behind it
 COVER = (46.5, 48.1)          # the flat belt cover: 1.5 mm from the pulley's face
 MOUNT = (49.6, 55.6)          # the mount's plate: 1.5 mm from the cover (TLT-31)
-PLATE_BOSS, PLATE_FLANGE = 5.0, 3.0   # the clamp plate: a boss sunk in the mount, and a flange on it
-CLAMP_SEAT = MOUNT[1] + PLATE_FLANGE  # 58.6
+PLATE_BOSS, PLATE_FLANGE = 5.0, 5.0   # the clamp plate: a boss sunk in the mount, and a flange on it
+CLAMP_SEAT = MOUNT[1] + PLATE_FLANGE  # 60.6
 # --- the owner's clamp, SmallRig 2280 (A9). Sizes from the shop; holes as CameraMount in the owner's PanTilt-v3 ---
 CLAMP = (68.0, 50.0, 14.0)
 CLAMP_SIDE = (13.8, 11.8)     # the two 1/4"-20 holes: 27.6 mm apart, 11.8 mm off the centre; the 3/8"-16 is in the centre
@@ -86,7 +96,7 @@ CLAMP_R_MAX = 104.0           # mount, clamp plate, clamp and knob stay inside t
 # --- what the owner hangs in the clamp. ASSUMED, for the pictures and the camera's place only: no size of the head hangs on it ---
 BRACKET = (38.0, 8.0, 100.0, 150.0)   # width, thickness, upright leg, leg under the camera
 BRACKET_SUNK, BRACKET_GAP = 5.0, 3.0  # its dovetail sits this deep in the jaws; the camera's side this far from it
-CAMERA_T = CLAMP_SEAT + CLAMP[2] - BRACKET_SUNK + BRACKET[1] + BRACKET_GAP   # 78.6
+CAMERA_T = CLAMP_SEAT + CLAMP[2] - BRACKET_SUNK + BRACKET[1] + BRACKET_GAP   # 80.6
 CAMERA_Y = y_of(CAMERA_T)             # the camera's near side
 CAMERA_W = (125.0, 150.0)
 SWING_T = CLAMP_SEAT + CLAMP[2]       # the swing cylinder starts at the clamp's face: all beyond it is the owner's
@@ -95,13 +105,14 @@ SWING_T = CLAMP_SEAT + CLAMP[2]       # the swing cylinder starts at the clamp's
 SHAFT_D, BORE_D, RING_D = 29.9, 16.0, 33.0
 TIE_R, TIES, TIE_LEN = 12.0, [30, 150, 270], 45.0   # M3 x 45, A2: nuts in the cap
 COLLAR_D, COLLAR_T = 38.0, 4.5                      # 4.5: the tie heads' seats stay inside the collar (review K10; was 3.0)
-TIE_SINK = 4.4                # the head's seat under the collar's face: the tip then ends 0.2 mm inside the cap's outer face
+TIE_SINK = 3.6                # the head's seat under the collar's face: the tip then ends 1.0 mm inside the cap's outer face (second review S9)
 GROOVES = [90, 210, 330]
 MOUNT_BOSS_D = 62.0           # through the belt cover's hole of 66
 
 # --- drive: both set-ups on one slot (TLT-11) ---
 SETUPS = {"7.5:1": (120, 320), "6.25:1": (100, 300)}   # teeth, belt length; both belts at TinyTronics, 2026-12-01
 TRAVEL = 1.5                  # tension travel beyond each nominal centre distance
+SLACK = 1.0                   # and this much nearer the axis than the shortest, to lay the belt on (second review B11; was 0.5)
 MOTOR_STALL, EFFICIENCY, UNBALANCE = 0.42, 0.9, 1.5   # N·m, -, N·m (A1, A3)
 MOTOR_WALL, MOTOR_SCREW = 3.0, 6.0   # what is left of the front wall under a motor screw's head; M3 x 6: 3 mm in the motor
 MOTOR_SCREW_X = 15.5          # NEMA 17: holes on a 31 mm square
@@ -110,23 +121,36 @@ TOOL_TILT = 0.0               # every key reaches its screw with the mount level
 # --- the arm's box (TLT-37) ---
 BOX_WALL, BOX_BACK, BOX_CHAMFER = 3.0, ARM_BACK - (y_of(MOTOR_FACE) + MOTOR_LEN + MOTOR_BACK), 3.0   # sides; back 2.7; outer back corners
 BOX_HALF = MOTOR_SQ / 2 + MOTOR_LANE + BOX_WALL      # 24.65
-BOX_Z = (8.2, 91.0)           # where it stands outside Ø165 it starts above the foot's 8 mm; the bearing block's underside
-MOTOR_ROOF = 52.0             # the motor's room ends here; above it the box is empty and 2 mm less deep
+WIRE_LANE = 3.4               # beside the motor on the east side only: its four leads run down here to the notch (second review K1)
+BOX_EAST, BOX_CHAMFER_E = MOTOR_SQ / 2 + WIRE_LANE + BOX_WALL, 5.0   # so the east wall stands at 27.55; the calculation takes the box as 2 x BOX_HALF wide, the narrower
+ROOF_RISE = 1.2               # the motor room's roof is a gable of 50 degrees (48 on its wider east side), its ridge at BOX_Z[1]: the arm prints standing, with no bridge over the room
+MOTOR_ROOF = 63.0             # the gable's eaves: 1.45 mm over the motor at the slot's upper end
+BOX_Z = (FOOT_TOP, MOTOR_ROOF + ROOF_RISE * (MOTOR_SQ / 2 + MOTOR_LANE))   # the box's walls stand on the sole; the gable's ridge at 88.98: solid above
 SLIT_W = 6.5                  # the slit in the front wall for the motor's shaft, from the box's lower end up
-HOOD_HALF, HOOD_WALL, HOOD_T = 9.5, 2.8, (51.5, 54.0)   # the hood round the motor's pulley: half width inside, walls, its front wall
-HOOD_TOP = 41.0               # its roof's top: the 16T's hub (towards the camera) is 2 mm under the roof at the slot's upper end
+HOOD_HALF, HOOD_WALL, HOOD_T = 19.5, 2.8, (51.5, 54.0)   # the hood round the motor's pulley and the lower motor screws: half width inside, walls, its front wall
+HOOD_TOP = 52.0               # its roof's top: the 16T's flange is 2 mm under the roof at the slot's upper end
+KEY_NOTCH = (4.4, 26.0)       # in the hood's front wall under each lower motor screw, open below: width, and up to this height. A straight key through the bay
+WIRE_NOTCH = (8.0, 22.0, (57.0, 65.0))   # in the box's east wall, open below: the motor's wires are laid in before the sole goes on. Width along y, height to, and where
 J_MIN, CLOSED_MIN = 250000.0, 0.80
 BEARING_SEAT_Z = H - 21.0     # the bearings' seats start here: the top of "between the foot and the bearings"
-# Every opening in the box's wall between the foot and the bearings (TLT-37): name, from z, to z, width, what closes it, and
-# whether it leaves the section open at that height (wider than a screw's slot and not bridged by a printed wall)
+_C = [belts.center_distance(b, 16, t) for t, b in SETUPS.values()]
+_UP, _LOW = H - (min(_C) - SLACK), H - (max(_C) + TRAVEL)            # the motor's axis at the two ends of its slot: 40.40 and 35.57
+# Every opening through the box's wall between the sole and the bearings (TLT-37): name, from z, to z, width, what closes it, and
+# whether it counts as open: True for every opening that is not closed by material printed in one piece with the box
 OPENINGS = [
-    ("the lower end, where the motor goes in", 3.6, 3.6, 43.3, "nothing: the pan cover is 1.5 mm under it", False),
-    ("slit for the motor's shaft, front wall", FOOT_Z, H - 85.10 + SLIT_W / 2, SLIT_W, "the hood round the motor's pulley, printed with the box", False),
-    ("two T-slots for the lower motor screws, front wall", FOOT_Z, H - 85.10 - 15.5 + 3.2, 6.4, "blind in the wall; a key hole of 4 mm runs on through the bay block", False),
-    ("two slots for the upper motor screws, front wall", H - 89.43 + 15.5 - 1.7, H - 85.10 + 15.5 + 1.7, 3.4, "the screws and the motor's face", False),
-    ("slot to the cable duct, east wall", 56.0, 63.0, 14.0, "the duct, printed with the box: it leads to the bay, not outside", True),
+    ("the lower end, where the motor goes in", BOX_Z[0], BOX_Z[0], 43.3, "the sole, bolted on: the box's end, not an opening in its wall", False),
+    ("slit for the motor's shaft, front wall", BOX_Z[0], _UP + SLIT_W / 2, SLIT_W, "the hood, printed with the box", False),
+    ("two T-slots for the lower motor screws, front wall", BOX_Z[0], _UP - MOTOR_SCREW_X + 3.2, 6.4, "the same hood, printed with the box", False),
+    ("two key notches in the hood's front wall, to the lower motor screws", BOX_Z[0], KEY_NOTCH[1], KEY_NOTCH[0], "nothing: they lead into the bay, which a screwed lid closes", True),
+    ("notch for the motor's wires, east wall", BOX_Z[0], WIRE_NOTCH[1], WIRE_NOTCH[0], "the sole below it and a groove under the arm: screwed, so it counts", True),
+    ("two slots for the upper motor screws, front wall", _LOW + MOTOR_SCREW_X - 1.7, _UP + MOTOR_SCREW_X + 1.7, 3.4, "the screws; behind them the belt's room, which a screwed cover closes", True),
 ]
-FOOT_HEAD = 6.5               # the foot screws' heads, flush at this height: M3 x 12 is then 5.5 mm in the flange
+# the sensor's wires leave the well on the arm's outside, in a groove 5 mm deep in the 23 mm outer wall: no opening in the box
+FOOT_HEAD = 6.5               # the foot screws' seats: M3 x 12 DIN 912 in a counterbore from the sole's top, 5.5 mm in the flange, a 2.5 mm key (TLT-02)
+# the joint of sole and arm (O7): M3 DIN 7991 from below into inserts in the arm, heads flush in the sole's underside, none under the boss
+JOINT = [(41.0, 32.3), (-41.0, 32.3), (41.0, 45.5), (-41.0, 45.5), (32.2, 76.5), (32.2, 87.5), (-29.3, 62.0), (-29.3, 87.5)]
+JOINT_SCREW = 20.0            # M3 x 20: 13.4 mm of sole, 6.6 in the arm's insert
+PINS, PIN_D, PIN_L = [(41.0, 38.9), (-41.0, 38.9)], 5.0, 8.0   # two loose printed pins locate it, 82 mm apart: the screws do not
 
 # --- stops (TLT-08) ---
 STOP_RIM_R = (46.0, 56.0)     # the arm's rim round the upper half of the pulley; the mount's finger runs over its face
@@ -142,14 +166,14 @@ STOP_SETTINGS = [30, 45, 60, 75, 90]
 PLUG = (12.5, 5.75, 9.8)      # JST XHP-4 housing: width and thickness from PAN-11 (13.8 across); 9.8 along its wires is from
 #   memory of JST's drawing: neither build_pan.py nor pan-build.md gives a length
 WIRES = (6.0, 5.75)           # beside the sixth plug: the 20 wires of the five cables already through, 1.3 mm each (ASSUMED)
-PAIR = (28.0, 13.0, 7.0)      # ASSUMED: a mated wire-to-wire pair with its latch
-CHANNEL = (24.0, 6.2)         # under the camera's swing: width, height above the flange
-CHANNEL_N = (16.5, 8.0)       # between the two north foot screws, where the foot is thick: the plug rises here into the bay
+PAIR = (28.0, 13.0, 7.0)      # ASSUMED: a mated wire-to-wire pair with its latch; its wires leave at both ends of the 28 mm
+CHANNEL = (24.0, 6.2)         # in the sole's underside, from the pan bore north: width, height above the flange. The roof over it is 10.8 mm
+CHANNEL_N = (14.5, 8.0)       # between the two north foot screws, where the foot is thick: the plug rises here into the bay
 BAY_Y = (12.4, 14.8, 28.0)    # the bay block: its lid's outer face, 3 mm from the swing; the room behind the lid
-BAY_X, BAY_Z = 42.6, (7.0, 35.6)
-BLOCK_HALF, BLOCK_TOP = 45.0, 38.0
-DUCT = (8.0, 14.0)            # the motor's and the sensor's cables: down the arm's east side, then south to the bay
-DUCT_Y = (62.0, 76.0)
+BAY_X, BAY_Z = 42.6, (FOOT_TOP, 48.0)   # the bay's room: its floor is the sole, its roof the lid's upper leg
+BLOCK_HALF, BLOCK_TOP = 45.0, 48.0
+DUCT = (7.0, 6.0)             # the groove under the arm for the motor's wires, open below until the sole is on: width, height
+DUCT_X = 29.5                 # its west side: along the box's east wall and through the block into the bay
 CABLE_D = (5.0, 8.0)          # what the mount's cable clamp holds (TLT-36)
 PORT_MAX = 80.0               # TLT-36: the clamp within this of the camera's port side
 
@@ -164,7 +188,7 @@ def box_j():
     in the solid of the bay block for most of their height, so this is a lower bound. Screw slots are not counted."""
     w = 2 * BOX_HALF - BOX_WALL
     back = ARM_BACK - BOX_BACK / 2
-    front = WALL_I[1] - WALL_I[0]
+    front = WALL_I[1] - MOTOR_FACE          # 6 mm from the sole to the gable's ridge
     d = back - (y_of(WALL_I[1]) + front / 2)
     out = {"above the motor": 4 * (w * d) ** 2 / (2 * d / BOX_WALL + w / front + w / BOX_BACK)}
     front = WALL_I[1] - MOTOR_FACE
@@ -175,17 +199,54 @@ def box_j():
 
 
 def closed():
-    """Share of the height between the foot and the bearings' seats over which the box is closed: as TLT-37 counts it, and
-    with every hole counted, however small."""
-    span = BEARING_SEAT_Z - FOOT_Z
+    """Share of the height between the sole and the bearings' seats over which the box's wall is closed. Second figure, the one
+    TLT-37 and TLT-41 ask: every opening counts except those closed by material printed in one piece with the box (the
+    shaft's slit and the T-slots, behind the hood). First figure: the same without the screws' slots and key notches,
+    openings up to 4.5 mm wide."""
+    span = BEARING_SEAT_Z - BOX_Z[0]
 
     def covered(rows):
-        zs = sorted((max(a, FOOT_Z), min(b, BEARING_SEAT_Z)) for a, b in rows if b > a)
-        total, end = 0.0, FOOT_Z
+        zs = sorted((max(a, BOX_Z[0]), min(b, BEARING_SEAT_Z)) for a, b in rows if b > a)
+        total, end = 0.0, BOX_Z[0]
         for a, b in zs:
             total, end = total + max(0.0, b - max(a, end)), max(end, b)
         return 1 - total / span
-    return covered([(o[1], o[2]) for o in OPENINGS if o[5]]), covered([(o[1], o[2]) for o in OPENINGS])
+    return covered([(o[1], o[2]) for o in OPENINGS if o[5] and o[3] > 4.5]), covered([(o[1], o[2]) for o in OPENINGS if o[5]])
+
+
+def loops(up):
+    """The two loops, as points: (the 16 wires of TLT-25, the camera's cables of TLT-36), with the mount at +90 degrees
+    (up) or -90. Each is one cable: its fixed end is tied where both ends of travel are equally far, so the two
+    drawn shapes mirror each other and have one length."""
+    s = 1 if up else -1
+    wires = [(-60.5, 40.9, H), (-66.0, 38.0, H + s * 12), (-66.0, 30.0, H + s * 40), (-42.0, 24.0, H + s * 62), (-12.0, 23.0, H + s * 62), (0.0, 23.0, H + s * 45)]
+    cam = [(-s * 49.0, 22.0, H - s * 7.0), (-s * 64.0, 22.0, H - 18.0), (-s * 62.0, 27.0, H - 42.0), (-s * 38.0, 31.0, H - 58.0), (-s * 10.0, 31.0, 62.6), (0.0, 31.0, 62.6)]
+    return wires, cam
+
+
+# Wires that lie still, each with the step of the build notes in which it is laid (TLT-42, second review K1): name, diameter,
+# the parts that are there at that step (prefixes), and its legs: from, to, and the way the hand brings it in. The check sweeps
+# each leg back along that way and wants it free of the parts that are there.
+E, U, D, N = (1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0)
+RUN_X, RUN_S = 41.5, 30.2     # on the block's top: the 16 wires outside the tie eye, the sensor's wires inside it
+WIRE_RUNS = [
+    ("motor", 3.0, "step 2: the motor is in the arm, the arm lies on its back, the sole is not on yet", ("print_tilt_arm", "ref_tilt_motor"),
+     [((22.85, 88.0, 38.0), (22.85, 72.0, 21.0), D), ((22.85, 72.0, 21.0), (22.85, 61.0, 19.5), D), ((22.85, 61.0, 19.5), (33.0, 61.0, 19.5), D),
+      ((33.0, 61.0, 19.5), (33.0, 40.0, 20.0), D), ((33.0, 40.0, 20.0), (33.0, 26.0, 20.0), D), ((33.0, 26.0, 20.0), (34.0, 21.0, 30.0), D)]),
+    ("sensor", 3.5, "step 9: everything is on but the sensor's lid and the bay's lid", ("print_tilt_", "koop_tilt_", "ref_tilt_motor", "ref_tilt_belt"),
+     [((21.0, 93.6, H), (29.6, 93.6, H - 10.0), N), ((29.6, 93.6, H - 10.0), (29.6, 88.0, 100.0), E), ((29.6, 88.0, 100.0), (29.6, 86.0, 62.0), E),
+      ((29.6, 86.0, 62.0), (RUN_S, 58.0, 50.2), E), ((RUN_S, 58.0, 50.2), (RUN_S, 31.0, 50.0), U), ((RUN_S, 31.0, 50.0), (31.5, 25.0, 50.5), U), ((31.5, 25.0, 50.5), (31.5, 21.0, 40.0), U)]),
+    ("16 wires", 6.0, "step 12: the mount is on; the bay's lid goes on after them", ("print_tilt_", "koop_tilt_", "ref_tilt_motor", "ref_tilt_belt"),
+     [((-26.2, 21.0, 40.0), (-26.2, 25.0, 52.5), U), ((-26.2, 25.0, 52.5), (-36.0, 31.0, 53.6), U), ((-36.0, 31.0, 53.6), (-RUN_X, 39.5, 51.2), U),
+      ((-RUN_X, 39.5, 51.2), (-52.0, 41.0, 64.0), U), ((-52.0, 41.0, 64.0), (-62.0, 41.0, 98.0), (-1, 0, 0)), ((-62.0, 41.0, 98.0), (-60.5, 40.9, H), (-1, 0, 0))]),
+]
+PAIRS_AT = [(sx * 16.0, z) for z in (29.0, 36.5, 44.0) for sx in (-1, 1)]   # six pairs in the bay: two columns, three high, their wires leaving at both ends (second review B8)
+LENS = (90.0, 25.0, 94.0)     # TLT-24: a lens of 90 mm, from 25 to 94 mm ahead of the tilt axis (its rim then stays inside the swing), its side flush with the camera's near side
+CAMERA = (125.0, 120.0, 60.0, 35.0)   # ASSUMED, for the hand's room only: wide, long, its base this far below the tilt axis, its top above
+
+
+def length(pts):
+    return sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
 
 
 def figures():
@@ -194,30 +255,44 @@ def figures():
         c = centres(teeth, belt)
         f[name] = (c, belts.teeth_in_mesh(c, 16, teeth), MOTOR_STALL * teeth / 16 * EFFICIENCY / UNBALANCE)
     cs = [v[0] for v in f.values()]
-    f["slot"] = (min(cs) - 0.5, max(cs) + TRAVEL)                    # motor axis below the tilt axis
+    f["slot"] = (min(cs) - SLACK, max(cs) + TRAVEL)                    # motor axis below the tilt axis
     f["motor_bottom"] = H - f["slot"][1] - MOTOR_SQ / 2             # above the flange's face
     f["width"] = [ARM_BACK - CAMERA_Y + w for w in CAMERA_W]
     f["com_off_pan"] = [abs(CAMERA_Y - w / 2) for w in CAMERA_W]
-    f["corner_r"] = max(math.hypot(ARM_BACK, BOX_HALF - BOX_CHAMFER), math.hypot(ARM_BACK - BOX_CHAMFER, BOX_HALF))
+    f["corner_r"] = max(math.hypot(ARM_BACK, BOX_HALF - BOX_CHAMFER), math.hypot(ARM_BACK - BOX_CHAMFER, BOX_HALF),
+                        math.hypot(ARM_BACK, BOX_EAST - BOX_CHAMFER_E), math.hypot(ARM_BACK - BOX_CHAMFER_E, BOX_EAST))
+    f["tighten"] = sorted(c + d for c in cs for d in (0.0, TRAVEL))   # where the motor's screws are tightened: belt on and tensioned
     f["swing_full"] = H - FOOT_TOP - SWING_CLR
     f["clamp_port"] = [CAMERA_T + w - MOUNT[1] for w in CAMERA_W]   # the mount's cable clamp to the camera's port side, along the axis
     return f
 
+
+# --- least sizes (TLT-40): this file does not load when a carrying part falls under its own ---
+assert FOOT_TOP - SOLE_UNDER >= FOOT_PLATE_MIN, "the sole above the boss is under its least size"
+assert FOOT_TOP - CHANNEL[1] >= CHANNEL_ROOF_MIN, "the roof over the cable channel is under its least size"
+assert SOLE_BOX_TOP - SOLE_UNDER >= SOLE_BOX_MIN, "the sole under the motor is under its least size"
+assert PLATE_FLANGE >= FLANGE_MIN, "the clamp plate's flange is under its least size"
+assert SOLE_CLOSED and BOX_Z[0] == FOOT_TOP, "the box must stand on the sole: no open zone under it"
+assert figures()["motor_bottom"] - SOLE_BOX_TOP >= 0.5, "the motor comes down into the sole"
+assert H <= 125.0
 
 if __name__ == "__main__":
     f = figures()
     for name in SETUPS:
         c, mesh, factor = f[name]
         print(f"{name}: {SETUPS[name][0]}T, belt {SETUPS[name][1]} mm, centres {c:.2f} mm, {mesh:.2f} teeth in mesh, holds 1.5 N·m with a factor of {factor:.2f}")
-    print("motor slot, axis below the tilt axis: %.2f to %.2f mm; motor's underside %.2f mm above the flange (3.6 needed)" % (*f["slot"], f["motor_bottom"]))
+    print("motor slot, axis below the tilt axis: %.2f to %.2f mm; motor's underside %.2f mm above the flange, the sole's pocket at %.1f" % (*f["slot"], f["motor_bottom"], SOLE_BOX_TOP))
     print("arm's back to the camera's side: %.1f mm; width with a camera of 125 / 150 mm: %.1f / %.1f mm" % (ARM_BACK - CAMERA_Y, *f["width"]))
     print("camera's centre off the pan axis, 125 / 150 mm wide: %.1f / %.1f mm (TLT-07: %.0f / %.0f), bracket as ASSUMED" % (*f["com_off_pan"], *COM_MAX))
     print("arm's back corners %.1f mm from the pan axis (TLT-07: %.0f)" % (f["corner_r"], ARM_R_MAX))
     for name, j in box_j().items():
         print("box %s: torsion constant %.0f mm4 (TLT-37: %.0f)" % (name, j, J_MIN))
-    print("box closed over %.0f %% of the %.0f mm between the foot and the bearings (TLT-37: %.0f %%); %.0f %% if every slot and hole counts" % (100 * closed()[0], BEARING_SEAT_Z - FOOT_Z, 100 * CLOSED_MIN, 100 * closed()[1]))
+    print("box closed over %.1f %% of the %.0f mm between the sole and the bearings, every opening counted that is not closed by material printed with the box (TLT-37: %.0f %%); %.1f %% without the screws' slots and key notches" % (100 * closed()[1], BEARING_SEAT_Z - BOX_Z[0], 100 * CLOSED_MIN, 100 * closed()[0]))
     for o in OPENINGS:
         print("  opening: %s, z %.1f to %.1f, %.1f wide; closed by: %s" % o[:5])
     print("mount's cable clamp to the port side of a camera of 125 / 150 mm: %.0f / %.0f mm (TLT-36: %.0f)" % (*f["clamp_port"], PORT_MAX))
+    print("sole: %.1f mm above the boss under the camera (least %.0f), %.1f over the cable channel (least %.0f), %.1f under the motor (least %.0f); clamp plate's flange %.1f (least %.0f)" % (FOOT_TOP - SOLE_UNDER, FOOT_PLATE_MIN, FOOT_TOP - CHANNEL[1], CHANNEL_ROOF_MIN, SOLE_BOX_TOP - SOLE_UNDER, SOLE_BOX_MIN, PLATE_FLANGE, FLANGE_MIN))
+    for name, (w, c) in (("+90", loops(True)), ("-90", loops(False))):
+        print("loops at %s: 16 wires %.0f mm, camera's cables %.0f mm" % (name, length(w), length(c)))
     print("full +-90 degrees for a swing radius up to %.1f mm; the foot under the camera at most %.1f mm high" % (f["swing_full"], FOOT_TOP))
     print("head, underside of the base to the tilt axis: %.1f mm" % (45.0 + RIM_TO_FLANGE + H))

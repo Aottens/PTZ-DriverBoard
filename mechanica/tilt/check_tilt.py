@@ -2,19 +2,26 @@
 Run inside Fusion: exec this file with HERE set to its folder, then call check(). Prints one line per finding,
 `ok` or `FAIL` with the criterion's id; changes nothing. The pan stage's own check is check_pan.py.
 
-What it expects of the model (build_tilt.py), second pass:
+What it expects of the model (build_tilt.py), third pass:
 - printed parts print_tilt_*, bought parts koop_tilt_*, references ref_tilt_*; loose copies beyond x = 140 mm;
+- the yoke is two prints: print_tilt_sole and print_tilt_arm, with print_tilt_joint_pin_1 and _2 between them (O7);
 - everything that turns with the camera has a name starting with one of TURNING, drawn at tilt 0;
-- koop_tilt_turning_clamp*: the owner's clamp with its knob and screws, and print_tilt_clamp_plate under it, drawn in one
-  of the two positions of A10; the check turns them a quarter turn about the tilt axis for the other;
+- koop_tilt_turning_clamp: the owner's clamp (body `clamp ...`) and its knob (body `knob ...`); koop_tilt_turning_clamp_screws:
+  the clamp's own screws; print_tilt_clamp_plate under it, drawn in one of the two positions of A10; the check turns them a
+  quarter turn about the tilt axis for the other, and half a turn for the camera facing the other way;
 - ref_tilt_swing: the cylinder of TLT-08, from the clamp's face; ref_tilt_bracket: the owner's bracket, of assumed size;
-  ref_tilt_hdmi_zone: the free space of TLT-35 beside a camera of 125 mm; koop_tilt_magnet: the magnet alone;
+  ref_tilt_camera and ref_tilt_lens: a camera of assumed size and the lens of TLT-24; ref_tilt_hdmi_zone: the free space
+  of TLT-35 beside a camera of 125 mm; koop_tilt_magnet: the magnet alone;
 - ref_tilt_belt: bodies `belt 7.5:1` and `belt 6.25:1`, each the widest path of its set-up; ref_tilt_motor: bodies
   `tilt motor 7.5:1`, `tilt motor 6.25:1`, `tilt motor slot upper end`, `tilt motor slot lower end`. Only the 7.5:1 ones
   are switched on; print_tilt_pulley_100T stands loose at x = +LOOSE_X on the same y and z as the 120T;
 - ref_tilt_plug: a plug with the wires of five cables beside it, as one body per station from the pan bore to the bay
   (TLT-39); ref_tilt_pairs: six mated pairs in the bay (TLT-04);
-- ref_tilt_loop_up and ref_tilt_loop_down: the loops of TLT-25 and TLT-36 as they lie at tilt +90 and -90 degrees.
+- ref_tilt_wires: the wires that lie still, one body per run of tilt_geom.WIRE_RUNS (TLT-42);
+- ref_tilt_loop_up and ref_tilt_loop_down: the loops of TLT-25 and TLT-36 as they lie at tilt +90 and -90 degrees,
+  drawn from tilt_geom.loops();
+- in koop_tilt_fixed the screws are bodies named `cover M3...`, `stop M3...`, `bay lid M3... front`, `bay lid M3... top`,
+  `joint M3...` and `foot M3...`: the tool tests find them by those names.
 """
 import math
 import os
@@ -31,38 +38,48 @@ tg = importlib.reload(tg)   # Fusion keeps modules between runs: read the number
 
 LOOSE_FROM_X, LOOSE_X = 140.0, 200.0
 TURNING = ("print_tilt_shaft", "print_tilt_cap", "print_tilt_spacer", "print_tilt_pulley", "print_tilt_clamp_mount", "print_tilt_clamp_plate",
-           "print_tilt_cable_clamp", "koop_tilt_turning", "koop_tilt_magnet", "ref_tilt_swing", "ref_tilt_hdmi_zone", "ref_tilt_bracket")
+           "print_tilt_cable_clamp", "print_tilt_bracket_stop", "koop_tilt_turning", "koop_tilt_magnet", "ref_tilt_swing", "ref_tilt_hdmi_zone", "ref_tilt_bracket",
+           "ref_tilt_camera", "ref_tilt_lens")
 CLAMP = ("print_tilt_clamp_plate", "koop_tilt_turning_clamp", "ref_tilt_bracket")   # what goes a quarter turn round for A10
-MOUNT = ("print_tilt_clamp_mount", "print_tilt_clamp_plate", "print_tilt_cable_clamp", "koop_tilt_turning")   # what must stay inside CLAMP_R_MAX
+MOUNT = ("print_tilt_clamp_mount", "print_tilt_clamp_plate", "print_tilt_cable_clamp", "print_tilt_bracket_stop", "koop_tilt_turning")   # what must stay inside CLAMP_R_MAX
 PAN_TURNING = ("print_pan_shaft", "print_pan_cap", "print_pan_spacer", "print_pan_stop_disc", "print_pan_pulley", "ref_pan_stop_at_limits")   # turn with the flange; so do bodies named `tie ...`
 TILTS = (-90, -45, 45, 90)
-# pairs that are meant to touch or overlap, each named with its reason
+TOOL_TILTS = (0, 12, -12)     # a screw under the mount is reached by turning the mount a little
+LIDS = ("print_tilt_lid", "print_tilt_bay_lid")   # not on yet when a wire is laid
+# pairs that are meant to touch or overlap, each named with its reason. A name ending in $ is that component alone, any other a prefix
 EXPECTED = [("ref_tilt_belt", "print_tilt_pulley", "the belt lies on its pulley"), ("ref_tilt_belt", "koop_tilt_GT2_16T", "the belt lies on its pulley"),
             ("ref_tilt_belt", "ref_tilt_motor", "the belt's hull is drawn solid round the motor's pulley, where the shaft is"),
             ("ref_tilt_motor", "koop_tilt_GT2_16T", "the pulley on the motor's shaft"),
-            ("ref_tilt_swing", "ref_tilt_bracket", "the owner's bracket is inside the camera's swing"), ("ref_tilt_swing", "ref_tilt_hdmi_zone", "references drawn through each other"),
-            ("ref_tilt_hdmi_zone", "ref_tilt_bracket", "references drawn through each other"),
-            ("ref_tilt_bracket", "koop_tilt_turning_clamp", "the bracket's dovetail in the clamp's jaws"),
-            ("koop_tilt_turning_clamp", "koop_tilt_turning_clamp", "the clamp's screws in its own threads"),
+            ("ref_tilt_swing", "ref_tilt_", "references drawn through each other"), ("ref_tilt_hdmi_zone", "ref_tilt_", "references drawn through each other"),
+            ("ref_tilt_camera", "ref_tilt_", "references drawn through each other"), ("ref_tilt_lens", "ref_tilt_", "references drawn through each other"),
+            ("ref_tilt_bracket", "koop_tilt_turning_clamp$", "the bracket's dovetail in the clamp's jaws"),
+            ("koop_tilt_turning_clamp$", "koop_tilt_turning_clamp_screws", "the clamp's screws in its own threads"),
             ("ref_tilt_pairs", "ref_tilt_plug", "the last plug station is in the bay, where the pairs lie"),
+            ("ref_tilt_pairs", "ref_tilt_wires", "the wires end at the pairs"),
+            ("ref_tilt_wires", "ref_tilt_loop", "the loop is the same bundle, running on"),
             ("ref_tilt_plug", "ref_tilt_plug", "one plug, drawn at each station it passes")]
 # how each printed part lies on the bed: which way is down. The builder fills this in; it is a statement, not a limit
-BED = {"print_tilt_yoke": "+y", "print_tilt_bay_lid": "+y", "print_tilt_lid": "+y", "print_tilt_sensor_seat": "+y", "print_tilt_sensor_shim": "+y",
-       "print_tilt_belt_cover": "+y", "print_tilt_shaft": "-y", "print_tilt_cap": "+y", "print_tilt_spacer": "+y", "print_tilt_pulley_120T": "+y",
-       "print_tilt_pulley_100T": "+y", "print_tilt_clamp_mount": "-y", "print_tilt_clamp_plate": "-y", "print_tilt_cable_clamp": "-y",
+BED = {"print_tilt_sole": "+z", "print_tilt_arm": "-z", "print_tilt_joint_pin_1": "-z", "print_tilt_joint_pin_2": "-z", "print_tilt_bay_lid": "-y",
+       "print_tilt_lid": "+y", "print_tilt_sensor_seat": "+y", "print_tilt_sensor_shim": "+y",
+       "print_tilt_belt_cover_1": "+y", "print_tilt_belt_cover_2": "+y", "print_tilt_shaft": "-y", "print_tilt_cap": "+y", "print_tilt_spacer": "+y", "print_tilt_pulley_120T": "+y",
+       "print_tilt_pulley_100T": "+y", "print_tilt_clamp_mount": "-y", "print_tilt_clamp_plate": "-y", "print_tilt_cable_clamp": "-y", "print_tilt_bracket_stop": "-y",
        "print_tilt_fit_clamp": "-y", "print_tilt_stop_block_1": "+y", "print_tilt_stop_block_2": "+y"}
 # smallest gaps that are a criterion: (a, b, at least, criterion)
-GAPS = [("ref_tilt_swing", "print_tilt_yoke", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_bay_lid", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_belt_cover", 3.0, "TLT-08"),
+GAPS = [("ref_tilt_swing", "print_tilt_sole", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_arm", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_bay_lid", 3.0, "TLT-08"),
+        ("ref_tilt_swing", "print_tilt_belt_cover", 3.0, "TLT-08"),
         ("ref_tilt_swing", "print_tilt_stop_block", 3.0, "TLT-08"), ("ref_tilt_swing", "print_pan_cover", 3.0, "TLT-08"),
         ("ref_tilt_swing", "print_base_shell", 3.0, "TLT-08"), ("ref_tilt_swing", "koop_tilt_fixed", 3.0, "TLT-08: screw heads in the foot and the bay's lid"),
-        ("print_tilt_yoke", "print_pan_cover", 1.5, "TLT-01: the underside 3.6 mm above the flange is 1.5 mm above the pan cover"),
-        ("ref_tilt_belt", "print_tilt_yoke", 1.5, "TLT-11"), ("ref_tilt_belt", "print_tilt_belt_cover", 1.5, "TLT-11, TLT-31"),
+        ("ref_tilt_swing", "ref_tilt_wires", 3.0, "TLT-08: the wires that lie still"),
+        ("print_tilt_sole", "print_pan_cover", 1.5, "TLT-01: the underside 3.6 mm above the flange is 1.5 mm above the pan cover"),
+        ("koop_tilt_fixed", "print_pan_cover", 1.5, "O7: the joint's screw heads flush in the sole's underside"),
+        ("ref_tilt_belt", "print_tilt_arm", 1.5, "TLT-11"), ("ref_tilt_belt", "print_tilt_belt_cover", 1.5, "TLT-11, TLT-31"),
         ("ref_tilt_belt", "koop_tilt_fixed", 1.5, "TLT-11: screw heads beside the belt"),
-        ("print_tilt_pulley", "print_tilt_belt_cover", 1.5, "TLT-31"), ("print_tilt_pulley", "print_tilt_yoke", 1.5, "TLT-31: pulley to the front wall and rim"),
-        ("print_tilt_clamp_mount", "print_tilt_belt_cover", 1.5, "TLT-31: the mount over the cover"), ("print_tilt_clamp_mount", "print_tilt_yoke", 1.5, "TLT-31: the finger over the stop rim"),
+        ("print_tilt_pulley", "print_tilt_belt_cover", 1.5, "TLT-31"), ("print_tilt_pulley", "print_tilt_arm", 1.5, "TLT-31: pulley to the front wall and rim"),
+        ("print_tilt_clamp_mount", "print_tilt_belt_cover", 1.5, "TLT-31: the mount over the cover"), ("print_tilt_clamp_mount", "print_tilt_arm", 1.5, "TLT-31: the finger over the stop rim"),
         ("print_tilt_clamp_mount", "print_tilt_stop_block", 1.5, "TLT-31: the mount's plate over the blocks"), ("print_tilt_clamp_mount", "koop_tilt_fixed", 1.5, "TLT-31: the mount over screw heads"),
-        ("koop_tilt_GT2_16T", "print_tilt_yoke", 1.5, "TLT-31: the motor's pulley in its hood"), ("koop_tilt_GT2_16T", "print_tilt_belt_cover", 1.5, "TLT-31"),
-        ("print_tilt_shaft", "print_tilt_yoke", 0.5, "shaft to the walls"), ("print_tilt_cap", "print_tilt_yoke", 0.5, "cap in the well"),
+        ("koop_tilt_GT2_16T", "print_tilt_arm", 1.5, "TLT-31: the motor's pulley in its hood"), ("koop_tilt_GT2_16T", "print_tilt_belt_cover", 1.5, "TLT-31"),
+        ("ref_tilt_motor", "print_tilt_sole", 0.5, "TLT-40: the motor over the sole's pocket, at 7.5:1 as drawn; at the slot's lower end by tilt_geom"),
+        ("print_tilt_shaft", "print_tilt_arm", 0.5, "shaft to the walls"), ("print_tilt_cap", "print_tilt_arm", 0.5, "cap in the well"),
         ("print_tilt_cap", "print_tilt_sensor_seat", 0.4, "cap to the sensor's seat"),
         ("koop_tilt_magnet", "koop_tilt_", 5.0, "TLT-19: steel near the magnet"), ("koop_tilt_magnet", "ref_tilt_motor", 5.0, "TLT-19: steel near the magnet"),
         ("ref_tilt_hdmi_zone", "print_tilt_", 0.0, "TLT-35"), ("ref_tilt_hdmi_zone", "koop_tilt_", 0.0, "TLT-35")]
@@ -115,7 +132,7 @@ def check():
     if shaft:
         bb = shaft[0].boundingBox
         line(abs((bb.minPoint.z + bb.maxPoint.z) * 5 - za) < 0.05 and abs(bb.minPoint.x + bb.maxPoint.x) * 5 < 0.05,
-             "TLT-06 tilt axis %.1f mm above the flange (at most 115), %.2f mm east of the pan axis" % ((bb.minPoint.z + bb.maxPoint.z) * 5 - z0, (bb.minPoint.x + bb.maxPoint.x) * 5))
+             "TLT-06 tilt axis %.1f mm above the flange (at most 125), %.2f mm east of the pan axis" % ((bb.minPoint.z + bb.maxPoint.z) * 5 - z0, (bb.minPoint.x + bb.maxPoint.x) * 5))
     r, who = max((math.hypot(x, y), n) for n, x, y, z in verts(fixed_print))
     line(r <= tg.ARM_R_MAX + 0.05, "TLT-07 fixed printed parts reach %.1f mm from the pan axis (%s), at most %.0f" % (r, who, tg.ARM_R_MAX))
     low = [(math.hypot(x, y), n) for n, x, y, z in verts(fixed_print) if z - z0 < tg.FOOT_Z]
@@ -129,12 +146,17 @@ def check():
         line(f[name][1] >= 6.0, "TLT-11 %s: %.2f teeth in mesh without idlers (at least 6), by tilt_geom" % (name, f[name][1]))
     for name, j in tg.box_j().items():
         line(j >= tg.J_MIN, "TLT-37 box %s: torsion constant %.0f mm4 (at least %.0f), by tilt_geom" % (name, j, tg.J_MIN))
-    line(tg.closed()[0] >= tg.CLOSED_MIN, "TLT-37 box closed over %.0f %% of the height between foot and bearings (at least %.0f); %.0f %% if every slot counts, by tilt_geom" % (100 * tg.closed()[0], 100 * tg.CLOSED_MIN, 100 * tg.closed()[1]))
+    line(tg.closed()[1] >= tg.CLOSED_MIN, "TLT-37 box closed over %.1f %% of the height between sole and bearings, every opening counted that is not closed by material printed with the box (at least %.0f), by tilt_geom" % (100 * tg.closed()[1], 100 * tg.CLOSED_MIN))
+    lw = [[tg.length(c) for c in tg.loops(up)] for up in (True, False)]
+    for i, what in enumerate(("16 wires (TLT-25)", "camera's cables (TLT-36)")):
+        a, b = lw[0][i], lw[1][i]
+        line(abs(a - b) <= 0.1 * min(a, b), "%s: the loop at +90 degrees is %.0f mm and at -90 degrees %.0f mm of the same cable (within 10 %%), by tilt_geom.loops(), from which the model's loops are drawn" % (what, a, b))
     line(f["clamp_port"][0] <= tg.PORT_MAX, "TLT-36 the mount's cable clamp is %.0f / %.0f mm from the port side of a camera 125 / 150 mm wide (at most %.0f), by tilt_geom" % (*f["clamp_port"], tg.PORT_MAX))
 
     # --- interference at tilt 0 ---
     def why(a, b):
-        w = [t for x, y, t in EXPECTED if (a.startswith(x) and b.startswith(y)) or (a.startswith(y) and b.startswith(x))]
+        is_ = lambda n, x: n == x[:-1] if x.endswith("$") else n.startswith(x)
+        w = [t for x, y, t in EXPECTED if (is_(a, x) and is_(b, y)) or (is_(a, y) and is_(b, x))]
         return w[0] if w else ""
 
     col = adsk.core.ObjectCollection.create()
@@ -199,14 +221,23 @@ def check():
     say = lambda h: "no interference" if not h else h
     tilt_m = lambda ang: rot(ang, (0, 1, 0), za)
     quarter = tilt_m(-90)                                   # the knob goes to the top, away from the cable clamp
-    still = [(n, b) for n, b in fixed if n.startswith(("print_tilt_", "koop_tilt_", "ref_tilt_motor", "ref_tilt_belt", "print_pan_", "koop_pan_", "print_base_shell"))]
-    refs_skip = lambda a, b: a.startswith(("ref_tilt_swing", "ref_tilt_bracket")) and b.startswith("ref_")
+    still = [(n, b) for n, b in fixed if n.startswith(("print_tilt_", "koop_tilt_", "ref_tilt_motor", "ref_tilt_belt", "ref_tilt_wires", "print_pan_", "koop_pan_", "print_base_shell"))]
+    refs_skip = lambda a, b: a.startswith("ref_") and b.startswith("ref_") and not (b.startswith("ref_tilt_wires") and not a.startswith("ref_tilt_swing"))
     live = [t for t in turning if not t[0].startswith("ref_tilt_hdmi_zone")]
     clamp = [t for t in live if t[0].startswith(CLAMP)]
     rest = [t for t in live if not t[0].startswith(CLAMP)]
+    # the printed stop under the bracket is for the jaws upright only (TLT-23): it is off when the clamp is a quarter turn round
+    rest_q = [t for t in rest if not t[0].startswith("print_tilt_bracket_stop") and "bracket stop" not in t[1].name]
+
+    def tube(name, pts, dia, shift=(0.0, 0.0, 0.0)):
+        """A cable from point to point (mm, z above the flange), as loose bodies."""
+        q = [P3.create((x + shift[0]) / 10, (y + shift[1]) / 10, (z0 + z + shift[2]) / 10) for x, y, z in pts]
+        return [(name, tb.createSphere(c, dia / 20)) for c in q] + [(name, tb.createCylinderOrCone(a, dia / 20, b, dia / 20)) for a, b in zip(q, q[1:])]
+
+    flip = lambda pts: [(-x, y, z) for x, y, z in pts]
 
     # TLT-33 and A10: the mount with the clamp as drawn, and with clamp plate, clamp and bracket a quarter turn round
-    h = hits(moved(clamp, quarter), [t for t in rest if not t[0].startswith("ref_")], refs_skip)
+    h = hits(moved(clamp, quarter), [t for t in rest_q if not t[0].startswith("ref_")], refs_skip)
     line(not h, "TLT-38 clamp plate and clamp a quarter turn round on the mount (A10): %s" % say(h))
     for ang in TILTS:
         h = hits(moved(live, tilt_m(ang)), still, refs_skip)
@@ -221,7 +252,13 @@ def check():
         mine = [t for t in loops if t[0] == name]
         there = moved([t for t in live if not t[0].startswith(attached)], tilt_m(ang)) + moved(clamp, quarter, tilt_m(ang))
         h = hits(mine, [t for t in still if not t[0].startswith("ref_")] + [t for t in there if not t[0].startswith("ref_")])
-        line(bool(mine) and not h, "TLT-25, TLT-36 loops at tilt %+d degrees (%d bodies) against yoke, covers, belt's cover, clamp and clamp plate in both positions: %s" % (ang, len(mine), say(h)))
+        line(bool(mine) and not h, "TLT-25, TLT-36 loops at tilt %+d degrees (%d bodies) against sole, arm, covers, clamp and clamp plate in both positions: %s" % (ang, len(mine), say(h)))
+
+    # TLT-24: a lens of 90 mm beside the mount, the clamp in both positions; at every tilt angle it is in `live` above
+    lens = [t for t in live if t[0].startswith("ref_tilt_lens")]
+    for label, there in (("clamp as drawn", live), ("clamp a quarter turn round", rest_q + moved(clamp, quarter))):
+        h = hits(lens, [t for t in there if not t[0].startswith(("ref_tilt_lens", "ref_tilt_swing", "ref_tilt_camera"))])
+        line(bool(lens) and not h, "TLT-24 a lens of %.0f mm, %.0f to %.0f mm ahead of the tilt axis, its side flush with the camera's near side, against mount, clamp, bracket and stop, %s: %s" % (*tg.LENS, label, say(h)))
 
     # TLT-39: a plug with the wires of five cables beside it, at each station from the pan bore to the bay
     plug = [t for t in inside if t[0].startswith("ref_tilt_plug")]
@@ -229,6 +266,18 @@ def check():
     line(bool(plug) and not h, "TLT-39 a plug %.1f x %.2f x %.1f mm with %.1f x %.2f mm of wires beside it, at %d stations from the pan bore to the bay: %s" % (*tg.PLUG, *tg.WIRES, len(plug), say(h)))
     pairs = [t for t in inside if t[0].startswith("ref_tilt_pairs")]
     line(sum(1 for _ in pairs) >= 6, "TLT-04 %d mated pairs of %.0f x %.0f x %.0f mm drawn in the bay (at least 6); a clash with the bay shows above" % (len(pairs), *tg.PAIR))
+
+    # TLT-42 (second review K1): each wire that lies still, brought in the way its step says, with the parts that are there at that step
+    runs = [t for t in inside if t[0].startswith("ref_tilt_wires")]
+    for name, dia, step, present, legs in tg.WIRE_RUNS:
+        there = [(n, b) for n, b in inside if n.startswith(present) and not n.startswith(LIDS)]
+        hh = []
+        for a, b, way in legs:
+            for k in (1, 2, 3, 4):
+                sw = tube(name, [a, b], dia, tuple(w * k * dia for w in way))
+                hh += [n + "/" + bb.name for _, t in sw for n, bb in there if overlap(t, bb) > 0.01]
+        body = [t for t in runs if t[1].name.startswith(name)]
+        line(bool(body) and not hh, "TLT-42 wires `%s`, %.1f mm, laid at %s: each leg brought in along its way, %d mm clear of the %d bodies that are there: %s" % (name, dia, step, 4 * dia, len(there), "free" if not hh else sorted(set(hh))))
 
     # TLT-11, TLT-33: each set-up in place, and the motor at both ends of its slot
     def named(comp, text):
@@ -241,27 +290,33 @@ def check():
     p100 = moved([t for t in loose if t[0].startswith("print_tilt_pulley_100T")], back)
     p120 = [t for t in inside if t[0].startswith("print_tilt_pulley_120T")]
     mm = app.measureManager
+    stands = [t for t in below if not pan_turns(*t)]
     for name, pulley in (("7.5:1", p120), ("6.25:1", p100)):
         belt, motor = named("ref_tilt_belt", "belt " + name), named("ref_tilt_motor", "tilt motor " + name)
-        h = hits(pulley + belt + motor, around)
-        gaps = sorted((mm.measureMinimumDistance(b, fb).value * 10, fn) for _, b in belt for fn, fb in around if fn.startswith(("print_tilt_yoke", "print_tilt_belt_cover", "koop_tilt_fixed")))
+        h = hits(pulley + belt + motor, around + runs)
+        gaps = sorted((mm.measureMinimumDistance(b, fb).value * 10, fn) for _, b in belt for fn, fb in around if fn.startswith(("print_tilt_arm", "print_tilt_belt_cover", "koop_tilt_fixed")))
         ok = bool(pulley and belt and motor) and not h and bool(gaps) and gaps[0][0] >= 1.5 - 1e-6
         line(ok, "TLT-11, TLT-33 set-up %s in place (pulley, belt, motor: %d bodies): %s; belt to the nearest fixed part %s" % (name, len(pulley + belt + motor), say(h), "%.2f mm (%s), at least 1.5" % gaps[0] if gaps else "not measured"))
+        # TLT-33 (second review B13): the corners of tilt x pan for this set-up, the whole tilt stage against what stands still below it
+        body = [t for t in tilt if not t[0].startswith(TURNING) and not t[0].startswith(drive) and not t[0].startswith(("ref_tilt_plug", "ref_tilt_pairs"))] + pulley + belt + motor
+        for ta in (-90, 90):
+            for pa in (tg.PAN_ANGLES[0], tg.PAN_ANGLES[-1]):
+                h = hits(moved(moved([t for t in live if not t[0].startswith("print_tilt_pulley")], tilt_m(ta)) + body, rot(pa, (0, 0, 1))), stands, lambda a, b: a.startswith("ref_") and b.startswith("ref_"))
+                line(not h, "TLT-33 set-up %s, tilt %+d, pan %+d degrees, against %d bodies of base and pan stage: %s" % (name, ta, pa, len(stands), say(h)))
     for end in ("slot upper end", "slot lower end"):
         motor = named("ref_tilt_motor", "tilt motor " + end)
-        h = hits(motor, around)
+        h = hits(motor, around + runs)
         line(bool(motor) and not h, "TLT-10, TLT-33 motor at the %s: %s" % (end, say(h)))
 
     # TLT-33, TLT-35: pan -170, 0 and +170, and the other hand (the yoke half a turn on the flange), tilt stage against base and pan stage
     whole = [t for t in tilt if not t[0].startswith(("ref_tilt_hdmi_zone", "ref_tilt_plug", "ref_tilt_pairs"))]
-    stands = [t for t in below if not pan_turns(*t)]
     for label, ang, others in [("pan %+d" % a, a, stands) for a in tg.PAN_ANGLES if a] + [("the other hand, pan 0", 180, below)] + [("the other hand, pan %+d" % a, a + 180, stands) for a in tg.PAN_ANGLES if a]:
         h = hits(moved(whole, rot(ang, (0, 0, 1))), others, lambda a, b: a.startswith("ref_") and b.startswith("ref_"))
         line(not h, "TLT-33 %s degrees, tilt 0, against %d bodies of base and pan stage: %s" % (label, len(others), say(h)))
     h = hits(moved([t for t in plug], rot(180, (0, 0, 1))), [t for t in below if not t[0].startswith("ref_")])
     line(not h, "TLT-35, TLT-39 the other hand: the plug's stations against the pan stage (a tie screw's pit under the channel shows here): %s" % say(h))
 
-    # --- tools: a cylinder where the key or the hand is, which must hit nothing. Mount at TOOL_TILT, bracket out of the clamp ---
+    # --- tools: a cylinder where the key or the hand is, which must hit nothing. Bracket and camera out of the clamp ---
     def rod(p, q, dia):
         return tb.createCylinderOrCone(P3.create(p[0] / 10, p[1] / 10, (z0 + p[2]) / 10), dia / 20, P3.create(q[0] / 10, q[1] / 10, (z0 + q[2]) / 10), dia / 20)
 
@@ -269,27 +324,36 @@ def check():
         return sorted(set(n + "/" + b.name for n, b in bodies if overlap(t, b) > 0.01))
 
     solid = [t for t in still if not t[0].startswith("ref_")]
-    hands = {"clamp as drawn": moved([t for t in live if not t[0].startswith("ref_")], tilt_m(tg.TOOL_TILT)),
-             "clamp a quarter turn round": moved([t for t in rest if not t[0].startswith("ref_")], tilt_m(tg.TOOL_TILT)) + moved([t for t in clamp if not t[0].startswith("ref_")], quarter, tilt_m(tg.TOOL_TILT))}
+    hard = lambda ts: [t for t in ts if not t[0].startswith("ref_")]
+    hands = {"clamp as drawn": moved(hard(live), tilt_m(tg.TOOL_TILT)),
+             "clamp a quarter turn round": moved(hard(rest_q), tilt_m(tg.TOOL_TILT)) + moved(hard(clamp), quarter, tilt_m(tg.TOOL_TILT))}
     for label, there in hands.items():
-        # TLT-02: the six foot screws, from above: a 2 mm key (DIN 7991), a tool of 4 x 55 mm
+        # TLT-02: the six foot screws, from above through the assembled yoke: a 2.5 mm key (DIN 912), a tool of 4 x 55 mm. The bay's lid is off
         hh = []
         for a in tg.YOKE_ANGLES:
             x, y = tg.YOKE_R * math.cos(math.radians(a)), tg.YOKE_R * math.sin(math.radians(a))
-            hh += ["screw at %d: %s" % (a, b) for b in blocked(rod((x, y, tg.FOOT_HEAD), (x, y, tg.FOOT_HEAD + 55.0), 4.0), solid + there)]
-        line(not hh, "TLT-02 a 2 mm key, 4 x 55 mm, from above to the six foot screws, mount at tilt %+d, %s: %s" % (tg.TOOL_TILT, label, "free" if not hh else hh))
-        # TLT-10: the four motor screws, belt and cover on: a straight 2 mm key from the camera's side, a tool of 4 x 60 mm, at both ends of the slot
+            hh += ["screw at %d: %s" % (a, b) for b in blocked(rod((x, y, tg.FOOT_HEAD + 3.0), (x, y, tg.FOOT_HEAD + 58.0), 4.0), [t for t in solid if not t[0].startswith("print_tilt_bay_lid") and "bay lid" not in t[1].name] + there)]
+        line(not hh, "TLT-02 a 2.5 mm key, 4 x 55 mm, from above to the six foot screws through the assembled yoke, the bay's lid off, mount at tilt %+d, %s: %s" % (tg.TOOL_TILT, label, "free" if not hh else hh))
+        # TLT-10: the four motor screws, belt and cover on: a straight 2 mm key from the camera's side, a tool of 4 x 60 mm, wherever they are tightened:
+        # with the belt on and tensioned, from each set-up's own centre distance to the end of its travel
         head = tg.y_of(tg.MOTOR_FACE + tg.MOTOR_WALL + 1.65)
-        for c in f["slot"]:
+        for c in f["tighten"]:
             hh = []
             for sx in (-tg.MOTOR_SCREW_X, tg.MOTOR_SCREW_X):
                 for what, sz in (("upper", tg.MOTOR_SCREW_X), ("lower", -tg.MOTOR_SCREW_X)):
                     t = rod((sx, head, tg.H - c + sz), (sx, head - 60.0, tg.H - c + sz), 4.0)
                     hh += ["%s screw at x %+.1f: %s" % (what, sx, b) for b in blocked(t, [s for s in solid if not s[1].name.startswith("motor M3")] + there)]
-            line(not hh, "TLT-10 motor %.2f mm below the tilt axis: a straight 2 mm key, 4 x 60 mm, to its four screws with belt and cover on, %s: %s" % (c, label, "free" if not hh else hh))
-    # TLT-38, TLT-23: the clamp plate's four screws from the camera's side, and a hand round the clamp's knob, in both positions
-    for label, ms in (("clamp as drawn", (tilt_m(tg.TOOL_TILT),)), ("clamp a quarter turn round", (quarter, tilt_m(tg.TOOL_TILT)))):
-        there = moved([t for t in rest if not t[0].startswith("ref_")], tilt_m(tg.TOOL_TILT)) + moved([t for t in clamp if not t[0].startswith("ref_")], *ms)
+            line(not hh, "TLT-10 motor %.2f mm below the tilt axis: a straight 2 mm key, 4 x 60 mm, to its four screws with belt, cover and the bay's lid on, %s: %s" % (c, label, "free" if not hh else hh))
+
+    # TLT-38, TLT-23: the clamp plate's four screws from the camera's side, and a hand round the clamp's knob: both positions, and the camera
+    # facing the other way (second review B6, B10). The hand is a whole ball of 36 mm round the knob; only the knob and the clamp's own body,
+    # which it is screwed into, are left out. Bracket and camera are in the clamp
+    half_turn = tilt_m(180)
+    camera = [t for t in turning if t[0].startswith(("ref_tilt_camera", "ref_tilt_bracket"))]
+    for label, ms, others in (("clamp as drawn", (tilt_m(tg.TOOL_TILT),), rest), ("clamp a quarter turn round", (quarter, tilt_m(tg.TOOL_TILT)), rest_q),
+                              ("camera facing the other way: clamp half a turn round", (half_turn, tilt_m(tg.TOOL_TILT)), rest)):
+        cl = [t for t in clamp if not t[0].startswith("ref_")]
+        there = moved(hard(others), tilt_m(tg.TOOL_TILT)) + moved(cl, *ms)
         hh = []
         for sx in (-tg.PLATE_SCREW, tg.PLATE_SCREW):
             for sv in (-tg.PLATE_SCREW, tg.PLATE_SCREW):
@@ -300,13 +364,83 @@ def check():
         hh = []
         for n, k in knob:
             bb = k.boundingBox
-            c = [(bb.minPoint.x + bb.maxPoint.x) * 5, (bb.minPoint.y + bb.maxPoint.y) * 5, (bb.minPoint.z + bb.maxPoint.z) * 5 - z0]
-            grip = tb.createSphere(P3.create(c[0] / 10, c[1] / 10, (z0 + c[2]) / 10), 1.8)   # fingers: a ball of 36 mm round the knob, on the camera's side of
-            seat = tg.y_of(tg.CLAMP_SEAT)                                                    # the clamp's seat: the knob lies within the clamp's thickness, on a plate
-            half = adsk.core.OrientedBoundingBox3D.create(P3.create(c[0] / 10, (seat - 20.0) / 10, (z0 + c[2]) / 10), adsk.core.Vector3D.create(1, 0, 0), adsk.core.Vector3D.create(0, 1, 0), 4.0, 4.0, 4.0)
-            tb.booleanOperation(grip, tb.createBox(half), adsk.fusion.BooleanTypes.IntersectionBooleanType)
-            hh += blocked(grip, [s for s in solid + there if "knob" not in s[1].name and not s[0].startswith("koop_tilt_turning_clamp") and not s[0].startswith("print_tilt_clamp_plate")])
-        line(bool(knob) and not hh, "TLT-23 fingers round the clamp's knob (a ball of 36 mm, the half on the camera's side of the clamp's seat), mount at tilt %+d, %s: %s" % (tg.TOOL_TILT, label, "free" if not hh else hh))
+            grip = tb.createSphere(P3.create((bb.minPoint.x + bb.maxPoint.x) / 2, (bb.minPoint.y + bb.maxPoint.y) / 2, (bb.minPoint.z + bb.maxPoint.z) / 2), 1.8)
+            for nn, b in solid + there + camera:
+                v = overlap(grip, b)
+                if v > 0.01 and "knob" not in b.name and not b.name.startswith("clamp SmallRig"):
+                    hh.append("%s/%s %.0f mm3" % (nn, b.name[:40], v))
+        line(bool(knob) and not hh, "TLT-23 fingers round the clamp's knob: a whole ball of 36 mm, bracket and camera in the clamp, mount at tilt %+d, %s: %s" % (tg.TOOL_TILT, label, "free" if not hh else sorted(set(hh))))
+
+    # TLT-35, TLT-25, TLT-36 (second review B10): the camera facing the other way on the same yoke. The clamp is half a turn round, so its knob is on
+    # the other side; the lens, the 16 wires' run up the arm and both loops are mirrored; mount, bracket and what stands still are as they are
+    other = moved([t for t in clamp if not t[0].startswith("ref_tilt_bracket")], half_turn) + [t for t in rest if not t[0].startswith(("ref_tilt_lens", "ref_tilt_camera"))] + [t for t in clamp if t[0].startswith("ref_tilt_bracket")]
+    d90, x0, x1 = tg.LENS
+    ly = tg.CAMERA_Y - d90 / 2
+    lens2 = [("ref_tilt_lens", tb.createCylinderOrCone(P3.create(x0 / 10, ly / 10, za / 10), d90 / 20, P3.create(x1 / 10, ly / 10, za / 10), d90 / 20))]
+    run16 = [r for r in tg.WIRE_RUNS if r[0] == "16 wires"][0]
+    run2 = [t for a, b, way in run16[4] for t in tube("ref_tilt_wires (16 wires, mirrored)", flip([a, b]), run16[1])]
+    h = hits(run2, [t for t in inside if not t[0].startswith("ref_tilt_") or (t[0].startswith("ref_tilt_wires") and not t[1].name.startswith("16 wires")) or t[0].startswith(("ref_tilt_motor", "ref_tilt_belt"))])
+    line(not h, "TLT-25 the other way: the 16 wires' run mirrored to the east side of the arm, beside the sensor's wires: %s" % say(h))
+    h = hits(lens2, hard(other) + [t for t in other if t[0].startswith("ref_tilt_bracket")])
+    line(not h, "TLT-24 the other way: the lens against mount, clamp, bracket and stop: %s" % say(h))
+    for ang in (0,) + TILTS:
+        h = hits(moved(other + lens2, tilt_m(ang)), still + run2, refs_skip)
+        line(not h, "TLT-33 the other way, tilt %+d degrees: %s" % (ang, say(h)))
+    for up, ang in ((True, 90), (False, -90)):
+        w, c = tg.loops(up)
+        mine = tube("ref_tilt_loop (16 wires, mirrored)", flip(w), 6.0) + tube("ref_tilt_loop (camera's cables, mirrored)", flip(c), tg.CABLE_D[1])
+        there = moved([t for t in other if not t[0].startswith(attached)], tilt_m(ang))
+        h = hits(mine, hard(still) + hard(there))
+        line(not h, "TLT-25, TLT-36 the other way: mirrored loops at tilt %+d degrees against sole, arm, covers, clamp and clamp plate: %s" % (ang, say(h)))
+
+    # TLT-42 (second review B7, S6): every screw that comes out with the head assembled, reached with the parts that are there, the wires and both
+    # loops included; the mount may be turned to one of TOOL_TILTS. Then the part itself, drawn out along its way
+    fixed_screws = lambda text: [(n, b) for n, b in inside if n == "koop_tilt_fixed" and b.name.startswith(text)]
+
+    def key(b, way, length=60.0, dia=4.0):
+        lo, hi = b.boundingBox.minPoint.asArray(), b.boundingBox.maxPoint.asArray()
+        p = [(a + c) / 2 for a, c in zip(lo, hi)]
+        i = [abs(w) for w in way].index(1)
+        p[i] = (hi[i] if way[i] > 0 else lo[i]) + way[i] * 0.005
+        q = list(p)
+        q[i] += way[i] * length / 10
+        return tb.createCylinderOrCone(P3.create(*p), dia / 20, P3.create(*q), dia / 20)
+
+    def reach(what, crit, screws, way, base, turn=TOOL_TILTS, tool="a 2 mm key, 4 x 60 mm"):
+        worst, bad = set(), []
+        for n, b in screws:
+            t, free = key(b, way), None
+            for a in turn:
+                hh = blocked(t, [s for s in base if s[1] != b] + (moved(hard(live), tilt_m(a)) if a is not None else []))
+                if not hh:
+                    free = a
+                    break
+            (worst.add(free) if free is not None or None in turn else bad.append("%s: %s" % (b.name, hh)))
+        line(bool(screws) and not bad, "%s %s: %s to its %d screws, wires and loops in place: %s" % (crit, what, tool, len(screws), ("free with the mount at tilt " + ", ".join("%+d" % a for a in sorted(w for w in worst if w is not None)) if worst - {None} else "free") if not bad else bad))
+
+    def slides(what, crit, part, way, base, far=48.0):
+        mine = [t for t in inside if t[0].startswith(part)]
+        hh = []
+        for k in range(1, 7):
+            m = M3.create()
+            m.translation = V3.create(*[w * k * far / 60 for w in way])
+            hh += [o for _, c in moved(mine, m) for o in blocked(c, [s for s in base if not s[0].startswith(part)])]
+        line(bool(mine) and not hh, "%s %s drawn out %.0f mm along (%+d, %+d, %+d) with its screws out and the mount on, at tilt 0: %s" % (crit, what, far, *way, "free" if not hh else sorted(set(hh))))
+
+    wired = solid + runs + loops
+    reach("belt cover", "TLT-31, TLT-42", fixed_screws("cover M3"), (0, -1, 0), wired)
+    unscrewed = lambda text: [t for t in wired if not t[1].name.startswith(text)] + moved(hard(live), tilt_m(0))
+    slides("belt cover, east half", "TLT-31, TLT-42", "print_tilt_belt_cover_1", (1, 0, 0), unscrewed("cover M3"))
+    slides("belt cover, west half", "TLT-31, TLT-42", "print_tilt_belt_cover_2", (-1, 0, 0), unscrewed("cover M3"))
+    reach("stop blocks", "TLT-08, TLT-42", fixed_screws("stop M3"), (0, -1, 0), wired, tool="a 2.5 mm key, 4 x 60 mm")
+    slides("stop block 1", "TLT-08, TLT-42", "print_tilt_stop_block_1", (1, 0, 0), unscrewed("stop M3"), 30.0)
+    slides("stop block 2", "TLT-08, TLT-42", "print_tilt_stop_block_2", (-1, 0, 0), unscrewed("stop M3"), 30.0)
+    reach("bay lid, front", "TLT-04, TLT-42", [t for t in fixed_screws("bay lid M3") if "front" in t[1].name], (0, -1, 0), wired)
+    reach("bay lid, top", "TLT-04, TLT-42", [t for t in fixed_screws("bay lid M3") if "top" in t[1].name], (0, 0, 1), wired)
+    slides("bay lid", "TLT-04, TLT-42", "print_tilt_bay_lid", (0, -1, 0), [t for t in unscrewed("bay lid M3") if not t[0].startswith("ref_tilt_loop")], 24.0)
+    # O7: the joint's eight screws from below, before the yoke is on the flange: sole, arm, motor and its wires are there
+    yoke = [t for t in inside if t[0].startswith(("print_tilt_sole", "print_tilt_arm", "print_tilt_joint_pin", "koop_tilt_fixed", "ref_tilt_motor")) or t[1].name.startswith("motor")]
+    reach("joint of sole and arm, from below, before the yoke is on the flange", "O7, TLT-42", fixed_screws("joint M3"), (0, 0, -1), yoke, turn=(None,))
 
     # --- gaps at tilt 0 ---
     for pa, pb, least, what in GAPS:
