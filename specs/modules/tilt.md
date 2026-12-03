@@ -1,6 +1,6 @@
 # Module spec: the tilt stage (TLT)
 
-Status: **revised on 2026-12-02 for the second pass (S1-05) and approved by the owner the same day (gate 1), P6 to P8 included: the cradle becomes the owner's aluminium L-bracket in his SmallRig clamp, and the arm a closed hollow housing ("Second pass" below; TLT-07, TLT-21, TLT-23, TLT-25 and TLT-26 are rewritten, TLT-37 to TLT-39 are new). The first version was approved on 2026-12-01 (gate 1) and its first pass was modelled and found not ready to print (S1-04). The second pass is modelled, calculated and blind-reviewed and is also not ready to print (S1-05, "Results (second pass)" below): TLT-26 and TLT-27 fail by calculation, and the wires cannot be laid in the order of the build notes. A third pass is specified ("Third pass" below: TLT-06 and TLT-07 rewritten, TLT-40 to TLT-42 new), approved by the owner on 2026-12-02 (gate 1). Nothing is printed or built.**
+Status: **revised on 2026-12-02 for the second pass (S1-05) and approved by the owner the same day (gate 1), P6 to P8 included: the cradle becomes the owner's aluminium L-bracket in his SmallRig clamp, and the arm a closed hollow housing ("Second pass" below; TLT-07, TLT-21, TLT-23, TLT-25 and TLT-26 are rewritten, TLT-37 to TLT-39 are new). The first version was approved on 2026-12-01 (gate 1) and its first pass was modelled and found not ready to print (S1-04). The second pass is modelled, calculated and blind-reviewed and is also not ready to print (S1-05, "Results (second pass)" below): TLT-26 and TLT-27 fail by calculation, and the wires cannot be laid in the order of the build notes. A third pass is specified ("Third pass" below: TLT-06 and TLT-07 rewritten, TLT-40 to TLT-42 new), approved by the owner on 2026-12-02 (gate 1), and built on 2026-12-03: its results are under "Results (third pass)" and it is not ready to print either. Nothing is printed.**
 Grows out of MEC-02..04 and TGT-01..05 in `specs/PRD.md`. Stands on the pan stage's flange
 (`specs/modules/pan.md`, PAN-19, PAN-27 and its open point on the yoke) and reuses its parts and geometry
 (`mechanica/pan/build_pan.py`). To be built by backlog row S1-04.
@@ -363,6 +363,39 @@ fixed, or accepted in `DECISIONS.md` with its reason, and the result names each 
 The 12 mm, 8 mm, 5 mm, 30 mm and the 64 / 76 mm are Claude's figures: the first three from the variants at
 125 mm (plate 13.4, roof 10.8 as calculated there), the bridge from A7's printer by rule of thumb.
 
+## Results (third pass, 2026-12-03)
+
+Built by `build_tilt.py` in a new Fusion document (tilt axis 125.0 mm above the flange, the yoke a sole plate and
+an arm, O7). **Not ready to print:** the third blind review (`mechanica/tilt/review/blind-review-3.md`) has one
+KRITIEK and six BELANGRIJK findings, and five lines of `fusion_tilt.py check` fail. Every figure below is a
+calculation or a check on the model, none a measurement.
+
+| Criterion | Result |
+| --- | --- |
+| TLT-06 | ok: axis 125.0 mm above the flange; 219.8 mm above the base's underside |
+| TLT-07 | arm's back corner 99.6 mm (limit 100) and camera centre 61.1 / 73.6 mm (64 / 76): ok. **FAIL** on the foot: the sole runs at full thickness to 99.6 mm where the check allows 82.5 below 8 mm; trimming it leaves 5.9 mm under the motor (against TLT-40). Waits for the owner |
+| TLT-20 | **FAIL** at a gap of 0.5 mm (0.61 degrees against a window of 0.48); 0.43 with one shim, which the notes start with |
+| TLT-23 | **FAIL**: a whole ball of 36 mm round the clamp's knob hits mount, clamp plate, bracket and camera in all three clamp positions. Freeing it moves the clamp about 11 mm out, against TLT-07's 64 mm |
+| TLT-26 | `tilt_calc.py`: roll 0.075, yaw 0.061 degrees per N·m (limit 0.08), 10.4 Hz, with the sole-to-arm joint counted. **Not shown** (third review, B5): the sole's bending is clamped at y 14.8, where nothing is bolted; clamped at the first joint screws roll is 0.097, and with the axis 219.8 mm up the head is at 9.1 to 9.8 Hz |
+| TLT-27 | sole 2.5 N/mm² along layers (limit 20): ok. Arm's root across layers 8.4 (limit 10) at three times the weight, 16.9 with the file's factor 2 for holes, which is not counted there; the review finds 0.4 on the real section: unsettled. Shaft 8.7 on the review's section, 7.5 in the file (limit 10) |
+| TLT-36 | **FAIL**: the cable clamp is 150 / 175 mm from a camera's port side (at most 80) |
+| TLT-37 | ok by `tilt_geom.box_j()`: 297690 and 451101 mm⁴ (at least 250000); closed over 80.2 % (at least 80), every slot counted |
+| TLT-39 | second review: K1, B1, B2, B3, B5, B7, B9, B10, B11 fixed; B4, B8, B13 partly; B6's test fixed and its design not (TLT-23); B12 (heat) not. Third review: K1 and B1 to B6 open. **Not met** |
+| TLT-40 | ok, asserted in `tilt_geom.py`: sole 13.4 mm above the boss, 10.0 over the channel, 10.3 under the motor, clamp plate's flange 5.0, no open zone under the box |
+| TLT-41 | ok as run (`TLT-41 ok` before the build), but see TLT-26: the calculation's clamp line is disputed |
+| TLT-42 | `check_print.py` exits 1: every supported face is in the notes' table, the two bridges over 30 mm are faces on listed support, and the walls under 1.6 mm are in the notes' "Thin places" (teeth, shim, countersink rims, edges); the stop blocks' 0.72 mm is real. Wires are numbered steps with bodies (second review's K1). **Not met:** "Motor out" as written cannot be done (third review, B1; 37 screws by its count) |
+| TLT-21, 22, 24, 34 | as in the second pass: not shown or partly shown |
+
+The third review, each KRITIEK and BELANGRIJK finding, all open:
+
+- **K1** the eight joint screws end 0.1 mm from the bottom of their blind holes and may bottom before the joint clamps.
+- **B1** the motor cannot leave with the belt on; a motor change is the whole strip-down.
+- **B2** nothing tensions the belt once the sole is on.
+- **B3** the mount's spigot lands on the three tie-screw heads with no clearance.
+- **B4** the clamp plate's boss bottoms in its pocket on a supported face; countersinks of Ø6.0 are too small.
+- **B5** roll and 10 Hz are not shown (above).
+- **B6** the motor's heat in the closed, carrying box is not calculated (the review's estimate: 39 to 77 K over ambient at 5 to 10 W).
+
 ## Results (second pass, 2026-12-02)
 
 In the model means: `fusion_tilt.py build` run end to end once in a new document (885 timeline items, no errors)
@@ -487,8 +520,8 @@ last change.
   15 Hz to about 11 Hz; the first pass calculates about 7.5 Hz. → S1-05
 - **Ports in a camera's base or back,** or in both sides at once, are not covered: TLT-35 frees one side. → S1-05
 - **Zoom and focus have no design:** TLT-25 is a guess at what they will need. → S1-02
-- **The wires cannot be laid in the order of the build notes** (second review, K1), and the bay has no room for
-  the wires out of the pairs (B8). → S1-05
+- **The third review's K1 and B1 to B6 are open,** with TLT-07's foot radius, TLT-23's knob and TLT-36's clamp. → S1-05
+- **Three checks in `check_tilt.py` cannot fail** or skip what they name (third review, S1). → S1-05
 - **Stiffness, TLT-26:** one arm in PETG as first modelled is three to thirteen times softer than the 0.06 guessed.
   The owner chose an aluminium cradle and a closed arm (O1, O2). → S1-05
 - **The bracket's sizes are not known** (A9): whether it reaches TLT-21's ranges and how stiff it is shows on
