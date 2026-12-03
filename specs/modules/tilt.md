@@ -396,8 +396,8 @@ base's cylinder continued (shown to him as a block model outside Fusion):
   - e. The yoke shows at most three printed bodies: disc, arm, cover.
   - f. Before any detail is designed the owner sees a block model of the outer form with the base, and approves it;
     `check_tilt.py` then checks a. to e. on the model by code.
-- **TLT-07 (rewritten for the fourth pass)** The camera's centre of mass is at most 80 mm off the pan axis for a
-  camera 125 mm wide and 92 mm for one 150 mm wide (were 64 and 76), provided the calculation shows the pan stage's
+- **TLT-07 (rewritten for the fourth pass)** The camera's centre of mass is at most 83 mm off the pan axis for a
+  camera 125 mm wide and 95 mm for one 150 mm wide (were 64 and 76; 80 and 92 until the motor was chosen), provided the calculation shows the pan stage's
   bearings and TLT-26's 10 Hz still pass with it. The foot's and the arm's radius are TLT-43 a.
 
 - **TLT-26 (rewritten for the fourth pass; owner, chat, 2026-12-03, on `form_e.py`'s result)** Roll and yaw from
@@ -428,6 +428,16 @@ With the belt inside the arm (`form_e.py`, second run, 2026-12-03) the stiffness
 bearing, belt, motor pulley and motor need about 64 mm where the arm has 48. **The owner chose a thicker arm**
 (chat, 2026-12-03) over a pancake motor (torque not shown) or the belt outside again: the inner face moves to
 about 15 to 21 mm from the pan axis. The tilt disc is at least 16 mm thick (a floor under the clamp).
+
+**Sizes the design starts from** (owner, chat, 2026-12-03, on `form_e.py --thicker` and the block model's third
+round): the disc proud of the arm (an inlaid disc breaks out of a Ø90 head and leaves no room for bearings and
+motor); a motor of 38 mm with 0.42 N·m as TLT-09 and TLT-14 assume (a 34 mm one has 0.26 N·m: 1.63 N·m held at
+6.25:1 against the 1.5 asked); the arm's inner face 9.5 mm from the pan axis (73 mm deep), which puts the camera's
+centre at 82.5 / 95.0 mm, hence TLT-07's 83 / 95. There `form_e.py` gives roll 0.041 / 0.027, yaw 0.029 / 0.023,
+10.2 / 10.9 Hz, shaft 7.4 N/mm², and the pan stage's PAN-21 checks pass (calculated to 95.1 mm). A 40 mm motor
+does not fit. To be solved in the design: the two flange screws under the arm's foot, the cable bay inside the
+foot with its lid as a door in the arm's face (the third visible printed body of TLT-43 e, the belt's cover being
+behind the disc), the clamp's rectangle on the round disc, and the third review's B1, B2 and B6.
 
 Where the numbers come from: 82.5 and Ø165 are the base, given. The 80 / 92 mm are Claude's estimate: the arm's
 back moves in from 99.6 to 82.5 mm; with the motor's 42 mm and walls its inner face comes to about 32 mm, and the
