@@ -3,11 +3,14 @@
 Outer form only: no mechanism, no checks, no STL.
 
   python3 mechanica/tilt/build_form_e.py base    # a NEW Fusion document with the base and the pan stage (build_pan.py), tagged; lists what is in it
-  python3 mechanica/tilt/build_form_e.py form    # the blocks in that document (again: the old blocks go first)
-  python3 mechanica/tilt/build_form_e.py views   # pictures into export/form_e/, once with the bracket bright and once black
+  python3 mechanica/tilt/build_form_e.py form    # the blocks in that document, in two variants (again: the old blocks go first)
+  python3 mechanica/tilt/build_form_e.py views   # pictures into export/form_e/, a set per variant
+  python3 mechanica/tilt/build_form_e.py sweep   # no Fusion: the bracket, camera and lens tilted from -90 to +90 degrees against arm and sole
 
-Every rotating joint is a disc with a shadow gap: the sole over the base, and the tilt axis's disc before the arm's inner face.
+Every rotating joint is a disc with a shadow gap: the sole over the base, and the tilt axis's disc at the arm's head.
 Sole and arm are one body, with one edge break on every outer edge; the fixed joint between them shows no gap.
+proud:  the disc stands a shadow gap before the arm's inner face.
+inlaid: the disc lies in a round pocket in the arm's head, its outer face level with the arm's face.
 Nothing is saved: the owner saves. The same file runs inside Fusion (HERE set by the caller) and as the client that sends it there.
 """
 import math
@@ -17,24 +20,76 @@ import sys
 if __name__ != "__main__":
     import adsk.core
     import adsk.fusion
-
-    sys.path.insert(0, HERE)  # noqa: F821 (set by the caller)
-    import importlib
-    import tilt_geom as tg
-
-    tg = importlib.reload(tg)
 else:
     HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)  # noqa: F821 (set by the caller inside Fusion)
+import importlib
+import tilt_geom as tg
 
-R_BASE, XI, HALF = 82.5, 32.0, 45.0           # the base's cylinder; the arm's inner face from the pan axis (form_e.py); its half width and its head's radius
-GAP = 1.5                                     # the shadow gap of both rotating joints: sole over the pan cover, tilt disc before the arm's face
+tg = importlib.reload(tg)
+
+R_BASE, XI, HALF = 82.5, 15.0, 45.0           # the base's cylinder; the arm's inner face from the pan axis (the thicker arm, tilt.md); its half width and its head's radius
+GAP = 1.5                                     # the shadow gap of both rotating joints: sole over the pan cover, tilt disc at the arm (behind it and, inlaid, round it)
 EDGE = 1.5                                    # the chamfer on every outer edge of sole, arm and tilt disc
 DISC_T, SUNK = 16.0, 8.0                      # the tilt axis's disc of 2 * HALF: its thickness, and how deep the clamp of 14 sits in it (its jaws 6 proud)
 LENS = (70.0, 75.0)                           # ASSUMED, for the picture only: a lens of 70 mm, 75 long, central on the camera
 SHOWN = ("print_base_shell", "print_pan_deck", "print_pan_cover")    # what of base and pan stage stays visible: what one sees from outside
 DARK = ("Plastic - Matte (Black)", "ABS (Black)", "Black")
-BRACKET_LOOKS = {"bright": ("Aluminum - Satin", "Aluminum"),      # the L-bracket as bought, and black anodised
-                 "black": ("Paint - Enamel Glossy (Black)", "Plastic - Glossy (Black)", "Powder Coat (Black)")}   # the library has no black anodised, and a dark metal shows flat black in the viewport
+BRACKET = ("Paint - Enamel Glossy (Black)", "Plastic - Glossy (Black)")   # black: the library has no black anodised, and a dark metal shows flat black in the viewport
+VARIANTS = ("proud", "inlaid")
+LIP = 22.0                                    # inlaid: the arm's face ends this far below the tilt axis, where the pocket leaves it 4 mm wide; above it the disc is the head's front
+UNDER = 2.1 + GAP                             # the sole's underside: the pan cover's top is 2.1 mm above the flange's face (build_pan.py COVER, FLANGE)
+
+
+def stack(v):
+    """Along the tilt axis, y from the pan axis: the disc's outer face, the clamp's far face, the bracket's face in the jaws, the camera's near side."""
+    d1 = XI if v == "inlaid" else XI - GAP - DISC_T
+    far = d1 + SUNK - tg.CLAMP[2]
+    by = far + tg.BRACKET_SUNK
+    return d1, far, by, by - tg.BRACKET[1] - tg.BRACKET_GAP
+
+
+def movers(v):
+    """What tilts, as boxes (x0, x1, y0, y1, z0, z1; z from the flange) and the lens as a rod along -x."""
+    d1, far, by, near = stack(v)
+    bw, bt, bu, bl = tg.BRACKET
+    cw, cl, cb, ct = tg.CAMERA
+    low = tg.H - cb - bt                       # the bracket's leg under the camera's base
+    return {"bracket, upright leg": (-bw / 2, bw / 2, by - bt, by, low, low + bu),
+            "bracket, leg under the camera": (-bw / 2, bw / 2, by - bl, by, low, low + bt),
+            "camera envelope": (-cl / 2, cl / 2, near - cw, near, tg.H - cb, tg.H + ct)}, (-cl / 2, near - cw / 2, LENS)
+
+
+def sweep():
+    """The smallest distance of each tilting part to the arm and to the sole over a tilt of -90 to +90 degrees, by sampled points (2 mm apart or closer)."""
+    H = tg.H
+
+    def to_fixed(x, y, z):
+        sole = math.hypot(max(math.hypot(x, y) - R_BASE, 0), max(z - tg.FOOT_TOP, 0))           # the sole and the base under it
+        dy = max(XI - y, 0)                                                                      # the arm: its shaft up to the axis, and its head
+        shaft = math.sqrt(max(abs(x) - HALF, 0) ** 2 + dy ** 2 + max(z - H, 0) ** 2)
+        return math.sqrt(dy ** 2 + max(math.hypot(x, z - H) - HALF, 0) ** 2 if z > H else shaft ** 2), sole
+
+    def span(a, b):
+        n = max(2, int(abs(b - a) / 2) + 1)
+        return [a + (b - a) * i / (n - 1) for i in range(n)]
+
+    for v in VARIANTS:
+        boxes, (lx, ly, (ld, ll)) = movers(v)
+        parts = {n: [(x, y, z) for x in span(b[0], b[1]) for y in span(b[2], b[3]) for z in span(b[4], b[5])
+                     if x in b[:2] or y in b[2:4] or z in b[4:]] for n, b in boxes.items()}
+        parts["lens (ASSUMED %d x %d)" % LENS] = [(x, ly + ld / 2 * math.cos(t), H + ld / 2 * math.sin(t)) for x in span(lx, lx - ll) for t in [math.radians(k * 5) for k in range(72)]]
+        d1, far, by, near = stack(v)
+        print(f"{v}: disc's outer face {XI - d1:+.1f} mm before the arm's face, bracket's face {XI - by:.1f}, camera's near side {XI - near:.1f}; camera's centre {abs(near - tg.CAMERA[0] / 2):.1f} mm off the pan axis")
+        for n, pts in parts.items():
+            best = {}
+            for a in range(-90, 91):
+                c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+                for x, y, z in pts:
+                    for what, dist in zip(("arm", "sole"), to_fixed(x * c + (z - H) * s_, y, H - x * s_ + (z - H) * c)):
+                        if (dist, abs(a)) < best.get(what, (1e9, 0))[:2]:
+                            best[what] = (dist, abs(a), a)
+            print("  %-30s" % n + ";  ".join(f"{w} {dist:5.1f} mm at {a:+d} deg" if dist > 0 else f"{w}: MEETS it from {a:+d} deg" for w, (dist, _, a) in best.items()))
 
 
 def look(names):
@@ -82,7 +137,7 @@ def form():
     P3, V3 = adsk.core.Point3D, adsk.core.Vector3D
     UNION, DIFF, INTER = (adsk.fusion.BooleanTypes.UnionBooleanType, adsk.fusion.BooleanTypes.DifferenceBooleanType, adsk.fusion.BooleanTypes.IntersectionBooleanType)
     z0 = d.userParameters.itemByName("rim_z").value * 10 + tg.RIM_TO_FLANGE
-    H, TOP, UNDER = tg.H, tg.FOOT_TOP, 2.1 + GAP                               # the pan cover's top is 2.1 mm above the flange's face (build_pan.py COVER, FLANGE)
+    H, TOP = tg.H, tg.FOOT_TOP
 
     for i in range(root.occurrences.count - 1, -1, -1):                        # the old blocks go first
         if root.occurrences.item(i).component.name.startswith("form_e_"):
@@ -136,39 +191,42 @@ def form():
         comp.features.chamferFeatures.add(ci)
         return edges.count
 
-    # sole and arm, one body: the disc with its boss through the lid's hole onto the flange, and the arm on it. Outer edges: the rim, and the arm's own above the sole
-    outer = lambda x, y, z: abs(math.hypot(x, y) - R_BASE) < 0.01 or (z > TOP + 0.01 and (abs(abs(x) - HALF) < 0.01 or abs(y - XI) < 0.01 or z > H + 0.01))
-    sole = both(rod((0, 0, UNDER), (0, 0, TOP), 2 * R_BASE), rod((0, 0, 0), (0, 0, UNDER), 62.8), UNION)
-    c = add("form_e_body", [("sole of 165 and arm", both(sole, arm(TOP - 1.0), UNION))])
-    print(f"sole and arm: chamfer {EDGE} mm on {break_edges(c, c.bRepBodies.item(0), EDGE, outer)} edges")
+    for v in VARIANTS:
+        d1, far, by, near = stack(v)
+        inlaid = v == "inlaid"
+        # sole and arm, one body: the disc with its boss through the lid's hole onto the flange, and the arm on it. Outer edges: the rim, and the arm's own above the sole
+        body = arm(TOP - 1.0)
+        if inlaid:      # the pocket: a shadow gap round the disc and behind it; it is wider than the arm, so above LIP the disc is the head's front
+            deep = XI + DISC_T + GAP
+            body = both(body, both(rod((0, XI - 1, H), (0, deep, H), 2 * (HALF + GAP)), brick(-HALF - 5, XI - 1, H - LIP, HALF + 5, deep, H + HALF + 5), UNION), DIFF)
+        pocket = lambda x, y, z: inlaid and y < XI + DISC_T + GAP + 0.01 and abs(math.hypot(x, z - H) - HALF - GAP) < 0.01
+        outer = lambda x, y, z: not pocket(x, y, z) and (abs(math.hypot(x, y) - R_BASE) < 0.01 or (z > TOP + 0.01 and (abs(abs(x) - HALF) < 0.01 or abs(y - XI) < 0.01 or z > H + 0.01)))
+        sole = both(rod((0, 0, UNDER), (0, 0, TOP), 2 * R_BASE), rod((0, 0, 0), (0, 0, UNDER), 62.8), UNION)
+        c = add(f"form_e_{v}_body", [("sole of 165 and arm", both(sole, body, UNION))])
+        print(f"{v}: sole and arm: chamfer {EDGE} mm on {break_edges(c, c.bRepBodies.item(0), EDGE, outer)} edges")
 
-    # the tilt axis: one disc as wide as the arm's head, a shadow gap before the arm's face, the clamp sunk in its outer face
-    d0, d1 = XI - GAP, XI - GAP - DISC_T
-    seat, far = d1 + SUNK, d1 + SUNK - tg.CLAMP[2]
-    clamp = lambda: brick(-tg.CLAMP[1] / 2, far, H - tg.CLAMP[0] / 2, tg.CLAMP[1] / 2, seat, H + tg.CLAMP[0] / 2)
-    c = add("form_e_disc", [("tilt disc of %.0f" % (2 * HALF), both(rod((0, d1, H), (0, d0, H), 2 * HALF), clamp(), DIFF))])
-    print(f"tilt disc: {DISC_T} mm thick, {GAP} mm before the arm's face; chamfer {EDGE} mm on "
-          f"{break_edges(c, c.bRepBodies.item(0), EDGE, lambda x, y, z: abs(math.hypot(x, z - H) - HALF) < 0.01)} edges; the clamp {SUNK} mm in it, {tg.CLAMP[2] - SUNK} proud")
-    add("form_e_clamp", [("clamp, 68 x 50 x 14", clamp())])
-    bw, bt, bu, bl = tg.BRACKET
-    by, low = far + tg.BRACKET_SUNK, H - 60.0 - bt                             # the bracket's face in the jaws; the camera's base 60 mm below the axis
-    add("form_e_bracket", [("L-bracket, aluminium (ASSUMED size)", both(brick(-bw / 2, by - bt, low, bw / 2, by, low + bu), brick(-bw / 2, by - bl, low, bw / 2, by, low + bt), UNION))])
-    cw, cl, cb, ct = tg.CAMERA
-    near = by - bt - tg.BRACKET_GAP
-    add("form_e_camera", [("camera envelope, 125 wide (ASSUMED size)", brick(-cl / 2, near - cw, H - cb, cl / 2, near, H + ct)),
-                          ("lens (ASSUMED size)", rod((-cl / 2, near - cw / 2, H), (-cl / 2 - LENS[1], near - cw / 2, H), LENS[0]))])
-    print("camera's centre %.1f mm off the pan axis; the stack from the arm's inner face to the camera's near side %.1f mm" % (abs(near - cw / 2), XI - near))
+        # the tilt axis: one disc as wide as the arm's head, the clamp sunk in its outer face
+        clamp = lambda: brick(-tg.CLAMP[1] / 2, far, H - tg.CLAMP[0] / 2, tg.CLAMP[1] / 2, d1 + SUNK, H + tg.CLAMP[0] / 2)
+        c = add(f"form_e_{v}_disc", [("tilt disc of %.0f" % (2 * HALF), both(rod((0, d1, H), (0, d1 + DISC_T, H), 2 * HALF), clamp(), DIFF))])
+        print(f"{v}: tilt disc {DISC_T} mm thick; chamfer {EDGE} mm on "
+              f"{break_edges(c, c.bRepBodies.item(0), EDGE, lambda x, y, z: abs(math.hypot(x, z - H) - HALF) < 0.01)} edges; the clamp {SUNK} mm in it, {tg.CLAMP[2] - SUNK} proud")
+        add(f"form_e_{v}_clamp", [("clamp, 68 x 50 x 14", clamp())])
+        boxes, (lx, ly, (ld, ll)) = movers(v)
+        legs = [brick(b[0], b[2], b[4], b[1], b[3], b[5]) for n, b in boxes.items() if n.startswith("bracket")]
+        add(f"form_e_{v}_bracket", [("L-bracket, aluminium (ASSUMED size)", both(legs[0], legs[1], UNION))])
+        b = boxes["camera envelope"]
+        add(f"form_e_{v}_camera", [("camera envelope, 125 wide (ASSUMED size)", brick(b[0], b[2], b[4], b[1], b[3], b[5])), ("lens (ASSUMED size)", rod((lx, ly, H), (lx - ll, ly, H), ld))])
 
-    # how it looks: printed parts dark and matte like the base, the bracket aluminium, the camera a ghost
-    dark, alu = look(DARK), look(BRACKET_LOOKS["bright"])
+    # how it looks: printed parts dark and matte like the base, the bracket black, the camera a ghost
+    dark, black = look(DARK), look(BRACKET)
     for o in root.occurrences:
         n = o.component.name
         o.isLightBulbOn = n.startswith(SHOWN) or n.startswith("form_e_")
-        ap = alu if n == "form_e_bracket" else dark if n.startswith(("print_", "form_e_")) and n != "form_e_camera" else None
+        ap = black if n.endswith("_bracket") else dark if n.startswith(("print_", "form_e_")) and not n.endswith("_camera") else None
         for b in o.bRepBodies:
             if ap:
                 b.appearance = ap
-            if n == "form_e_camera":
+            if n.endswith("_camera"):
                 b.opacity = 0.3
     info()
 
@@ -190,14 +248,13 @@ def views():
     os.makedirs(out, exist_ok=True)
     vp = app.activeViewport
     occ = {o.component.name: o for o in root.occurrences}
-    for v, names in BRACKET_LOOKS.items():
-        ap = look(names)
-        print(v, "bracket:", ap and ap.name)
-        for b in occ["form_e_bracket"].bRepBodies:
-            b.appearance = ap
+    for v in VARIANTS:
+        for n, o in occ.items():
+            if n.startswith("form_e_"):
+                o.isLightBulbOn = n.startswith(f"form_e_{v}_")
         for name, (eye, target, up, ortho) in VIEWS.items():
             for with_camera in ((False, True) if name.startswith("34_") else (name != "side_from_camera",)):
-                occ["form_e_camera"].isLightBulbOn = with_camera
+                occ[f"form_e_{v}_camera"].isLightBulbOn = with_camera
                 cam = vp.camera
                 cam.isSmoothTransition = False
                 cam.cameraType = adsk.core.CameraTypes.OrthographicCameraType if ortho else adsk.core.CameraTypes.PerspectiveCameraType
@@ -218,6 +275,9 @@ if __name__ == "__main__":
 
     TAG = ("ptz", "tilt_pass", "4-block")
     step = sys.argv[1] if len(sys.argv) > 1 else ""
+    if step == "sweep":
+        sweep()
+        sys.exit()
     if step not in ("base", "form", "views"):
         sys.exit(__doc__)
     run = f"""
