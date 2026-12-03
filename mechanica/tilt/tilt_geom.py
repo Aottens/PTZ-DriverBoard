@@ -105,7 +105,7 @@ SWING_T = CLAMP_SEAT + CLAMP[2]       # the swing cylinder starts at the clamp's
 SHAFT_D, BORE_D, RING_D = 29.9, 16.0, 33.0
 TIE_R, TIES, TIE_LEN = 12.0, [30, 150, 270], 45.0   # M3 x 45, A2: nuts in the cap
 COLLAR_D, COLLAR_T = 38.0, 4.5                      # 4.5: the tie heads' seats stay inside the collar (review K10; was 3.0)
-TIE_SINK = 3.6                # the head's seat under the collar's face: the tip then ends 1.0 mm inside the cap's outer face (second review S9)
+TIE_SINK = 4.0                # the head's seat under the collar's face: the head is flush with the centring recess' floor, the tip ends 0.6 mm inside the cap's outer face (second review S9: was 0.2)
 GROOVES = [90, 210, 330]
 MOUNT_BOSS_D = 62.0           # through the belt cover's hole of 66
 
@@ -119,10 +119,10 @@ MOTOR_SCREW_X = 15.5          # NEMA 17: holes on a 31 mm square
 TOOL_TILT = 0.0               # every key reaches its screw with the mount level and the bracket out of the clamp
 
 # --- the arm's box (TLT-37) ---
-BOX_WALL, BOX_BACK, BOX_CHAMFER = 3.0, ARM_BACK - (y_of(MOTOR_FACE) + MOTOR_LEN + MOTOR_BACK), 3.0   # sides; back 2.7; outer back corners
+BOX_WALL, BOX_BACK, BOX_CHAMFER = 3.0, ARM_BACK - (y_of(MOTOR_FACE) + MOTOR_LEN + MOTOR_BACK), 1.9   # sides; back 2.7; outer back corners: 1.7 mm is left beside the sensor's well
 BOX_HALF = MOTOR_SQ / 2 + MOTOR_LANE + BOX_WALL      # 24.65
 WIRE_LANE = 3.4               # beside the motor on the east side only: its four leads run down here to the notch (second review K1)
-BOX_EAST, BOX_CHAMFER_E = MOTOR_SQ / 2 + WIRE_LANE + BOX_WALL, 5.0   # so the east wall stands at 27.55; the calculation takes the box as 2 x BOX_HALF wide, the narrower
+BOX_EAST, BOX_CHAMFER_E = MOTOR_SQ / 2 + WIRE_LANE + BOX_WALL, 4.8   # so the east wall stands at 27.55; the calculation takes the box as 2 x BOX_HALF wide, the narrower
 ROOF_RISE = 1.2               # the motor room's roof is a gable of 50 degrees (48 on its wider east side), its ridge at BOX_Z[1]: the arm prints standing, with no bridge over the room
 MOTOR_ROOF = 63.0             # the gable's eaves: 1.45 mm over the motor at the slot's upper end
 BOX_Z = (FOOT_TOP, MOTOR_ROOF + ROOF_RISE * (MOTOR_SQ / 2 + MOTOR_LANE))   # the box's walls stand on the sole; the gable's ridge at 88.98: solid above
@@ -150,12 +150,12 @@ FOOT_HEAD = 6.5               # the foot screws' seats: M3 x 12 DIN 912 in a cou
 # the joint of sole and arm (O7): M3 DIN 7991 from below into inserts in the arm, heads flush in the sole's underside, none under the boss
 JOINT = [(41.0, 32.3), (-41.0, 32.3), (41.0, 45.5), (-41.0, 45.5), (32.2, 76.5), (32.2, 87.5), (-29.3, 62.0), (-29.3, 87.5)]
 JOINT_SCREW = 20.0            # M3 x 20: 13.4 mm of sole, 6.6 in the arm's insert
-PINS, PIN_D, PIN_L = [(41.0, 38.9), (-41.0, 38.9)], 5.0, 8.0   # two loose printed pins locate it, 82 mm apart: the screws do not
+PINS, PIN_D, PIN_L = [(40.75, 38.9), (-40.75, 38.9)], 4.0, 8.0   # two loose printed pins locate it, 81.5 mm apart, 2.1 mm of wall on either side of each: the screws do not
 
 # --- stops (TLT-08) ---
 STOP_RIM_R = (46.0, 56.0)     # the arm's rim round the upper half of the pulley; the mount's finger runs over its face
 STOP_RIM_T = (32.5, 38.0)
-STOP_BLOCK_T = (38.0, 48.1)   # a block: from the rim's face to the belt cover's outer face
+STOP_BLOCK_T = (38.0, 46.2)   # a block: from the rim's face to 0.3 mm under the belt cover, so the cover's halves slide out over it (second review B7)
 STOP_TAB_R = 47.5             # the finger: 1.5 mm from the belt's enclosure and the cover's edge (review K11)
 STOP_TAB_GAP = 1.5            # and from the rim's face
 STOP_PCD_R = 51.0
@@ -167,7 +167,7 @@ PLUG = (12.5, 5.75, 9.8)      # JST XHP-4 housing: width and thickness from PAN-
 #   memory of JST's drawing: neither build_pan.py nor pan-build.md gives a length
 WIRES = (6.0, 5.75)           # beside the sixth plug: the 20 wires of the five cables already through, 1.3 mm each (ASSUMED)
 PAIR = (28.0, 13.0, 7.0)      # ASSUMED: a mated wire-to-wire pair with its latch; its wires leave at both ends of the 28 mm
-CHANNEL = (24.0, 6.2)         # in the sole's underside, from the pan bore north: width, height above the flange. The roof over it is 10.8 mm
+CHANNEL = (24.0, 7.0)         # in the sole's underside, from the pan bore north: width, height above the flange. The roof over it is 10.0 mm: the plug turns from the bore into it under that roof
 CHANNEL_N = (14.5, 8.0)       # between the two north foot screws, where the foot is thick: the plug rises here into the bay
 BAY_Y = (12.4, 14.8, 28.0)    # the bay block: its lid's outer face, 3 mm from the swing; the room behind the lid
 BAY_X, BAY_Z = 42.6, (FOOT_TOP, 48.0)   # the bay's room: its floor is the sole, its roof the lid's upper leg
@@ -219,8 +219,8 @@ def loops(up):
     (up) or -90. Each is one cable: its fixed end is tied where both ends of travel are equally far, so the two
     drawn shapes mirror each other and have one length."""
     s = 1 if up else -1
-    wires = [(-60.5, 40.9, H), (-66.0, 38.0, H + s * 12), (-66.0, 30.0, H + s * 40), (-42.0, 24.0, H + s * 62), (-12.0, 23.0, H + s * 62), (0.0, 23.0, H + s * 45)]
-    cam = [(-s * 49.0, 22.0, H - s * 7.0), (-s * 64.0, 22.0, H - 18.0), (-s * 62.0, 27.0, H - 42.0), (-s * 38.0, 31.0, H - 58.0), (-s * 10.0, 31.0, 62.6), (0.0, 31.0, 62.6)]
+    wires = [(-60.5, 40.9, H), (-66.0, 38.0, H + s * 12), (-66.0, 30.0, H + s * 40), (-42.0, 24.0, H + s * 62), (-12.0, 24.4, H + s * 62), (0.0, 24.4, H + s * 45)]
+    cam = [(-s * 49.0, 22.0, H - s * 7.0), (-s * 64.0, 22.0, H - 18.0), (-s * 62.0, 27.0, H - 42.0), (-s * 38.0, 29.5, H - 58.0), (-s * 10.0, 29.5, 62.6), (0.0, 29.5, 62.6)]
     return wires, cam
 
 
@@ -228,17 +228,19 @@ def loops(up):
 # the parts that are there at that step (prefixes), and its legs: from, to, and the way the hand brings it in. The check sweeps
 # each leg back along that way and wants it free of the parts that are there.
 E, U, D, N = (1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0)
-RUN_X, RUN_S = 41.5, 30.2     # on the block's top: the 16 wires outside the tie eye, the sensor's wires inside it
+RUN_X = 31.75                 # where the 16 wires pass between the belt's enclosure and the bay lid's ear, on the block's top
+NOTCH_X = (22.4, 32.4)        # in the rear edge of the bay lid's upper leg, on either side: open to the rear, so no wire is threaded (second review S7)
 WIRE_RUNS = [
     ("motor", 3.0, "step 2: the motor is in the arm, the arm lies on its back, the sole is not on yet", ("print_tilt_arm", "ref_tilt_motor"),
-     [((22.85, 88.0, 38.0), (22.85, 72.0, 21.0), D), ((22.85, 72.0, 21.0), (22.85, 61.0, 19.5), D), ((22.85, 61.0, 19.5), (33.0, 61.0, 19.5), D),
-      ((33.0, 61.0, 19.5), (33.0, 40.0, 20.0), D), ((33.0, 40.0, 20.0), (33.0, 26.0, 20.0), D), ((33.0, 26.0, 20.0), (34.0, 21.0, 30.0), D)]),
+     [((22.85, 88.0, 38.0), (22.85, 72.0, 21.0), D), ((22.85, 72.0, 21.0), (22.85, 61.0, 19.5), D), ((22.85, 61.0, 19.5), (32.5, 61.0, 19.5), D),
+      ((32.5, 61.0, 19.5), (32.5, 40.0, 20.0), D), ((32.5, 40.0, 20.0), (32.5, 26.0, 20.0), D), ((32.5, 26.0, 20.0), (32.5, 21.0, 30.0), D)]),
+    # the sensor's wires: out of the well, down the arm's east wall, over the upper motor screw's bump and down in front of the hood into the bay
     ("sensor", 3.5, "step 9: everything is on but the sensor's lid and the bay's lid", ("print_tilt_", "koop_tilt_", "ref_tilt_motor", "ref_tilt_belt"),
-     [((21.0, 93.6, H), (29.6, 93.6, H - 10.0), N), ((29.6, 93.6, H - 10.0), (29.6, 88.0, 100.0), E), ((29.6, 88.0, 100.0), (29.6, 86.0, 62.0), E),
-      ((29.6, 86.0, 62.0), (RUN_S, 58.0, 50.2), E), ((RUN_S, 58.0, 50.2), (RUN_S, 31.0, 50.0), U), ((RUN_S, 31.0, 50.0), (31.5, 25.0, 50.5), U), ((31.5, 25.0, 50.5), (31.5, 21.0, 40.0), U)]),
+     [((23.4, 94.0, H - 3.46), (29.6, 94.0, H - 10.87), N), ((29.6, 94.0, H - 10.87), (30.4, 91.0, 108.0), E), ((30.4, 91.0, 108.0), (30.4, 88.2, 100.0), E), ((30.4, 88.2, 100.0), (30.4, 88.2, 69.5), E),
+      ((30.4, 88.2, 69.5), (30.4, 57.0, 68.0), E), ((30.4, 57.0, 68.0), (29.0, 37.0, 68.0), E), ((29.0, 37.0, 68.0), (29.0, 32.0, 68.0), E), ((29.0, 32.0, 68.0), (30.6, 29.5, 60.0), U), ((30.6, 29.5, 60.0), (30.6, 25.0, 54.0), U), ((30.6, 25.0, 54.0), (30.6, 25.0, 40.0), U)]),
     ("16 wires", 6.0, "step 12: the mount is on; the bay's lid goes on after them", ("print_tilt_", "koop_tilt_", "ref_tilt_motor", "ref_tilt_belt"),
-     [((-26.2, 21.0, 40.0), (-26.2, 25.0, 52.5), U), ((-26.2, 25.0, 52.5), (-36.0, 31.0, 53.6), U), ((-36.0, 31.0, 53.6), (-RUN_X, 39.5, 51.2), U),
-      ((-RUN_X, 39.5, 51.2), (-52.0, 41.0, 64.0), U), ((-52.0, 41.0, 64.0), (-62.0, 41.0, 98.0), (-1, 0, 0)), ((-62.0, 41.0, 98.0), (-60.5, 40.9, H), (-1, 0, 0))]),
+     [((-25.4, 24.8, 40.0), (-25.4, 24.8, 53.6), U), ((-25.4, 24.8, 53.6), (-25.4, 29.5, 53.6), U), ((-25.4, 29.5, 53.6), (-RUN_X, 30.9, 53.5), (-1, 0, 1)), ((-RUN_X, 30.9, 53.5), (-RUN_X, 36.0, 51.5), (-1, 0, 1)), ((-RUN_X, 36.0, 51.5), (-RUN_X, 45.5, 51.5), (-1, 0, 1)),
+      ((-RUN_X, 45.5, 51.5), (-52.0, 45.0, 64.0), (-1, 0, 1)), ((-52.0, 45.0, 64.0), (-62.0, 41.0, 98.0), (-1, 0, 0)), ((-62.0, 41.0, 98.0), (-60.5, 40.9, H), (-1, 0, 0))]),
 ]
 PAIRS_AT = [(sx * 16.0, z) for z in (29.0, 36.5, 44.0) for sx in (-1, 1)]   # six pairs in the bay: two columns, three high, their wires leaving at both ends (second review B8)
 LENS = (90.0, 25.0, 94.0)     # TLT-24: a lens of 90 mm, from 25 to 94 mm ahead of the tilt axis (its rim then stays inside the swing), its side flush with the camera's near side

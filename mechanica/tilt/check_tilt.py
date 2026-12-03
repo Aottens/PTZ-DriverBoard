@@ -44,13 +44,14 @@ CLAMP = ("print_tilt_clamp_plate", "koop_tilt_turning_clamp", "ref_tilt_bracket"
 MOUNT = ("print_tilt_clamp_mount", "print_tilt_clamp_plate", "print_tilt_cable_clamp", "print_tilt_bracket_stop", "koop_tilt_turning")   # what must stay inside CLAMP_R_MAX
 PAN_TURNING = ("print_pan_shaft", "print_pan_cap", "print_pan_spacer", "print_pan_stop_disc", "print_pan_pulley", "ref_pan_stop_at_limits")   # turn with the flange; so do bodies named `tie ...`
 TILTS = (-90, -45, 45, 90)
-TOOL_TILTS = (0, 12, -12)     # a screw under the mount is reached by turning the mount a little
+TOOL_TILTS = (0, 12, -12, 90, -90)   # a screw under the mount is reached by turning the mount
 LIDS = ("print_tilt_lid", "print_tilt_bay_lid")   # not on yet when a wire is laid
 # pairs that are meant to touch or overlap, each named with its reason. A name ending in $ is that component alone, any other a prefix
 EXPECTED = [("ref_tilt_belt", "print_tilt_pulley", "the belt lies on its pulley"), ("ref_tilt_belt", "koop_tilt_GT2_16T", "the belt lies on its pulley"),
             ("ref_tilt_belt", "ref_tilt_motor", "the belt's hull is drawn solid round the motor's pulley, where the shaft is"),
             ("ref_tilt_motor", "koop_tilt_GT2_16T", "the pulley on the motor's shaft"),
-            ("ref_tilt_swing", "ref_tilt_", "references drawn through each other"), ("ref_tilt_hdmi_zone", "ref_tilt_", "references drawn through each other"),
+            ("ref_tilt_swing", "ref_tilt_", "references drawn through each other"),
+            ("ref_tilt_swing", "print_tilt_bracket_stop", "the stop reaches under the bracket, which is in the swing"), ("ref_tilt_swing", "koop_tilt_turning_screws", "the stop's two screw heads"), ("ref_tilt_hdmi_zone", "ref_tilt_", "references drawn through each other"),
             ("ref_tilt_camera", "ref_tilt_", "references drawn through each other"), ("ref_tilt_lens", "ref_tilt_", "references drawn through each other"),
             ("ref_tilt_bracket", "koop_tilt_turning_clamp$", "the bracket's dovetail in the clamp's jaws"),
             ("koop_tilt_turning_clamp$", "koop_tilt_turning_clamp_screws", "the clamp's screws in its own threads"),
@@ -155,7 +156,7 @@ def check():
 
     # --- interference at tilt 0 ---
     def why(a, b):
-        is_ = lambda n, x: n == x[:-1] if x.endswith("$") else n.startswith(x)
+        is_ = lambda n, x: n.split("/")[0] == x[:-1] if x.endswith("$") else n.startswith(x)
         w = [t for x, y, t in EXPECTED if (is_(a, x) and is_(b, y)) or (is_(a, y) and is_(b, x))]
         return w[0] if w else ""
 
@@ -204,7 +205,7 @@ def check():
             c = tb.copy(b)
             for m in ms:
                 tb.transform(c, m)
-            out.append((n, c))
+            out.append((n if "/" in n else n + "/" + b.name, c))        # a copy has no name: keep the body's with the component's
         return out
 
     def hits(group, others, skip=lambda a, b: False, least=0.05):
@@ -321,7 +322,7 @@ def check():
         return tb.createCylinderOrCone(P3.create(p[0] / 10, p[1] / 10, (z0 + p[2]) / 10), dia / 20, P3.create(q[0] / 10, q[1] / 10, (z0 + q[2]) / 10), dia / 20)
 
     def blocked(t, bodies):
-        return sorted(set(n + "/" + b.name for n, b in bodies if overlap(t, b) > 0.01))
+        return sorted(set((n if "/" in n else n + "/" + b.name)[:70] for n, b in bodies if overlap(t, b) > 0.01))
 
     solid = [t for t in still if not t[0].startswith("ref_")]
     hard = lambda ts: [t for t in ts if not t[0].startswith("ref_")]
@@ -358,7 +359,7 @@ def check():
         for sx in (-tg.PLATE_SCREW, tg.PLATE_SCREW):
             for sv in (-tg.PLATE_SCREW, tg.PLATE_SCREW):
                 y = tg.y_of(tg.CLAMP_SEAT + 1.65)
-                hh += ["screw at %+.1f, %+.1f: %s" % (sx, sv, b) for b in blocked(rod((sx, y, tg.H + sv), (sx, y - 60.0, tg.H + sv), 4.0), solid + [t for t in there if "clamp plate M3" not in t[1].name])]
+                hh += ["screw at %+.1f, %+.1f: %s" % (sx, sv, b) for b in blocked(rod((sx, y, tg.H + sv), (sx, y - 60.0, tg.H + sv), 4.0), solid + [t for t in there if "clamp plate M3" not in t[0]])]
         line(not hh, "TLT-38 a 2 mm key, 4 x 60 mm, from the camera's side to the clamp plate's four screws, %s: %s" % (label, "free" if not hh else hh))
         knob = moved([(n, b) for n, b in clamp if "knob" in b.name], *ms)
         hh = []
@@ -367,8 +368,8 @@ def check():
             grip = tb.createSphere(P3.create((bb.minPoint.x + bb.maxPoint.x) / 2, (bb.minPoint.y + bb.maxPoint.y) / 2, (bb.minPoint.z + bb.maxPoint.z) / 2), 1.8)
             for nn, b in solid + there + camera:
                 v = overlap(grip, b)
-                if v > 0.01 and "knob" not in b.name and not b.name.startswith("clamp SmallRig"):
-                    hh.append("%s/%s %.0f mm3" % (nn, b.name[:40], v))
+                if v > 0.01 and "knob" not in nn + b.name and "clamp SmallRig" not in nn + b.name:
+                    hh.append("%s %.0f mm3" % ((nn if "/" in nn else nn + "/" + b.name)[:50], v))
         line(bool(knob) and not hh, "TLT-23 fingers round the clamp's knob: a whole ball of 36 mm, bracket and camera in the clamp, mount at tilt %+d, %s: %s" % (tg.TOOL_TILT, label, "free" if not hh else sorted(set(hh))))
 
     # TLT-35, TLT-25, TLT-36 (second review B10): the camera facing the other way on the same yoke. The clamp is half a turn round, so its knob is on
@@ -411,25 +412,29 @@ def check():
         for n, b in screws:
             t, free = key(b, way), None
             for a in turn:
-                hh = blocked(t, [s for s in base if s[1] != b] + (moved(hard(live), tilt_m(a)) if a is not None else []))
+                soft = [s for s in loops if a is not None and abs(a) == 90 and s[0] == ("ref_tilt_loop_up" if a > 0 else "ref_tilt_loop_down")]   # a loop's shape is known at the ends of travel only
+                hh = blocked(t, [s for s in base if s[1] != b] + soft + (moved(hard(live), tilt_m(a)) if a is not None else []))
                 if not hh:
                     free = a
                     break
             (worst.add(free) if free is not None or None in turn else bad.append("%s: %s" % (b.name, hh)))
-        line(bool(screws) and not bad, "%s %s: %s to its %d screws, wires and loops in place: %s" % (crit, what, tool, len(screws), ("free with the mount at tilt " + ", ".join("%+d" % a for a in sorted(w for w in worst if w is not None)) if worst - {None} else "free") if not bad else bad))
+        line(bool(screws) and not bad, "%s %s: %s to its %d screws, the wires in place, and the loop at +-90 degrees: %s" % (crit, what, tool, len(screws), ("free with the mount at tilt " + ", ".join("%+d" % a for a in sorted(w for w in worst if w is not None)) if worst - {None} else "free") if not bad else bad))
 
-    def slides(what, crit, part, way, base, far=48.0):
+    def slides(what, crit, part, way, base, far=48.0, turn=(0,)):
         mine = [t for t in inside if t[0].startswith(part)]
-        hh = []
-        for k in range(1, 7):
-            m = M3.create()
-            m.translation = V3.create(*[w * k * far / 60 for w in way])
-            hh += [o for _, c in moved(mine, m) for o in blocked(c, [s for s in base if not s[0].startswith(part)])]
-        line(bool(mine) and not hh, "%s %s drawn out %.0f mm along (%+d, %+d, %+d) with its screws out and the mount on, at tilt 0: %s" % (crit, what, far, *way, "free" if not hh else sorted(set(hh))))
+        for a in turn:
+            hh, there = [], [s for s in base if not s[0].startswith(part)] + moved(hard(live), tilt_m(a))
+            for k in range(1, 7):
+                m = M3.create()
+                m.translation = V3.create(*[w * k * far / 60 for w in way])
+                hh += [o for _, c in moved(mine, m) for o in blocked(c, there)]
+            if not hh:
+                break
+        line(bool(mine) and not hh, "%s %s drawn out %.0f mm along (%+d, %+d, %+d) with its screws out and the mount on, at tilt %+d; wires and loops are pushed aside by hand and not counted: %s" % (crit, what, far, *way, a, "free" if not hh else sorted(set(hh))))
 
-    wired = solid + runs + loops
+    wired = solid + runs
     reach("belt cover", "TLT-31, TLT-42", fixed_screws("cover M3"), (0, -1, 0), wired)
-    unscrewed = lambda text: [t for t in wired if not t[1].name.startswith(text)] + moved(hard(live), tilt_m(0))
+    unscrewed = lambda text: [t for t in solid if not t[1].name.startswith(text)]
     slides("belt cover, east half", "TLT-31, TLT-42", "print_tilt_belt_cover_1", (1, 0, 0), unscrewed("cover M3"))
     slides("belt cover, west half", "TLT-31, TLT-42", "print_tilt_belt_cover_2", (-1, 0, 0), unscrewed("cover M3"))
     reach("stop blocks", "TLT-08, TLT-42", fixed_screws("stop M3"), (0, -1, 0), wired, tool="a 2.5 mm key, 4 x 60 mm")
@@ -437,7 +442,7 @@ def check():
     slides("stop block 2", "TLT-08, TLT-42", "print_tilt_stop_block_2", (-1, 0, 0), unscrewed("stop M3"), 30.0)
     reach("bay lid, front", "TLT-04, TLT-42", [t for t in fixed_screws("bay lid M3") if "front" in t[1].name], (0, -1, 0), wired)
     reach("bay lid, top", "TLT-04, TLT-42", [t for t in fixed_screws("bay lid M3") if "top" in t[1].name], (0, 0, 1), wired)
-    slides("bay lid", "TLT-04, TLT-42", "print_tilt_bay_lid", (0, -1, 0), [t for t in unscrewed("bay lid M3") if not t[0].startswith("ref_tilt_loop")], 24.0)
+    slides("bay lid", "TLT-04, TLT-42", "print_tilt_bay_lid", (0, -1, 0), unscrewed("bay lid M3"), 24.0, (0, 90, -90))
     # O7: the joint's eight screws from below, before the yoke is on the flange: sole, arm, motor and its wires are there
     yoke = [t for t in inside if t[0].startswith(("print_tilt_sole", "print_tilt_arm", "print_tilt_joint_pin", "koop_tilt_fixed", "ref_tilt_motor")) or t[1].name.startswith("motor")]
     reach("joint of sole and arm, from below, before the yoke is on the flange", "O7, TLT-42", fixed_screws("joint M3"), (0, 0, -1), yoke, turn=(None,))

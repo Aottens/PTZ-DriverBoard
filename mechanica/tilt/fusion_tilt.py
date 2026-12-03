@@ -4,15 +4,12 @@
   python3 mechanica/tilt/fusion_tilt.py build    # opens a NEW document and runs build_tilt.py (base and pan stage first)
   python3 mechanica/tilt/fusion_tilt.py tilt     # only the tilt stage again, on the pan stage in the document `build` made
   python3 mechanica/tilt/fusion_tilt.py check    # check_tilt.py
-  python3 mechanica/tilt/fusion_tilt.py export   # STL per printed tilt part, in print orientation, tilt.f3d and five views
+  python3 mechanica/tilt/fusion_tilt.py export   # STL per printed tilt part as it stands in the model (check_print.py and the notes say which face lies on the bed), tilt.f3d and five views
 
 `build` takes ten minutes or more and the endpoint may time out before Fusion is done: look with `check` rather
 than building again. Nothing is saved: the owner saves. The pan stage's own check is `fusion_pan.py check`.
 """
-import ast
 import os
-import re
-import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,7 +22,7 @@ RUN = f"""
     exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), g)
     g['%s']()
 """
-TAG = ("ptz", "tilt_pass", "2")
+TAG = ("ptz", "tilt_pass", "3")
 # every command but `build` works in the one unsaved document that `build` tagged, and in no other: the owner's documents stay as they are
 HEAD = "import adsk.core, adsk.fusion, os\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n" + f"""
     mine = None
@@ -64,7 +61,19 @@ TILT = HEAD + """
         if d.userParameters.item(i).comment.startswith('Tilt:'):
             d.userParameters.item(i).deleteMe()
 """ + RUN % ("build_tilt", "build_tilt", "build_tilt") + FADE
-CHECK = HEAD + RUN % ("check_tilt", "check_tilt", "check")
+# the check takes longer than the endpoint waits: it also writes what it prints to CHECK_LOG, which main() reads when the call times out
+CHECK_LOG = os.path.join(HERE, "export", "check.log")
+CHECK = HEAD + f"""
+    import io, contextlib, traceback
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+""" + "".join("        " + line + "\n" for line in (RUN % ("check_tilt", "check_tilt", "check")).splitlines() if line.strip()) + f"""
+    except Exception:
+        buf.write(traceback.format_exc())
+    open({CHECK_LOG!r}, 'w', encoding='utf-8').write(buf.getvalue() + 'check done\\n')
+    print(buf.getvalue())
+"""
 VIEWS = {"view_arm_side": ((300, 420, 260), (0, 20, 110)), "view_camera_side": ((-330, -380, 250), (0, 0, 110)), "view_lens_side": ((-520, 40, 160), (0, 0, 110)),
          "view_top": ((1, -2, 640), (0, 0, 100)), "view_under_mount": ((-260, -330, 40), (0, 10, 120))}
 EXPORT = HEAD + f"""
@@ -95,38 +104,18 @@ EXPORT = HEAD + f"""
 """
 
 
-def bed():
-    """BED from check_tilt.py: how each part lies on the bed. Read as text, since that file only runs inside Fusion."""
-    return ast.literal_eval(re.search(r"^BED = (\{.*?\})$", open(os.path.join(HERE, "check_tilt.py"), encoding="utf-8").read(), re.S | re.M).group(1))
-
-
-def to_bed(path, how):
-    """Rewrites a binary STL so the face named by `how` (as in BED: '+y' is the part's north face) lies on z = 0."""
-    turn = {"-z": lambda x, y, z: (x, y, z), "+z": lambda x, y, z: (x, -y, -z), "+y": lambda x, y, z: (x, z, -y), "-y": lambda x, y, z: (x, -z, y),
-            "+x": lambda x, y, z: (z, y, -x), "-x": lambda x, y, z: (-z, y, x)}[how]
-    d = open(path, "rb").read()
-    tris = [list(struct.unpack("<12fH", d[84 + 50 * i:134 + 50 * i])) for i in range(struct.unpack("<I", d[80:84])[0])]
-    for t in tris:
-        for k in (0, 3, 6, 9):
-            t[k], t[k + 1], t[k + 2] = turn(t[k], t[k + 1], t[k + 2])
-    lo = [min(t[k + j] for t in tris for k in (3, 6, 9)) for j in range(3)]
-    for t in tris:
-        for k in (3, 6, 9):
-            for j in range(3):
-                t[k + j] -= lo[j]
-    open(path, "wb").write(b"\0" * 80 + struct.pack("<I", len(tris)) + b"".join(struct.pack("<12fH", *t) for t in tris))
-    return [max(t[k + j] for t in tris for k in (3, 6, 9)) for j in range(3)]
-
-
 if __name__ == "__main__":
     step = sys.argv[1] if len(sys.argv) > 1 else ""
     if step not in ("build", "tilt", "check", "export"):
         sys.exit(__doc__)
+    if step == "check":
+        import time
+        start = time.time()
+        try:
+            fb.run_script(CHECK)
+        except OSError:                      # timed out: Fusion works on; wait for its log, at most 100 minutes
+            while time.time() - start < 6000 and not (os.path.exists(CHECK_LOG) and os.path.getmtime(CHECK_LOG) > start):
+                time.sleep(15)
+            print(open(CHECK_LOG, encoding="utf-8").read() if os.path.exists(CHECK_LOG) and os.path.getmtime(CHECK_LOG) > start else "the check did not finish")
+        sys.exit(0)
     fb.run_script({"build": BUILD, "tilt": TILT, "check": CHECK, "export": EXPORT}[step])
-    if step == "export":
-        how = bed()
-        for f in sorted(os.listdir(os.path.join(HERE, "export"))):
-            if f.endswith(".stl"):
-                side = how.get("print_tilt_" + f[:-4], "-z")
-                size = to_bed(os.path.join(HERE, "export", f), side)
-                print("on the bed: %s, %s down, %.0f x %.0f x %.0f mm" % (f, side, *size))
