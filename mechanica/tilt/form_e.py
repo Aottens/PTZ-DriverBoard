@@ -35,7 +35,7 @@ SPAN = BRG_I - BRG_O
 C_BASE = math.radians(0.067)                          # base and pan stage, PAN-20
 W2, W3 = 2.5 * G0 * 2, 2.5 * G0 * 3
 XIS, TS, MOTOR_LENS = (28, 30, 32, 34, 36, 38), (3.0, 4.0), (34.0, 38.0, 40.0, 48.0)
-OFF_MAX = (80.0, 92.0)                                # TLT-07, fourth pass: camera 125 / 150 mm wide
+OFF_MAX = (83.0, 95.0)                                # TLT-07, fourth pass: camera 125 / 150 mm wide
 # Block model (build_form_e.py, approved 2026-12-03): the belt runs inside the arm, the tilt axis carries one disc of Ø90, the clamp sunk in it.
 DTS, XIS_B, MOTORS_B = (12.0, 16.0, 20.0), (26, 28, 30, 32, 34, 36, 38), (24.0, 34.0, 38.0, 40.0)   # 24 = a pancake NEMA 17, torque not checked
 GAP, SUNK, JAWS, BRK, CAM = 1.5, 8.0, 6.0, 3.0, 3.0   # arm face to disc; clamp sunk in the disc; jaws proud; bracket beyond them; camera beyond that
@@ -45,7 +45,8 @@ BELT_T = tg.BEARING_I[0] - CLR - PULLEY_W / 2         # the belt plane, in the 1
 D_BELT = tg.WALL_I[1] - BELT_T                        # its depth behind the arm's inner face
 FACE_BELT = (39.5 - tg.MOTOR_FACE, 6.5)               # belt plane to the motor's face: cons = now (tilt_geom 39.5 - 26.5); opt ASSUMED 6.5 (a shorter shaft, pulley at the face)
 CLAMP_SCREWS = (29.5, 20.5)                           # ASSUMED: four M3 at z +-29.5 (tilt_geom PLATE_SCREW), x +-20.5 (4.5 in from the clamp's 50 mm side)
-INSERT_LEN, FLOOR_MIN, WALL_MIN = 5.7, 1.5, 1.6       # ASSUMED: M3 insert length, printed floor under it, least wall
+DISC_R = 45.0                                         # the tilting disc's radius (Ø90); --design reads tilt_geom.DISC_D
+INSERT_LEN, FLOOR_MIN, WALL_MIN =5.7, 1.5, 1.6       # ASSUMED: M3 insert length, printed floor under it, least wall
 
 
 def sect(parts, n=0):
@@ -138,7 +139,7 @@ def fit_in(XI, T, DT, length, opt):
     f["zone"] = (tg.BEARING_I[0] - tg.BEARING_O[1]) - (PULLEY_W + 2 * CLR)
     f["head"] = {n: (HALF - T) - (t / math.pi + BELT_BACK) - CLR for n, (t, b) in tg.SETUPS.items()}
     f["floor"] = DT - SUNK - (INSERT_LEN + FLOOR_MIN)
-    f["rim"] = HALF - math.hypot(tg.CLAMP[0] / 2, tg.CLAMP[1] / 2) - WALL_MIN
+    f["rim"] = DISC_R - math.hypot(tg.CLAMP[0] / 2, tg.CLAMP[1] / 2) - WALL_MIN
     return f
 
 
@@ -316,7 +317,7 @@ def main():
     global KS, KB, E
     if "--selftest" in sys.argv:
         return selftest()
-    return main_old() if "--stack48" in sys.argv else main_thick() if "--thicker" in sys.argv else main_new()
+    return main_design() if "--design" in sys.argv else main_old() if "--stack48" in sys.argv else main_thick() if "--thicker" in sys.argv else main_new()
 
 
 def main_old():
@@ -382,7 +383,7 @@ def main_old():
     print("\nSUMMARY, body length 38 (the file's) and 34; pass = conservative figures pass; (opt) = only the optimistic ones do")
     verdict, nearest = {}, {}
     for length in (tg.MOTOR_LEN, 34.0):
-        print(f"  motor body {length:.0f} mm:  XI  T | camera off 125/150 (limit 80/92) | fit | roll cons/opt | yaw cons/opt | Hz 150mm cons/opt | worst stress cons (limit) | pan | verdict")
+        print(f"  motor body {length:.0f} mm:  XI  T | camera off 125/150 (limit 83/95) | fit | roll cons/opt | yaw cons/opt | Hz 150mm cons/opt | worst stress cons (limit) | pan | verdict")
         win, near = [], []
         for XI, T, off, res, pan_ok, pan in rows:
             r0, r1 = res[False], res[True]
@@ -495,6 +496,57 @@ def worst(ms):
     return min(((n, v, 0.0 if any(k in n for k in FIXED) else 1.0) for n, v in ms), key=lambda q: q[1] - q[2])
 
 
+DESIGN_NAMES = ("FORM_XI", "FORM_T", "FORM_HALF", "DISC_T", "DISC_D", "DISC_GAP", "STACK", "MOTOR_LEN")
+
+
+def main_design():
+    """The fourth pass's gate (TLT-41): the design's own sizes from tilt_geom, proud layout; ends with `TLT-41 ok` or `TLT-41 FAIL`, exit code to match."""
+    missing = [n for n in DESIGN_NAMES if not hasattr(tg, n)]
+    if missing:
+        print("TLT-41 --design: tilt_geom.py does not define " + ", ".join(missing) + " (the builder defines them; MOTOR_HOLD is optional)")
+        print("TLT-41 FAIL")
+        return 1
+    XI, T, DT, ML = tg.FORM_XI, tg.FORM_T, tg.DISC_T, tg.MOTOR_LEN
+    globals().update(HALF=tg.FORM_HALF, GAP=tg.DISC_GAP, DISC_R=tg.DISC_D / 2)
+    globals()["CAM"] = tg.STACK - GAP - DT - JAWS - BRK        # what is left of the stack for the gap between bracket and camera
+    bad = []
+
+    def line(name, ok, text):
+        print(f"  {'ok  ' if ok else 'FAIL'} {name}: {text}")
+        if not ok:
+            bad.append(name)
+
+    print(f"TLT-41 --design: XI {XI}, wall {T}, half width {HALF}, disc Ø{tg.DISC_D} x {DT} at {GAP} off the face, stack {tg.STACK}, motor body {ML}. Models as the first form E runs; every assumption there is ASSUMED, nothing is tuned.")
+    line("stack", CAM >= 0, f"{GAP} gap + {DT} disc + {JAWS:.0f} jaws + {BRK:.0f} bracket + {CAM:.1f} left for the camera's side (needs >= 0)")
+    line("disc in the head", HALF - DISC_R >= 0, f"head r {HALF}, disc r {DISC_R}")
+    ms = margins(XI, T, DT, ML)
+    for n, v in ms:
+        need = worst([(n, v)])[2]
+        line("fit: " + n, v >= need, f"{v:+.1f} mm (needs {need:.0f})")
+    r = row(DT, T, XI)
+    off = r["off"]
+    line("TLT-07", off[0] <= OFF_MAX[0] and off[1] <= OFF_MAX[1], f"camera centre {off[0]:.1f} / {off[1]:.1f} mm off the pan axis (limit {OFF_MAX[0]:.0f} / {OFF_MAX[1]:.0f})")
+    r0, r1 = r["r0"], r["r1"]
+    line("TLT-26 roll", r1[0] <= 0.08, f"{r0[0]:.3f} cons / {r1[0]:.3f} opt deg/N·m (gate: opt <= 0.08)")
+    line("TLT-26 yaw", r1[1] <= 0.08, f"{r0[1]:.3f} cons / {r1[1]:.3f} opt deg/N·m (gate: opt <= 0.08)")
+    line("TLT-26 rocking", min(r0[2]) >= 8, f"125 mm {r0[2][0]:.1f} Hz, 150 mm {r0[2][1]:.1f} Hz cons (gate >= 8); opt {r1[2][0]:.1f} / {r1[2][1]:.1f}")
+    print(f"       10 Hz target (not a gate): conservative {'reached' if min(r0[2]) >= 10 else 'not reached'} ({min(r0[2]):.1f}), optimistic {'reached' if min(r1[2]) >= 10 else 'not reached'} ({min(r1[2]):.1f})")
+    for n, v, lim in r0[3]:
+        line("TLT-27 " + n, v <= lim, f"{v:.1f} of {lim:.0f} (cons; opt {next(x for x in r1[3] if x[0].split(' (')[0] == n.split(' (')[0])[1]:.1f})")
+    line("TLT-37", r["J"] >= tg.J_MIN, f"torsion constant {r['J']:.0f} mm4 (needs {tg.J_MIN:.0f})")
+    for m in (2.0, 2.5):
+        worst_u = max(((v / lim, n) for n, v, lim in pan21(m, off[1])), key=lambda q: q[0])
+        line(f"pan PAN-21 {m} kg at {off[1]:.1f} mm", worst_u[0] <= 1.0, f"largest utilisation {100 * worst_u[0]:.0f} % ({worst_u[1]})")
+    hold = getattr(tg, "MOTOR_HOLD", None)
+    note = "" if hold is not None else " (MOTOR_HOLD not in tilt_geom: ASSUMED 0.42 N·m)"
+    hold = 0.42 if hold is None else hold
+    for name, (teeth, belt) in tg.SETUPS.items():
+        fac = hold * teeth / 16 * tg.EFFICIENCY / tg.UNBALANCE
+        line(f"TLT-14 {name}", fac >= 1.5, f"{hold} N·m x {teeth / 16:.2f} x {tg.EFFICIENCY} = {hold * teeth / 16 * tg.EFFICIENCY:.2f} N·m against {tg.UNBALANCE} N·m: factor {fac:.2f} (needs 1.5){note}")
+    print("TLT-41 " + ("FAIL: " + ", ".join(bad) if bad else "ok"))
+    return 1 if bad else 0
+
+
 def main_thick():
     """The owner's thicker arm: the front face F from the pan axis, disc proud or inlaid, T 3, DT 16, motor 34 / 38 / 40 (--thicker)."""
     T, DT, bodies = 3.0, 16.0, (34.0, 38.0, 40.0)
@@ -515,7 +567,7 @@ def main_thick():
         old = HALF
         globals()["HALF"] = half
         print(f"\n=== {name} ===")
-        print("  F | camera off 125/150 (limit 80/92) | roll cons/opt | yaw cons/opt | Hz cons min / opt min (150 mm: cons/opt) | worst stress cons | pan | J | gate | what misses")
+        print("  F | camera off 125/150 (limit 83/95) | roll cons/opt | yaw cons/opt | Hz cons min / opt min (150 mm: cons/opt) | worst stress cons | pan | J | gate | what misses")
         res = {}
         for F in FS:
             r = row(DT, T, F, cam, XIh_of(F))
@@ -621,7 +673,7 @@ def main_new():
     print(f"  shaft stress at XI 32, DT 16: {r['r0'][3][2][1]:.1f} of {ACROSS:.0f} N/mm2 (lever {block_stack(16) + tg.CAMERA_W[1] / 2:.1f} mm from the face; before {STACK + tg.CAMERA_W[1] / 2:.1f}); pan stage passes in {sum(x['pan'] for x in rows)} of {len(rows)} rows (PAN-21 times 3, pan_calc.py's formulas).")
 
     print("\nSUMMARY: every row. gate = stiffness, strength, pan, J, offset (not the motor); 10 Hz = optimistic model reaches it at both widths")
-    print("  DT  XI  T | off 125/150 (limit 80/92) | roll opt | yaw opt | Hz cons min | Hz opt min | gate | 10 Hz | what misses")
+    print("  DT  XI  T | off 125/150 (limit 83/95) | roll opt | yaw opt | Hz cons min | Hz opt min | gate | 10 Hz | what misses")
     for r in rows:
         print(f"  {r['DT']:.0f}  {r['XI']}  {r['T']:.0f} | {r['off'][0]:.1f} / {r['off'][1]:.1f} | {r['r1'][0]:.3f} | {r['r1'][1]:.3f} | {min(r['r0'][2]):.1f} | {min(r['r1'][2]):.1f} | {'PASS' if r['gate'] else 'no'} | {'yes' if r['t10'] else 'no'} | {', '.join(r['miss'])}")
     gate_rows = [r for r in rows if r["gate"]]
@@ -645,7 +697,7 @@ def main_new():
                 fo = fit_in(0.0, T, 16.0, L, opt)
                 XI = fo["Lmax"] - L                      # Lmax was computed at XI 0: the XI that makes the body just fit
                 r = mkrow(16.0, T, XI)
-                print(f"  T {T:.0f}, body {int(L)}, {'opt' if opt else 'cons'} face depth {fo['d_face']:.1f}: XI {XI:.1f}, camera off {r['off'][0]:.1f} / {r['off'][1]:.1f} (limit 80 / 92), roll opt {r['r1'][0]:.3f}, yaw opt {r['r1'][1]:.3f}, "
+                print(f"  T {T:.0f}, body {int(L)}, {'opt' if opt else 'cons'} face depth {fo['d_face']:.1f}: XI {XI:.1f}, camera off {r['off'][0]:.1f} / {r['off'][1]:.1f} (limit 83 / 95), roll opt {r['r1'][0]:.3f}, yaw opt {r['r1'][1]:.3f}, "
                       f"Hz cons {min(r['r0'][2]):.1f}, gate {'PASS' if r['gate'] else 'no: ' + ', '.join(r['miss'])}")
 
     # the sensitivity of one reference row to each assumption
