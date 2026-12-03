@@ -4,7 +4,7 @@
   python3 mechanica/tilt/fusion_tilt.py build    # opens a NEW document and runs build_tilt.py (base and pan stage first)
   python3 mechanica/tilt/fusion_tilt.py tilt     # only the tilt stage again, on the pan stage in the document `build` made
   python3 mechanica/tilt/fusion_tilt.py check    # check_tilt.py
-  python3 mechanica/tilt/fusion_tilt.py export   # STL per printed tilt part as it stands in the model (check_print.py and the notes say which face lies on the bed), tilt.f3d and five views
+  python3 mechanica/tilt/fusion_tilt.py export   # STL per printed tilt part as it stands in the model (check_print.py and the notes say which face lies on the bed), tilt.f3d and the block model's eight views
 
 `build` takes ten minutes or more and the endpoint may time out before Fusion is done: look with `check` rather
 than building again. Nothing is saved: the owner saves. The pan stage's own check is `fusion_pan.py check`.
@@ -22,13 +22,14 @@ RUN = f"""
     exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), g)
     g['%s']()
 """
-TAG = ("ptz", "tilt_pass", "3")
+TAG = ("ptz", "tilt_pass", "4")
 # every command but `build` works in the one unsaved document that `build` tagged, and in no other: the owner's documents stay as they are
 HEAD = "import adsk.core, adsk.fusion, os\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n" + f"""
     mine = None
     for doc in app.documents:
         dd = adsk.fusion.Design.cast(doc.products.itemByProductType('DesignProductType'))
-        if not doc.isSaved and dd and dd.attributes.itemByName({TAG[0]!r}, {TAG[1]!r}):
+        a = dd and dd.attributes.itemByName({TAG[0]!r}, {TAG[1]!r})
+        if not doc.isSaved and a and a.value == {TAG[2]!r}:
             mine = doc
     assert mine, 'no unsaved document built by fusion_tilt.py build is open'
     if app.activeDocument != mine:
@@ -52,11 +53,9 @@ BUILD = "import adsk.core, adsk.fusion, os\n\ndef run(_context: str):\n    app =
     root = d.rootComponent
 """ + RUN % ("build_tilt", "build_tilt", "build") + FADE
 TILT = HEAD + """
-    tl = d.timeline
-    first = [i for i in range(tl.count) if '_tilt_' in tl.item(i).name or (tl.item(i).entity and '_tilt_' in getattr(tl.item(i).entity, 'name', ''))]
-    if first:
-        tl.markerPosition = first[0]
-        tl.deleteAllAfterMarker()
+    for i in range(root.occurrences.count - 1, -1, -1):
+        if '_tilt_' in root.occurrences.item(i).component.name:
+            root.occurrences.item(i).deleteMe()
     for i in range(d.userParameters.count - 1, -1, -1):
         if d.userParameters.item(i).comment.startswith('Tilt:'):
             d.userParameters.item(i).deleteMe()
@@ -74,11 +73,17 @@ CHECK = HEAD + f"""
     open({CHECK_LOG!r}, 'w', encoding='utf-8').write(buf.getvalue() + 'check done\\n')
     print(buf.getvalue())
 """
-VIEWS = {"view_arm_side": ((300, 420, 260), (0, 20, 110)), "view_camera_side": ((-330, -380, 250), (0, 0, 110)), "view_lens_side": ((-520, 40, 160), (0, 0, 110)),
-         "view_top": ((1, -2, 640), (0, 0, 100)), "view_under_mount": ((-260, -330, 40), (0, 10, 120))}
+VIEWS = {  # as build_form_e.py's: eye, target (mm of the model), up, orthographic
+    "34_camera_side": ((-420, -470, 400), (0, -10, 170), (0, 0, 1), False), "34_arm_back": ((430, 470, 400), (0, 10, 170), (0, 0, 1), False),
+    "front_along_lens": ((-900, -10, 160), (0, -10, 160), (0, 0, 1), True), "side_from_camera": ((0, -900, 160), (0, 0, 160), (0, 0, 1), True),
+    "side_from_back": ((0, 900, 160), (0, 0, 160), (0, 0, 1), True), "above": ((0, -10, 900), (0, -10, 0), (0, 1, 0), True)}
+SHOWN = ("print_base_shell", "print_pan_deck", "print_pan_cover", "print_tilt_sole", "print_tilt_arm", "print_tilt_bay_door", "print_tilt_disc", "koop_tilt_turning_clamp", "ref_tilt_bracket", "ref_tilt_camera", "ref_tilt_lens")
 EXPORT = HEAD + f"""
+    import glob
     out = {os.path.join(HERE, 'export')!r}
     os.makedirs(out, exist_ok=True)
+    for old in glob.glob(os.path.join(out, '*.stl')) + glob.glob(os.path.join(out, 'view_*.png')):
+        os.remove(old)
     em = d.exportManager
     for o in root.occurrences:
         c = o.component
@@ -89,17 +94,47 @@ EXPORT = HEAD + f"""
             opt.sendToPrintUtility = False
             em.execute(opt)
     em.execute(em.createFusionArchiveExportOptions(os.path.join(out, 'tilt.f3d')))
+    # the pictures: what one sees from outside, printed parts dark and matte like the base, the bracket black, the camera a ghost; then everything on again
+    lib = app.materialLibraries.itemByName('Fusion Appearance Library') or app.materialLibraries.itemByName('Fusion 360 Appearance Library')
+    def look(names):
+        for n in names:
+            try:
+                a = d.appearances.itemByName(n) or d.appearances.addByCopy(lib.appearances.itemByName(n), n)
+            except RuntimeError:
+                continue
+            if a:
+                return a
+    dark, black = look(('Plastic - Matte (Black)', 'ABS (Black)')), look(('Paint - Enamel Glossy (Black)', 'Plastic - Glossy (Black)'))
+    was = {{o.component.name: o.isLightBulbOn for o in root.occurrences}}
+    for o in root.occurrences:
+        n = o.component.name
+        o.isLightBulbOn = n.startswith({SHOWN!r})
+        for b in o.bRepBodies:
+            if n.startswith('print_') and dark:
+                b.appearance = dark
+            if n in ('ref_tilt_bracket', 'koop_tilt_turning_clamp') and black:
+                b.appearance = black
+                b.opacity = 1.0
+            if n in ('ref_tilt_camera', 'ref_tilt_lens'):
+                b.opacity = 0.3
+    occ = {{o.component.name: o for o in root.occurrences}}
     vp = app.activeViewport
-    for name, (eye, target) in {VIEWS!r}.items():
-        cam = vp.camera
-        cam.isSmoothTransition = False
-        cam.eye = adsk.core.Point3D.create(*[v / 10 for v in eye])
-        cam.target = adsk.core.Point3D.create(*[v / 10 for v in target])
-        cam.upVector = adsk.core.Vector3D.create(0, 0, 1)
-        cam.isFitView = True
-        vp.camera = cam
-        vp.refresh()
-        vp.saveAsImageFile(os.path.join(out, name + '.png'), 1600, 1200)
+    for name, (eye, target, up, ortho) in {VIEWS!r}.items():
+        for with_camera in ((False, True) if name.startswith('34_') else (name != 'side_from_camera',)):
+            for n in ('ref_tilt_camera', 'ref_tilt_lens'):
+                occ[n].isLightBulbOn = with_camera
+            cam = vp.camera
+            cam.isSmoothTransition = False
+            cam.cameraType = adsk.core.CameraTypes.OrthographicCameraType if ortho else adsk.core.CameraTypes.PerspectiveCameraType
+            cam.eye = adsk.core.Point3D.create(*[v / 10 for v in eye])
+            cam.target = adsk.core.Point3D.create(*[v / 10 for v in target])
+            cam.upVector = adsk.core.Vector3D.create(*up)
+            cam.isFitView = True
+            vp.camera = cam
+            vp.refresh()
+            vp.saveAsImageFile(os.path.join(out, name + ('_camera' if with_camera and name.startswith('34_') else '') + '.png'), 1600, 1200)
+    for o in root.occurrences:
+        o.isLightBulbOn = was[o.component.name]
     print(sorted(os.listdir(out)))
 """
 

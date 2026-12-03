@@ -298,12 +298,41 @@ BELT_ROOM = (FRONT_WALL[1], BELT_Y + (PULLEY[1] - PULLEY[0]) / 2 + CLR4)   # 17.
 PARTITION = (BELT_ROOM[1] + 0.05, BELT_Y + 13.0)  # 30.45 .. 36.45: the motor's wall, 6 thick; the belt's plane is 13 mm before the motor's face (16T on a 24 mm shaft)
 MOTOR_Y = (PARTITION[1], PARTITION[1] + MOTOR_LEN)   # 36.45 .. 74.45
 CELL_FRONT = PARTITION[0]                        # the arm's closed cell (TLT-37) starts here: partition, two sides, the cylinder's back
-DOOR = ((-40.0, 40.0), (19.0, 72.0), 2.4)        # the opening in the arm's face under the disc (x, z) and the door's thickness: bay, 16T, motor screws, tension cam
-LANE_X = 17.5                                    # the belt's lane behind the door: half width, the upper motor screws (x 15.5) inside it
+DOOR = ((-42.0, 42.0), (FOOT_TOP, 76.0), 2.4)    # the door in the arm's face under the disc (x, z) and its thickness: bay, 16T, motor screws, tension cam behind it
+DOOR_LAND = 0.8                                  # the rebate's top is upright over this depth, then 45 degrees: no ledge to print, no knife edge on the door
+GABLE_Z = DOOR[1][1] - (DOOR[2] - DOOR_LAND)     # 74.4: the peak of the opening behind the door, where the rebate's sloped top ends
+DOOR_WALL = 15.0                                 # behind the door the arm's face is a wall to this y, its opening a gable of 45 degrees with its peak at the door's top: no bridge (TLT-28)
+LANE_X = 18.0                                    # the belt's lane behind the door: half width, the upper motor screws (x 15.5) inside it
 RIB = 1.6                                        # two ribs on the door's inside wall the lane off from the bay's rooms on either side
 BAY4 = ((LANE_X + RIB, FORM_HALF - FORM_T), (FORM_XI + DOOR[2], BELT_ROOM[1]), (FOOT_TOP, DOOR[1][1]))   # each room: x 19.1 .. 42, y 11.9 .. 30.4, z 17 .. 72
 CAM_Z, CAM_R, CAM_E = 68.1, 9.0, 2.5             # belt tension: a printed cam over the motor's top, turned from the front behind the door (B2); 5.0 mm of travel
-SHAFT_FLANGE = (72.0, 4.5)                       # what the disc's joint to the shaft needs once the clamp's real threads are counted (finding 1 of --form4)
+SHAFT_FLANGE = (72.0, 4.5)                       # the shaft's flange, sunk in the disc's back (owner, 2026-12-03): the disc is screwed to it outside the clamp's footprint
+# what follows are the fourth pass's details (build_tilt.py builds them, check_tilt.py reads them), world y unless said otherwise
+BEARING_F, BEARING_R = (FORM_XI + 1.0, FORM_XI + 8.0), (36.0, 43.0)   # both 6806 go in from the belt's room: the front one against a lip at the arm's face, the rear one against a ledge behind it,
+#   so the shaft is held both ways. 25.5 mm centre to centre (TLT-15); the rear one stands 1 mm further back than form_e.py's
+PULLEY4 = (BELT_Y - 4.4, BELT_Y + 4.4)           # the tilt pulley, 8.8 wide: 1.55 mm from the front bearing's seat (TLT-31), a 6 mm belt on it
+CAP4 = (BEARING_R[1] + 0.6, BEARING_R[1] + 4.6)  # the cap with the magnet in its outer face; the ties' nuts in it
+BOARD4 = CAP4[1] + 0.5 + CHIP_H                  # the sensor board's front face with no shim before it: gap 0.5 mm (TLT-19)
+WELL4 = BOARD4 + 1.6 + SHIM * SHIMS + 0.1        # the well's floor: board, seven shims, 0.1 to spare
+TIES4, TIE4_LEN, TIE4_SEAT = [60, 180, 300], 40.0, FORM_XI - 2.0   # the pan shaft's three ties, turned 30 degrees so the clamp's two screws miss them; M3 x 40, heads in the flange
+DISC_SCREWS = [(sx * 30.0, sz * 12.0) for sx in (1, -1) for sz in (1, -1)]   # disc to flange (x, z from the tilt axis): M3 x 10 from the camera's side into square nuts in the flange's back
+JOINT4 = [(38.0, 35.0), (-38.0, 35.0), (38.0, 49.0), (-38.0, 49.0), (38.0, 63.0), (-38.0, 63.0), (30.0, 71.0), (-30.0, 71.0)]   # sole to arm, from below: eight, where the arm is solid.
+#   The rear pair stands beside the motor's room: a screw behind it (0, 78.9) would break its counterbore out of the rim's chamfer
+JOINT4_SCREW, JOINT4_HEAD, JOINT4_HOLE = 16.0, 3.4, 8.0   # M3 x 16 DIN 912: head in a counterbore of 3.4, 10.0 of sole, 6.0 in the arm; the arm's hole is 8.0 deep (third review K1)
+PINS4 = [(38.0, 56.0), (-38.0, 56.0)]
+DOOR_SCREWS = [(37.5, 21.5), (-37.5, 21.5), (36.0, 66.0), (-36.0, 66.0)]   # (x, z): M3 x 8 DIN 7991 into inserts in two pillars and the gable
+STOP4 = ((36.5, 41.5), 4.0, 11.0, 101.0)         # the stop's groove in the arm's face behind the disc: radii, depth, the finger's half angle, the groove's half angle from the top
+CHANNEL4 = (15.0, 30.0, 45.0)                    # two cable channels in the sole's underside, one to each bay room: width, degrees from east and west, length from the pan axis
+RISE4 = ((22.0, 33.0), (14.5, 28.5))             # where each comes up through the sole into its room (|x|, y)
+MOTOR_SINK = 2.0                                 # the motor screws' heads sit this deep in the partition: M3 x 8 DIN 912, 4 mm of wall, 4 in the motor
+LANE_E = 4.5                                     # beside the motor on the east side: its leads and the sensor's wires run forward here to the notch in the partition
+ROOM_X = (-(MOTOR_SQ / 2 + MOTOR_LANE), MOTOR_SQ / 2 + LANE_E)   # the motor's room: x -21.65 .. 25.65
+ROOM_Y = (PARTITION[1], MOTOR_Y[1] + MOTOR_BACK)
+DUCT4 = (15.0, 52.0, 5.0)                        # the sensor's wires: a vertical hole from the well down into the motor's room (x, y, diameter)
+PAIRS4 = [(s * (LANE_X + RIB + 0.4 + PAIR[2] * (k + 0.5)), 22.9, 40.5) for s in (1, -1) for k in range(3)]   # six pairs standing, three in each room, over the door's lower pillar: centre x, y, z
+WIRE_NOTCH4 = (5.15, 27.0)                       # in the partition's east end, open below: width, height above the flange. Both runs pass it, the motor's under the sensor's
+WIRE_RUNS4 = [("motor", 3.0, [(23.4, 70.0, 30.0), (23.4, 60.0, 19.6), (23.4, 29.0, 19.6), (27.0, 24.0, 22.0)]),
+              ("sensor", 3.5, [(14.0, 52.5, H - 9.0), (DUCT4[0], DUCT4[1], H - 12.0), (DUCT4[0], DUCT4[1], 70.0), (23.6, 50.0, 60.0), (23.6, 38.0, 24.6), (23.6, 29.0, 24.6), (31.0, 24.0, 30.0)])]
 HEAT = (1.5, 2.3)                                # ASSUMED motor: A peak a phase, ohm a phase. Loss at full current, sine drive: I^2 R = 5.2 W
 
 
@@ -316,26 +345,35 @@ def form4():
     out.append(("motor's far corner", (R_BASE - FORM_T) - math.hypot(a, MOTOR_Y[1]) - MOTOR_BACK, "motor y %.2f .. %.2f, its corner %.1f from the pan axis, the wall's inside at %.1f" % (*MOTOR_Y, math.hypot(a, MOTOR_Y[1]), R_BASE - FORM_T)))
     out.append(("motor over the sole's pocket", H - slot[1] - a - SOLE_BOX_TOP - 0.5, "underside %.2f, pocket %.1f (sole %.1f thick there, least %.0f)" % (H - slot[1] - a, SOLE_BOX_TOP, SOLE_BOX_TOP - SOLE_UNDER, SOLE_BOX_MIN)))
     out.append(("120T and belt in the head", (FORM_HALF - FORM_T) - (120 / math.pi + 1.13) - CLR4, "belt's back r %.1f, the head's inside r %.1f" % (120 / math.pi + 1.13, FORM_HALF - FORM_T)))
-    out.append(("pulley and bearing up the belt's slot", (BELT_ROOM[1] - BELT_ROOM[0]) - (PULLEY[1] - PULLEY[0]) - 1.0, "slot %.2f deep; pulley %.1f, bearing 7, cap 4: they go in from the arm's lower end, before the sole" % (BELT_ROOM[1] - BELT_ROOM[0], PULLEY[1] - PULLEY[0])))
+    out.append(("pulley and bearing up the belt's slot", (BELT_ROOM[1] - BELT_ROOM[0]) - (PULLEY[1] - PULLEY[0]) - 1.0, "slot %.2f deep; pulley %.1f, bearing 7, cap 4: they go in from the arm's lower end, before the sole" % (BELT_ROOM[1] - BELT_ROOM[0], PULLEY4[1] - PULLEY4[0])))
     out.append(("tension cam's travel", 2 * CAM_E - (slot[1] - slot[0]), "cam r %.1f, eccentric %.1f at z %.1f: reaches the motor's top from %.2f down to %.2f (the motor's top runs %.2f .. %.2f)" % (CAM_R, CAM_E, CAM_Z, CAM_Z - CAM_R + CAM_E, CAM_Z - CAM_R - CAM_E, *top)))
     out.append(("cam's head under the door's upper edge", DOOR[1][1] - (CAM_Z + 2.0), "a 4 mm key straight in at z %.1f; the opening ends at z %.0f, the disc's lower edge is at %.0f" % (CAM_Z, DOOR[1][1], H - DISC_D / 2)))
     out.append(("six pairs in the bay", (BAY4[0][1] - BAY4[0][0]) - 3 * PAIR[2] - 1.0, "two rooms of %.1f x %.2f x %.0f beside the belt's lane, three pairs standing in each (%.0f x %.0f x %.0f, ASSUMED)" % (BAY4[0][1] - BAY4[0][0], BAY4[1][1] - BAY4[1][0], BAY4[2][1] - BAY4[2][0], *PAIR)))
-    out.append(("upper motor screws behind the door", LANE_X - (MOTOR_SCREW_X + 2.0), "x %.1f, z %.1f .. %.1f; a 2.5 mm key straight in through the opening (z %.0f .. %.0f)" % (MOTOR_SCREW_X, H - slot[1] - MOTOR_SCREW_X, H - slot[0] + MOTOR_SCREW_X, *DOOR[1])))
+    out.append(("upper motor screws behind the door", LANE_X - (MOTOR_SCREW_X + 2.0), "x %.1f, z %.1f .. %.1f; a 2.5 mm key of 4 mm straight in through the opening (z %.0f .. %.0f), beside the door's ribs" % (MOTOR_SCREW_X, H - slot[1] - MOTOR_SCREW_X, H - slot[0] + MOTOR_SCREW_X, *DOOR[1])))
+    out.append(("the same key under the opening's gable", (GABLE_Z - MOTOR_SCREW_X - (H - slot[0] + MOTOR_SCREW_X)) / math.sqrt(2) - 2.0, "the opening is as wide as %.0f - z above z %.0f; the screw's highest place is z %.1f" % (GABLE_Z, GABLE_Z - DOOR[0][1], H - slot[0] + MOTOR_SCREW_X)))
+    out.append(("motor's shaft tip to the door", MOTOR_Y[0] - MOTOR_SHAFT - (FORM_XI + DOOR[2]) + 0.8 - CLR4, "tip at y %.2f, the door's inside at %.1f with a dimple of 0.8: %.2f mm, wanted %.1f (TLT-31); a shaft of 22 mm or shorter has it" % (MOTOR_Y[0] - MOTOR_SHAFT, FORM_XI + DOOR[2], MOTOR_Y[0] - MOTOR_SHAFT - (FORM_XI + DOOR[2]) + 0.8, CLR4)))
+    out.append(("bearings centre to centre", (BEARING_R[0] + BEARING_R[1] - BEARING_F[0] - BEARING_F[1]) / 2 - 25.0, "front y %.1f .. %.1f, rear %.1f .. %.1f (TLT-15: at least 25)" % (*BEARING_F, *BEARING_R)))
+    out.append(("tilt pulley to the front bearing's seat", PULLEY4[0] - BEARING_F[1] - CLR4, "pulley y %.2f .. %.2f, %.2f from the partition" % (*PULLEY4, PARTITION[0] - PULLEY4[1])))
+    (g0, g1), gd, fa, ga = STOP4
+    force = 3 * MOTOR_STALL * 7.5 / ((g0 + g1) / 2000)
+    wide, deep, lever = 2 * math.radians(fa) * (g0 + g1) / 2, g1 - g0 - 1.0, DISC_GAP + (gd - 0.5) / 2
+    out.append(("stop finger, bending across layers (TLT-09)", 10.0 - force * lever / (deep * wide ** 2 / 6), "%.0f N at r %.1f on a finger %.1f wide x %.1f deep, %.2f mm from its root: %.1f N/mm2 (limit 10, the disc prints flat so the finger stands); shear %.1f; contact on the filler %.1f N/mm2 (PETG yields at about 45)"
+                % (force, (g0 + g1) / 2, wide, deep, lever, force * lever / (deep * wide ** 2 / 6), force / (deep * wide), force / (deep * (gd - 0.5)))))
     # what the form does not hold (negative margins): reported to the owner before the build
     covered = [(YOKE_R * math.cos(math.radians(g)), YOKE_R * math.sin(math.radians(g))) for g in YOKE_ANGLES]
     under = sum(1 for x, v in covered if abs(x) <= CLAMP[1] / 2 + 2.75 and abs(v) <= CLAMP[0] / 2 + 2.75)
     floor = DISC_T - CLAMP_SUNK - SHAFT_FLANGE[1]
-    out.append(("FINDING 1: the disc's floor under the clamp", floor - FLANGE_MIN,
+    out.append(("the disc's floor under the clamp", floor - FLANGE_MIN,
                 "the clamp has threads in its base only (A9): it is screwed on from behind the disc, so the disc cannot go on the shaft by screws under the clamp afterwards (%d of the six on r %.0f lie under it, and the three tie screws). "
                 "Screws beside the clamp need a shaft flange of Ø%.0f x %.1f in the disc's back: the floor under the clamp is then %.1f mm (least %.0f, TLT-40). A disc of %.1f keeps %.0f: stack %.1f, camera %.1f / %.1f mm (TLT-07: %.0f / %.0f)"
                 % (under, YOKE_R, *SHAFT_FLANGE, floor, FLANGE_MIN, DISC_T + FLANGE_MIN - floor, FLANGE_MIN, STACK + FLANGE_MIN - floor, *(w / 2 + STACK + FLANGE_MIN - floor - FORM_XI for w in CAMERA_W), *COM_MAX4)))
     rim = FORM_HALF - (120 / math.pi + 1.13 + 1.2)
-    out.append(("FINDING 2: a belt cover in the arm's face", rim - (4.0 + 2 * 1.6),
+    out.append(("settled (owner, 2026-12-03): no belt cover in the arm's face", None,
                 "an opening for the 120T behind the disc leaves a rim of %.1f mm to the head's r %.0f; an M3 insert needs %.1f. No screwed cover fits behind the disc: the face is one piece, pulley, belt, bearings, cap and sensor go in from the arm's lower end, "
                 "and the belt's lane opens to the front behind the bay's door (opening %.0f x %.0f)" % (rim, FORM_HALF, 4.0 + 2 * 1.6, DOOR[0][1] - DOOR[0][0], DOOR[1][1] - DOOR[1][0])))
-    out.append(("FINDING 3: motor out", None, "the motor leaves by the arm's lower end only: door 4, the 16T's 2 grub screws, the yoke off the flange 6, the sole off the arm 8, the motor 4: 24 screws, the shaft stays in. "
+    out.append(("settled (owner, 2026-12-03): motor out", None, "the motor leaves by the arm's lower end only: door 4, the 16T's 2 grub screws, the yoke off the flange 6, the sole off the arm 8, the motor 4: 24 screws, the shaft stays in. "
                 "Through the front it would need the partition as a bolted plate of 46 x 50 mm: the closed cell of TLT-37 then hangs on screws"))
-    out.append(("FINDING 4: belt out", None, "door 4, disc 4 or 6, tie screws 3: the shaft comes out to the front, the 120T stays in its slot and is turned by hand while the belt is peeled off it through the door's opening; the yoke stays on the pan"))
+    out.append(("belt out", None, "door 4, disc 4, tie screws 3: the shaft comes out to the front, the 120T stays in its slot and is turned by hand while the belt is peeled off it through the door's opening; the yoke stays on the pan"))
     return out
 
 
