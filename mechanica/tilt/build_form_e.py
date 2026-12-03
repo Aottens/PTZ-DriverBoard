@@ -3,11 +3,11 @@
 Outer form only: no mechanism, no checks, no STL.
 
   python3 mechanica/tilt/build_form_e.py base    # a NEW Fusion document with the base and the pan stage (build_pan.py), tagged; lists what is in it
-  python3 mechanica/tilt/build_form_e.py form    # the blocks, in two variants, in that document (again: the old blocks go first)
-  python3 mechanica/tilt/build_form_e.py views   # pictures into export/form_e/
+  python3 mechanica/tilt/build_form_e.py form    # the blocks in that document (again: the old blocks go first)
+  python3 mechanica/tilt/build_form_e.py views   # pictures into export/form_e/, once with the bracket bright and once black
 
-Variant a: a 1.5 mm chamfer on every outer edge of sole and arm, the arm standing on the sole.
-Variant b: a 1.0 mm chamfer, and a shadow gap between sole and arm as high as the gap between base and sole.
+Every rotating joint is a disc with a shadow gap: the sole over the base, and the tilt axis's disc before the arm's inner face.
+Sole and arm are one body, with one edge break on every outer edge; the fixed joint between them shows no gap.
 Nothing is saved: the owner saves. The same file runs inside Fusion (HERE set by the caller) and as the client that sends it there.
 """
 import math
@@ -27,13 +27,29 @@ else:
     HERE = os.path.dirname(os.path.abspath(__file__))
 
 R_BASE, XI, HALF = 82.5, 32.0, 45.0           # the base's cylinder; the arm's inner face from the pan axis (form_e.py); its half width and its head's radius
-GAP = 1.5                                     # sole over the pan cover, all round; variant b repeats it between sole and arm
-COVER_R, GROOVE = 39.0, 0.6                   # the belt cover: a disc about the tilt axis, shown by a groove
-REVEAL = 2.0                                  # variant b: how deep the shadow gap under the arm is
+GAP = 1.5                                     # the shadow gap of both rotating joints: sole over the pan cover, tilt disc before the arm's face
+EDGE = 1.5                                    # the chamfer on every outer edge of sole, arm and tilt disc
+DISC_T, SUNK = 16.0, 8.0                      # the tilt axis's disc of 2 * HALF: its thickness, and how deep the clamp of 14 sits in it (its jaws 6 proud)
 LENS = (70.0, 75.0)                           # ASSUMED, for the picture only: a lens of 70 mm, 75 long, central on the camera
-VARIANTS = {"a": (1.5, 0.0), "b": (1.0, GAP)}  # edge break, shadow gap under the arm
 SHOWN = ("print_base_shell", "print_pan_deck", "print_pan_cover")    # what of base and pan stage stays visible: what one sees from outside
-DARK, ALU = ("Plastic - Matte (Black)", "ABS (Black)", "Black"), ("Aluminum - Satin", "Aluminum")
+DARK = ("Plastic - Matte (Black)", "ABS (Black)", "Black")
+BRACKET_LOOKS = {"bright": ("Aluminum - Satin", "Aluminum"),      # the L-bracket as bought, and black anodised
+                 "black": ("Paint - Enamel Glossy (Black)", "Plastic - Glossy (Black)", "Powder Coat (Black)")}   # the library has no black anodised, and a dark metal shows flat black in the viewport
+
+
+def look(names):
+    """An appearance of the design, copied from Fusion's library when it is not there yet: the first of `names` that exists."""
+    app = adsk.core.Application.get()
+    d = adsk.fusion.Design.cast(app.activeProduct)
+    lib = app.materialLibraries.itemByName("Fusion Appearance Library") or app.materialLibraries.itemByName("Fusion 360 Appearance Library")
+    for n in names:
+        try:                                   # itemByName raises on a name it does not know
+            a = d.appearances.itemByName(n) or d.appearances.addByCopy(lib.appearances.itemByName(n), n)
+        except RuntimeError:
+            continue
+        if a:
+            return a
+    print("no appearance found of", names)
 
 
 def base():
@@ -86,9 +102,9 @@ def form():
         tb.booleanOperation(a, b, op)
         return a
 
-    def arm(inset, za):
-        """The arm's solid from za up, its plan moved in by `inset`: flat inner face, flat sides, the base's cylinder as its back, a half-cylinder about the tilt axis as its head."""
-        plan = both(brick(-HALF + inset, XI + inset, za, HALF - inset, R_BASE + 5, H + HALF + 5), rod((0, 0, za - 5), (0, 0, H + HALF + 10), 2 * (R_BASE - inset)), INTER)
+    def arm(za):
+        """The arm's solid from za up: flat inner face, flat sides, the base's cylinder as its back, a half-cylinder about the tilt axis as its head."""
+        plan = both(brick(-HALF, XI, za, HALF, R_BASE + 5, H + HALF + 5), rod((0, 0, za - 5), (0, 0, H + HALF + 10), 2 * R_BASE), INTER)
         side = both(brick(-HALF, 0, za - 5, HALF, R_BASE + 5, H), rod((0, 0, H), (0, R_BASE + 5, H), 2 * HALF), UNION)
         return both(plan, side, INTER)
 
@@ -120,49 +136,31 @@ def form():
         comp.features.chamferFeatures.add(ci)
         return edges.count
 
-    on_arm = lambda x, y, z: not (y < XI + GROOVE + 0.01 and math.hypot(x, z - H) < COVER_R + 0.1) and (abs(abs(x) - HALF) < 0.01 or abs(y - XI) < 0.01 or abs(math.hypot(x, y) - R_BASE) < 0.01 or z > H + 0.01)
-    on_rim = lambda x, y, z: abs(math.hypot(x, y) - R_BASE) < 0.01
-    for v, (edge, gap) in VARIANTS.items():
-        sole = both(rod((0, 0, UNDER), (0, 0, TOP), 2 * R_BASE), rod((0, 0, 0), (0, 0, UNDER), 62.8), UNION)   # the disc, and its boss through the lid's hole onto the flange
-        c = add(f"form_e_{v}_sole", [("sole, disc of 165", sole)])
-        n_sole = break_edges(c, c.bRepBodies.item(0), edge, on_rim)
-        body = arm(0.0, TOP + gap)
-        if gap:
-            body = both(body, both(arm(REVEAL, TOP - 0.01), brick(-HALF, 0, TOP + gap, HALF, R_BASE + 5, H + HALF + 5), DIFF), UNION)   # a neck, set back: the shadow gap
-        ring = both(rod((0, XI - 1, H), (0, XI + GROOVE, H), 2 * COVER_R), rod((0, XI - 2, H), (0, XI + GROOVE + 1, H), 2 * (COVER_R - GROOVE)), DIFF)
-        c = add(f"form_e_{v}_arm", [("arm", both(body, ring, DIFF))])                                # the belt cover: a groove round a disc
-        n_arm = break_edges(c, c.bRepBodies.item(0), edge, on_arm)
-        print(f"variant {v}: chamfer {edge} mm on {n_sole} edges of the sole and {n_arm} of the arm; shadow gap under the arm {gap} mm")
+    # sole and arm, one body: the disc with its boss through the lid's hole onto the flange, and the arm on it. Outer edges: the rim, and the arm's own above the sole
+    outer = lambda x, y, z: abs(math.hypot(x, y) - R_BASE) < 0.01 or (z > TOP + 0.01 and (abs(abs(x) - HALF) < 0.01 or abs(y - XI) < 0.01 or z > H + 0.01))
+    sole = both(rod((0, 0, UNDER), (0, 0, TOP), 2 * R_BASE), rod((0, 0, 0), (0, 0, UNDER), 62.8), UNION)
+    c = add("form_e_body", [("sole of 165 and arm", both(sole, arm(TOP - 1.0), UNION))])
+    print(f"sole and arm: chamfer {EDGE} mm on {break_edges(c, c.bRepBodies.item(0), EDGE, outer)} edges")
 
-    # the 48 mm stack towards the camera, at the third pass's sizes: every t of tilt_geom moved with the inner face
-    y = lambda t: XI + tg.WALL_I[1] - t
-    m0, m1 = tg.MOUNT
-    seat, far = tg.CLAMP_SEAT, tg.CLAMP_SEAT + tg.CLAMP[2]
-    add("form_e_stack", [
-        ("hub", rod((0, y(m0), H), (0, XI, H), tg.MOUNT_BOSS_D)),
-        ("mount plate", brick(-46.0, y(m1), H - 34.4, 46.0, y(m0), H + 36.0)),
-        ("clamp plate", brick(-tg.PLATE_SQ / 2, y(seat), H - tg.PLATE_SQ / 2, tg.PLATE_SQ / 2, y(m1), H + tg.PLATE_SQ / 2)),
-        ("clamp, 68 x 50 x 14", brick(-tg.CLAMP[1] / 2, y(far), H - tg.CLAMP[0] / 2, tg.CLAMP[1] / 2, y(seat), H + tg.CLAMP[0] / 2))])
+    # the tilt axis: one disc as wide as the arm's head, a shadow gap before the arm's face, the clamp sunk in its outer face
+    d0, d1 = XI - GAP, XI - GAP - DISC_T
+    seat, far = d1 + SUNK, d1 + SUNK - tg.CLAMP[2]
+    clamp = lambda: brick(-tg.CLAMP[1] / 2, far, H - tg.CLAMP[0] / 2, tg.CLAMP[1] / 2, seat, H + tg.CLAMP[0] / 2)
+    c = add("form_e_disc", [("tilt disc of %.0f" % (2 * HALF), both(rod((0, d1, H), (0, d0, H), 2 * HALF), clamp(), DIFF))])
+    print(f"tilt disc: {DISC_T} mm thick, {GAP} mm before the arm's face; chamfer {EDGE} mm on "
+          f"{break_edges(c, c.bRepBodies.item(0), EDGE, lambda x, y, z: abs(math.hypot(x, z - H) - HALF) < 0.01)} edges; the clamp {SUNK} mm in it, {tg.CLAMP[2] - SUNK} proud")
+    add("form_e_clamp", [("clamp, 68 x 50 x 14", clamp())])
     bw, bt, bu, bl = tg.BRACKET
-    by, low = y(far - tg.BRACKET_SUNK), H - 60.0 - bt                          # the bracket's face in the jaws; the camera's base 60 mm below the axis
+    by, low = far + tg.BRACKET_SUNK, H - 60.0 - bt                             # the bracket's face in the jaws; the camera's base 60 mm below the axis
     add("form_e_bracket", [("L-bracket, aluminium (ASSUMED size)", both(brick(-bw / 2, by - bt, low, bw / 2, by, low + bu), brick(-bw / 2, by - bl, low, bw / 2, by, low + bt), UNION))])
     cw, cl, cb, ct = tg.CAMERA
-    near = y(tg.CAMERA_T)
+    near = by - bt - tg.BRACKET_GAP
     add("form_e_camera", [("camera envelope, 125 wide (ASSUMED size)", brick(-cl / 2, near - cw, H - cb, cl / 2, near, H + ct)),
                           ("lens (ASSUMED size)", rod((-cl / 2, near - cw / 2, H), (-cl / 2 - LENS[1], near - cw / 2, H), LENS[0]))])
     print("camera's centre %.1f mm off the pan axis; the stack from the arm's inner face to the camera's near side %.1f mm" % (abs(near - cw / 2), XI - near))
 
     # how it looks: printed parts dark and matte like the base, the bracket aluminium, the camera a ghost
-    lib = app.materialLibraries.itemByName("Fusion Appearance Library") or app.materialLibraries.itemByName("Fusion 360 Appearance Library")
-
-    def look(names):
-        for n in names:
-            a = d.appearances.itemByName(n) or (lib and lib.appearances.itemByName(n) and d.appearances.addByCopy(lib.appearances.itemByName(n), n))
-            if a:
-                return a
-        print("no appearance found of", names)
-
-    dark, alu = look(DARK), look(ALU)
+    dark, alu = look(DARK), look(BRACKET_LOOKS["bright"])
     for o in root.occurrences:
         n = o.component.name
         o.isLightBulbOn = n.startswith(SHOWN) or n.startswith("form_e_")
@@ -192,10 +190,11 @@ def views():
     os.makedirs(out, exist_ok=True)
     vp = app.activeViewport
     occ = {o.component.name: o for o in root.occurrences}
-    for v in VARIANTS:
-        for name, o in occ.items():
-            if name.startswith("form_e_") and name[7:9] in ("a_", "b_"):
-                o.isLightBulbOn = name.startswith(f"form_e_{v}_")
+    for v, names in BRACKET_LOOKS.items():
+        ap = look(names)
+        print(v, "bracket:", ap and ap.name)
+        for b in occ["form_e_bracket"].bRepBodies:
+            b.appearance = ap
         for name, (eye, target, up, ortho) in VIEWS.items():
             for with_camera in ((False, True) if name.startswith("34_") else (name != "side_from_camera",)):
                 occ["form_e_camera"].isLightBulbOn = with_camera
