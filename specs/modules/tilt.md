@@ -464,6 +464,23 @@ motor or a thinner stack lowers it; the calculation before the design says by ho
 Kept from the third pass: O4 to O7, TLT-06 (axis at most 125 mm), TLT-40 to TLT-42. Its open findings (third
 review K1, B1 to B6, TLT-23, TLT-36) are designed out in the fourth pass, not patched on the third model.
 
+## Fifth pass: the parts enter from the back (2026-12-03)
+
+**O10 (owner, chat, 2026-12-03, on the fourth review):** the arm opens at its back and closes with a lid. Form E
+stays. The fourth pass put everything in from the arm's lower end to keep the back clean, and that made the
+assembly blind and every service a full strip-down (fourth review K1, K2, B2, B3).
+
+What this changes, **proposed and waiting for gate 1** with a calculation and a block model of the back:
+- **TLT-43 d** gets one exception: the back lid, its seam on edges the form already has (where the back meets the
+  sides and the head). How it is held (screws that show on the back, or a hook at the head and screws low) the
+  owner picks from the block model.
+- **TLT-43 e** counts the lid among the visible printed bodies; whether the bay door on the camera's face can go,
+  now that the bay can be reached from the back, is part of the layout.
+- **TLT-37** is recalculated for an arm that is open at the back: conservative with the lid carrying nothing,
+  optimistic with the lid closing the cell through its screws, on the joint pattern as built (fourth review B4).
+- The clamp sits less deep in the disc if the calculation allows it (fourth review K3, TLT-23's scallop), which
+  moves the camera out and TLT-07 with it.
+
 ## Results (fourth pass, 2026-12-03)
 
 Built by `build_tilt.py` in form E (commits d7d8ce2, 6ff8c15), checked by `fusion_tilt.py check`

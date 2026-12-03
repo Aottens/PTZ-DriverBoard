@@ -4,6 +4,21 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-03 — The tilt arm opens at its back
+
+**Decision:** The owner chose, in chat, on the fourth blind review: the arm gets an open back with a lid, so the
+parts go in and come out from behind. Form E stays; TLT-43 d gets the lid as its one exception.
+
+**Alternatives considered:** everything in from the arm's lower end (the fourth pass: blind assembly, pulley and
+spacers passing with 0.00 mm, each service a full strip-down); a larger door on the camera's face, whose seam
+runs through the face the disc sits on.
+
+**Reasoning:** the fourth pass kept the form and lost buildability. A lid on the back keeps the face towards the
+camera clean and makes belt, motor, bearings and sensor reachable.
+
+**Reversal trigger:** the calculation shows the open-backed arm misses TLT-26's gate with the lid carrying
+nothing, or the owner rejects the back's block model.
+
 ## 2026-12-03 — The closed motor room is kept cool by the hold current
 
 **Decision:** The owner chose, in chat: the tilt motor stays inside the arm's closed cell, and the firmware lowers
