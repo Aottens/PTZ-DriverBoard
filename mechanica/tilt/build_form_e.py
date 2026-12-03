@@ -5,6 +5,7 @@ Outer form only: no mechanism, no checks, no STL.
   python3 mechanica/tilt/build_form_e.py base    # a NEW Fusion document with the base and the pan stage (build_pan.py), tagged; lists what is in it
   python3 mechanica/tilt/build_form_e.py form    # the blocks in that document, in two variants (again: the old blocks go first)
   python3 mechanica/tilt/build_form_e.py views   # pictures into export/form_e/, a set per variant
+  python3 mechanica/tilt/build_form_e.py base5 | form5 | views5   # the fifth pass: the arm's back as a lid, variants A and B, in its own new document; pictures into export/form_e5/
   python3 mechanica/tilt/build_form_e.py sweep   # no Fusion: the bracket, camera and lens tilted from -90 to +90 degrees against arm and sole
 
 Every rotating joint is a disc with a shadow gap: the sole over the base, and the tilt axis's disc at the arm's head.
@@ -38,6 +39,8 @@ DARK = ("Plastic - Matte (Black)", "ABS (Black)", "Black")
 BRACKET = ("Paint - Enamel Glossy (Black)", "Plastic - Glossy (Black)")   # black: the library has no black anodised, and a dark metal shows flat black in the viewport
 VARIANTS = ("proud", "inlaid")
 LIP = 22.0                                    # inlaid: the arm's face ends this far below the tilt axis, where the pocket leaves it 4 mm wide; above it the disc is the head's front
+FIVE = ("A", "B")                             # the fifth pass's lid: A four countersunk screws on the back, B hooked under the head with two screws low (tilt_geom LID_BOSS)
+SEAM, LID_W = 0.4, 43.6                       # the lid's seam as drawn, and the lid's half width and head radius: the seam lies on the inner edge of the arm's own chamfer
 UNDER = 2.1 + GAP                             # the sole's underside: the pan cover's top is 2.1 mm above the flange's face (build_pan.py COVER, FLANGE)
 
 
@@ -129,7 +132,10 @@ def info():
             "shown" if o.isLightBulbOn else "hidden"))
 
 
-def form():
+def form(five=False):
+    if five:        # the fifth pass's sizes: the fourth's arm, the thin disc with the clamp on its face
+        globals().update(XI=tg.FORM_XI, DISC_T=tg.DISC_T5, SUNK=tg.CLAMP_SUNK5)
+    pre = "form_e5_" if five else "form_e_"
     app = adsk.core.Application.get()
     d = adsk.fusion.Design.cast(app.activeProduct)
     root = d.rootComponent
@@ -140,7 +146,7 @@ def form():
     H, TOP = tg.H, tg.FOOT_TOP
 
     for i in range(root.occurrences.count - 1, -1, -1):                        # the old blocks go first
-        if root.occurrences.item(i).component.name.startswith("form_e_"):
+        if root.occurrences.item(i).component.name.startswith(pre):
             root.occurrences.item(i).deleteMe()
 
     def wp(x, y, z):
@@ -191,8 +197,15 @@ def form():
         comp.features.chamferFeatures.add(ci)
         return edges.count
 
-    for v in VARIANTS:
-        d1, far, by, near = stack(v)
+    def slab(w, zb):
+        """The back's shell, as thick as the lid, inside a tombstone of half width w from zb up."""
+        tomb = both(brick(-w, 0, zb, w, R_BASE + 5, H), rod((0, 0, H), (0, R_BASE + 5, H), 2 * w), UNION)
+        ring = both(rod((0, 0, 0), (0, 0, H + HALF + 5), 2 * R_BASE + 10), rod((0, 0, -1), (0, 0, H + HALF + 6), 2 * (R_BASE - tg.LID_T)), DIFF)
+        return both(tomb, ring, INTER)
+
+    for v in (FIVE if five else VARIANTS):
+        d1, far, by, near = stack("proud" if five else v)
+        screws = []
         inlaid = v == "inlaid"
         # sole and arm, one body: the disc with its boss through the lid's hole onto the flange, and the arm on it. Outer edges: the rim, and the arm's own above the sole
         body = arm(TOP - 1.0)
@@ -202,27 +215,49 @@ def form():
         pocket = lambda x, y, z: inlaid and y < XI + DISC_T + GAP + 0.01 and abs(math.hypot(x, z - H) - HALF - GAP) < 0.01
         outer = lambda x, y, z: not pocket(x, y, z) and (abs(math.hypot(x, y) - R_BASE) < 0.01 or (z > TOP + 0.01 and (abs(abs(x) - HALF) < 0.01 or abs(y - XI) < 0.01 or z > H + 0.01)))
         sole = both(rod((0, 0, UNDER), (0, 0, TOP), 2 * R_BASE), rod((0, 0, 0), (0, 0, UNDER), 62.8), UNION)
-        c = add(f"form_e_{v}_body", [("sole of 165 and arm", both(sole, body, UNION))])
+        c = add(f"{pre}{v}_{'tmp' if five else 'body'}", [("sole of 165 and arm", both(sole, body, UNION))])
         print(f"{v}: sole and arm: chamfer {EDGE} mm on {break_edges(c, c.bRepBodies.item(0), EDGE, outer)} edges")
+
+        if five:        # the chamfered body, cut into arm and lid; the wire port in the arm's face where the bay's door was
+            full = tb.copy(c.bRepBodies.item(0))
+            lid = both(tb.copy(full), slab(LID_W - SEAM, TOP + SEAM), INTER)
+            rest = both(both(full, slab(LID_W, TOP), DIFF), rod((tg.PORT5[0], XI - 1, tg.PORT5[1]), (tg.PORT5[0], XI + 2, tg.PORT5[1]), tg.PORT5[2]), DIFF)
+            for x, z in tg.LID_BOSS[v]:
+                at = lambda r: (x / R_BASE * r, math.sqrt(R_BASE ** 2 - x * x) / R_BASE * r, z)
+                lid = both(lid, rod(at(R_BASE - 1.0), at(R_BASE + 1.0), 6.4), DIFF)
+                screws.append(("M3 countersunk, lid", rod(at(R_BASE - 2.5), at(R_BASE - 0.4), 5.6)))
+            for i in range(root.occurrences.count - 1, -1, -1):
+                if root.occurrences.item(i).component.name == f"{pre}{v}_tmp":
+                    root.occurrences.item(i).deleteMe()
+            add(f"{pre}{v}_body", [("sole of 165 and arm", rest)])
+            add(f"{pre}{v}_lid", [("back lid", lid)])
+            print(f"{v}: lid {tg.LID_T} mm, seam {SEAM} mm at half width {LID_W}, {len(tg.LID_BOSS[v])} screws on the back")
 
         # the tilt axis: one disc as wide as the arm's head, the clamp sunk in its outer face
         clamp = lambda: brick(-tg.CLAMP[1] / 2, far, H - tg.CLAMP[0] / 2, tg.CLAMP[1] / 2, d1 + SUNK, H + tg.CLAMP[0] / 2)
-        c = add(f"form_e_{v}_disc", [("tilt disc of %.0f" % (2 * HALF), both(rod((0, d1, H), (0, d1 + DISC_T, H), 2 * HALF), clamp(), DIFF))])
+        disc_b = both(rod((0, d1, H), (0, d1 + DISC_T, H), 2 * HALF), clamp(), DIFF) if SUNK else rod((0, d1, H), (0, d1 + DISC_T, H), 2 * HALF)
+        if five:
+            for x, z in tg.DISC_SCREWS:
+                disc_b = both(disc_b, rod((x, d1 - 1, H + z), (x, d1 + 1.0, H + z), 6.4), DIFF)
+                screws.append(("M3 countersunk, disc", rod((x, d1 + 0.4, H + z), (x, d1 + 2.5, H + z), 5.6)))
+        c = add(f"{pre}{v}_disc", [("tilt disc of %.0f" % (2 * HALF), disc_b)])
         print(f"{v}: tilt disc {DISC_T} mm thick; chamfer {EDGE} mm on "
               f"{break_edges(c, c.bRepBodies.item(0), EDGE, lambda x, y, z: abs(math.hypot(x, z - H) - HALF) < 0.01)} edges; the clamp {SUNK} mm in it, {tg.CLAMP[2] - SUNK} proud")
-        add(f"form_e_{v}_clamp", [("clamp, 68 x 50 x 14", clamp())])
+        add(f"{pre}{v}_clamp", [("clamp, 68 x 50 x 14", clamp())] + ([("knob (ASSUMED size)", rod((tg.CLAMP[1] / 2, far + tg.CLAMP[2] / 2, H), (tg.CLAMP[1] / 2 + tg.CLAMP_KNOB[1], far + tg.CLAMP[2] / 2, H), tg.CLAMP_KNOB[0]))] if five else []))
+        if screws:
+            add(f"{pre}{v}_screws", screws)
         boxes, (lx, ly, (ld, ll)) = movers(v)
         legs = [brick(b[0], b[2], b[4], b[1], b[3], b[5]) for n, b in boxes.items() if n.startswith("bracket")]
-        add(f"form_e_{v}_bracket", [("L-bracket, aluminium (ASSUMED size)", both(legs[0], legs[1], UNION))])
+        add(f"{pre}{v}_bracket", [("L-bracket, aluminium (ASSUMED size)", both(legs[0], legs[1], UNION))])
         b = boxes["camera envelope"]
-        add(f"form_e_{v}_camera", [("camera envelope, 125 wide (ASSUMED size)", brick(b[0], b[2], b[4], b[1], b[3], b[5])), ("lens (ASSUMED size)", rod((lx, ly, H), (lx - ll, ly, H), ld))])
+        add(f"{pre}{v}_camera", [("camera envelope, 125 wide (ASSUMED size)", brick(b[0], b[2], b[4], b[1], b[3], b[5])), ("lens (ASSUMED size)", rod((lx, ly, H), (lx - ll, ly, H), ld))])
 
     # how it looks: printed parts dark and matte like the base, the bracket black, the camera a ghost
     dark, black = look(DARK), look(BRACKET)
     for o in root.occurrences:
         n = o.component.name
-        o.isLightBulbOn = n.startswith(SHOWN) or n.startswith("form_e_")
-        ap = black if n.endswith("_bracket") else dark if n.startswith(("print_", "form_e_")) and not n.endswith("_camera") else None
+        o.isLightBulbOn = n.startswith(SHOWN) or n.startswith(pre)
+        ap = black if n.endswith("_bracket") else dark if n.startswith(("print_", pre)) and not n.endswith(("_camera", "_screws")) else None
         for b in o.bRepBodies:
             if ap:
                 b.appearance = ap
@@ -241,20 +276,21 @@ VIEWS = {  # eye, target (mm of the model), up, orthographic
 }
 
 
-def views():
+def views(five=False):
+    pre = "form_e5_" if five else "form_e_"
     app = adsk.core.Application.get()
     root = adsk.fusion.Design.cast(app.activeProduct).rootComponent
-    out = os.path.join(HERE, "export", "form_e")
+    out = os.path.join(HERE, "export", "form_e5" if five else "form_e")
     os.makedirs(out, exist_ok=True)
     vp = app.activeViewport
     occ = {o.component.name: o for o in root.occurrences}
-    for v in VARIANTS:
+    for v in (FIVE if five else VARIANTS):
         for n, o in occ.items():
-            if n.startswith("form_e_"):
-                o.isLightBulbOn = n.startswith(f"form_e_{v}_")
-        for name, (eye, target, up, ortho) in VIEWS.items():
-            for with_camera in ((False, True) if name.startswith("34_") else (name != "side_from_camera",)):
-                occ[f"form_e_{v}_camera"].isLightBulbOn = with_camera
+            if n.startswith(pre):
+                o.isLightBulbOn = n.startswith(f"{pre}{v}_")
+        for name, (eye, target, up, ortho) in list(VIEWS.items()) + ([("back_straight", ((0, 900, 95), (0, 0, 95), (0, 0, 1), True))] if five else []):
+            for with_camera in ((False, True) if name.startswith("34_") else (name not in ("side_from_camera", "back_straight"),)):
+                occ[f"{pre}{v}_camera"].isLightBulbOn = with_camera
                 cam = vp.camera
                 cam.isSmoothTransition = False
                 cam.cameraType = adsk.core.CameraTypes.OrthographicCameraType if ortho else adsk.core.CameraTypes.PerspectiveCameraType
@@ -273,8 +309,10 @@ if __name__ == "__main__":
     sys.path.insert(0, os.path.join(HERE, "..", "base"))
     import fusion_base as fb
 
-    TAG = ("ptz", "tilt_pass", "4-block")
     step = sys.argv[1] if len(sys.argv) > 1 else ""
+    five = step.endswith("5")
+    step = step.rstrip("5")
+    TAG = ("ptz", "tilt_pass", "5-block" if five else "4-block")
     if step == "sweep":
         sweep()
         sys.exit()
@@ -284,7 +322,7 @@ if __name__ == "__main__":
     g = {{'__name__': 'build_form_e', 'HERE': {HERE!r}}}
     path = os.path.join({HERE!r}, 'build_form_e.py')
     exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), g)
-    g[{step!r}]()
+    g[{step!r}](*{() if step == "base" else (five,)!r})
 """
     head = "import adsk.core, adsk.fusion, os\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n"
     if step == "base":      # a new document; the owner's documents are not touched
