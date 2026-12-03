@@ -413,6 +413,15 @@ limits with 2.5 kg at 95 mm. The motor must be a NEMA17 with a body of 34 mm (th
 the sole keeps a pocket under it (10.3 mm thick there). The design makes the disc as stiff as the motor allows
 and the 48 mm stack between arm and camera as thin as it can.
 
+Block model (TLT-43 f): `build_form_e.py`, pictures in `mechanica/tilt/export/form_e/`, approved by the owner in
+chat on 2026-12-03 in its second round. He chose a rule for it: **every rotating joint is a disc with a shadow
+gap.** The tilt axis therefore carries one disc of Ø90 (the diameter of the arm's head), 1.5 mm off the arm's
+inner face, with the clamp sunk into it; hub, mount plate and clamp plate are gone. Sole and arm show as one
+body with one edge break of 1.5 mm, without a gap between them (that joint does not rotate). The belt now runs
+inside the arm. In the block model the disc is 16 mm thick and the stack from arm to camera 29.5 mm (camera
+centre 60 mm off the pan axis): sizes chosen by eye, to be settled by `form_e.py` before the design. The pan
+cover's screws lie under the sole, so the cover closes before the tilt stage goes on.
+
 Where the numbers come from: 82.5 and Ø165 are the base, given. The 80 / 92 mm are Claude's estimate: the arm's
 back moves in from 99.6 to 82.5 mm; with the motor's 42 mm and walls its inner face comes to about 32 mm, and the
 48 mm from there to the camera's near side (pulley, mount, clamp, bracket) is kept from the third pass. A shorter
