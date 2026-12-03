@@ -422,6 +422,13 @@ inside the arm. In the block model the disc is 16 mm thick and the stack from ar
 centre 60 mm off the pan axis): sizes chosen by eye, to be settled by `form_e.py` before the design. The pan
 cover's screws lie under the sole, so the cover closes before the tilt stage goes on.
 
+With the belt inside the arm (`form_e.py`, second run, 2026-12-03) the stiffness gate passes (at an inner face of
+32 mm and a disc of 16 mm: roll 0.080 / 0.044, yaw 0.036 / 0.028, 9.0 / 10.3 Hz, camera 60.0 / 72.5 mm) and the
+120T pulley fits the Ø90 head at a wall of 3 mm (margin 1.2 mm), but no motor of 34 mm or longer fits: wall,
+bearing, belt, motor pulley and motor need about 64 mm where the arm has 48. **The owner chose a thicker arm**
+(chat, 2026-12-03) over a pancake motor (torque not shown) or the belt outside again: the inner face moves to
+about 15 to 21 mm from the pan axis. The tilt disc is at least 16 mm thick (a floor under the clamp).
+
 Where the numbers come from: 82.5 and Ø165 are the base, given. The 80 / 92 mm are Claude's estimate: the arm's
 back moves in from 99.6 to 82.5 mm; with the motor's 42 mm and walls its inner face comes to about 32 mm, and the
 48 mm from there to the camera's near side (pulley, mount, clamp, bracket) is kept from the third pass. A shorter
