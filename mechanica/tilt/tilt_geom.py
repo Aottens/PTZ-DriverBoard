@@ -385,6 +385,122 @@ def heat(share):
     return p, p / (10 * area), p / (5 * area)
 
 
+# --- the fifth pass: the parts enter from the back (specs/modules/tilt.md, "Fifth pass"; a proposal, waits for gate 1) ---
+# Form E and its outside stay. Inside, the order along the tilt axis turns round: both bearings in one block at the arm's face, the tilt pulley on the
+# shaft's end behind them, the motor under the block with its shaft to the back, on a plate bolted in from the back. The arm's whole back is a lid:
+# with it off, pulley, belt, 16T, tension, sensor and the ties' heads are in sight. The fourth pass's names above stay until the build replaces them.
+LID_T = FORM_T                                   # the lid: the base's cylinder between the chamfers, r 79.5 .. 82.5, from the sole's top to the head's crown
+LID_SCREWS = {"A": 4, "B": 2}                    # A: four countersunk M3 x 8 that show on the back; B: a hook under the head's rim and two screws low (TLT-31: at most four)
+LID_BOSS = {"A": [(38.0, 27.0), (-38.0, 27.0), (38.0, 95.0), (-38.0, 95.0)], "B": [(38.0, 27.0), (-38.0, 27.0)]}   # (x, z): inserts in bosses on the side walls, clear of the 120T's way out
+CLAMP_SUNK5 = 0.0                                # the clamp stands on the disc's face: its jaw moves freely (K3), the knob needs no scallop
+DISC_T5 = CLAMP_SUNK5 + FLANGE_MIN + SHAFT_FLANGE[1]   # 9.5: the floor of 5 under the clamp (TLT-40) over the shaft's flange of 4.5
+STACK5 = DISC_GAP + DISC_T5 + (CLAMP[2] - CLAMP_SUNK5) + BRACKET_PROUD + CAMERA_GAP   # 31.0 however deep the clamp sits: the disc thins by what the clamp rises
+MOTOR5_Y = (FORM_XI + FORM_T + MOTOR_BACK, FORM_XI + FORM_T + MOTOR_BACK + MOTOR_LEN)   # 13.3 .. 51.3: tail behind the front wall, face and shaft to the back
+PLATE5, PLATE5_HALF = (MOTOR5_Y[1], MOTOR5_Y[1] + 4.0), 30.0   # the motor's plate: the motor on its front by four M3 x 8 from behind, the plate on two rails by four M3 x 10 in slots
+T16 = (1.0, 7.0, 6.0, 7.0)                       # ASSUMED GT2 16T for a 6 mm belt: flange thickness, width between the flanges, hub, flange radius. Hub and grub screws at the shaft's free end
+FACE_BELT5 = PLATE5[1] - PLATE5[0] + CLR4 + T16[0] + T16[1] / 2   # 10.0: the motor's face to the belt's plane (13.0 with the hub at the motor)
+BELT5_Y = MOTOR5_Y[1] + FACE_BELT5               # 61.3
+PULLEY5, PULLEY5_R = (BELT5_Y - 4.4, BELT5_Y + 4.4), 40.0      # the tilt pulley, 8.8 wide, behind the rear bearing; its flanges' radius (ASSUMED, printed)
+BEARING5_F, BEARING5_R = (FORM_XI, FORM_XI + 7.0), (PULLEY5[0] - CLR4 - 7.0, PULLEY5[0] - CLR4)   # 9.5 .. 16.5 from the camera's face, 48.4 .. 55.4 from the back: each pressed against
+#   its side of the rib between them with a draw bar, and driven out by a punch through the other's bore (the rib's bore leaves the rings free)
+RIB5_BORE = 36.0
+TIE5 = 60.0                                      # three M3 x 60 from the back: heads in the pulley's hub, nyloc nuts captive in the shaft flange's front. No spacer between the inner
+#   rings: the ties draw them together against the rib, so they set the axial play (TLT-16, review B1); the pulley drives by the shaft's grooves (TLT-13)
+MAGNET5 = PULLEY5[1] + 1.0                       # the magnet's face: in a plug in the shaft's end, 1 mm proud of the pulley (no cap)
+BOARD5 = MAGNET5 + 0.5 + CHIP_H                  # the board's front at a gap of 0.5; five shims behind it open the gap to 3.0 (TLT-19)
+BRIDGE5 = (BOARD5 + 1.6 + 5 * SHIM, BOARD5 + 1.6 + 5 * SHIM + 2.4)   # the sensor's bridge: a V from two bosses on the side walls up to the axis, two M3 x 8 and two pins
+BRIDGE5_FEET = [(38.0, 88.0), (-38.0, 88.0)]     # (x, z): outside the 120T's way out and the belt
+JOINT5 = [(s * 38.0, y) for y in (16.0, 35.0, 49.0, 63.0) for s in (1, -1)]   # sole to arm: JOINT4 without its rear pair, which stood in the wall that is now the lid, and with a
+#   pair at the front, where the door's opening was
+BAY5 = ((25.0, FORM_HALF - FORM_T), (FORM_XI + FORM_T, MOTOR5_Y[1]), FOOT_TOP)   # a room either side of the motor (x, y, floor), entered from the back beside the plate
+FIN5 = (PLATE5_HALF + 0.5, 1.6)                  # two fins from the rails back to the lid, as high as the motor's room: wires on their outside, belt and 16T inside (B6)
+RISE5, SKIN5 = ((26.0, 40.0), (20.5, 30.5)), 0.6  # where the plugs come up into each bay (|x|, y), and a skin under the channel outside the boss (B7)
+PORT5 = (33.5, 30.0, 10.0)                       # the camera's wires leave the east bay through the arm's face: x, z, diameter. The bay's door is gone
+FOOT_NORTH = (12.5, 21.65)                       # the two foot screws under the arm (|x|, y): under the motor in this layout
+KEY_ARM = 18.0                                   # ASSUMED: the short arm of a 2.5 mm L-key
+
+
+def over_flange(c, teeth, belt_r=T16[3] + 1.13):
+    """Belt length needed to lie on the tilt pulley and over the 16T's flange at centre distance c (fourth review K2: its radius 7 + 1.13)."""
+    big = teeth * 2 / (2 * math.pi)
+    d = big - belt_r
+    return 2 * math.sqrt(c * c - d * d) + math.pi * (big + belt_r) + 2 * d * math.asin(d / c)
+
+
+def fit_centre(teeth, belt):
+    """The largest centre distance at which the belt goes over the 16T's flange without stretch."""
+    lo, hi = teeth / math.pi, centres(teeth, belt)
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if over_flange(mid, teeth) < belt else (lo, mid)
+    return lo
+
+
+SLOT5 = (min(fit_centre(t, b) for t, b in SETUPS.values()) - 0.3, max(centres(t, b) for t, b in SETUPS.values()) + TRAVEL)   # the plate's travel, motor axis below the tilt axis
+CAM5_E = 4.5                                     # the tension cam on the east rail, its hex to the back
+ROOF5 = H - SLOT5[0] + MOTOR_SQ / 2 + 1.45       # the motor room's eaves; a gable above them, as the third pass's (no bridge)
+RIDGE5 = ROOF5 + MOTOR_SQ / 2 + MOTOR_LANE       # solid above: the bearings' block
+ORDER5 = [
+    "sole to arm from below: eight M3 x 16 and two pins (bench, once)",
+    "front 6806 from the camera's face, rear 6806 from the back, each against the rib with a draw bar through both seats",
+    "clamp on the disc from behind (two 1/4\"), shaft in from the front, disc on its flange (four M3 x 10 into square nuts)",
+    "head on the pan: six M3 x 12; the two under the arm by L-key from the back, through the motor's empty room. Plugs up into the bays, mated in the open, laid in",
+    "motor on its plate on the bench (four M3 x 8), 16T on with its hub outward; plate in from the back onto the rails, four M3 x 10 loose, at the top of its slots; leads over the east rail into the bay",
+    "120T with the belt round it onto the shaft's end, the belt over the 16T's free end (slot's top: it clears the flange by calculation)",
+    "three M3 x 60 through pulley and shaft into the flange's nuts: drawn up until the play is gone; magnet plug in the shaft's end",
+    "cam turned until the belt is tight, the plate's four screws tightened",
+    "sensor bridge with board and shims: two M3 x 8 on two pins; its wire down the east wall, outside the fin, into the bay",
+    "lid: A four M3 x 8, or B hooked under the head and two M3 x 8",
+]
+
+
+def screws5(v):
+    """Screws out for each service with the head on the pan, lid variant v; what is only slackened is named, not counted."""
+    n = LID_SCREWS[v]
+    return {"sensor out": (n + 2, "lid, bridge; the belt is not touched (TLT-19)"),
+            "belt out": (n + 2, "lid, bridge; the plate's four screws slackened and the cam turned back"),
+            "motor out": (n + 4, "lid, plate; the belt lifted off the 16T first, the bridge stays"),
+            "axial play": (n + 2, "lid, bridge; then the three ties' heads"),
+            "head off the pan": (n + 4 + 6, "lid, plate with the motor, six foot screws: the two north ones lie under the motor")}
+
+
+def form5():
+    """The fifth pass's layout: [(name, margin mm or None, text)]. A negative margin is a finding for the owner, not something to tune away."""
+    a, out = MOTOR_SQ / 2, []
+    lid = lambda x: math.sqrt((R_BASE - LID_T) ** 2 - x * x)     # the lid's inside at x
+    out.append(("clamp on the disc's face", min(m - (w / 2 + STACK5 - FORM_XI) for m, w in zip(COM_MAX4, CAMERA_W)),
+                "sunk %.0f: disc %.1f, stack %.1f, camera's centre %.1f / %.1f mm (TLT-07: %.0f / %.0f). Sunk 4: disc 13.5; sunk 8: disc 17.5; the stack is %.1f in all three, the floor under the clamp %.0f"
+                % (CLAMP_SUNK5, DISC_T5, STACK5, *(w / 2 + STACK5 - FORM_XI for w in CAMERA_W), *COM_MAX4, STACK5, FLANGE_MIN)))
+    out.append(("front wall before the motor's tail", MOTOR5_Y[0] - MOTOR_BACK - FORM_XI - FORM_T, "wall %.1f .. %.1f, motor %.1f .. %.1f, plate to %.1f, belt at %.1f, pulley %.1f .. %.1f" % (FORM_XI, FORM_XI + FORM_T, *MOTOR5_Y, PLATE5[1], BELT5_Y, *PULLEY5)))
+    out.append(("120T's rear flange to the lid", lid(PULLEY5_R) - PULLEY5[1] - CLR4, "flange r %.0f at y %.1f, the lid's inside there at %.2f: the whole chain from the arm's face has this much to spare" % (PULLEY5_R, PULLEY5[1], lid(PULLEY5_R))))
+    out.append(("120T out through the open back", (FORM_HALF - FORM_T) - 1.0 - PULLEY5_R, "the opening is %.0f wide less a ledge of 1.0 either side for the lid" % (2 * (FORM_HALF - FORM_T))))
+    out.append(("bearings centre to centre", sum(BEARING5_R) / 2 - sum(BEARING5_F) / 2 - 25.0, "front y %.1f .. %.1f, rear %.1f .. %.1f: %.1f mm (TLT-15: at least 25; the fourth pass had 25.5)" % (*BEARING5_F, *BEARING5_R, sum(BEARING5_R) / 2 - sum(BEARING5_F) / 2)))
+    out.append(("belt to the block and the plate", PULLEY5[0] + 1.4 - max(BEARING5_R[1], PLATE5[1]) - CLR4, "belt y %.1f .. %.1f (TLT-11: 1.5 from fixed parts)" % (BELT5_Y - 3, BELT5_Y + 3)))
+    out.append(("motor's shaft tip to the lid", lid(2.5) - (MOTOR5_Y[1] + MOTOR_SHAFT) - CLR4, "tip at y %.1f, 16T's hub ends at %.1f" % (MOTOR5_Y[1] + MOTOR_SHAFT, PLATE5[1] + CLR4 + 2 * T16[0] + T16[1] + T16[2])))
+    out.append(("sensor bridge to the lid", lid(11.0) - BRIDGE5[1] - 0.5, "magnet's face %.1f, board %.2f, bridge %.2f .. %.2f, the lid's inside at x 11: %.2f" % (MAGNET5, BOARD5, *BRIDGE5, lid(11.0))))
+    out.append(("tie heads to the board", BOARD5 - MAGNET5 - CLR4, "M3 x %.0f: head seat y %.1f, its top level with the magnet's face, tip %.1f in a nut at %.1f .. %.1f in the flange" % (TIE5, MAGNET5 - 3.0, MAGNET5 - 3.0 - TIE5, FORM_XI - DISC_GAP - SHAFT_FLANGE[1] + 0.2, FORM_XI - DISC_GAP - 0.3)))
+    for name, (teeth, belt) in SETUPS.items():      # K2, by calculation: the belt on the tilt pulley and over the 16T's flange, at the slot's top and where the fourth pass had it
+        c = centres(teeth, belt)
+        out.append(("%s belt over the 16T's flange (K2)" % name, belt - over_flange(SLOT5[0], teeth), "needs %.1f mm at the slot's top (centres %.2f), the belt is %d; at the fourth pass's %.2f it needs %.1f. Runs at %.2f, tight to %.2f"
+                    % (over_flange(SLOT5[0], teeth), SLOT5[0], belt, min(centres(t, b) for t, b in SETUPS.values()) - SLACK, over_flange(min(centres(t, b) for t, b in SETUPS.values()) - SLACK, teeth), c, c + TRAVEL)))
+    out.append(("cam's travel", 2 * CAM5_E - (SLOT5[1] - SLOT5[0]), "slot %.2f .. %.2f below the tilt axis: %.2f mm" % (*SLOT5, SLOT5[1] - SLOT5[0])))
+    out.append(("motor over the sole's pocket", H - SLOT5[1] - a - SOLE_BOX_TOP - 0.5, "underside %.2f at the slot's lower end; it enters at the top (underside %.2f, the sole's top is %.0f) and comes down with the tension" % (H - SLOT5[1] - a, H - SLOT5[0] - a, FOOT_TOP)))
+    out.append(("motor room's ridge under the bearings' block", BEARING_SEAT_Z - 3.0 - RIDGE5, "eaves %.2f, ridge %.2f, seats from %.0f" % (ROOF5, RIDGE5, BEARING_SEAT_Z)))
+    out.append(("plate between the fins", FIN5[0] - PLATE5_HALF, "plate %.0f wide, %.0f between the lid's lower bosses" % (2 * PLATE5_HALF, 2 * (LID_BOSS["A"][0][0] - 4.0))))
+    out.append(("bridge feet clear of the 120T", min(math.hypot(x, H - z) for x, z in BRIDGE5_FEET) - 4.0 - PULLEY5_R - CLR4, "feet at x %.0f, z %.0f; lid A's upper bosses at z %.0f: %.1f" % (*BRIDGE5_FEET[0], LID_BOSS["A"][2][1], math.hypot(LID_BOSS["A"][2][0], H - LID_BOSS["A"][2][1]) - 4.0 - PULLEY5_R - CLR4)))
+    out.append(("six pairs in the bays", (BAY5[0][1] - BAY5[0][0]) - 2 * PAIR[2] - 1.0, "two rooms of %.0f x %.1f, three pairs lying in each (%.0f x %.0f x %.0f, ASSUMED: the type is still not chosen, review B10); entered from the back through %.1f mm beside the plate"
+                % (BAY5[0][1] - BAY5[0][0], BAY5[1][1] - BAY5[1][0], *PAIR, BAY5[0][1] - FIN5[0] - FIN5[1])))
+    out.append(("north foot screws by L-key with the motor in", H - SLOT5[0] - a - (FOOT_HEAD + 3.0 + KEY_ARM), "they lie at x +-%.1f, y %.2f, under the motor (y %.1f .. %.1f): the key's long arm needs z %.1f, the motor's underside is at %.2f at best. "
+                "The head goes on and off the pan with the motor's plate out" % (*FOOT_NORTH, *MOTOR5_Y, FOOT_HEAD + 3.0 + KEY_ARM, H - SLOT5[0] - a)))
+    out.append(("roof over the cable channel with a skin under it (B7)", FOOT_TOP - (SOLE_UNDER + SKIN5 + 6.5) - CHANNEL_ROOF_MIN, "the rise holes (|x| %.0f .. %.0f, y %.1f .. %.1f) lie outside the boss's r %.1f: a skin of %.1f under the channel there keeps the wires off the pan cover, "
+                "and leaves a roof of %.1f where TLT-40 asks %.0f. No rise hole of 6.5 x 13.5 fits inside the boss beside the motor" % (*RISE5[0], *RISE5[1], 62.8 / 2, SKIN5, FOOT_TOP - (SOLE_UNDER + SKIN5 + 6.5), CHANNEL_ROOF_MIN)))
+    return out
+
+
+assert abs(over_flange(84.60, 120) - 325.5) < 0.1 and abs(over_flange(84.60, 100) - 301.4) < 0.1, "the fourth review's K2 figures"
+assert abs(STACK5 - STACK) < 1e-9 and DISC_T5 - CLAMP_SUNK5 - SHAFT_FLANGE[1] >= FLANGE_MIN, "the fifth pass's stack, and the floor under the clamp (TLT-40)"
+assert max(LID_SCREWS.values()) <= 4, "TLT-31: the cover comes off with at most four screws"
+
 # --- least sizes (TLT-40): this file does not load when a carrying part falls under its own ---
 assert DISC_T >= 16.0 and DISC_T - CLAMP_SUNK >= 5.7 + 1.5, "the disc's floor under the clamp holds an M3 insert over a printed floor"
 assert abs(STACK - 31.0) < 1e-9 and abs(Y4_T0 - 42.0) < 1e-9 and abs(BELT_Y - 23.45) < 1e-9 and abs(PARTITION[1] - 36.45) < 1e-9, "the fourth pass's layout as form_e.py calculates it"
@@ -404,6 +520,15 @@ if __name__ == "__main__" and "--form4" in sys.argv:
     for share in (1.0, 0.7, 0.53, 0.35):
         p, lo, hi = heat(share)
         print("  heat (B6) at %3.0f %% of %.1f A: %.1f W, the room's wall %.0f to %.0f K over the air; holds %.2f / %.2f N·m at 7.5:1 / 6.25:1 (asked: %.1f)" % (100 * share, HEAT[0], p, lo, hi, *(MOTOR_HOLD * share * t / 16 * EFFICIENCY for t, _ in SETUPS.values()), UNBALANCE))
+elif __name__ == "__main__" and "--form5" in sys.argv:
+    print("FIFTH PASS, the back opens: form E as the fourth pass (face %.1f, wall %.0f, half width %.0f); lid r %.1f .. %.1f; disc Ø%.0f x %.1f, stack %.1f" % (FORM_XI, FORM_T, FORM_HALF, R_BASE - LID_T, R_BASE, DISC_D, DISC_T5, STACK5))
+    for name, m, text in form5():
+        print("  %s %s: %s%s" % ("    " if m is None else "ok  " if m >= 0 else "FAIL", name, "" if m is None else "%+.2f mm; " % m, text))
+    print("order, every part in sight from the side it enters:")
+    for i, step in enumerate(ORDER5, 1):
+        print("  %2d. %s" % (i, step))
+    for v in LID_SCREWS:
+        print("screws out with the head on the pan, lid %s: " % v + "; ".join("%s %d (%s)" % (k, n, why) for k, (n, why) in screws5(v).items()))
 elif __name__ == "__main__":
     f = figures()
     for name in SETUPS:

@@ -317,6 +317,8 @@ def main():
     global KS, KB, E
     if "--selftest" in sys.argv:
         return selftest()
+    if "--back" in sys.argv:
+        return main_back()
     return main_design() if "--design" in sys.argv else main_old() if "--stack48" in sys.argv else main_thick() if "--thicker" in sys.argv else main_new()
 
 
@@ -720,6 +722,154 @@ def main_new():
     print(f"  recommended (smallest camera offset with every fit margin >= 1 mm): " + (f"{tag(*rec)}, camera off {rec[0]['off'][0]:.1f} / {rec[0]['off'][1]:.1f}, margin {rec[0]['fm'][rec[1]][1]:+.1f} ({rec[0]['fm'][rec[1]][0]})." if rec else "none."))
     print(f"  with a 24 mm pancake (torque NOT checked) the gate rows that fit: {ls(panc)}.")
     return 0
+
+
+# --- the fifth pass: the arm's back is a lid (--back). Layout and joints from tilt_geom's fifth block, as they are to be built ---
+G = E / (2 * (1 + st.NU))
+
+
+def open_arm(XI, T):
+    """The arm with its back open: the front wall and the two sides, each a rectangle; the sides end where the lid begins.
+    Returns area, centroid y, I for roll, where the sides end, and the Saint-Venant constant of the open section (sum b t^3 / 3)."""
+    ys = math.sqrt(R_BASE ** 2 - HALF ** 2)
+    rect = lambda x0, x1, y0, y1: ([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 1)
+    A, _, yc, _, Ir = sect([rect(-HALF, HALF, XI, XI + T), rect(HALF - T, HALF, XI + T, ys), rect(-HALF, T - HALF, XI + T, ys)])
+    return A, yc, Ir, ys, (2 * HALF + 2 * (ys - XI - T)) * T ** 3 / 3
+
+
+def wall_k(t, d, L, k_base=None):
+    """N/mm at the top of a wall t x d, L high, pushed in its own plane: bending and shear, the top held square by the head,
+    the foot built in (k_base None) or turning on its screws (k_base N·mm/rad)."""
+    EI, GA = E * t * d ** 3 / 12, G * t * d / 1.2
+    mb = L ** 2 / (2 * EI) / ((1 / k_base if k_base else 0.0) + L / EI)      # the foot's moment per N at the top
+    return 1 / (L ** 3 / (3 * EI) - mb * L ** 2 / (2 * EI) + L / GA)
+
+
+def open_yaw(XI, T, L, pat):
+    """N·mm/rad of the open arm over the height L. Not plain Saint-Venant: sole and head hold the walls' ends square (warping restrained), so each side wall
+    bends and shears in its own plane, one forward and one back, a = half the width apart; the front wall lies on the axis of that twist and adds nothing
+    (ASSUMED: the walls work singly; that they are joined at the corners makes the arm stiffer than this). Each side stands on its own joint screws."""
+    _, _, _, ys, jsv = open_arm(XI, T)
+    side = [y for x, y in pat if x > 0]
+    yc = sum(side) / len(side)
+    k = wall_k(T, ys - XI - T, L, KS * sum((y - yc) ** 2 for y in side))
+    return 2 * k * (HALF - T / 2) ** 2 + G * jsv / L, k
+
+
+def lid_seam(L, area, n):
+    """rad per N·m added when the lid closes the cell through n screws on each upright seam: the shear flow T / 2A over L, on n screws of KS (ASSUMED: in shear as in tension)."""
+    return 1000 * L ** 2 / (2 * area ** 2 * n * KS)
+
+
+def back_tail(opt, roll):
+    """From the bearings to the clamp's seat, on the joints as built: four M3 at (+-30, +-12) from disc to shaft flange, two 1/4" at x -11.8, z +-13.8 from clamp to disc."""
+    span = sum(tg.BEARING5_R) / 2 - sum(tg.BEARING5_F) / 2
+    over = sum(tg.BEARING5_F) / 2 - tg.FORM_XI + tg.DISC_GAP               # the front bearing's centre to the disc's back
+    cs = [z if roll else x for x, z in tg.DISC_SCREWS]
+    rb = tg.SHAFT_FLANGE[0] / 2 if opt else max(map(abs, cs))              # ASSUMED pivot: opt the flange's rim; cons the far screws themselves (a printed rim that does not bear)
+    Sd = sd2(rb, cs)
+    reach = abs(tg.DISC_SCREWS[0][0]) - tg.CLAMP[1] / 2                    # cons: the floor between the clamp's edge and a disc screw as a cantilever, 45 degrees wide; opt rigid
+    kf = 3 * E * (2 * reach * tg.FLANGE_MIN ** 3 / 12) / reach ** 3
+    cc = [s * tg.CLAMP_SIDE[0] for s in (1, -1)] if roll else [-tg.CLAMP_SIDE[1]] * 2
+    Sc = sd2(tg.CLAMP[0 if roll else 1] / 2, cc)                           # the clamp turns on its own edge
+    links = [("two bearings, %.1f apart" % span, 2 * 1000 / (KB * span ** 2)), ("shaft overhang", bend(over, shaft_I()[0])), ("disc on the shaft's flange: four screws", 1000 / (KS * Sd)),
+             ("disc's floor beside the clamp", 0.0 if opt else 1000 / (kf * Sd)), ("clamp: two screws", 1000 / (KS * Sc))]
+    return links, (rb + max(map(abs, cs))) / Sd, (tg.CLAMP[0] / 2 + tg.CLAMP_SIDE[0]) / sd2(tg.CLAMP[0] / 2, [tg.CLAMP_SIDE[0], -tg.CLAMP_SIDE[0]])
+
+
+def evaluate_back(opt, pat, n_lid=2):
+    """Roll and yaw links from the pan flange to the clamp's seat. cons: the lid carries nothing; opt: it closes the cell through its screws, and every other model is on its optimistic side."""
+    XI, T = tg.FORM_XI, tg.FORM_T
+    sx = [tg.YOKE_R * math.sin(math.radians(a)) for a in tg.YOKE_ANGLES]
+    jr, jy, _ = joint_links(pat)
+    L_all, L_h = tg.H - SOLE_TOP, tg.RIDGE5 - SOLE_TOP
+    if opt:
+        A, yc, Ir, Iy, J = arm_section(XI, T)
+        mid = arm_poly(XI, T / 2)
+        s_roll = props(arm_poly(XI), None, T)[2]
+        arm_r = [("arm, closed by the lid", bend(L_h, Ir)), ("arm, solid top", bend(tg.H - tg.RIDGE5, s_roll))]
+        arm_y = [("arm, closed by the lid", tor(L_h, J)), ("lid's seams, %d screws each" % n_lid, lid_seam(L_h, sect([(mid, 1)])[0], n_lid)), ("arm, solid top", tor(tg.H - tg.RIDGE5, solid_J(2 * HALF, R_BASE - XI)))]
+    else:
+        arm_r, arm_y = [("arm, back open", bend(L_all, open_arm(XI, T)[2]))], [("arm, back open: side walls in bending and shear", 1000 / open_yaw(XI, T, L_all, pat)[0])]
+    roll = [("foot: six screws", 1000 / (KS * sd2(BOSS_D / 2, sx))), ("sole disc bending", disc(pat, opt)[0]), ("sole-to-arm joint", jr)] + arm_r + back_tail(opt, True)[0]
+    return roll, [("sole-to-arm joint", jy)] + arm_y + back_tail(opt, False)[0]
+
+
+def selftest_back():
+    L, t, d = 100.0, 3.0, 50.0
+    EI, GA = E * t * d ** 3 / 12, G * t * d / 1.2
+    assert abs(wall_k(t, d, L) - 1 / (L ** 3 / (12 * EI) + L / GA)) < 1e-6 and abs(wall_k(t, d, L, 1e-3) / (1 / (L ** 3 / (3 * EI) + L / GA)) - 1) < 1e-3, "a wall built in at its foot, and one hinged there"
+    A, yc, Ir, ys, _ = open_arm(tg.FORM_XI, tg.FORM_T)
+    assert Ir < arm_section(tg.FORM_XI, tg.FORM_T)[2] and tg.FORM_XI < yc < ys, "the open arm is weaker in roll than the closed one"
+    c0, c1 = (sum(v for _, v in evaluate_back(o, tg.JOINT5)[1]) for o in (False, True))
+    assert c0 > c1 > 0 and abs(back_tail(True, True)[1] * W3 * 104.5 - 64.1) < 0.5 and abs(back_tail(True, True)[2] * W3 * 95.0 - 124.1) < 0.5, "open softer than closed in yaw; the fourth review's 64 N and 124 N"
+    print("selftest ok: wall built in and hinged, open arm against closed in roll and yaw, the fourth review's screw forces (B4)")
+
+
+def main_back():
+    """TLT-41 for the fifth pass: the arm open at its back over the lid's height; ends with `TLT-41 ok` or `TLT-41 FAIL`."""
+    selftest_back()
+    XI, T, DT, pat = tg.FORM_XI, tg.FORM_T, tg.DISC_T5, tg.JOINT5
+    off = [w / 2 + tg.STACK5 - XI for w in tg.CAMERA_W]
+    L_all, bad = tg.H - SOLE_TOP, []
+
+    def line(name, ok, text):
+        print(f"  {'ok  ' if ok else 'FAIL'} {name}: {text}")
+        if not ok:
+            bad.append(name)
+
+    print(f"TLT-41 --back: form E as --design (XI {XI}, wall {T}, half width {HALF}), the back a lid from the sole's top to the head; disc {DT} with the clamp on its face, stack {tg.STACK5}; bearings {tg.BEARING5_F} and {tg.BEARING5_R}.")
+    print("  conservative (cons): the lid carries nothing. Roll: plane bending of the front wall and the two sides. Yaw: NOT Saint-Venant; warping is held at the sole and at the head, so the two side walls bend and shear")
+    print(f"    in their own planes, {2 * HALF - T:.0f} mm apart, over the {L_all:.0f} mm from the sole to the tilt axis (ASSUMED: all of it hollow, as --design's cons), each on its four joint screws; the front wall adds nothing; plus the open section's own {open_arm(XI, T)[4]:.0f} mm4.")
+    print("  optimistic (opt): the lid closes the cell (Bredt, as --design) through the screws on its two upright seams (ASSUMED: KS in shear; lid B's hook carries the top edge), solid above the motor room's ridge; the other models as --design's opt.")
+    print(f"  joints as laid out, not form_e's assumed ones (fourth review B4): sole to arm JOINT5 {sorted(set(y for _, y in pat))} at x +-38; disc four M3 at (+-30, +-12); clamp two 1/4\" at x -{tg.CLAMP_SIDE[1]}. ASSUMED: every screw {KS:.0f} N/mm, the 1/4\" ones too;")
+    print("  the disc pivots on the flange's rim (opt) or on its own far screws (cons); the floor beside the clamp is a 5 mm cantilever (cons) or rigid (opt); the sole's strips know nothing of the rise holes; E, bearings, base and head as --design.")
+    res = {}
+    for opt in (False, True):
+        roll, yaw = evaluate_back(opt, pat)
+        res[opt] = (roll, yaw, sum(v for _, v in roll), sum(v for _, v in yaw))
+        for name, links in (("roll", roll), ("yaw", yaw)):
+            print(f"  {'opt ' if opt else 'cons'} {name} {deg(sum(v for _, v in links)):.3f} deg/N·m: " + ", ".join(f"{n} {deg(v):.4f}" for n, v in links))
+    (r0, y0, cr0, cy0), (r1, y1, cr1, cy1) = res[False], res[True]
+    hz0, hz1 = [rock(cr0, o)[0] for o in off], [rock(cr1, o)[0] for o in off]
+    line("TLT-07", off[0] <= OFF_MAX[0] and off[1] <= OFF_MAX[1], f"camera centre {off[0]:.1f} / {off[1]:.1f} mm off the pan axis (limit {OFF_MAX[0]:.0f} / {OFF_MAX[1]:.0f})")
+    line("TLT-26 roll", deg(cr1) <= 0.08, f"{deg(cr0):.3f} cons / {deg(cr1):.3f} opt deg/N·m (gate: opt <= 0.08)")
+    line("TLT-26 yaw", deg(cy1) <= 0.08, f"{deg(cy0):.3f} cons / {deg(cy1):.3f} opt deg/N·m (gate: opt <= 0.08)")
+    line("TLT-26 rocking", min(hz0) >= 8, f"125 mm {hz0[0]:.1f} Hz, 150 mm {hz0[1]:.1f} Hz cons (gate >= 8); opt {hz1[0]:.1f} / {hz1[1]:.1f}")
+    for v, n in (("A", 2), ("B", 1)):
+        cy = sum(x for _, x in evaluate_back(True, pat, n)[1])
+        print(f"       lid {v}: {n} screw{'s' if n > 1 else ''} on each upright seam: yaw opt {deg(cy):.3f}")
+    r4 = evaluate_back(False, tg.JOINT4)[0]
+    print(f"       with the fourth pass's JOINT4 (its rear pair stood where the lid now is): roll cons {deg(sum(v for _, v in r4)):.3f}, {min(rock(sum(v for _, v in r4), o)[0] for o in off):.1f} Hz")
+    # TLT-27, at three times 2.5 kg, the 150 mm camera
+    _, _, yc_j = joint_links(pat)
+    for opt in (False, True):
+        tag = "opt" if opt else "cons"
+        sole = disc(pat, opt, W2 * (off[1] + yc_j))[1]
+        if opt:
+            A, yc, Ir, _, _ = arm_section(XI, T)
+            far = max(y for _, y in arm_poly(XI))
+        else:
+            A, yc, Ir, far, _ = open_arm(XI, T)
+        arm = W3 * (off[1] + yc) * max(yc - XI, far - yc) / Ir * (1 if opt else KT)
+        _, fd, fc = back_tail(opt, True)
+        rows = [("sole along layers", sole, ALONG), ("arm root across layers" + ("" if opt else " (x2)"), arm, ACROSS),
+                ("disc's four screws N", W3 * (tg.STACK5 - tg.DISC_GAP + tg.CAMERA_W[1] / 2) * fd, INSERT), ("clamp's two screws N", W3 * (tg.STACK5 - tg.DISC_GAP - DT + tg.CLAMP_SUNK5 + tg.CAMERA_W[1] / 2) * fc, INSERT)]
+        if not opt:
+            rows.insert(2, ("shaft across layers", KT * W3 * (tg.STACK5 + tg.CAMERA_W[1] / 2) / (shaft_I()[0] / (tg.SHAFT_D / 2)), ACROSS))
+        for n, v, lim in rows:
+            line(f"TLT-27 {tag} {n}", v <= lim, f"{v:.1f} of {lim:.0f}" + (" (ASSUMED limit: an M3 insert's pull-out, for square nuts and for a 1/4\" head on a 5 mm floor)" if n.endswith("N") and not opt else ""))
+    # TLT-37 as it stands asks a box printed in one piece; with the back open the criterion itself is the owner's to rewrite. Printed as it comes.
+    kt, k = open_yaw(XI, T, L_all, pat)
+    span = tg.BEARING_SEAT_Z - SOLE_TOP
+    line("TLT-37 cons, torsion constant the open arm equals", kt * L_all / G >= tg.J_MIN, f"{kt * L_all / G:.0f} mm4 over the {L_all:.0f} mm to the axis (needs {tg.J_MIN:.0f}); each side wall {k:.0f} N/mm. "
+         f"Over the criterion's own {span:.0f} mm, sole to bearings: {open_yaw(XI, T, span, pat)[0] * span / G:.0f}. Saint-Venant alone: {open_arm(XI, T)[4]:.0f}")
+    line("TLT-37 closed share", False, "0 %% with the lid off; TLT-37 says a screwed lid does not count as closed. With the lid counted (opt): Bredt %.0f mm4" % arm_section(XI, T)[4])
+    for m in (2.0, 2.5):
+        worst_u = max(((v / lim, n) for n, v, lim in pan21(m, off[1])), key=lambda q: q[0])
+        line(f"pan PAN-21 {m} kg at {off[1]:.1f} mm", worst_u[0] <= 1.0, f"largest utilisation {100 * worst_u[0]:.0f} % ({worst_u[1]})")
+    print("TLT-41 " + ("FAIL: " + ", ".join(bad) if bad else "ok"))
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
