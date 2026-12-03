@@ -464,6 +464,39 @@ motor or a thinner stack lowers it; the calculation before the design says by ho
 Kept from the third pass: O4 to O7, TLT-06 (axis at most 125 mm), TLT-40 to TLT-42. Its open findings (third
 review K1, B1 to B6, TLT-23, TLT-36) are designed out in the fourth pass, not patched on the third model.
 
+## Results (fourth pass, 2026-12-03)
+
+Built by `build_tilt.py` in form E (commits d7d8ce2, 6ff8c15), checked by `fusion_tilt.py check`
+(`mechanica/tilt/export/check.log`: 95 ok, 3 FAIL, 1 note), `check_print.py`, `form_e.py --design` and
+`pan/fusion_pan.py check`; blind review in `mechanica/tilt/review/blind-review-4.md` (3 KRITIEK, 10 BELANGRIJK,
+8 SUGGESTIE). **Not ready to print.** The form holds; the assembly inside it does not.
+
+| Criterion | Result |
+| --- | --- |
+| TLT-43 a to e | the checks pass and the eight views read as the block model. Uglier than it: a scallop of 32 × 8 mm in the disc's rim for the clamp's knob, four screw heads in the disc's face, the door's four screws and wire notch, counterbores in the sole's top (review B9: TLT-43 d does not test those). **Met by the checks, the scallop is the owner's call** |
+| TLT-07 | camera's centre 84.0 / 96.5 mm (84 / 97). **Met** |
+| TLT-41, TLT-26 | `form_e.py --design` ends `TLT-41 ok`: roll 0.040 / 0.027, yaw 0.028 / 0.023, 10.2 Hz conservative. Review B4: it ran on a joint pattern that is not the one built; with the built joint the reviewer finds roll 0.073 conservative and 8.9 Hz (gate 8). **Passes by the reviewer's figure, the calculation itself is to be redone on the built joint** |
+| TLT-27 | the screw lines assume six disc screws and four clamp screws; built are four and two (about 116 and 110 N of 400 by hand). **Not shown by the calculation** |
+| TLT-37 | the cell behind the partition is closed over 48 % of 87 mm (80 asked): the motor enters from below with its shaft through a slit z 17.0 to 43.7. **Not met** |
+| TLT-23 | a 36 mm ball round the clamp's knob hits disc, shaft, bracket and camera; no stop for the bracket in upright jaws (review B8). **Not met** |
+| TLT-31 | the motor's shaft tip is 1.35 mm from the door (1.5). **Not met** |
+| TLT-16 | the ties clamp a rigid stack of inner rings: no way to set axial play (review B1). **Not met** |
+| TLT-19 | the sensor board cannot be reached from outside (TLT-43 d forbids a hole in the arm's back). **Not met** |
+| TLT-25, TLT-36 | tie points and the cable's hold at the camera are not designed; bay wires are not walled off from the belt above z 54.4 and the channels under the sole are open onto the stationary pan cover (review B6, B7). **Not met** |
+| TLT-05, TLT-29, TLT-17 | no arrow mark; bodies not live to parameters; four M3 into square nuts in place of the six-insert pattern. **Not met** |
+| TLT-03 | 0 of 6 of the pan cover's key holes can be reached with the tilt stage on; the cover closes first (block model). **Note** |
+| TLT-14 | 1.89 / 1.58 at full current. At the default hold current 7.5:1 holds 1.50 N·m and 6.25:1 1.25 (review B5; its own estimate of the motor's case is 35 to 45 K over the air at 53 %). **Met at full current only** |
+| TLT-39 | third review: K1 fixed (eight M3x16, 10.0 in the sole, 6.0 in the arm, holes 8.0 deep); B1 accepted by the owner at 24 screws; B2 solved in the model (cam; 0.6 mm between key and belt by calculation); B3, B4 solved as designed (thread depth in the clamp ASSUMED); B5 redone by `form_e.py`, see TLT-26; B6 hold current (owner). Its S1 to S7 were not worked one by one. Fourth review: K1 to K3 and B1 to B10 open. **Not met** |
+| Print | `check_print.py` exits 1: two bridges on support (disc 68.4 mm, sole 38.8 mm) and a 1.0 mm lip holding the front bearing; review B9: it always exits 1, 83 FAIL lines being accepted by a table. |
+| Pan stage | `fusion_pan.py check`: 40 ok, two FAIL inside the pan stage (PAN-03 1.76 of 2.0 mm, PAN-07 0.00 of 0.3 mm), not from this pass. |
+
+The fourth review's KRITIEK findings: **K1** `[zeker]` pulley and front spacer must pass the rear spacer with
+0.00 mm, blind (`tilt_geom.py`'s +1.00 leaves both spacers out); **K2** `[zeker]` at 7.5:1 the belt cannot go over
+the flanged 16T in the written order (needs 325.5 mm, the belt is 320); **K3** `[vermoeden]` the clamp sunk 8 mm
+with 0.2 mm round it may be unable to open its jaw. BELANGRIJK B2 and B3: bearings cannot be pressed in through a
+12.9 mm slot, and belt, sensor, shim and motor are each a full strip-down (belt out needs the sole off, 25
+screws: the builder's "belt out with the head on" did not hold).
+
 ## Results (third pass, 2026-12-03)
 
 Built by `build_tilt.py` in a new Fusion document (tilt axis 125.0 mm above the flange, the yoke a sole plate and
@@ -626,7 +659,12 @@ last change.
 - **The motor for form E is a NEMA17 of 38 mm with 0.42 N·m,** not yet chosen by part number or priced. → S1-05
 - **The hold current at standstill is a firmware knob** (default about half), with the motor room's temperature
   to be measured on the first print; at 6.25:1 half current holds 1.25 N·m, under the 1.5 asked. → S4-03
-- **The third review's K1 and B1 to B6 are open,** with TLT-07's foot radius, TLT-23's knob and TLT-36's clamp. → S1-05
+- **The fourth review's K1 to K3 and B1 to B10 are open** (`mechanica/tilt/review/blind-review-4.md`), with TLT-37,
+  TLT-23, TLT-31, TLT-16, TLT-19, TLT-25 and TLT-36: the form holds, the assembly from the arm's lower end does
+  not. The owner decides the way on (scallop, partition, how the parts enter). → S1-05
+- **`form_e.py --design` calculates a joint that is not the one built** (review B4); TLT-26, TLT-27 and TLT-37's
+  torsion constant are to be redone on the built pattern. → S1-05
+- **`check_print.py` cannot fail usefully and TLT-43 d skips the sole's top** (review B9). → S1-05
 - **Three checks in `check_tilt.py` cannot fail** or skip what they name (third review, S1). → S1-05
 - **Stiffness, TLT-26:** one arm in PETG as first modelled is three to thirteen times softer than the 0.06 guessed.
   The owner chose an aluminium cradle and a closed arm (O1, O2). → S1-05
