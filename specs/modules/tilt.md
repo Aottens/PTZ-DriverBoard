@@ -470,7 +470,7 @@ review K1, B1 to B6, TLT-23, TLT-36) are designed out in the fourth pass, not pa
 stays. The fourth pass put everything in from the arm's lower end to keep the back clean, and that made the
 assembly blind and every service a full strip-down (fourth review K1, K2, B2, B3).
 
-What this changes, **proposed and waiting for gate 1** with a calculation and a block model of the back:
+What this changes (proposed 2026-12-03; settled under "Approved for the fifth pass" below):
 - **TLT-43 d** gets one exception: the back lid, its seam on edges the form already has (where the back meets the
   sides and the head). How it is held (screws that show on the back, or a hook at the head and screws low) the
   owner picks from the block model.
@@ -480,6 +480,28 @@ What this changes, **proposed and waiting for gate 1** with a calculation and a 
   optimistic with the lid closing the cell through its screws, on the joint pattern as built (fourth review B4).
 - The clamp sits less deep in the disc if the calculation allows it (fourth review K3, TLT-23's scallop), which
   moves the camera out and TLT-07 with it.
+
+**Approved for the fifth pass** (owner, chat, 2026-12-03, gate 1, on `tilt_geom.py --form5`, `form_e.py --back`
+and the block model in `mechanica/tilt/export/form_e5/`, commits dfb3456 and e9016b5):
+
+- **TLT-43 d (rewritten)** No motor, belt, pulley, stop, wire or loose block shows. Screws show only on the face
+  towards the camera, under the sole, and two low on the back lid. The arm's back is one lid from the sole's top
+  to the head's crown, hooked under the head, its seam on the inner edge of the arm's own chamfer and on the
+  sole's top. The face towards the camera has the disc, its screws and one wire port of Ø10; the bay door is gone.
+- **TLT-43 e (rewritten)** At most three printed bodies show: sole, arm and back lid (the tilting disc apart).
+- **TLT-37 (rewritten)** The arm may be open at its back. TLT-26's gate passes by calculation with the lid
+  carrying nothing, on the joints as built; the result names every opening and what closes it. How motor, belt,
+  bearings and sensor go in and come out is a numbered step, each in sight from the side it enters.
+- **The clamp stands on the disc's face** and the disc is 9.5 mm thick (5 mm floor over the 4.5 mm shaft flange,
+  TLT-40); "at least 16 mm" is dropped. STACK stays 31.0 and TLT-07 84 / 97 (camera 84.0 / 96.5 mm).
+- **Taking the head off the pan stage takes the motor plate out** (12 screws with this lid, belt tension redone):
+  accepted. Belt, motor and sensor come out with the head on, in 4 to 6 screws.
+
+`form_e.py --back` there: roll 0.071 conservative / 0.029 optimistic, yaw 0.085 / 0.049, rocking 9.0 Hz
+conservative with a 150 mm camera (gate 8), shaft 7.5 of 10 N/mm², the disc's four screws 160 of 400 N, PAN-21 at
+most 40 %. The belt goes over the flanged 16T at the slot's top with 0.56 mm to spare at 7.5:1 (fourth review K2).
+Not settled by the layout: heat (B5), the channel under the sole against TLT-40's 8 mm (B7), the bracket's stop and
+balance range (B8), the checks (B9), the connector (B10), the bearing seats as lying printed bores.
 
 ## Results (fourth pass, 2026-12-03)
 
