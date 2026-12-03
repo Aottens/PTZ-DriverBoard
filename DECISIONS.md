@@ -4,6 +4,21 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-03 — 10 Hz becomes a target, measured on a print
+
+**Decision:** The owner chose, in chat: the head's rocking frequency of 10 Hz (P8, Claude's estimate) is a target
+to measure on a loaded print. The gate is 8 Hz in the conservative calculation, with roll and yaw at most
+0.08 degrees per N·m in the optimistic one.
+
+**Alternatives considered:** keeping 10 Hz as a gate, which needs a stiffer base or pan stage (counted as done) or
+a second arm.
+
+**Reasoning:** `form_e.py` gives 8.2 to 9.5 Hz for form E and, with the third review's corrected inertia, 9.1 to
+9.8 Hz for the third pass: neither reaches 10. Base and pan stage already take 0.067 of the 0.113 degrees per N·m
+that 10 Hz allows. The spread between the models (the sole's bending, a factor of four) is larger than the miss.
+
+**Reversal trigger:** a loaded print rocks visibly in the picture at the pan and tilt speeds the owner uses.
+
 ## 2026-12-03 — The tilt stage gets a form before its parts
 
 **Decision:** The owner set, in chat, what the tilt stage is judged on: functional criteria, buildability, and a

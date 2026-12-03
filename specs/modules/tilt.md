@@ -400,6 +400,19 @@ base's cylinder continued (shown to him as a block model outside Fusion):
   camera 125 mm wide and 92 mm for one 150 mm wide (were 64 and 76), provided the calculation shows the pan stage's
   bearings and TLT-26's 10 Hz still pass with it. The foot's and the arm's radius are TLT-43 a.
 
+- **TLT-26 (rewritten for the fourth pass; owner, chat, 2026-12-03, on `form_e.py`'s result)** Roll and yaw from
+  the pan flange to the clamp's seat are at most 0.08 degrees per N·m in the calculation's optimistic model, and
+  the head's rocking with a 2 kg camera is at least 8 Hz in its conservative model. 10 Hz is a target, measured on
+  a loaded print (`tests/hardware/tilt-fit-test.md`), no longer a gate: base and pan stage take 0.067 of the
+  0.113 degrees per N·m that 10 Hz allows, and the sole's bending is uncertain by a factor of four.
+
+Calculated before the design (`mechanica/tilt/form_e.py`, 2026-12-03), form E with the arm's inner face 32 mm from
+the pan axis: camera centre 78.6 / 91.1 mm, yaw 0.052, roll 0.100 conservative and 0.058 optimistic, 8.2 to
+9.5 Hz, torsion constant over 500000 mm⁴, shaft 8.7 N/mm², the pan stage's PAN-21 checks at most 38 % of their
+limits with 2.5 kg at 95 mm. The motor must be a NEMA17 with a body of 34 mm (the 38 mm one misses by 0.2 mm), and
+the sole keeps a pocket under it (10.3 mm thick there). The design makes the disc as stiff as the motor allows
+and the 48 mm stack between arm and camera as thin as it can.
+
 Where the numbers come from: 82.5 and Ø165 are the base, given. The 80 / 92 mm are Claude's estimate: the arm's
 back moves in from 99.6 to 82.5 mm; with the motor's 42 mm and walls its inner face comes to about 32 mm, and the
 48 mm from there to the camera's near side (pulley, mount, clamp, bracket) is kept from the third pass. A shorter
@@ -565,6 +578,9 @@ last change.
   15 Hz to about 11 Hz; the first pass calculates about 7.5 Hz. → S1-05
 - **Ports in a camera's base or back,** or in both sides at once, are not covered: TLT-35 frees one side. → S1-05
 - **Zoom and focus have no design:** TLT-25 is a guess at what they will need. → S1-02
+- **No torque of the pan motor is calculated** for accelerating a camera whose centre is up to 92 mm off the pan
+  axis; `pan_calc.py` has only the end stop's. → S1-03
+- **The motor for form E is a NEMA17 of 34 mm,** not yet chosen or priced. → S1-05
 - **The third review's K1 and B1 to B6 are open,** with TLT-07's foot radius, TLT-23's knob and TLT-36's clamp. → S1-05
 - **Three checks in `check_tilt.py` cannot fail** or skip what they name (third review, S1). → S1-05
 - **Stiffness, TLT-26:** one arm in PETG as first modelled is three to thirteen times softer than the 0.06 guessed.
