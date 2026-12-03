@@ -777,13 +777,26 @@ def back_tail(opt, roll):
     return links, (rb + max(map(abs, cs))) / Sd, (tg.CLAMP[0] / 2 + tg.CLAMP_SIDE[0]) / sd2(tg.CLAMP[0] / 2, [tg.CLAMP_SIDE[0], -tg.CLAMP_SIDE[0]])
 
 
-def evaluate_back(opt, pat, n_lid=2):
-    """Roll and yaw links from the pan flange to the clamp's seat. cons: the lid carries nothing; opt: it closes the cell through its screws, and every other model is on its optimistic side."""
+def roof_stress(pat, M):
+    """N/mm2 in the sole's roof over the cable channel (TLT-40, fifth pass): the strip to the worst joint screw (disc()'s conservative strips) carried by the roof's
+    thickness alone over the strip's width, times KT for the channel's corners. ASSUMED: the channel crosses that strip, which is the worst it can do."""
+    yc = sum(y for _, y in pat) / len(pat)
+    S = sum((y - yc) ** 2 for _, y in pat)
+    return KT * max(6 * abs(M * (y - yc) / S) * a / (2 * a * tg.CHANNEL_ROOF5 ** 2) for (x, y) in pat for a in [math.hypot(x, y) - BOSS_D / 2])
+
+
+def evaluate_back(opt, pat, n_lid=1):
+    """Roll and yaw links from the pan flange to the clamp's seat. cons: the lid carries nothing; opt: it closes the cell through its screws, and every other model is on its
+    optimistic side. opt with n_lid 0: the optimistic models with the lid carrying nothing (TLT-37 as rewritten): the open arm up to the motor room's ridge, solid above."""
     XI, T = tg.FORM_XI, tg.FORM_T
     sx = [tg.YOKE_R * math.sin(math.radians(a)) for a in tg.YOKE_ANGLES]
     jr, jy, _ = joint_links(pat)
     L_all, L_h = tg.H - SOLE_TOP, tg.RIDGE5 - SOLE_TOP
-    if opt:
+    if opt and not n_lid:
+        s_roll = props(arm_poly(XI), None, T)[2]
+        arm_r = [("arm, back open", bend(L_h, open_arm(XI, T)[2])), ("arm, solid top", bend(tg.H - tg.RIDGE5, s_roll))]
+        arm_y = [("arm, back open: side walls in bending and shear", 1000 / open_yaw(XI, T, L_h, pat)[0]), ("arm, solid top", tor(tg.H - tg.RIDGE5, solid_J(2 * HALF, R_BASE - XI)))]
+    elif opt:
         A, yc, Ir, Iy, J = arm_section(XI, T)
         mid = arm_poly(XI, T / 2)
         s_roll = props(arm_poly(XI), None, T)[2]
@@ -821,7 +834,7 @@ def main_back():
     print(f"TLT-41 --back: form E as --design (XI {XI}, wall {T}, half width {HALF}), the back a lid from the sole's top to the head; disc {DT} with the clamp on its face, stack {tg.STACK5}; bearings {tg.BEARING5_F} and {tg.BEARING5_R}.")
     print("  conservative (cons): the lid carries nothing. Roll: plane bending of the front wall and the two sides. Yaw: NOT Saint-Venant; warping is held at the sole and at the head, so the two side walls bend and shear")
     print(f"    in their own planes, {2 * HALF - T:.0f} mm apart, over the {L_all:.0f} mm from the sole to the tilt axis (ASSUMED: all of it hollow, as --design's cons), each on its four joint screws; the front wall adds nothing; plus the open section's own {open_arm(XI, T)[4]:.0f} mm4.")
-    print("  optimistic (opt): the lid closes the cell (Bredt, as --design) through the screws on its two upright seams (ASSUMED: KS in shear; lid B's hook carries the top edge), solid above the motor room's ridge; the other models as --design's opt.")
+    print("  optimistic (opt): the lid closes the cell (Bredt, as --design) through the screws on its two upright seams (lid B: one screw each, ASSUMED KS in shear, its hook carrying the top edge), solid above the motor room's ridge; the other models as --design's opt.")
     print(f"  joints as laid out, not form_e's assumed ones (fourth review B4): sole to arm JOINT5 {sorted(set(y for _, y in pat))} at x +-38; disc four M3 at (+-30, +-12); clamp two 1/4\" at x -{tg.CLAMP_SIDE[1]}. ASSUMED: every screw {KS:.0f} N/mm, the 1/4\" ones too;")
     print("  the disc pivots on the flange's rim (opt) or on its own far screws (cons); the floor beside the clamp is a 5 mm cantilever (cons) or rigid (opt); the sole's strips know nothing of the rise holes; E, bearings, base and head as --design.")
     res = {}
@@ -836,9 +849,13 @@ def main_back():
     line("TLT-26 roll", deg(cr1) <= 0.08, f"{deg(cr0):.3f} cons / {deg(cr1):.3f} opt deg/N·m (gate: opt <= 0.08)")
     line("TLT-26 yaw", deg(cy1) <= 0.08, f"{deg(cy0):.3f} cons / {deg(cy1):.3f} opt deg/N·m (gate: opt <= 0.08)")
     line("TLT-26 rocking", min(hz0) >= 8, f"125 mm {hz0[0]:.1f} Hz, 150 mm {hz0[1]:.1f} Hz cons (gate >= 8); opt {hz1[0]:.1f} / {hz1[1]:.1f}")
-    for v, n in (("A", 2), ("B", 1)):
-        cy = sum(x for _, x in evaluate_back(True, pat, n)[1])
-        print(f"       lid {v}: {n} screw{'s' if n > 1 else ''} on each upright seam: yaw opt {deg(cy):.3f}")
+    rn, yn = (deg(sum(x for _, x in links)) for links in evaluate_back(True, pat, 0))
+    line("TLT-37 (rewritten): TLT-26's gate with the lid carrying nothing", rn <= 0.08 and yn <= 0.08 and min(hz0) >= 8,
+         f"optimistic models, arm open to the motor room's ridge at z {tg.RIDGE5:.1f} and solid above: roll {rn:.3f}, yaw {yn:.3f} (<= 0.08); rocking {min(hz0):.1f} Hz cons (>= 8)")
+    for name, size, closes in tg.OPENINGS5:
+        print(f"       opening: {name}, {size}; closed by: {closes}")
+    line("TLT-40 roof over the cable channel", roof_stress(pat, W2 * (off[1] + joint_links(pat)[2])) <= ALONG,
+         f"{roof_stress(pat, W2 * (off[1] + joint_links(pat)[2])):.1f} N/mm2 in a roof of {tg.CHANNEL_ROOF5:.1f} mm, along layers, at twice 2.5 kg with a factor {KT:.0f} for the corners (limit {ALONG:.0f}: margin {ALONG / roof_stress(pat, W2 * (off[1] + joint_links(pat)[2])):.1f})")
     r4 = evaluate_back(False, tg.JOINT4)[0]
     print(f"       with the fourth pass's JOINT4 (its rear pair stood where the lid now is): roll cons {deg(sum(v for _, v in r4)):.3f}, {min(rock(sum(v for _, v in r4), o)[0] for o in off):.1f} Hz")
     # TLT-27, at three times 2.5 kg, the 150 mm camera
@@ -859,12 +876,8 @@ def main_back():
             rows.insert(2, ("shaft across layers", KT * W3 * (tg.STACK5 + tg.CAMERA_W[1] / 2) / (shaft_I()[0] / (tg.SHAFT_D / 2)), ACROSS))
         for n, v, lim in rows:
             line(f"TLT-27 {tag} {n}", v <= lim, f"{v:.1f} of {lim:.0f}" + (" (ASSUMED limit: an M3 insert's pull-out, for square nuts and for a 1/4\" head on a 5 mm floor)" if n.endswith("N") and not opt else ""))
-    # TLT-37 as it stands asks a box printed in one piece; with the back open the criterion itself is the owner's to rewrite. Printed as it comes.
     kt, k = open_yaw(XI, T, L_all, pat)
-    span = tg.BEARING_SEAT_Z - SOLE_TOP
-    line("TLT-37 cons, torsion constant the open arm equals", kt * L_all / G >= tg.J_MIN, f"{kt * L_all / G:.0f} mm4 over the {L_all:.0f} mm to the axis (needs {tg.J_MIN:.0f}); each side wall {k:.0f} N/mm. "
-         f"Over the criterion's own {span:.0f} mm, sole to bearings: {open_yaw(XI, T, span, pat)[0] * span / G:.0f}. Saint-Venant alone: {open_arm(XI, T)[4]:.0f}")
-    line("TLT-37 closed share", False, "0 %% with the lid off; TLT-37 says a screwed lid does not count as closed. With the lid counted (opt): Bredt %.0f mm4" % arm_section(XI, T)[4])
+    print(f"  note the open arm equals a torsion constant of {kt * L_all / G:.0f} mm4 over the {L_all:.0f} mm to the axis (each side wall {k:.0f} N/mm); Saint-Venant alone {open_arm(XI, T)[4]:.0f}; with the lid counted, Bredt {arm_section(XI, T)[4]:.0f}")
     for m in (2.0, 2.5):
         worst_u = max(((v / lim, n) for n, v, lim in pan21(m, off[1])), key=lambda q: q[0])
         line(f"pan PAN-21 {m} kg at {off[1]:.1f} mm", worst_u[0] <= 1.0, f"largest utilisation {100 * worst_u[0]:.0f} % ({worst_u[1]})")

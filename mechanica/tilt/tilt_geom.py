@@ -416,6 +416,12 @@ BAY5 = ((25.0, FORM_HALF - FORM_T), (FORM_XI + FORM_T, MOTOR5_Y[1]), FOOT_TOP)  
 FIN5 = (PLATE5_HALF + 0.5, 1.6)                  # two fins from the rails back to the lid, as high as the motor's room: wires on their outside, belt and 16T inside (B6)
 RISE5, SKIN5 = ((26.0, 40.0), (20.5, 30.5)), 0.6  # where the plugs come up into each bay (|x|, y), and a skin under the channel outside the boss (B7)
 PORT5 = (33.5, 30.0, 10.0)                       # the camera's wires leave the east bay through the arm's face: x, z, diameter. The bay's door is gone
+CHANNEL_ROOF5 = 6.0                              # least roof over the cable channel where the skin closes it (owner's knob, fifth pass): form_e.py --back, line "TLT-40 roof over the cable channel"
+OPENINGS5 = [("the arm's back", "84 wide from the sole's top to the head's crown", "the lid, hooked under the head, two M3 low; it carries nothing in the calculation"),
+             ("wire port in the arm's face", "Ø10 at x 33.5, z 30", "a printed grommet round the camera's cable; open"),
+             ("two rise holes through the sole into the bays", "14 x 10 each", "nothing: they lie under the bays, inside the arm"),
+             ("front bearing's seat in the arm's face", "Ø42", "the bearing itself, behind the disc"),
+             ("hole for the motor's leads over the east rail", "6 x 6", "nothing: inside the arm")]
 FOOT_NORTH = (12.5, 21.65)                       # the two foot screws under the arm (|x|, y): under the motor in this layout
 KEY_ARM = 18.0                                   # ASSUMED: the short arm of a 2.5 mm L-key
 
@@ -490,10 +496,10 @@ def form5():
     out.append(("bridge feet clear of the 120T", min(math.hypot(x, H - z) for x, z in BRIDGE5_FEET) - 4.0 - PULLEY5_R - CLR4, "feet at x %.0f, z %.0f; lid A's upper bosses at z %.0f: %.1f" % (*BRIDGE5_FEET[0], LID_BOSS["A"][2][1], math.hypot(LID_BOSS["A"][2][0], H - LID_BOSS["A"][2][1]) - 4.0 - PULLEY5_R - CLR4)))
     out.append(("six pairs in the bays", (BAY5[0][1] - BAY5[0][0]) - 2 * PAIR[2] - 1.0, "two rooms of %.0f x %.1f, three pairs lying in each (%.0f x %.0f x %.0f, ASSUMED: the type is still not chosen, review B10); entered from the back through %.1f mm beside the plate"
                 % (BAY5[0][1] - BAY5[0][0], BAY5[1][1] - BAY5[1][0], *PAIR, BAY5[0][1] - FIN5[0] - FIN5[1])))
-    out.append(("north foot screws by L-key with the motor in", H - SLOT5[0] - a - (FOOT_HEAD + 3.0 + KEY_ARM), "they lie at x +-%.1f, y %.2f, under the motor (y %.1f .. %.1f): the key's long arm needs z %.1f, the motor's underside is at %.2f at best. "
-                "The head goes on and off the pan with the motor's plate out" % (*FOOT_NORTH, *MOTOR5_Y, FOOT_HEAD + 3.0 + KEY_ARM, H - SLOT5[0] - a)))
-    out.append(("roof over the cable channel with a skin under it (B7)", FOOT_TOP - (SOLE_UNDER + SKIN5 + 6.5) - CHANNEL_ROOF_MIN, "the rise holes (|x| %.0f .. %.0f, y %.1f .. %.1f) lie outside the boss's r %.1f: a skin of %.1f under the channel there keeps the wires off the pan cover, "
-                "and leaves a roof of %.1f where TLT-40 asks %.0f. No rise hole of 6.5 x 13.5 fits inside the boss beside the motor" % (*RISE5[0], *RISE5[1], 62.8 / 2, SKIN5, FOOT_TOP - (SOLE_UNDER + SKIN5 + 6.5), CHANNEL_ROOF_MIN)))
+    out.append(("accepted (owner, 2026-12-03): north foot screws by L-key with the motor in", None, "short by %.2f mm: they lie at x +-%.1f, y %.2f, under the motor (y %.1f .. %.1f): the key's long arm needs z %.1f, the motor's underside is at %.2f at best. "
+                "The head goes on and off the pan with the motor's plate out" % (FOOT_HEAD + 3.0 + KEY_ARM - (H - SLOT5[0] - a), *FOOT_NORTH, *MOTOR5_Y, FOOT_HEAD + 3.0 + KEY_ARM, H - SLOT5[0] - a)))
+    out.append(("roof over the cable channel with a skin under it (B7)", FOOT_TOP - (SOLE_UNDER + SKIN5 + 6.5) - CHANNEL_ROOF5, "the rise holes (|x| %.0f .. %.0f, y %.1f .. %.1f) lie outside the boss's r %.1f: a skin of %.1f under the channel there keeps the wires off the pan cover, "
+                "and leaves a roof of %.1f (least %.1f here, by form_e.py --back; %.0f elsewhere). No rise hole of 6.5 x 13.5 fits inside the boss beside the motor" % (*RISE5[0], *RISE5[1], 62.8 / 2, SKIN5, FOOT_TOP - (SOLE_UNDER + SKIN5 + 6.5), CHANNEL_ROOF5, CHANNEL_ROOF_MIN)))
     return out
 
 

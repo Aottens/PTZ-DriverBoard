@@ -7,7 +7,8 @@ Reads mechanica/tilt/export/*.stl (binary STL, mm) and, per part lying on the be
   - the thinnest wall, by ray casting from sample points on every face along the inward normal (blind spots are printed);
   - every downward face steeper than 45 degrees from vertical, off the bed, as clusters with their height and area;
   - the longest bridge: a downward horizontal face, its span between the supports it stands on (the shorter, if it is held at both ends of both axes).
-FAIL: a wall under 1.6 mm, a bridge over 30 mm, or a supported cluster that tilt-build.md's `## Support` table does not list.
+FAIL: a wall under 1.6 mm that tilt-build.md's `## Thin places` table does not list (| part | reads, "a" or "a to b" mm | what it is |), a bridge over 30 mm
+or a supported cluster that its `## Support` table does not list. What a table accepts prints as `listed`, so a new FAIL stands out (fourth review B9).
 That table has one row per supported face: | part | face (height above bed, mm) | area mm2 | how the support comes out |
 (part = the STL's name without .stl, e.g. yoke; a row matches a cluster of that part whose lowest point is within 1 mm of the height; the last cell must not be empty.)
 """
@@ -182,20 +183,34 @@ def wall_groups(low):
     return sorted(out)
 
 
-def support_table():
-    """{part: [(height, how)]} from the `## Support` section of tilt-build.md; None if the heading is missing."""
+def section(title):
+    """The table rows (lists of cells) under `## title` in tilt-build.md; None if the heading is missing."""
     path = os.path.join(HERE, "tilt-build.md")
     text = open(path).read() if os.path.exists(path) else ""
-    m = re.search(r"^## Support\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
-    if not m:
-        return None
+    m = re.search(r"^## %s\s*$(.*?)(?=^## |\Z)" % title, text, re.M | re.S)
+    return None if not m else [[x.strip() for x in ln.strip().strip("|").split("|")] for ln in m.group(1).splitlines() if ln.strip().startswith("|")]
+
+
+def support_table():
+    """{part: [(height, how)]} from the `## Support` section of tilt-build.md; None if the heading is missing."""
     rows = {}
-    for ln in m.group(1).splitlines():
-        c = [x.strip() for x in ln.strip().strip("|").split("|")]
+    if section("Support") is None:
+        return None
+    for c in section("Support"):
         try:
-            rows.setdefault(re.sub(r"^print_tilt_", "", c[0]), []).append((float(c[1]), c[3]))
+            rows.setdefault(re.sub(r"^`?print_tilt_|`", "", c[0]), []).append((float(c[1]), c[3]))
         except (ValueError, IndexError):
             pass
+    return rows
+
+
+def thin_table():
+    """{part: [(from, to)]} from the `## Thin places` section: the wall readings the notes explain."""
+    rows = {}
+    for c in section("Thin places") or []:
+        nums = [float(x) for x in re.findall(r"\d+\.\d+|\d+", c[1])] if len(c) > 2 and c[2] else []
+        if nums:
+            rows.setdefault(re.sub(r"^`?print_tilt_|`", "", c[0]), []).append((min(nums), max(nums)))
     return rows
 
 
@@ -203,7 +218,7 @@ def bed_table():
     return {k: v for k, v in re.findall(r'"print_tilt_(\w+)":\s*"([+-][xyz])"', open(os.path.join(HERE, "check_tilt.py")).read())}
 
 
-def check(name, tris, bed, table, spacing=1.5):
+def check(name, tris, bed, table, spacing=1.5, thin=None):
     """Prints one part's lines; returns the list of its FAIL texts."""
     low, n, sup, bridges = analyse(tris, DIRS[bed], spacing)
     fails, box = [], [(min(v[m] for t in tris for v in t), max(v[m] for t in tris for v in t)) for m in range(3)]
@@ -212,19 +227,22 @@ def check(name, tris, bed, table, spacing=1.5):
     groups = sorted(g for lo, hi in ((0, 0.5), (0.5, 1.0), (1.0, WALL_MIN)) for g in wall_groups([x for x in low if lo <= x[0] < hi]))   # three thickness bands, so a 1.5 mm wall is not hidden in a 0.4 mm place
     print(f"  thinnest wall under {WALL_MIN}: " + (f"{tmin:.2f} mm, {len(groups)} places" if low else f"none (every sample at {CAP:.0f} mm or more, or above {WALL_MIN})"))
     for t, c, bb in groups[:60]:
-        fails.append(f"{name} wall {t:.2f}")
-        print(f"  FAIL wall {t:.2f} mm, {c} samples, x {bb[0][0]:.1f}..{bb[0][1]:.1f}, y {bb[1][0]:.1f}..{bb[1][1]:.1f}, z {bb[2][0]:.1f}..{bb[2][1]:.1f}")
+        known = any(a - 0.02 <= t <= b + 0.02 for a, b in (thin or {}).get(name, []))
+        if not known:
+            fails.append(f"{name} wall {t:.2f}")
+        print(f"  {'listed' if known else 'FAIL'} wall {t:.2f} mm, {c} samples, x {bb[0][0]:.1f}..{bb[0][1]:.1f}, y {bb[1][0]:.1f}..{bb[1][1]:.1f}, z {bb[2][0]:.1f}..{bb[2][1]:.1f}")
     if len(groups) > 60:
         print(f"  ... and {len(groups) - 60} more places")
     for h, a, bb in sorted(sup):
         row = [how for rh, how in (table or {}).get(name, []) if abs(rh - h) <= 1.0 and how]
         if not row:
             fails.append(f"{name} support h{h:.1f}")
-        print(f"  {'ok  ' if row else 'FAIL'} supported face, lowest point {h:.1f} mm above the bed, {a:.0f} mm2, x {bb[0][0]:.1f}..{bb[0][1]:.1f}, y {bb[1][0]:.1f}..{bb[1][1]:.1f}, z {bb[2][0]:.1f}..{bb[2][1]:.1f}: " + (row[0] if row else "not in the Support table"))
+        print(f"  {'listed' if row else 'FAIL'} supported face, lowest point {h:.1f} mm above the bed, {a:.0f} mm2, x {bb[0][0]:.1f}..{bb[0][1]:.1f}, y {bb[1][0]:.1f}..{bb[1][1]:.1f}, z {bb[2][0]:.1f}..{bb[2][1]:.1f}: " + (row[0] if row else "not in the Support table"))
     for s, h, a in sorted(bridges, reverse=True)[:5]:
-        if s > BRIDGE_MAX:
+        known = s > BRIDGE_MAX and any(abs(rh - h) <= 1.0 and how for rh, how in (table or {}).get(name, []))    # a long bridge that is a face on listed support
+        if s > BRIDGE_MAX and not known:
             fails.append(f"{name} bridge {s:.0f}")
-        print(f"  {'ok  ' if s <= BRIDGE_MAX else 'FAIL'} bridge {s:.1f} mm span (limit {BRIDGE_MAX:.0f}) at {h:.1f} mm above the bed, {a:.0f} mm2")
+        print(f"  {'ok  ' if s <= BRIDGE_MAX else 'listed' if known else 'FAIL'} bridge {s:.1f} mm span (limit {BRIDGE_MAX:.0f}) at {h:.1f} mm above the bed, {a:.0f} mm2")
     return fails
 
 
@@ -250,6 +268,10 @@ def selftest():
     low, _, sup, br = analyse(tun, DIRS["-z"], 2.0)
     assert br and max(b[0] for b in br) > 30, f"a 40 mm bridge must be found, got {br}"
     assert not analyse(outward(box_mesh(0, 0, 0, 10, 10, 10)), DIRS["-z"], 2.0)[2], "a plain block has no supported face"
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert check("p", plate, "-z", {}, 1.0) and not check("p", plate, "-z", {}, 1.0, {"p": [(1.0, 1.0)]}), "a listed thin wall is not a FAIL, an unlisted one is"
     print("selftest ok: a 1 mm plate is a thin wall, a 40 mm roof is a bridge, a block is clean")
 
 
@@ -272,8 +294,8 @@ def main():
             print(f"{name}: not in BED of check_tilt.py, lying on -z as that file assumes")
         tris = read_stl(path)
         area = sum(unit_normal(t)[1] for t in tris)
-        fails += check(name, tris, beds.get(name, "-z"), table, max(1.5, math.sqrt(area / 40000)))
-    print("\nFAIL: " + ", ".join(fails) if fails else "\nall ok")
+        fails += check(name, tris, beds.get(name, "-z"), table, max(1.5, math.sqrt(area / 40000)), thin_table())
+    print("\nFAIL: " + ", ".join(fails) if fails else "\nall ok: nothing but what the notes list")
     return 1 if fails else 0
 
 

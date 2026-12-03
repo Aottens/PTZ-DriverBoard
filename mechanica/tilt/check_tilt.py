@@ -4,7 +4,7 @@ Run inside Fusion: exec this file with HERE set to its folder, then call check()
 
 What it expects of the model (build_tilt.py):
 - printed parts print_tilt_*, bought parts koop_tilt_*, references ref_tilt_*; loose copies beyond x = 140 mm;
-- print_tilt_sole, print_tilt_arm and print_tilt_bay_door stand still; everything whose name starts with one of TURNING turns with the camera, drawn at tilt 0;
+- print_tilt_sole, print_tilt_arm and print_tilt_back_lid stand still; everything whose name starts with one of TURNING turns with the camera, drawn at tilt 0;
 - koop_tilt_turning_clamp: the owner's clamp and its knob (body `knob ...`); ref_tilt_swing: the cylinder of TLT-08 from the clamp's face; ref_tilt_bracket,
   ref_tilt_camera, ref_tilt_lens: of assumed size; ref_tilt_hdmi_zone: the free space of TLT-35;
 - ref_tilt_belt: bodies `belt 7.5:1` and `belt 6.25:1`, each the widest path of its set-up; ref_tilt_motor: bodies `tilt motor 7.5:1`, `tilt motor 6.25:1`,
@@ -42,21 +42,21 @@ EXPECTED = [("ref_tilt_belt", "print_tilt_pulley", "the belt lies on its pulley"
             ("koop_tilt_turning_clamp$", "koop_tilt_turning_clamp_screws", "the clamp's screws in its own threads"),
             ("ref_tilt_pairs", "ref_tilt_wires", "the wires end at the pairs"), ("ref_tilt_plug", "ref_tilt_plug", "one plug, drawn at each station it passes")]
 # how each printed part lies on the bed: which way is down. The builder fills this in; it is a statement, not a limit
-BED = {"print_tilt_sole": "+z", "print_tilt_arm": "-z", "print_tilt_joint_pin_1": "-z", "print_tilt_joint_pin_2": "-z", "print_tilt_bay_door": "-y", "print_tilt_disc": "-y",
+BED = {"print_tilt_sole": "+z", "print_tilt_arm": "-z", "print_tilt_joint_pin_1": "-z", "print_tilt_joint_pin_2": "-z", "print_tilt_back_lid": "-y", "print_tilt_disc": "-y",
        "print_tilt_sensor_seat": "-y", "print_tilt_sensor_shim": "+y", "print_tilt_shaft": "-y", "print_tilt_cap": "+y", "print_tilt_spacer_front": "+y", "print_tilt_spacer_rear": "+y",
        "print_tilt_pulley_120T": "+y", "print_tilt_pulley_100T": "+y", "print_tilt_cam": "+y", "print_tilt_cam_clip": "+y", "print_tilt_stop_filler": "+y", "print_tilt_fit_clamp": "+y"}
 # smallest gaps that are a criterion: (a, b, at least, criterion)
-GAPS = [("ref_tilt_swing", "print_tilt_sole", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_arm", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_bay_door", 3.0, "TLT-08"),
+GAPS = [("ref_tilt_swing", "print_tilt_sole", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_arm", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_back_lid", 3.0, "TLT-08"),
         ("ref_tilt_swing", "print_pan_cover", 3.0, "TLT-08"), ("ref_tilt_swing", "print_base_shell", 3.0, "TLT-08"), ("ref_tilt_swing", "koop_tilt_fixed", 3.0, "TLT-08: screw heads in the sole and the door"),
         ("print_tilt_sole", "print_pan_cover", 1.5, "TLT-01, TLT-43 b: the underside 3.6 mm above the flange is 1.5 mm above the pan cover"),
         ("koop_tilt_fixed", "print_pan_cover", 1.5, "O7: the joint's screw heads sunk in the sole's underside"),
         ("print_tilt_disc", "print_tilt_arm", 0.5, "the stop's finger in its groove; the shadow gap of 1.5 mm is tilt_geom's DISC_GAP"),
-        ("print_tilt_disc", "print_tilt_bay_door", 1.5, "TLT-31"), ("print_tilt_shaft", "print_tilt_arm", 0.5, "shaft to the lip at the arm's face"),
-        ("ref_tilt_belt", "print_tilt_arm", 1.5, "TLT-11"), ("ref_tilt_belt", "print_tilt_bay_door", 1.5, "TLT-11, TLT-31"), ("ref_tilt_belt", "koop_tilt_fixed", 1.5, "TLT-11: screw heads beside the belt"),
+        ("print_tilt_disc", "print_tilt_back_lid", 1.5, "TLT-31"), ("print_tilt_shaft", "print_tilt_arm", 0.5, "shaft to the lip at the arm's face"),
+        ("ref_tilt_belt", "print_tilt_arm", 1.5, "TLT-11"), ("ref_tilt_belt", "print_tilt_back_lid", 1.5, "TLT-11, TLT-31"), ("ref_tilt_belt", "koop_tilt_fixed", 1.5, "TLT-11: screw heads beside the belt"),
         ("ref_tilt_belt", "print_tilt_cam", 1.5, "TLT-11: the cam's pin and clip behind the belt"), ("ref_tilt_belt", "ref_tilt_wires", 1.5, "TLT-11, TLT-42"),
         ("print_tilt_pulley", "print_tilt_arm", 1.5, "TLT-31: pulley to the front wall and the partition"), ("print_tilt_pulley", "print_tilt_cam", 1.5, "TLT-31"),
-        ("koop_tilt_GT2_16T", "print_tilt_arm", 1.5, "TLT-31"), ("koop_tilt_GT2_16T", "print_tilt_bay_door", 1.5, "TLT-31: the motor pulley's hub behind the door"),
-        ("ref_tilt_motor", "print_tilt_bay_door", 1.5, "TLT-31: the motor's shaft tip behind the door"),
+        ("koop_tilt_GT2_16T", "print_tilt_arm", 1.5, "TLT-31"), ("koop_tilt_GT2_16T", "print_tilt_back_lid", 1.5, "TLT-31: the motor pulley's hub behind the door"),
+        ("ref_tilt_motor", "print_tilt_back_lid", 1.5, "TLT-31: the motor's shaft tip behind the door"),
         ("ref_tilt_motor", "print_tilt_sole", 0.5, "TLT-40: the motor over the sole's pocket, at 7.5:1 as drawn; at the slot's lower end by tilt_geom"),
         ("print_tilt_cap", "print_tilt_arm", 0.5, "cap in the well"), ("print_tilt_cap", "print_tilt_sensor_seat", 0.4, "cap to the sensor's seat"),
         ("koop_tilt_magnet", "koop_tilt_", 5.0, "TLT-19: steel near the magnet"), ("koop_tilt_magnet", "ref_tilt_motor", 5.0, "TLT-19: steel near the magnet"),
@@ -64,7 +64,7 @@ GAPS = [("ref_tilt_swing", "print_tilt_sole", 3.0, "TLT-08"), ("ref_tilt_swing",
 
 
 # --- TLT-43, the fourth pass's form (written before the model exists; the builder runs it) ---
-# Body names the builder must use: print_tilt_sole, print_tilt_arm, print_tilt_bay_door (fixed), print_tilt_disc (tilts), koop_tilt_* bought parts,
+# Body names the builder must use: print_tilt_sole, print_tilt_arm, print_tilt_back_lid (fixed), print_tilt_disc (tilts), koop_tilt_* bought parts,
 # ref_ references; tilt_geom.py must define FORM_XI (the arm's inner face from the pan axis) and FORM_HALF (45). Units: the API's cm, here mm.
 R_BASE, EDGE_MAX, EDGE_SIZE = 82.5, 3.0, 1.5   # a chamfer of 1.5 on the corner of 123 degrees between the arm's side and its back is 2.63 wide
 MM = lambda p: (p.x * 10, p.y * 10, p.z * 10)
@@ -234,8 +234,9 @@ SHOWN = ("motor", "belt", "pulley", "gt2", "bearing", "stop", "wire")
 
 
 def tlt_43_d_nothing_shows(c):
-    """d. no bought motor, belt, pulley, bearing, stop or wire body (koop_tilt_ and ref_tilt_motor/belt, by name) outside the arm's envelope; the arm's back and its two flat sides
-    have one outer loop each. The envelope is a box in x, z and the cylinder r 82.5 in y: by bounding box, exact for parts aligned to the axes, wider for others (so a pass is real)."""
+    """d (fifth pass). No bought motor, belt, pulley, bearing, stop or wire body (koop_tilt_ and ref_tilt_motor/belt, by name) outside the arm's envelope. The arm's flat sides and
+    what is left of its back have one outer loop each; the lid's back has exactly two holes, both low (its screws); the sole's top has no hole that is open to the sky
+    (fourth review B9: a ray straight up from each inner loop's edge must meet a body). The envelope is a box in x, z and the cylinder r 82.5 in y: by bounding box, exact for parts aligned to the axes, wider for others (so a pass is real)."""
     xi, half = getattr(tg, "FORM_XI", None), getattr(tg, "FORM_HALF", None)
     if xi is None or half is None:
         return c.line(False, "TLT-43 d tilt_geom.py defines no FORM_XI / FORM_HALF: the arm's envelope is unknown")
@@ -256,15 +257,37 @@ def tlt_43_d_nothing_shows(c):
         for f in b.faces:
             g, S = f.geometry, adsk.core.SurfaceTypes
             ok, nrm = f.evaluator.getNormalAtPoint(f.pointOnFace)
-            back = g.surfaceType == S.CylinderSurfaceType and abs(g.axis.z) > 0.9999 and abs(g.radius * 10 - R_BASE) < 0.05
+            back = g.surfaceType == S.CylinderSurfaceType and abs(g.axis.z) > 0.9999 and abs(g.radius * 10 - R_BASE) < 0.05 and f.pointOnFace.z * 10 - c.z0 > tg.FOOT_TOP
             side = g.surfaceType == S.PlaneSurfaceType and abs(nrm.x) > 0.999 and abs(abs(f.pointOnFace.x) * 10 - half) < 0.05
             if (back or side) and f.loops.count != 1:
                 bad.append("%s %s: %d loops, %.0f mm2" % (b.name, "back" if back else "side", f.loops.count, f.area * 100))
     c.line(bool(named(c, "print_tilt_arm")) and not bad, "TLT-43 d the arm's back and flat sides have no hole or pocket (one loop each)%s" % ((": " + "; ".join(bad[:10])) if bad else "" if named(c, "print_tilt_arm") else ": no such body print_tilt_arm"))
+    holes = []
+    for b in named(c, "print_tilt_back_lid"):
+        for f in b.faces:
+            g = f.geometry
+            if g.surfaceType == adsk.core.SurfaceTypes.CylinderSurfaceType and abs(g.axis.z) > 0.9999 and abs(g.radius * 10 - R_BASE) < 0.05:
+                holes += [lp.boundingBox.maxPoint.z * 10 - c.z0 for lp in f.loops if not lp.isOuter]
+    c.line(len(holes) == 2 and max(holes) <= tg.FOOT_TOP + 20.0, "TLT-43 d the back lid has %d holes in its back, their tops at z %s (exactly two, within 20 mm of the sole's top)%s"
+           % (len(holes), ", ".join("%.1f" % h for h in sorted(holes)) or "-", "" if named(c, "print_tilt_back_lid") else ": no such body print_tilt_back_lid"))
+    sky = []
+    for b in named(c, "print_tilt_sole"):
+        for f in b.faces:
+            ok, nrm = f.evaluator.getNormalAtPoint(f.pointOnFace)
+            if f.geometry.surfaceType != adsk.core.SurfaceTypes.PlaneSurfaceType or nrm.z < 0.999 or abs(f.pointOnFace.z * 10 - c.z0 - tg.FOOT_TOP) > 0.05:
+                continue
+            for lp in f.loops:
+                if lp.isOuter:
+                    continue
+                q = lp.edges.item(0).pointOnEdge
+                hits = c.root.findBRepUsingRay(adsk.core.Point3D.create(q.x, q.y, q.z + 0.002), adsk.core.Vector3D.create(0, 0, 1), adsk.fusion.BRepEntityTypes.BRepFaceEntityType, -1.0, False)
+                if not any(hits.item(i).body.entityToken in c.solid for i in range(hits.count)):
+                    sky.append("x %.1f, y %.1f" % (q.x * 10, q.y * 10))
+    c.line(bool(named(c, "print_tilt_sole")) and not sky, "TLT-43 d the sole's top has %d holes open to the sky (screws show only on the camera's face, under the sole and low on the lid)%s" % (len(sky), (": " + "; ".join(sky[:8])) if sky else ""))
 
 
 def tlt_43_e_three_bodies(c):
-    """e. the non-tilting print_tilt_ bodies that show from outside, at most three. A face shows when a ray from a point on it, along its outward normal, meets no other face of the
+    """e (fifth pass). the non-tilting print_tilt_ bodies that show from outside, at most three: sole, arm and back lid. A face shows when a ray from a point on it, along its outward normal, meets no other face of the
     model's own bodies. The closest possible: one sample point per face (pointOnFace), so a face that is only partly covered counts by that point."""
     shown = {}
     for n, b in c.fixed_print:
@@ -275,7 +298,7 @@ def tlt_43_e_three_bodies(c):
                 if shows(c, f):
                     shown.setdefault(n, 0)
                     shown[n] += 1
-    c.line(0 < len(shown) <= 3, "TLT-43 e %d non-tilting printed bodies show from outside (at most 3): %s" % (len(shown), ", ".join("%s (%d faces)" % kv for kv in sorted(shown.items())) or "none found"))
+    c.line(0 < len(shown) <= 3 and set(shown) <= {"print_tilt_sole", "print_tilt_arm", "print_tilt_back_lid"}, "TLT-43 e %d non-tilting printed bodies show from outside (at most 3: sole, arm, back lid): %s" % (len(shown), ", ".join("%s (%d faces)" % kv for kv in sorted(shown.items())) or "none found"))
 
 
 FORM_CHECKS = (tlt_43_a_nothing_overhangs, tlt_43_b_sole_disc, tlt_43_c_three_kinds_of_face, tlt_43_d_nothing_shows, tlt_43_e_three_bodies)
@@ -451,7 +474,7 @@ def check():
     for name, pulley in (("7.5:1", p120), ("6.25:1", p100)):
         belt, motor = named("ref_tilt_belt", "belt " + name), named("ref_tilt_motor", "tilt motor " + name)
         h = hits(pulley + belt + motor, around + runs)
-        gaps = sorted((mm.measureMinimumDistance(b, fb).value * 10, fn + "/" + fb.name) for _, b in belt for fn, fb in around if fn.startswith(("print_tilt_arm", "print_tilt_bay_door", "koop_tilt_fixed")))
+        gaps = sorted((mm.measureMinimumDistance(b, fb).value * 10, fn + "/" + fb.name) for _, b in belt for fn, fb in around if fn.startswith(("print_tilt_arm", "print_tilt_back_lid", "koop_tilt_fixed")))
         ok = bool(pulley and belt and motor) and not h and bool(gaps) and gaps[0][0] >= 1.5 - 1e-6
         line(ok, "TLT-11, TLT-33 set-up %s in place (pulley, belt, motor: %d bodies): %s; belt to the nearest fixed part %s" % (name, len(pulley + belt + motor), say(h), "%.2f mm (%s), at least 1.5" % gaps[0] if gaps else "not measured"))
         body = [t for t in tilt if not t[0].startswith(TURNING) and not t[0].startswith(drive) and not t[0].startswith(("ref_tilt_plug", "ref_tilt_pairs"))] + pulley + belt + motor
@@ -502,7 +525,7 @@ def check():
 
     screws = lambda comp, text: [(n, b) for n, b in inside if n == comp and b.name.startswith(text)]
     base = hard(still) + moved(hard(live), tilt_m(0))
-    no_door = [t for t in base if not t[0].startswith("print_tilt_bay_door") and not t[1].name.startswith(("door M3", "insert door"))]
+    no_door = [t for t in base if not t[0].startswith("print_tilt_back_lid") and not t[1].name.startswith(("door M3", "insert door"))]
     foot = screws("koop_tilt_fixed", "foot M3")
     under = [t for t in foot if t[1].boundingBox.minPoint.y * 10 > tg.FORM_XI]
     reach("TLT-02", "the four foot screws beside the arm, from above, disc and clamp on", [t for t in foot if t not in under], (0, 0, 1), base, "a 2.5 mm key, 4 x 60 mm")
