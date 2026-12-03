@@ -456,7 +456,7 @@ def row(DT, T, XI, cam=None, XIh=None):
 
 
 POCKET_R, D0 = 46.5, 17.5                      # the inlaid disc's round pocket (disc r 45, radial gap 1.5); the head's structure starts this far behind the arm's face (16 disc + 1.5 behind it)
-FS = tuple(range(10, 23, 2))
+FS = tuple(range(10, 23))
 
 
 def margins_inl(F, T, L, arr, opt=False):
