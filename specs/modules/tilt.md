@@ -1,6 +1,6 @@
 # Module spec: the tilt stage (TLT)
 
-Status: **revised on 2026-12-02 for the second pass (S1-05) and approved by the owner the same day (gate 1), P6 to P8 included: the cradle becomes the owner's aluminium L-bracket in his SmallRig clamp, and the arm a closed hollow housing ("Second pass" below; TLT-07, TLT-21, TLT-23, TLT-25 and TLT-26 are rewritten, TLT-37 to TLT-39 are new). The first version was approved on 2026-12-01 (gate 1) and its first pass was modelled and found not ready to print (S1-04). The second pass is modelled, calculated and blind-reviewed and is also not ready to print (S1-05, "Results (second pass)" below): TLT-26 and TLT-27 fail by calculation, and the wires cannot be laid in the order of the build notes. A third pass is specified ("Third pass" below: TLT-06 and TLT-07 rewritten, TLT-40 to TLT-42 new), approved by the owner on 2026-12-02 (gate 1), and built on 2026-12-03: its results are under "Results (third pass)" and it is not ready to print either. Nothing is printed.**
+Status: **revised on 2026-12-02 for the second pass (S1-05) and approved by the owner the same day (gate 1), P6 to P8 included: the cradle becomes the owner's aluminium L-bracket in his SmallRig clamp, and the arm a closed hollow housing ("Second pass" below; TLT-07, TLT-21, TLT-23, TLT-25 and TLT-26 are rewritten, TLT-37 to TLT-39 are new). The first version was approved on 2026-12-01 (gate 1) and its first pass was modelled and found not ready to print (S1-04). The second pass is modelled, calculated and blind-reviewed and is also not ready to print (S1-05, "Results (second pass)" below): TLT-26 and TLT-27 fail by calculation, and the wires cannot be laid in the order of the build notes. A third pass is specified ("Third pass" below: TLT-06 and TLT-07 rewritten, TLT-40 to TLT-42 new), approved by the owner on 2026-12-02 (gate 1), and built on 2026-12-03: its results are under "Results (third pass)" and it is not ready to print either. A fourth pass is specified ("Fourth pass" below: form, TLT-43; TLT-07 rewritten); its criteria wait for gate 1. Nothing is printed.**
 Grows out of MEC-02..04 and TGT-01..05 in `specs/PRD.md`. Stands on the pan stage's flange
 (`specs/modules/pan.md`, PAN-19, PAN-27 and its open point on the yoke) and reuses its parts and geometry
 (`mechanica/pan/build_pan.py`). To be built by backlog row S1-04.
@@ -368,6 +368,44 @@ fixed, or accepted in `DECISIONS.md` with its reason, and the result names each 
 
 The 12 mm, 8 mm, 5 mm, 30 mm and the 64 / 76 mm are Claude's figures: the first three from the variants at
 125 mm (plate 13.4, roof 10.8 as calculated there), the bridge from A7's printer by rule of thumb.
+
+## Fourth pass: the form comes first (2026-12-03)
+
+Why: the third pass met its sizes and still looked, in the owner's words, like parts gathered together. No
+criterion spoke of form (O8).
+
+Decided by the owner in chat, 2026-12-03, from sketches made outside Fusion and a look at existing heads:
+
+- **O9 The form is "strak en vlak", silhouette E:** a disc as wide as the base, and on it one straight arm with a
+  single rounding about the tilt axis. A domed, tapering arm was rejected as dated. The owner's condition: the
+  model must look better than the sketch, so he sees it as a block model before any detail is designed.
+
+Criteria proposed for the fourth pass (**they wait for gate 1**):
+
+- **TLT-43 Form.**
+  - a. Every printed part of the tilt stage that does not tilt lies within 82.5 mm of the pan axis: nothing
+    overhangs the base.
+  - b. The sole is a disc of Ø165, concentric with the pan axis, its rim in line with the base's wall, with one
+    even gap to the base all round.
+  - c. The arm has three kinds of outer face only: the base's own cylinder (r 82.5) continued upward as its back,
+    flat faces, and one cylinder about the tilt axis as its head. Every outer edge has the same break.
+  - d. From outside, with the camera off, no motor, belt, pulley, stop, wire or loose block shows. Screws show only
+    on the face towards the camera and under the sole. The belt's cover is one disc about the tilt axis, level with
+    the face it sits in.
+  - e. The yoke shows at most three printed bodies: disc, arm, cover.
+  - f. Before any detail is designed the owner sees a block model of the outer form with the base, and approves it;
+    `check_tilt.py` then checks a. to e. on the model by code.
+- **TLT-07 (rewritten for the fourth pass)** The camera's centre of mass is at most 80 mm off the pan axis for a
+  camera 125 mm wide and 92 mm for one 150 mm wide (were 64 and 76), provided the calculation shows the pan stage's
+  bearings and TLT-26's 10 Hz still pass with it. The foot's and the arm's radius are TLT-43 a.
+
+Where the numbers come from: 82.5 and Ø165 are the base, given. The 80 / 92 mm are Claude's estimate: the arm's
+back moves in from 99.6 to 82.5 mm; with the motor's 42 mm and walls its inner face comes to about 32 mm, and the
+48 mm from there to the camera's near side (pulley, mount, clamp, bracket) is kept from the third pass. A shorter
+motor or a thinner stack lowers it; the calculation before the design says by how much.
+
+Kept from the third pass: O4 to O7, TLT-06 (axis at most 125 mm), TLT-40 to TLT-42. Its open findings (third
+review K1, B1 to B6, TLT-23, TLT-36) are designed out in the fourth pass, not patched on the third model.
 
 ## Results (third pass, 2026-12-03)
 
