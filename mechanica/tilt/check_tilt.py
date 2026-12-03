@@ -26,6 +26,7 @@ What it expects of the model (build_tilt.py), third pass:
 import math
 import os
 import sys
+import types
 
 import adsk.core
 import adsk.fusion
@@ -37,7 +38,7 @@ import tilt_geom as tg  # noqa: E402
 tg = importlib.reload(tg)   # Fusion keeps modules between runs: read the numbers as they are now
 
 LOOSE_FROM_X, LOOSE_X = 140.0, 200.0
-TURNING = ("print_tilt_shaft", "print_tilt_cap", "print_tilt_spacer", "print_tilt_pulley", "print_tilt_clamp_mount", "print_tilt_clamp_plate",
+TURNING = ("print_tilt_disc", "print_tilt_shaft","print_tilt_cap", "print_tilt_spacer", "print_tilt_pulley", "print_tilt_clamp_mount", "print_tilt_clamp_plate",
            "print_tilt_cable_clamp", "print_tilt_bracket_stop", "koop_tilt_turning", "koop_tilt_magnet", "ref_tilt_swing", "ref_tilt_hdmi_zone", "ref_tilt_bracket",
            "ref_tilt_camera", "ref_tilt_lens")
 CLAMP = ("print_tilt_clamp_plate", "koop_tilt_turning_clamp", "ref_tilt_bracket")   # what goes a quarter turn round for A10
@@ -84,6 +85,194 @@ GAPS = [("ref_tilt_swing", "print_tilt_sole", 3.0, "TLT-08"), ("ref_tilt_swing",
         ("print_tilt_cap", "print_tilt_sensor_seat", 0.4, "cap to the sensor's seat"),
         ("koop_tilt_magnet", "koop_tilt_", 5.0, "TLT-19: steel near the magnet"), ("koop_tilt_magnet", "ref_tilt_motor", 5.0, "TLT-19: steel near the magnet"),
         ("ref_tilt_hdmi_zone", "print_tilt_", 0.0, "TLT-35"), ("ref_tilt_hdmi_zone", "koop_tilt_", 0.0, "TLT-35")]
+
+
+# --- TLT-43, the fourth pass's form (written before the model exists; the builder runs it) ---
+# Body names the builder must use: print_tilt_sole, print_tilt_arm, print_tilt_bay_door (fixed), print_tilt_disc (tilts), koop_tilt_* bought parts,
+# ref_ references; tilt_geom.py must define FORM_XI (the arm's inner face from the pan axis) and FORM_HALF (45). Units: the API's cm, here mm.
+R_BASE, EDGE_MAX = 82.5, 2.5
+MM = lambda p: (p.x * 10, p.y * 10, p.z * 10)
+
+
+def named(ctx, prefix):
+    return [b for n, b in ctx.inside if n.startswith(prefix)]
+
+
+def samples(b, n=4):
+    """Points of a body in mm: its vertices, nine points along every edge, and an n x n parametric grid on every face, kept where the grid point is on or in the body.
+    ponytail: the largest extent of a bulging face between its edges is found only as far as the grid reaches; for the planar and axis-parallel shapes of this form the edges decide."""
+    for v in b.vertices:
+        yield MM(v.geometry)
+    for e in b.edges:
+        ok, t0, t1 = e.evaluator.getParameterExtents()
+        for i in range(1, 9) if ok else ():
+            ok2, p = e.evaluator.getPointAtParameter(t0 + (t1 - t0) * i / 9)
+            if ok2:
+                yield MM(p)
+    for f in b.faces:
+        rng = f.evaluator.parametricRange()
+        for i in range(n):
+            for j in range(n):
+                ok, p = f.evaluator.getPointAtParameter(adsk.core.Point2D.create(rng.minPoint.x + (rng.maxPoint.x - rng.minPoint.x) * (i + 0.5) / n, rng.minPoint.y + (rng.maxPoint.y - rng.minPoint.y) * (j + 0.5) / n))
+                if not ok:
+                    continue
+                try:
+                    if b.pointContainment(p) == adsk.fusion.PointContainment.PointOutsidePointContainment:
+                        continue
+                except Exception:    # no containment test: keep the point (it can only widen the extent, so a pass is never faked)
+                    pass
+                yield MM(p)
+
+
+def tlt_43_a_nothing_overhangs(c):
+    """a. every non-tilting print_tilt_ body within 82.5 + 0.05 mm of the pan axis. Exact on edges and vertices, sampled on faces (see samples)."""
+    if not c.fixed_print:
+        return c.line(False, "TLT-43 a no non-tilting print_tilt_ body in the model")
+    r, who = max((math.hypot(x, y), n + "/" + b.name) for n, b in c.fixed_print for x, y, z in samples(b))
+    c.line(r <= R_BASE + 0.05, "TLT-43 a the widest non-tilting printed point is %.2f mm from the pan axis (%s), at most %.2f; %d bodies" % (r, who, R_BASE + 0.05, len(c.fixed_print)))
+
+
+def tlt_43_b_sole_disc(c):
+    """b. the sole's rim: a vertical cylinder of Ø165 +- 0.3 about the pan axis all the way round; the gap from the sole's underside to the pan cover's top, by vertical rays
+    at r 78 every 15 degrees, even within 0.2 mm. Exact (faces and ray hits)."""
+    sole, cover = named(c, "print_tilt_sole"), named(c, "print_pan_cover")
+    if not sole:
+        return c.line(False, "TLT-43 b no such body: print_tilt_sole")
+    rims, bins = [], set()
+    for b in sole:
+        for f in b.faces:
+            g = f.geometry
+            if g.surfaceType == adsk.core.SurfaceTypes.CylinderSurfaceType and abs(g.axis.z) > 0.9999 and math.hypot(g.origin.x, g.origin.y) * 10 < 0.1 and abs(g.radius * 10 - R_BASE) < 0.5:
+                rims.append(g.radius * 20)
+                rng = f.evaluator.parametricRange()
+                for i in range(72):
+                    ok, p = f.evaluator.getPointAtParameter(adsk.core.Point2D.create(rng.minPoint.x + (rng.maxPoint.x - rng.minPoint.x) * (i + 0.5) / 72, (rng.minPoint.y + rng.maxPoint.y) / 2))
+                    if ok:
+                        bins.add(int((math.degrees(math.atan2(p.y, p.x)) % 360) // 10))
+    c.line(bool(rims) and all(abs(d - 165.0) <= 0.3 for d in rims) and len(bins) == 36,
+           "TLT-43 b the sole's rim: %d cylinder faces about the pan axis, diameters %s (165 +- 0.3), %d of 36 ten-degree sectors covered" % (len(rims), sorted(set(round(d, 2) for d in rims)), len(bins)))
+    if not cover:
+        return c.line(False, "TLT-43 b no such body: print_pan_cover (the gap to the base cannot be measured)")
+    tokens = {id_: k for k, bs in (("sole", sole), ("cover", cover)) for id_ in (b.entityToken for b in bs)}
+    gaps = []
+    for a in range(0, 360, 15):
+        x, y = 78.0 * math.cos(math.radians(a)) / 10, 78.0 * math.sin(math.radians(a)) / 10
+        pts = adsk.core.ObjectCollection.create()
+        hits = c.root.findBRepUsingRay(adsk.core.Point3D.create(x, y, (c.za + 200.0) / 10), adsk.core.Vector3D.create(0, 0, -1), adsk.fusion.BRepEntityTypes.BRepFaceEntityType, -1.0, False, pts)
+        z = {"sole": [], "cover": []}
+        for i in range(hits.count):
+            k = tokens.get(hits.item(i).body.entityToken)
+            if k:
+                z[k].append(pts.item(i).z * 10)
+        if z["sole"] and z["cover"]:
+            gaps.append(min(z["sole"]) - max(z["cover"]))
+    c.line(len(gaps) == 24 and max(gaps) - min(gaps) <= 0.2,
+           "TLT-43 b the gap, sole's underside to the pan cover's top at r 78: %s mm over %d of 24 angles (spread at most 0.2)" % ("%.2f to %.2f" % (min(gaps), max(gaps)) if gaps else "none", len(gaps)))
+
+
+def face_kind(f, za):
+    """(kind, size, text): plane, pan cylinder, tilt cylinder, break (chamfer or fillet, size = its width), hole (cylinder of r <= 6 that is not a fillet), or other."""
+    g, S = f.geometry, adsk.core.SurfaceTypes
+    t = g.surfaceType
+    area = f.area * 100
+    width = area / max(1e-9, max(e.length for e in f.edges) * 10)
+    if t == S.PlaneSurfaceType:
+        ok, nrm = f.evaluator.getNormalAtPoint(f.pointOnFace)
+        slanted = max(abs(nrm.x), abs(nrm.y), abs(nrm.z)) < 0.999
+        return ("break", width, "plane") if slanted and width <= EDGE_MAX else ("plane", width, "plane")
+    if t == S.CylinderSurfaceType:
+        r = g.radius * 10
+        if abs(g.axis.z) > 0.9999 and math.hypot(g.origin.x, g.origin.y) * 10 < 0.1 and abs(r - R_BASE) < 0.05:
+            return ("pan cylinder", r, "cylinder")
+        if abs(g.axis.y) > 0.9999 and math.hypot(g.origin.x, g.origin.z - za / 10) * 10 < 0.1:
+            return ("tilt cylinder", r, "cylinder")
+        if width <= EDGE_MAX:
+            return ("break", width, "fillet")
+        return ("hole", r, "cylinder") if r <= 6.0 else ("other", r, "cylinder r %.1f" % r)
+    if t == S.ConeSurfaceType and width <= EDGE_MAX:
+        return ("break", width, "cone")
+    if t == S.TorusSurfaceType and width <= EDGE_MAX:
+        return ("break", width, "fillet")
+    return ("other", width, str(t))
+
+
+def tlt_43_c_three_kinds_of_face(c):
+    """c. every outer face of sole and arm is a plane, the pan cylinder r 82.5, the tilt cylinder, or an edge break no wider than 2.5; all breaks one size within 0.1.
+    Outer = in a non-void shell. The closest possible: a thin slanted plane counts as a break, a screw hole (cylinder r <= 6) is not judged here (d judges where holes may be)."""
+    bodies = named(c, "print_tilt_sole") + named(c, "print_tilt_arm")
+    if not bodies:
+        return c.line(False, "TLT-43 c no such bodies: print_tilt_sole, print_tilt_arm")
+    count, offenders, breaks = {}, [], []
+    for b in bodies:
+        for sh in b.shells:
+            if sh.isVoid:
+                continue
+            for f in sh.faces:
+                kind, size, text = face_kind(f, c.za)
+                count[kind] = count.get(kind, 0) + 1
+                if kind == "other":
+                    offenders.append("%s: %s, %.0f mm2" % (b.name, text, f.area * 100))
+                if kind == "break":
+                    breaks.append(size)
+    c.line(not offenders, "TLT-43 c outer faces %s; %d offenders%s" % (count, len(offenders), (": " + "; ".join(offenders[:12])) if offenders else ""))
+    c.line(bool(breaks) and max(breaks) - min(breaks) <= 0.1,
+           "TLT-43 c edge breaks: %d faces, width %s mm (one size within 0.1)" % (len(breaks), "%.2f to %.2f" % (min(breaks), max(breaks)) if breaks else "none"))
+
+
+SHOWN = ("motor", "belt", "pulley", "gt2", "bearing", "stop", "wire")
+
+
+def tlt_43_d_nothing_shows(c):
+    """d. no bought motor, belt, pulley, bearing, stop or wire body (koop_tilt_ and ref_tilt_motor/belt, by name) outside the arm's envelope; the arm's back and its two flat sides
+    have one outer loop each. The envelope is a box in x, z and the cylinder r 82.5 in y: by bounding box, exact for parts aligned to the axes, wider for others (so a pass is real)."""
+    xi, half = getattr(tg, "FORM_XI", None), getattr(tg, "FORM_HALF", None)
+    if xi is None or half is None:
+        return c.line(False, "TLT-43 d tilt_geom.py defines no FORM_XI / FORM_HALF: the arm's envelope is unknown")
+    z_lo, z_hi = c.z0 + tg.SOLE_UNDER, c.za + half
+    worst, who, n = -1e9, "", 0
+    for name, b in c.inside:
+        if not (name.startswith("koop_tilt_") or name.startswith(("ref_tilt_motor", "ref_tilt_belt"))) or not any(k in (name + b.name).lower() for k in SHOWN):
+            continue
+        n += 1
+        bb = b.boundingBox
+        lo, hi = MM(bb.minPoint), MM(bb.maxPoint)
+        over = max(abs(lo[0]) - half, abs(hi[0]) - half, xi - lo[1], max(math.hypot(x, y) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])) - R_BASE, z_lo - lo[2], hi[2] - z_hi)
+        if over > worst:
+            worst, who = over, name + "/" + b.name
+    c.line(n > 0 and worst <= 0.05, "TLT-43 d %d bought motor, belt, pulley, bearing, stop and wire bodies; the one that reaches furthest out of the arm's envelope (y >= %.1f, |x| <= %.1f, r <= %.1f): %s by %.2f mm" % (n, xi, half, R_BASE, who, worst))
+    bad = []
+    for b in named(c, "print_tilt_arm"):
+        for f in b.faces:
+            g, S = f.geometry, adsk.core.SurfaceTypes
+            ok, nrm = f.evaluator.getNormalAtPoint(f.pointOnFace)
+            back = g.surfaceType == S.CylinderSurfaceType and abs(g.axis.z) > 0.9999 and abs(g.radius * 10 - R_BASE) < 0.05
+            side = g.surfaceType == S.PlaneSurfaceType and abs(nrm.x) > 0.999 and abs(abs(f.pointOnFace.x) * 10 - half) < 0.05
+            if (back or side) and f.loops.count != 1:
+                bad.append("%s %s: %d loops, %.0f mm2" % (b.name, "back" if back else "side", f.loops.count, f.area * 100))
+    c.line(bool(named(c, "print_tilt_arm")) and not bad, "TLT-43 d the arm's back and flat sides have no hole or pocket (one loop each)%s" % ((": " + "; ".join(bad[:10])) if bad else "" if named(c, "print_tilt_arm") else ": no such body print_tilt_arm"))
+
+
+def tlt_43_e_three_bodies(c):
+    """e. the non-tilting print_tilt_ bodies that show from outside, at most three. A face shows when a ray from a point on it, along its outward normal, meets no other face of the
+    model's own bodies. The closest possible: one sample point per face (pointOnFace), so a face that is only partly covered counts by that point."""
+    mine = {b.entityToken for n, b in c.inside}
+    shown = {}
+    for n, b in c.fixed_print:
+        for sh in b.shells:
+            if sh.isVoid:
+                continue
+            for f in sh.faces:
+                p = f.pointOnFace
+                ok, nrm = f.evaluator.getNormalAtPoint(p)
+                o = adsk.core.Point3D.create(p.x + nrm.x * 0.02, p.y + nrm.y * 0.02, p.z + nrm.z * 0.02)
+                hits = c.root.findBRepUsingRay(o, adsk.core.Vector3D.create(nrm.x, nrm.y, nrm.z), adsk.fusion.BRepEntityTypes.BRepFaceEntityType, -1.0, False)
+                if not any(hits.item(i).body.entityToken in mine for i in range(hits.count)):
+                    shown.setdefault(n, 0)
+                    shown[n] += 1
+    c.line(0 < len(shown) <= 3, "TLT-43 e %d non-tilting printed bodies show from outside (at most 3): %s" % (len(shown), ", ".join("%s (%d faces)" % kv for kv in sorted(shown.items())) or "none found"))
+
+
+FORM_CHECKS = (tlt_43_a_nothing_overhangs, tlt_43_b_sole_disc, tlt_43_c_three_kinds_of_face, tlt_43_d_nothing_shows, tlt_43_e_three_bodies)
 
 
 def check():
@@ -153,6 +342,14 @@ def check():
         a, b = lw[0][i], lw[1][i]
         line(abs(a - b) <= 0.1 * min(a, b), "%s: the loop at +90 degrees is %.0f mm and at -90 degrees %.0f mm of the same cable (within 10 %%), by tilt_geom.loops(), from which the model's loops are drawn" % (what, a, b))
     line(f["clamp_port"][0] <= tg.PORT_MAX, "TLT-36 the mount's cable clamp is %.0f / %.0f mm from the port side of a camera 125 / 150 mm wide (at most %.0f), by tilt_geom" % (*f["clamp_port"], tg.PORT_MAX))
+
+    # --- TLT-43 a to e: the fourth pass's form, on print_tilt_sole, _arm, _bay_door (fixed) and _disc (tilting) ---
+    ctx = types.SimpleNamespace(fixed_print=fixed_print, inside=inside, root=root, z0=z0, za=za, line=line)
+    for fn in FORM_CHECKS:
+        try:
+            fn(ctx)
+        except Exception as e:    # written without a run in Fusion: say which check broke rather than stop
+            line(False, f"TLT-43 {fn.__name__[7]} {fn.__name__} raised {e!r}")
 
     # --- interference at tilt 0 ---
     def why(a, b):
