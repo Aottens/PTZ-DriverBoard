@@ -35,7 +35,7 @@ SPAN = BRG_I - BRG_O
 C_BASE = math.radians(0.067)                          # base and pan stage, PAN-20
 W2, W3 = 2.5 * G0 * 2, 2.5 * G0 * 3
 XIS, TS, MOTOR_LENS = (28, 30, 32, 34, 36, 38), (3.0, 4.0), (34.0, 38.0, 40.0, 48.0)
-OFF_MAX = (83.0, 95.0)                                # TLT-07, fourth pass: camera 125 / 150 mm wide
+OFF_MAX = (84.0, 97.0)                                # TLT-07, fourth pass: camera 125 / 150 mm wide
 # Block model (build_form_e.py, approved 2026-12-03): the belt runs inside the arm, the tilt axis carries one disc of Ø90, the clamp sunk in it.
 DTS, XIS_B, MOTORS_B = (12.0, 16.0, 20.0), (26, 28, 30, 32, 34, 36, 38), (24.0, 34.0, 38.0, 40.0)   # 24 = a pancake NEMA 17, torque not checked
 GAP, SUNK, JAWS, BRK, CAM = 1.5, 8.0, 6.0, 3.0, 3.0   # arm face to disc; clamp sunk in the disc; jaws proud; bracket beyond them; camera beyond that
@@ -383,7 +383,7 @@ def main_old():
     print("\nSUMMARY, body length 38 (the file's) and 34; pass = conservative figures pass; (opt) = only the optimistic ones do")
     verdict, nearest = {}, {}
     for length in (tg.MOTOR_LEN, 34.0):
-        print(f"  motor body {length:.0f} mm:  XI  T | camera off 125/150 (limit 83/95) | fit | roll cons/opt | yaw cons/opt | Hz 150mm cons/opt | worst stress cons (limit) | pan | verdict")
+        print(f"  motor body {length:.0f} mm:  XI  T | camera off 125/150 (limit 84/97) | fit | roll cons/opt | yaw cons/opt | Hz 150mm cons/opt | worst stress cons (limit) | pan | verdict")
         win, near = [], []
         for XI, T, off, res, pan_ok, pan in rows:
             r0, r1 = res[False], res[True]
@@ -567,7 +567,7 @@ def main_thick():
         old = HALF
         globals()["HALF"] = half
         print(f"\n=== {name} ===")
-        print("  F | camera off 125/150 (limit 83/95) | roll cons/opt | yaw cons/opt | Hz cons min / opt min (150 mm: cons/opt) | worst stress cons | pan | J | gate | what misses")
+        print("  F | camera off 125/150 (limit 84/97) | roll cons/opt | yaw cons/opt | Hz cons min / opt min (150 mm: cons/opt) | worst stress cons | pan | J | gate | what misses")
         res = {}
         for F in FS:
             r = row(DT, T, F, cam, XIh_of(F))
@@ -673,7 +673,7 @@ def main_new():
     print(f"  shaft stress at XI 32, DT 16: {r['r0'][3][2][1]:.1f} of {ACROSS:.0f} N/mm2 (lever {block_stack(16) + tg.CAMERA_W[1] / 2:.1f} mm from the face; before {STACK + tg.CAMERA_W[1] / 2:.1f}); pan stage passes in {sum(x['pan'] for x in rows)} of {len(rows)} rows (PAN-21 times 3, pan_calc.py's formulas).")
 
     print("\nSUMMARY: every row. gate = stiffness, strength, pan, J, offset (not the motor); 10 Hz = optimistic model reaches it at both widths")
-    print("  DT  XI  T | off 125/150 (limit 83/95) | roll opt | yaw opt | Hz cons min | Hz opt min | gate | 10 Hz | what misses")
+    print("  DT  XI  T | off 125/150 (limit 84/97) | roll opt | yaw opt | Hz cons min | Hz opt min | gate | 10 Hz | what misses")
     for r in rows:
         print(f"  {r['DT']:.0f}  {r['XI']}  {r['T']:.0f} | {r['off'][0]:.1f} / {r['off'][1]:.1f} | {r['r1'][0]:.3f} | {r['r1'][1]:.3f} | {min(r['r0'][2]):.1f} | {min(r['r1'][2]):.1f} | {'PASS' if r['gate'] else 'no'} | {'yes' if r['t10'] else 'no'} | {', '.join(r['miss'])}")
     gate_rows = [r for r in rows if r["gate"]]
@@ -697,7 +697,7 @@ def main_new():
                 fo = fit_in(0.0, T, 16.0, L, opt)
                 XI = fo["Lmax"] - L                      # Lmax was computed at XI 0: the XI that makes the body just fit
                 r = mkrow(16.0, T, XI)
-                print(f"  T {T:.0f}, body {int(L)}, {'opt' if opt else 'cons'} face depth {fo['d_face']:.1f}: XI {XI:.1f}, camera off {r['off'][0]:.1f} / {r['off'][1]:.1f} (limit 83 / 95), roll opt {r['r1'][0]:.3f}, yaw opt {r['r1'][1]:.3f}, "
+                print(f"  T {T:.0f}, body {int(L)}, {'opt' if opt else 'cons'} face depth {fo['d_face']:.1f}: XI {XI:.1f}, camera off {r['off'][0]:.1f} / {r['off'][1]:.1f} (limit 84 / 97), roll opt {r['r1'][0]:.3f}, yaw opt {r['r1'][1]:.3f}, "
                       f"Hz cons {min(r['r0'][2]):.1f}, gate {'PASS' if r['gate'] else 'no: ' + ', '.join(r['miss'])}")
 
     # the sensitivity of one reference row to each assumption

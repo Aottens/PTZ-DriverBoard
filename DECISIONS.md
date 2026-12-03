@@ -4,6 +4,20 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-03 — The closed motor room is kept cool by the hold current
+
+**Decision:** The owner chose, in chat: the tilt motor stays inside the arm's closed cell, and the firmware lowers
+its current at standstill (a knob, default about half). Full current only while moving.
+
+**Alternatives considered:** vents under the sole or a metal path to the outside, which is new design work and
+touches the form (TLT-43).
+
+**Reasoning:** by calculation (ASSUMED 1.5 A, 2.3 Ω, 5 to 10 W/m²K) the room's wall is 65 to 130 K over the air at
+full hold current, too hot for PETG, and 18 to 37 K at 53 %, which still holds the camera's 1.5 N·m at 7.5:1.
+
+**Reversal trigger:** the first print's motor room measures hotter than PETG takes at the current that holds the
+camera, or the camera sags at standstill.
+
 ## 2026-12-03 — 10 Hz becomes a target, measured on a print
 
 **Decision:** The owner chose, in chat: the head's rocking frequency of 10 Hz (P8, Claude's estimate) is a target

@@ -277,12 +277,12 @@ def figures():
 # --- the fourth pass: form E (specs/modules/tilt.md, "Fourth pass"; owner's sizes of 2026-12-03) ---
 R_BASE = 82.5                 # the base's cylinder: the sole's rim and the arm's back (TLT-43 a, b, c)
 FORM_XI, FORM_T, FORM_HALF = 9.5, 3.0, 45.0     # the arm's inner face from the pan axis; its wall; its half width and the head's radius
-DISC_D, DISC_T, DISC_GAP = 90.0, 16.0, 1.5      # the tilting disc: as wide as the head, at least 16 thick, a shadow gap before the arm's face
+DISC_D, DISC_T, DISC_GAP = 90.0, 17.5, 1.5      # the tilting disc: as wide as the head, 17.5 thick (8 sunk clamp + 5 floor + 4.5 shaft flange; owner, 2026-12-03), a shadow gap before the arm's face
 CLAMP_SUNK = 8.0              # the clamp of 14 sits this deep in the disc: its jaws 6 proud, a floor of 8 under it
 BRACKET_PROUD, CAMERA_GAP = BRACKET[1] - BRACKET_SUNK, BRACKET_GAP   # 3 + 3: ASSUMED with the bracket, as in the block model
-STACK = DISC_GAP + DISC_T + (CLAMP[2] - CLAMP_SUNK) + BRACKET_PROUD + CAMERA_GAP   # 29.5: the arm's face to the camera's near side
+STACK = DISC_GAP + DISC_T + (CLAMP[2] - CLAMP_SUNK) + BRACKET_PROUD + CAMERA_GAP   # 31.0: the arm's face to the camera's near side
 MOTOR_HOLD = 0.42             # N·m, the 38 mm motor (TLT-09, TLT-14)
-COM_MAX4 = (83.0, 95.0)       # TLT-07, fourth pass
+COM_MAX4 = (84.0, 97.0)       # TLT-07, fourth pass
 Y4_T0 = FORM_XI + WALL_I[1]   # 42.0: world y of t = 0 in the fourth pass
 
 
@@ -349,7 +349,7 @@ def heat(share):
 
 # --- least sizes (TLT-40): this file does not load when a carrying part falls under its own ---
 assert DISC_T >= 16.0 and DISC_T - CLAMP_SUNK >= 5.7 + 1.5, "the disc's floor under the clamp holds an M3 insert over a printed floor"
-assert abs(STACK - 29.5) < 1e-9 and abs(Y4_T0 - 42.0) < 1e-9 and abs(BELT_Y - 23.45) < 1e-9 and abs(PARTITION[1] - 36.45) < 1e-9, "the fourth pass's layout as form_e.py calculates it"
+assert abs(STACK - 31.0) < 1e-9 and abs(Y4_T0 - 42.0) < 1e-9 and abs(BELT_Y - 23.45) < 1e-9 and abs(PARTITION[1] - 36.45) < 1e-9, "the fourth pass's layout as form_e.py calculates it"
 assert FOOT_TOP - SOLE_UNDER >= FOOT_PLATE_MIN, "the sole above the boss is under its least size"
 assert FOOT_TOP - CHANNEL[1] >= CHANNEL_ROOF_MIN, "the roof over the cable channel is under its least size"
 assert SOLE_BOX_TOP - SOLE_UNDER >= SOLE_BOX_MIN, "the sole under the motor is under its least size"

@@ -131,7 +131,9 @@ on an axis at 110 mm is ±90° and about 45° down.
   needs a belt stretched over a flange or a part cut.
 - **TLT-13** The pulley drives the shaft by a positive shape, not by friction or a screw in shear across layers.
 - **TLT-14** By calculation, with its inputs written down: the motor holds the 1.5 N·m of A3 with a factor of
-  at least 1.5 in both set-ups (expected: 1.9 at 7.5:1 and 1.6 at 6.25:1, at 90 % efficiency).
+  at least 1.5 in both set-ups (expected: 1.9 at 7.5:1 and 1.6 at 6.25:1, at 90 % efficiency). Fourth pass (owner, chat, 2026-12-03): that
+  factor is at full current, while moving; at standstill the firmware lowers the current (a knob, default about
+  half), which by calculation still holds the 1.5 N·m with a factor of 1.0.
 
 ### Shaft and bearings
 - **TLT-15** The shaft turns on two 6806-2RS at least 25 mm apart, centre to centre. Seats, journal and drive
@@ -396,8 +398,9 @@ base's cylinder continued (shown to him as a block model outside Fusion):
   - e. The yoke shows at most three printed bodies: disc, arm, cover.
   - f. Before any detail is designed the owner sees a block model of the outer form with the base, and approves it;
     `check_tilt.py` then checks a. to e. on the model by code.
-- **TLT-07 (rewritten for the fourth pass)** The camera's centre of mass is at most 83 mm off the pan axis for a
-  camera 125 mm wide and 95 mm for one 150 mm wide (were 64 and 76; 80 and 92 until the motor was chosen), provided the calculation shows the pan stage's
+- **TLT-07 (rewritten for the fourth pass)** The camera's centre of mass is at most 84 mm off the pan axis for a
+  camera 125 mm wide and 97 mm for one 150 mm wide (were 64 and 76; 80 and 92 until the motor was chosen; 83 and 95
+  until the disc grew to 17.5 mm), provided the calculation shows the pan stage's
   bearings and TLT-26's 10 Hz still pass with it. The foot's and the arm's radius are TLT-43 a.
 
 - **TLT-26 (rewritten for the fourth pass; owner, chat, 2026-12-03, on `form_e.py`'s result)** Roll and yaw from
@@ -438,6 +441,20 @@ centre at 82.5 / 95.0 mm, hence TLT-07's 83 / 95. There `form_e.py` gives roll 0
 does not fit. To be solved in the design: the two flange screws under the arm's foot, the cable bay inside the
 foot with its lid as a door in the arm's face (the third visible printed body of TLT-43 e, the belt's cover being
 behind the disc), the clamp's rectangle on the round disc, and the third review's B1, B2 and B6.
+
+**The owner's choices on the builder's sizing** (chat, 2026-12-03; `tilt_geom.py --form4`, commit d4a009b):
+- *Disc 17.5 mm, TLT-07 84 / 97.* The SmallRig clamp has threads in its base only (A9), so it is screwed on from
+  behind the disc and covers the six shaft screws on r 25. The disc joins the shaft outside the clamp, on a shaft
+  flange of Ø72 × 4.5 in its back; with 16 mm the floor under the clamp would be 3.5 mm against TLT-40's 5. At
+  17.5 the stack is 31.0 and the camera's centre 84.0 / 96.5 mm; `form_e.py --design` gives roll 0.040 / 0.027,
+  yaw 0.028 / 0.023, 10.2 / 10.9 Hz, shaft 7.5 N/mm², PAN-21 at most 40 % of its limits at 96.5 mm.
+- *The arm's face is one piece.* No screwed belt cover fits behind the Ø90 disc (rim 4.5 mm, an M3 insert needs
+  7.2): pulley, belt, rear bearing, cap and sensor board go in from the arm's lower end before the sole goes on.
+- *Motor out in 24 screws is accepted* (third review B1: 37), by the arm's lower end, the head off the pan stage.
+  The belt comes out with the head on (door, disc, tie screws). A bolted partition was turned down: TLT-37's
+  closed cell would hang on screws.
+- *Hold current is lowered at standstill* (third review B6). ASSUMED 1.5 A, 2.3 Ω, 5 to 10 W/m²K on the motor
+  room's outer wall: 65 to 130 K over the air at full current, 18 to 37 K at 53 %, which holds 1.50 N·m at 7.5:1.
 
 Where the numbers come from: 82.5 and Ø165 are the base, given. The 80 / 92 mm are Claude's estimate: the arm's
 back moves in from 99.6 to 82.5 mm; with the motor's 42 mm and walls its inner face comes to about 32 mm, and the
@@ -606,7 +623,9 @@ last change.
 - **Zoom and focus have no design:** TLT-25 is a guess at what they will need. → S1-02
 - **No torque of the pan motor is calculated** for accelerating a camera whose centre is up to 92 mm off the pan
   axis; `pan_calc.py` has only the end stop's. → S1-03
-- **The motor for form E is a NEMA17 of 34 mm,** not yet chosen or priced. → S1-05
+- **The motor for form E is a NEMA17 of 38 mm with 0.42 N·m,** not yet chosen by part number or priced. → S1-05
+- **The hold current at standstill is a firmware knob** (default about half), with the motor room's temperature
+  to be measured on the first print; at 6.25:1 half current holds 1.25 N·m, under the 1.5 asked. → S4-03
 - **The third review's K1 and B1 to B6 are open,** with TLT-07's foot radius, TLT-23's knob and TLT-36's clamp. → S1-05
 - **Three checks in `check_tilt.py` cannot fail** or skip what they name (third review, S1). → S1-05
 - **Stiffness, TLT-26:** one arm in PETG as first modelled is three to thirteen times softer than the 0.06 guessed.
