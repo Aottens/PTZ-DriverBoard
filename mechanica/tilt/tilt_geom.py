@@ -2,6 +2,11 @@
 """The tilt stage's layout in numbers (specs/modules/tilt.md, third pass). The one place they live: build_tilt.py,
 check_tilt.py and tilt_calc.py read this file. Run it to print the derived figures: python3 mechanica/tilt/tilt_geom.py
 
+The fourth pass (form E) is the block "the fourth pass" near the end: FORM_*, DISC_*, STACK and the layout inside the
+arm, in world y. The third pass's names above it stay, because form_e.py and tilt_calc.py read them; the stack along
+the tilt axis (t) is kept, only its origin moves: world y = Y4_T0 - t. `python3 mechanica/tilt/tilt_geom.py --form4`
+prints the fourth pass's figures and what the form does not hold yet.
+
 Frame: x east, y north, z up from the pan flange's top face (49.8 mm above the shell's rim). The lens looks west
 (-x); the tilt axis runs along y at x = 0, z = H; the arm stands north of the camera. For the other hand
 (TLT-35) the whole yoke turns half a turn on the flange; the clamp's mount is symmetric in x and serves both.
@@ -269,7 +274,82 @@ def figures():
     return f
 
 
+# --- the fourth pass: form E (specs/modules/tilt.md, "Fourth pass"; owner's sizes of 2026-12-03) ---
+R_BASE = 82.5                 # the base's cylinder: the sole's rim and the arm's back (TLT-43 a, b, c)
+FORM_XI, FORM_T, FORM_HALF = 9.5, 3.0, 45.0     # the arm's inner face from the pan axis; its wall; its half width and the head's radius
+DISC_D, DISC_T, DISC_GAP = 90.0, 16.0, 1.5      # the tilting disc: as wide as the head, at least 16 thick, a shadow gap before the arm's face
+CLAMP_SUNK = 8.0              # the clamp of 14 sits this deep in the disc: its jaws 6 proud, a floor of 8 under it
+BRACKET_PROUD, CAMERA_GAP = BRACKET[1] - BRACKET_SUNK, BRACKET_GAP   # 3 + 3: ASSUMED with the bracket, as in the block model
+STACK = DISC_GAP + DISC_T + (CLAMP[2] - CLAMP_SUNK) + BRACKET_PROUD + CAMERA_GAP   # 29.5: the arm's face to the camera's near side
+MOTOR_HOLD = 0.42             # N·m, the 38 mm motor (TLT-09, TLT-14)
+COM_MAX4 = (83.0, 95.0)       # TLT-07, fourth pass
+Y4_T0 = FORM_XI + WALL_I[1]   # 42.0: world y of t = 0 in the fourth pass
+
+
+def y4(t):
+    return Y4_T0 - t
+
+
+# Inside the arm, from the face back (form_e.py's proud layout a), world y:
+FRONT_WALL = (FORM_XI, y4(WALL_I[0]))            # 9.5 .. 17.5: carries the front 6806 (9.5 .. 16.5), ledge behind it
+CLR4 = 1.5                                       # round the pulley and the belt (TLT-31)
+BELT_Y = y4(BEARING_I[0] - CLR4 - (PULLEY[1] - PULLEY[0]) / 2)   # 23.45: the belt's plane, as far forward as the clearance allows
+BELT_ROOM = (FRONT_WALL[1], BELT_Y + (PULLEY[1] - PULLEY[0]) / 2 + CLR4)   # 17.5 .. 30.4: one slot from the arm's lower end up into the head
+PARTITION = (BELT_ROOM[1] + 0.05, BELT_Y + 13.0)  # 30.45 .. 36.45: the motor's wall, 6 thick; the belt's plane is 13 mm before the motor's face (16T on a 24 mm shaft)
+MOTOR_Y = (PARTITION[1], PARTITION[1] + MOTOR_LEN)   # 36.45 .. 74.45
+CELL_FRONT = PARTITION[0]                        # the arm's closed cell (TLT-37) starts here: partition, two sides, the cylinder's back
+DOOR = ((-40.0, 40.0), (19.0, 72.0), 2.4)        # the opening in the arm's face under the disc (x, z) and the door's thickness: bay, 16T, motor screws, tension cam
+LANE_X = 17.5                                    # the belt's lane behind the door: half width, the upper motor screws (x 15.5) inside it
+RIB = 1.6                                        # two ribs on the door's inside wall the lane off from the bay's rooms on either side
+BAY4 = ((LANE_X + RIB, FORM_HALF - FORM_T), (FORM_XI + DOOR[2], BELT_ROOM[1]), (FOOT_TOP, DOOR[1][1]))   # each room: x 19.1 .. 42, y 11.9 .. 30.4, z 17 .. 72
+CAM_Z, CAM_R, CAM_E = 68.1, 9.0, 2.5             # belt tension: a printed cam over the motor's top, turned from the front behind the door (B2); 5.0 mm of travel
+SHAFT_FLANGE = (72.0, 4.5)                       # what the disc's joint to the shaft needs once the clamp's real threads are counted (finding 1 of --form4)
+HEAT = (1.5, 2.3)                                # ASSUMED motor: A peak a phase, ohm a phase. Loss at full current, sine drive: I^2 R = 5.2 W
+
+
+def form4():
+    """The fourth pass's figures and fits, and what the form does not hold yet: [(name, margin mm or None, text)]. A negative margin is a finding."""
+    a, out = MOTOR_SQ / 2, []
+    slot = figures()["slot"]
+    top = (H - slot[1] + a, H - slot[0] + a)                     # the motor's top at the two ends of its slot: 56.72 .. 61.55
+    out.append(("camera's centre, 125 / 150 mm", min(m - (w / 2 + STACK - FORM_XI) for m, w in zip(COM_MAX4, CAMERA_W)), "%.1f / %.1f mm off the pan axis (TLT-07: %.0f / %.0f)" % (*(w / 2 + STACK - FORM_XI for w in CAMERA_W), *COM_MAX4)))
+    out.append(("motor's far corner", (R_BASE - FORM_T) - math.hypot(a, MOTOR_Y[1]) - MOTOR_BACK, "motor y %.2f .. %.2f, its corner %.1f from the pan axis, the wall's inside at %.1f" % (*MOTOR_Y, math.hypot(a, MOTOR_Y[1]), R_BASE - FORM_T)))
+    out.append(("motor over the sole's pocket", H - slot[1] - a - SOLE_BOX_TOP - 0.5, "underside %.2f, pocket %.1f (sole %.1f thick there, least %.0f)" % (H - slot[1] - a, SOLE_BOX_TOP, SOLE_BOX_TOP - SOLE_UNDER, SOLE_BOX_MIN)))
+    out.append(("120T and belt in the head", (FORM_HALF - FORM_T) - (120 / math.pi + 1.13) - CLR4, "belt's back r %.1f, the head's inside r %.1f" % (120 / math.pi + 1.13, FORM_HALF - FORM_T)))
+    out.append(("pulley and bearing up the belt's slot", (BELT_ROOM[1] - BELT_ROOM[0]) - (PULLEY[1] - PULLEY[0]) - 1.0, "slot %.2f deep; pulley %.1f, bearing 7, cap 4: they go in from the arm's lower end, before the sole" % (BELT_ROOM[1] - BELT_ROOM[0], PULLEY[1] - PULLEY[0])))
+    out.append(("tension cam's travel", 2 * CAM_E - (slot[1] - slot[0]), "cam r %.1f, eccentric %.1f at z %.1f: reaches the motor's top from %.2f down to %.2f (the motor's top runs %.2f .. %.2f)" % (CAM_R, CAM_E, CAM_Z, CAM_Z - CAM_R + CAM_E, CAM_Z - CAM_R - CAM_E, *top)))
+    out.append(("cam's head under the door's upper edge", DOOR[1][1] - (CAM_Z + 2.0), "a 4 mm key straight in at z %.1f; the opening ends at z %.0f, the disc's lower edge is at %.0f" % (CAM_Z, DOOR[1][1], H - DISC_D / 2)))
+    out.append(("six pairs in the bay", (BAY4[0][1] - BAY4[0][0]) - 3 * PAIR[2] - 1.0, "two rooms of %.1f x %.2f x %.0f beside the belt's lane, three pairs standing in each (%.0f x %.0f x %.0f, ASSUMED)" % (BAY4[0][1] - BAY4[0][0], BAY4[1][1] - BAY4[1][0], BAY4[2][1] - BAY4[2][0], *PAIR)))
+    out.append(("upper motor screws behind the door", LANE_X - (MOTOR_SCREW_X + 2.0), "x %.1f, z %.1f .. %.1f; a 2.5 mm key straight in through the opening (z %.0f .. %.0f)" % (MOTOR_SCREW_X, H - slot[1] - MOTOR_SCREW_X, H - slot[0] + MOTOR_SCREW_X, *DOOR[1])))
+    # what the form does not hold (negative margins): reported to the owner before the build
+    covered = [(YOKE_R * math.cos(math.radians(g)), YOKE_R * math.sin(math.radians(g))) for g in YOKE_ANGLES]
+    under = sum(1 for x, v in covered if abs(x) <= CLAMP[1] / 2 + 2.75 and abs(v) <= CLAMP[0] / 2 + 2.75)
+    floor = DISC_T - CLAMP_SUNK - SHAFT_FLANGE[1]
+    out.append(("FINDING 1: the disc's floor under the clamp", floor - FLANGE_MIN,
+                "the clamp has threads in its base only (A9): it is screwed on from behind the disc, so the disc cannot go on the shaft by screws under the clamp afterwards (%d of the six on r %.0f lie under it, and the three tie screws). "
+                "Screws beside the clamp need a shaft flange of Ø%.0f x %.1f in the disc's back: the floor under the clamp is then %.1f mm (least %.0f, TLT-40). A disc of %.1f keeps %.0f: stack %.1f, camera %.1f / %.1f mm (TLT-07: %.0f / %.0f)"
+                % (under, YOKE_R, *SHAFT_FLANGE, floor, FLANGE_MIN, DISC_T + FLANGE_MIN - floor, FLANGE_MIN, STACK + FLANGE_MIN - floor, *(w / 2 + STACK + FLANGE_MIN - floor - FORM_XI for w in CAMERA_W), *COM_MAX4)))
+    rim = FORM_HALF - (120 / math.pi + 1.13 + 1.2)
+    out.append(("FINDING 2: a belt cover in the arm's face", rim - (4.0 + 2 * 1.6),
+                "an opening for the 120T behind the disc leaves a rim of %.1f mm to the head's r %.0f; an M3 insert needs %.1f. No screwed cover fits behind the disc: the face is one piece, pulley, belt, bearings, cap and sensor go in from the arm's lower end, "
+                "and the belt's lane opens to the front behind the bay's door (opening %.0f x %.0f)" % (rim, FORM_HALF, 4.0 + 2 * 1.6, DOOR[0][1] - DOOR[0][0], DOOR[1][1] - DOOR[1][0])))
+    out.append(("FINDING 3: motor out", None, "the motor leaves by the arm's lower end only: door 4, the 16T's 2 grub screws, the yoke off the flange 6, the sole off the arm 8, the motor 4: 24 screws, the shaft stays in. "
+                "Through the front it would need the partition as a bolted plate of 46 x 50 mm: the closed cell of TLT-37 then hangs on screws"))
+    out.append(("FINDING 4: belt out", None, "door 4, disc 4 or 6, tie screws 3: the shaft comes out to the front, the 120T stays in its slot and is turned by hand while the belt is peeled off it through the door's opening; the yoke stays on the pan"))
+    return out
+
+
+def heat(share):
+    """The motor's loss at `share` of its full current and the rise of its room's outer wall over the air, K, at 10 and at 5 W/m2K (ASSUMED film figures, the wall round the
+    motor only: the back's arc and the two sides over the motor's height; what spreads into the head, the sole and the pan stage is not counted)."""
+    p = HEAT[0] ** 2 * HEAT[1] * share ** 2
+    area = (2 * R_BASE * math.asin(FORM_HALF / R_BASE) + 2 * (math.sqrt(R_BASE ** 2 - FORM_HALF ** 2) - CELL_FRONT)) * (MOTOR_ROOF - FOOT_TOP) / 1e6
+    return p, p / (10 * area), p / (5 * area)
+
+
 # --- least sizes (TLT-40): this file does not load when a carrying part falls under its own ---
+assert DISC_T >= 16.0 and DISC_T - CLAMP_SUNK >= 5.7 + 1.5, "the disc's floor under the clamp holds an M3 insert over a printed floor"
+assert abs(STACK - 29.5) < 1e-9 and abs(Y4_T0 - 42.0) < 1e-9 and abs(BELT_Y - 23.45) < 1e-9 and abs(PARTITION[1] - 36.45) < 1e-9, "the fourth pass's layout as form_e.py calculates it"
 assert FOOT_TOP - SOLE_UNDER >= FOOT_PLATE_MIN, "the sole above the boss is under its least size"
 assert FOOT_TOP - CHANNEL[1] >= CHANNEL_ROOF_MIN, "the roof over the cable channel is under its least size"
 assert SOLE_BOX_TOP - SOLE_UNDER >= SOLE_BOX_MIN, "the sole under the motor is under its least size"
@@ -278,7 +358,15 @@ assert SOLE_CLOSED and BOX_Z[0] == FOOT_TOP, "the box must stand on the sole: no
 assert figures()["motor_bottom"] - SOLE_BOX_TOP >= 0.5, "the motor comes down into the sole"
 assert H <= 125.0
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--form4" in sys.argv:
+    print("FOURTH PASS, form E: arm's face %.1f mm from the pan axis, wall %.0f, half width %.0f; disc Ø%.0f x %.0f, %.1f off the face; stack %.1f; motor %.0f mm" % (FORM_XI, FORM_T, FORM_HALF, DISC_D, DISC_T, DISC_GAP, STACK, MOTOR_LEN))
+    print("along the tilt axis, world y: front wall %.1f .. %.1f, belt's room %.1f .. %.1f (belt at %.2f), partition %.2f .. %.2f, motor %.2f .. %.2f; the closed cell starts at %.2f" % (*FRONT_WALL, *BELT_ROOM, BELT_Y, *PARTITION, *MOTOR_Y, CELL_FRONT))
+    for name, m, text in form4():
+        print("  %s %s: %s%s" % ("    " if m is None else "ok  " if m >= 0 else "FAIL", name, "" if m is None else "%+.2f mm; " % m, text))
+    for share in (1.0, 0.7, 0.53, 0.35):
+        p, lo, hi = heat(share)
+        print("  heat (B6) at %3.0f %% of %.1f A: %.1f W, the room's wall %.0f to %.0f K over the air; holds %.2f / %.2f N·m at 7.5:1 / 6.25:1 (asked: %.1f)" % (100 * share, HEAT[0], p, lo, hi, *(MOTOR_HOLD * share * t / 16 * EFFICIENCY for t, _ in SETUPS.values()), UNBALANCE))
+elif __name__ == "__main__":
     f = figures()
     for name in SETUPS:
         c, mesh, factor = f[name]
