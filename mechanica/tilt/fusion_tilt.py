@@ -4,7 +4,7 @@
   python3 mechanica/tilt/fusion_tilt.py build    # opens a NEW document and runs build_tilt.py (base and pan stage first)
   python3 mechanica/tilt/fusion_tilt.py tilt     # only the tilt stage again, on the pan stage in the document `build` made
   python3 mechanica/tilt/fusion_tilt.py check    # check_tilt.py
-  python3 mechanica/tilt/fusion_tilt.py export   # STL per printed tilt part as it stands in the model (check_print.py and the notes say which face lies on the bed), tilt.f3d and the block model's eight views
+  python3 mechanica/tilt/fusion_tilt.py export   # STL per printed tilt part as it stands in the model (check_print.py and the notes say which face lies on the bed), tilt.f3d and the block model's views (export/form_e5), back_straight among them
 
 `build` takes ten minutes or more and the endpoint may time out before Fusion is done: look with `check` rather
 than building again. Nothing is saved: the owner saves. The pan stage's own check is `fusion_pan.py check`.
@@ -22,7 +22,7 @@ RUN = f"""
     exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), g)
     g['%s']()
 """
-TAG = ("ptz", "tilt_pass", "4")
+TAG = ("ptz", "tilt_pass", "5")
 # every command but `build` works in the one unsaved document that `build` tagged, and in no other: the owner's documents stay as they are
 HEAD = "import adsk.core, adsk.fusion, os\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n" + f"""
     mine = None
@@ -76,13 +76,14 @@ CHECK = HEAD + f"""
 VIEWS = {  # as build_form_e.py's: eye, target (mm of the model), up, orthographic
     "34_camera_side": ((-420, -470, 400), (0, -10, 170), (0, 0, 1), False), "34_arm_back": ((430, 470, 400), (0, 10, 170), (0, 0, 1), False),
     "front_along_lens": ((-900, -10, 160), (0, -10, 160), (0, 0, 1), True), "side_from_camera": ((0, -900, 160), (0, 0, 160), (0, 0, 1), True),
-    "side_from_back": ((0, 900, 160), (0, 0, 160), (0, 0, 1), True), "above": ((0, -10, 900), (0, -10, 0), (0, 1, 0), True)}
-SHOWN = ("print_base_shell", "print_pan_deck", "print_pan_cover", "print_tilt_sole", "print_tilt_arm", "print_tilt_bay_door", "print_tilt_disc", "koop_tilt_turning_clamp", "ref_tilt_bracket", "ref_tilt_camera", "ref_tilt_lens")
+    "side_from_back": ((0, 900, 160), (0, 0, 160), (0, 0, 1), True), "above": ((0, -10, 900), (0, -10, 0), (0, 1, 0), True),
+    "back_straight": ((0, 900, 95), (0, 0, 95), (0, 0, 1), True)}
+SHOWN = ("print_base_shell", "print_pan_deck", "print_pan_cover", "print_tilt_sole", "print_tilt_arm", "print_tilt_back_lid", "print_tilt_disc", "koop_tilt_turning_clamp", "koop_tilt_turning_screws", "koop_tilt_fixed", "ref_tilt_bracket", "ref_tilt_camera", "ref_tilt_lens")
 EXPORT = HEAD + f"""
     import glob
     out = {os.path.join(HERE, 'export')!r}
     os.makedirs(out, exist_ok=True)
-    for old in glob.glob(os.path.join(out, '*.stl')) + glob.glob(os.path.join(out, 'view_*.png')):
+    for old in glob.glob(os.path.join(out, '*.stl')) + glob.glob(os.path.join(out, '*.png')):
         os.remove(old)
     em = d.exportManager
     for o in root.occurrences:
@@ -120,7 +121,7 @@ EXPORT = HEAD + f"""
     occ = {{o.component.name: o for o in root.occurrences}}
     vp = app.activeViewport
     for name, (eye, target, up, ortho) in {VIEWS!r}.items():
-        for with_camera in ((False, True) if name.startswith('34_') else (name != 'side_from_camera',)):
+        for with_camera in ((False, True) if name.startswith('34_') else (name not in ('side_from_camera', 'back_straight'),)):
             for n in ('ref_tilt_camera', 'ref_tilt_lens'):
                 occ[n].isLightBulbOn = with_camera
             cam = vp.camera

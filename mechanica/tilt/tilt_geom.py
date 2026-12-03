@@ -409,12 +409,15 @@ TIE5 = 60.0                                      # three M3 x 60 from the back: 
 MAGNET5 = PULLEY5[1] + 1.0                       # the magnet's face: in a plug in the shaft's end, 1 mm proud of the pulley (no cap)
 BOARD5 = MAGNET5 + 0.5 + CHIP_H                  # the board's front at a gap of 0.5; five shims behind it open the gap to 3.0 (TLT-19)
 BRIDGE5 = (BOARD5 + 1.6 + 5 * SHIM, BOARD5 + 1.6 + 5 * SHIM + 2.4)   # the sensor's bridge: a V from two bosses on the side walls up to the axis, two M3 x 8 and two pins
-BRIDGE5_FEET = [(38.0, 88.0), (-38.0, 88.0)]     # (x, z): outside the 120T's way out and the belt
+BRIDGE5_FEET = [(12.0, 81.5), (-12.0, 81.5)]     # (x, z): two posts of 7 mm from the bearings' block back to the bridge, inside the belt's loop under the 120T. On the side walls
+#   (x 38, the layout's first place) the lid's inside is at y 69.8, in front of the bridge's plane: no flat bridge reaches them
+POST5_D = 7.0
 JOINT5 = [(s * 38.0, y) for y in (16.0, 35.0, 49.0, 63.0) for s in (1, -1)]   # sole to arm: JOINT4 without its rear pair, which stood in the wall that is now the lid, and with a
 #   pair at the front, where the door's opening was
 BAY5 = ((25.0, FORM_HALF - FORM_T), (FORM_XI + FORM_T, MOTOR5_Y[1]), FOOT_TOP)   # a room either side of the motor (x, y, floor), entered from the back beside the plate
 FIN5 = (PLATE5_HALF + 0.5, 1.6)                  # two fins from the rails back to the lid, as high as the motor's room: wires on their outside, belt and 16T inside (B6)
-RISE5, SKIN5 = ((26.0, 40.0), (20.5, 30.5)), 0.6  # where the plugs come up into each bay (|x|, y), and a skin under the channel outside the boss (B7)
+RISE5, SKIN5 = ((25.5, 32.5), (13.5, 27.5)), 0.6  # where the plugs come up into each bay (|x|, y): beside the rail and clear of the joint's flange along the side wall (x 33.5 on), so the
+#   flange runs unbroken from the face back and the arm prints lying on its face; a skin under channel and hole outside the boss (B7)
 PORT5 = (33.5, 30.0, 10.0)                       # the camera's wires leave the east bay through the arm's face: x, z, diameter. The bay's door is gone
 CHANNEL_ROOF5 = 6.0                              # least roof over the cable channel where the skin closes it (owner's knob, fifth pass): form_e.py --back, line "TLT-40 roof over the cable channel"
 OPENINGS5 = [("the arm's back", "84 wide from the sole's top to the head's crown", "the lid, hooked under the head, two M3 low; it carries nothing in the calculation"),
@@ -446,16 +449,87 @@ SLOT5 = (min(fit_centre(t, b) for t, b in SETUPS.values()) - 0.3, max(centres(t,
 CAM5_E = 4.5                                     # the tension cam on the east rail, its hex to the back
 ROOF5 = H - SLOT5[0] + MOTOR_SQ / 2 + 1.45       # the motor room's eaves; a gable above them, as the third pass's (no bridge)
 RIDGE5 = ROOF5 + MOTOR_SQ / 2 + MOTOR_LANE       # solid above: the bearings' block
+
+# --- the fifth pass's details: what the layout above left open. Each is a knob (TLT-40) with its reason; build_tilt.py builds them, check_tilt.py and the notes read them ---
+# The arm prints lying on its face: every room is a pocket that opens upward, the bearings' bores stand upright (the spec's open point "lying printed bores"),
+# and the head's shell over the pulley's room is a standing wall, not a ceiling. What hangs then is named in tilt-build.md.
+LID_W5, SEAM5 = 43.6, 0.4                        # the lid's half width at the seam and the seam, as the block model (build_form_e.py)
+INNER5 = FORM_HALF - FORM_T                      # 42: the side walls' inside
+RAIL5 = (MOTOR_SQ / 2 + MOTOR_LANE, BAY5[0][0])  # 21.65 .. 25: the wall between the motor's room and each bay, 3.35 thick
+RAIL5_END = (FIN5[0] + FIN5[1], 41.0)            # its thick end, to |x| 32.1 from y 41 back, under a gusset of 45 degrees: 5.1 mm round each of the plate's inserts
+PLATE5_Z, PLATE5_DIP = (-18.5, 21.0, 23.0), 0.7  # the plate from the motor's axis: lower edge of its ears, upper edge, top of its lug; and the dip between the ears that holds the lower motor screws' countersinks.
+#   The upper edge is a knob: the belt pulls the motor up, so its screws bear on the plate above their holes; at 19 that was 1.8 mm above the upper pair (check_print.py), at 21 it is 3.8. The lower edge is held by the sole: 2.0 below the lower pair
+PLATE5_SCREW = (26.0, 11.0)                      # the plate's four screws: |x|, and above and below the middle of the slot; slots of 3.4 x (travel + 3.4) in the plate
+MOTOR_MID5 = H - (SLOT5[0] + SLOT5[1]) / 2       # the motor's axis at the middle of the slot
+CAM5 = (70.5, 8.0, 5.0, 12.0)                    # the cam: its pin's z in the block's rear face (inside the belt's loop, over the 16T), disc radius, pin diameter and length. The plate's lug
+#   stands under it. Larger does not fit: its sweep must stay under the 120T's flange and between the bridge's posts. A 4 mm hex in the disc's middle, to the back
+FLANGE5 = (33.5, 26.0)                           # the joint's flange along each side wall's foot, from |x| 33.5 up to z 26: JOINT5's inserts and the two pins stand in it
+PINS5 = PINS4                                    # (+-38, 56)
+POCKET5 = (MOTOR_SQ / 2 - 4.12 + 0.5, PLATE5[1] + 0.3)   # the pocket under the motor follows its chamfered corners (54 across): flat to |x| 17.53, then 45 degrees up to the sole's top; back to y 55.6
+LID_BLOCK5, LID_INSERT5 = (FIN5[0], 31.5, 57.0), 6.0     # the lid's two bosses: a block from the fin to the side wall up to z 31.5, from y 57 back, on 45 degrees; insert hole 6.0 deep along the screw
+HOOK5 = (13.0, 41.6, 40.5, 37.4, 8.5 * math.sin(math.radians(15.0)))   # the hook (lid B): half angle of the tongue, the bead's radius, the lip's, the tongue's underside, and how far the tongue's tip,
+#   8.5 mm before the lid's upper edge, drops with the lid leaning 15 degrees about that edge
+CHANNEL5, CHANNEL5_RAMP = (15.0, 30.0, 36.0), (23.6, 29.0)   # the cable channels: width, degrees from east and west, length from the pan axis; and where the roof climbs
+CHANNEL5_TOP = (CHANNEL[1], SOLE_UNDER + SKIN5 + PLUG[1] + 0.75)   # 7.0 on the flange (the roof 10, 6.9 under the motor's pocket), 10.7 over the skin
+PAIRS5 = [(s * (INNER5 - 0.5 - PAIR[2] / 2), 36.8, FLANGE5[1] + 0.5 + PAIR[1] * (k + 0.5)) for s in (1, -1) for k in range(3)]   # centre x, y, z: on edge against the side wall
+CONNECTOR5 = "sized on a mated 4-pole in-line pair of the JST SM kind, from memory: measure the chosen type before buying"
+TIE_POST5 = (30.0, 42.0, 10.0)                   # TLT-36 inside: a post in the east bay behind the port (x, z, length from the front wall); the camera's cable is tied to it
+DISC_TIE5 = (40.5, (-20.0, -38.0))             # TLT-25, TLT-36 on what tilts: two holes of 3.5 through the disc's rim (radius, degrees from +x), a groove between them in its back, for a tie-wrap
+WIRE_RUNS5 = [("motor's leads", 3.0, [(21.4, 30.0, 63.3), (27.5, 30.0, 63.3), (29.5, 34.0, 56.0), (34.3, 40.0, 46.0)]),
+              ("sensor's wire", 3.5, [(13.5, 70.6, H), (20.0, 70.6, 112.0), (26.0, 69.8, 90.0), (28.0, 69.0, 78.0), (34.5, 68.0, 78.0), (37.0, 62.0, 66.0), (37.0, 52.0, 60.0)])]
+HOOK5_BREAK = 0.5                                # the bead's rear corner is broken this much: swinging shut about the lid's upper edge, the square corner met the lip by 0.1 mm at 10 degrees (check_tilt.py)
+PLUG_POSE5 = (34.0, 23.8)                        # how a plug climbs from the flange over the skin's edge (TLT-39): its lean and where its tail's lower corner is, from the pan axis
+KEY_LONG, KEY_RELIEF5 = 56.0, (68.5, 42.0)        # the long arm of a 2.5 mm L-key (ASSUMED: ISO 2936); the motor room's roof lifted to this z, back to this y, so that key stands in a north foot screw and turns:
+#   with its short arm in the screw the long arm swings 52 degrees between rail and fin (check_tilt.py), and a hex needs 60
+SCREWS5 = [  # name, size, count, where it bears and how much thread holds
+    ("foot", "M3 x 12 DIN 912", 6, "head on z %.1f in the sole, 5.5 mm in the pan flange's inserts" % FOOT_HEAD),
+    ("joint, sole to arm", "M3 x 16 DIN 912", 8, "head sunk %.1f in the sole's underside, 10.0 of sole, 6.0 in an insert of 5.7; the hole is %.1f deep" % (JOINT4_HEAD, JOINT4_HOLE)),
+    ("disc to the shaft's flange", "M3 x 10 DIN 7991", 4, "flush in the disc's face, 5.0 of floor, through a square nut DIN 562 (1.8) in the flange, its tip 0.5 proud of the flange's back"),
+    ("clamp to the disc", "1/4\"-20 x 3/8\" button head", 2, "head on the floor's back in the flange, 5.0 of floor, 4.5 in the clamp's base (ASSUMED deep enough: fit test)"),
+    ("ties", "M3 x %.0f DIN 912" % TIE5, 3, "head on the pulley's web (3.0 thick), through pulley and shaft, the whole of a nyloc nut (4.0) in the flange's front"),
+    ("motor to its plate", "M3 x 8 DIN 7991", 4, "flush in the plate's back, 4.0 of plate, 4.0 in the motor (4.5 deep, ASSUMED)"),
+    ("plate to the rails", "M3 x 10 DIN 912", 4, "head on the plate, 4.0 of plate, 6.0 in an insert of 5.7; hole 8.0 deep"),
+    ("sensor bridge", "M3 x 8 DIN 7991", 2, "flush in the bridge's back, 2.4 of bridge, 5.6 in an insert in each post's end"),
+    ("lid", "M3 x 8 DIN 7991", 2, "flush in the lid, 3.0 of lid, 5.0 in an insert of 5.7; hole %.1f deep" % LID_INSERT5),
+]
+
+
+def channel_roof5():
+    """The thinnest roof over a cable channel, mm: the sole's top, or the floor of the motor's pocket where the channel passes under it, less the channel's top there."""
+    cw, ca, cl = CHANNEL5
+    c, sn, worst = math.cos(math.radians(ca)), math.sin(math.radians(ca)), 99.0
+    for i in range(0, int(cl * 20) + 1):
+        t = i / 20
+        top = CHANNEL5_TOP[0] + (CHANNEL5_TOP[1] - CHANNEL5_TOP[0]) * min(1.0, max(0.0, (t - CHANNEL5_RAMP[0]) / (CHANNEL5_RAMP[1] - CHANNEL5_RAMP[0])))
+        for j in range(-30, 31):
+            x, y = t * c - j / 60 * cw * sn, t * sn + j / 60 * cw * c
+            flat = POCKET5[0]
+            above = max(SOLE_BOX_TOP, SOLE_BOX_TOP + abs(x) - flat) if (abs(x) < flat + FOOT_TOP - SOLE_BOX_TOP and FORM_XI + FORM_T <= y <= POCKET5[1]) else FOOT_TOP
+            worst = min(worst, above - top)
+    return worst
+
+
+def heat5(share):
+    """B5, an estimate: the motor's loss at `share` of its full current; the rise of the arm's outer wall round its room over the air at 10 and at 5 W/m2K, and of the motor's case
+    over that wall through the still air of its closed room at 5 W/m2K. ASSUMED: HEAT's motor, those film figures, the wall round the room only (face, two sides and the lid over the
+    room's height), nothing counted for what spreads into the head, the sole and the plate."""
+    p = HEAT[0] ** 2 * HEAT[1] * share ** 2
+    h = ROOF5 - FOOT_TOP
+    wall = (2 * FORM_HALF + 2 * (math.sqrt(R_BASE ** 2 - FORM_HALF ** 2) - FORM_XI) + 2 * R_BASE * math.asin(FORM_HALF / R_BASE)) * h / 1e6
+    case = (4 * MOTOR_SQ * MOTOR_LEN + 2 * MOTOR_SQ ** 2) / 1e6
+    return p, p / (10 * wall), p / (5 * wall), p / (5 * case)
+
+
 ORDER5 = [
     "sole to arm from below: eight M3 x 16 and two pins (bench, once)",
     "front 6806 from the camera's face, rear 6806 from the back, each against the rib with a draw bar through both seats",
-    "clamp on the disc from behind (two 1/4\"), shaft in from the front, disc on its flange (four M3 x 10 into square nuts)",
-    "head on the pan: six M3 x 12; the two under the arm by L-key from the back, through the motor's empty room. Plugs up into the bays, mated in the open, laid in",
+    "clamp on the disc from behind (two 1/4\"), three nyloc nuts and four square nuts in the shaft's flange, shaft in from the front, disc on its flange (four M3 x 10 into the square nuts)",
+    "head on the pan: six M3 x 12; the two under the arm by L-key in the motor's empty room, its long arm in the screw, its short arm turning under the relieved roof. Plugs up into the bays, mated in the open, laid in",
     "motor on its plate on the bench (four M3 x 8), 16T on with its hub outward; plate in from the back onto the rails, four M3 x 10 loose, at the top of its slots; leads over the east rail into the bay",
     "120T with the belt round it onto the shaft's end, the belt over the 16T's free end (slot's top: it clears the flange by calculation)",
     "three M3 x 60 through pulley and shaft into the flange's nuts: drawn up until the play is gone; magnet plug in the shaft's end",
     "cam turned until the belt is tight, the plate's four screws tightened",
-    "sensor bridge with board and shims: two M3 x 8 on two pins; its wire down the east wall, outside the fin, into the bay",
+    "sensor bridge with board and shims in its slot: two M3 x 8 onto the two posts, a collar round each post locating it; its wire through the east fin's notch and down outside the fin into the bay",
     "lid: A four M3 x 8, or B hooked under the head and two M3 x 8",
 ]
 
@@ -492,20 +566,40 @@ def form5():
     out.append(("cam's travel", 2 * CAM5_E - (SLOT5[1] - SLOT5[0]), "slot %.2f .. %.2f below the tilt axis: %.2f mm" % (*SLOT5, SLOT5[1] - SLOT5[0])))
     out.append(("motor over the sole's pocket", H - SLOT5[1] - a - SOLE_BOX_TOP - 0.5, "underside %.2f at the slot's lower end; it enters at the top (underside %.2f, the sole's top is %.0f) and comes down with the tension" % (H - SLOT5[1] - a, H - SLOT5[0] - a, FOOT_TOP)))
     out.append(("motor room's ridge under the bearings' block", BEARING_SEAT_Z - 3.0 - RIDGE5, "eaves %.2f, ridge %.2f, seats from %.0f" % (ROOF5, RIDGE5, BEARING_SEAT_Z)))
-    out.append(("plate between the fins", FIN5[0] - PLATE5_HALF, "plate %.0f wide, %.0f between the lid's lower bosses" % (2 * PLATE5_HALF, 2 * (LID_BOSS["A"][0][0] - 4.0))))
-    out.append(("bridge feet clear of the 120T", min(math.hypot(x, H - z) for x, z in BRIDGE5_FEET) - 4.0 - PULLEY5_R - CLR4, "feet at x %.0f, z %.0f; lid A's upper bosses at z %.0f: %.1f" % (*BRIDGE5_FEET[0], LID_BOSS["A"][2][1], math.hypot(LID_BOSS["A"][2][0], H - LID_BOSS["A"][2][1]) - 4.0 - PULLEY5_R - CLR4)))
-    out.append(("six pairs in the bays", (BAY5[0][1] - BAY5[0][0]) - 2 * PAIR[2] - 1.0, "two rooms of %.0f x %.1f, three pairs lying in each (%.0f x %.0f x %.0f, ASSUMED: the type is still not chosen, review B10); entered from the back through %.1f mm beside the plate"
-                % (BAY5[0][1] - BAY5[0][0], BAY5[1][1] - BAY5[1][0], *PAIR, BAY5[0][1] - FIN5[0] - FIN5[1])))
+    out.append(("plate between the fins", FIN5[0] - PLATE5_HALF, "plate %.0f wide, %.0f between the fins and between the blocks of the lid's bosses" % (2 * PLATE5_HALF, 2 * LID_BLOCK5[0])))
+    out.append(("bridge posts clear of the 120T's flange", min(math.hypot(x, H - z) for x, z in BRIDGE5_FEET) - POST5_D / 2 - PULLEY5_R - CLR4, "posts of %.0f mm at x +-%.0f, z %.1f, inside the belt's loop; the cam's sweep (r %.1f about z %.1f) passes them at %.2f" % (POST5_D, *BRIDGE5_FEET[0], CAM5[1] + CAM5_E, CAM5[0], math.hypot(BRIDGE5_FEET[0][0], BRIDGE5_FEET[0][1] - CAM5[0]) - POST5_D / 2 - CAM5[1] - CAM5_E)))
+    out.append(("six pairs in the bays", min(ROOF5 - PAIRS5[2][2] - PAIR[1] / 2, INNER5 - FLANGE5[0] - PAIR[2] - 1.0), "two rooms of %.0f x %.1f; three pairs on edge in each, stacked on the joint's flange against the side wall, z %.1f .. %.1f under a roof at %.2f (%.0f x %.0f x %.0f, ASSUMED: %s); entered from the back through %.1f mm beside the plate, over the lid's boss (z %.1f)"
+                % (BAY5[0][1] - BAY5[0][0], BAY5[1][1] - BAY5[1][0], PAIRS5[0][2] - PAIR[1] / 2, PAIRS5[2][2] + PAIR[1] / 2, ROOF5, *PAIR, CONNECTOR5, BAY5[0][1] - FIN5[0] - FIN5[1], LID_BLOCK5[1])))
     out.append(("accepted (owner, 2026-12-03): north foot screws by L-key with the motor in", None, "short by %.2f mm: they lie at x +-%.1f, y %.2f, under the motor (y %.1f .. %.1f): the key's long arm needs z %.1f, the motor's underside is at %.2f at best. "
                 "The head goes on and off the pan with the motor's plate out" % (FOOT_HEAD + 3.0 + KEY_ARM - (H - SLOT5[0] - a), *FOOT_NORTH, *MOTOR5_Y, FOOT_HEAD + 3.0 + KEY_ARM, H - SLOT5[0] - a)))
-    out.append(("roof over the cable channel with a skin under it (B7)", FOOT_TOP - (SOLE_UNDER + SKIN5 + 6.5) - CHANNEL_ROOF5, "the rise holes (|x| %.0f .. %.0f, y %.1f .. %.1f) lie outside the boss's r %.1f: a skin of %.1f under the channel there keeps the wires off the pan cover, "
-                "and leaves a roof of %.1f (least %.1f here, by form_e.py --back; %.0f elsewhere). No rise hole of 6.5 x 13.5 fits inside the boss beside the motor" % (*RISE5[0], *RISE5[1], 62.8 / 2, SKIN5, FOOT_TOP - (SOLE_UNDER + SKIN5 + 6.5), CHANNEL_ROOF5, CHANNEL_ROOF_MIN)))
+    out.append(("roof over the cable channel with a skin under it (B7)", channel_roof5() - CHANNEL_ROOF5, "the rise holes (|x| %.1f .. %.1f, y %.1f .. %.1f) reach outside the boss's r %.1f: a skin of %.1f under channel and hole there keeps the wires off the pan cover. The channel is %.1f high on the flange and climbs over "
+                "%.1f .. %.1f mm from the pan axis to %.1f, beside the motor's pocket: the thinnest roof is %.2f mm (least %.1f, by form_e.py --back; TLT-40 asked %.0f: the pull between B7 and that size, settled by that calculation). No rise hole of 6.5 x 13.5 fits inside the boss beside the motor"
+                % (*RISE5[0], *RISE5[1], 62.8 / 2, SKIN5, CHANNEL5_TOP[0], *CHANNEL5_RAMP, CHANNEL5_TOP[1], channel_roof5(), CHANNEL_ROOF5, CHANNEL_ROOF_MIN)))
+    th, tail = math.radians(PLUG_POSE5[0]), PLUG_POSE5[1]
+    roof = lambda t: CHANNEL5_TOP[0] + (min(max(t, CHANNEL5_RAMP[0]), CHANNEL5_RAMP[1]) - CHANNEL5_RAMP[0]) * (CHANNEL5_TOP[1] - CHANNEL5_TOP[0]) / (CHANNEL5_RAMP[1] - CHANNEL5_RAMP[0])
+    over = (math.sqrt((62.8 / 2) ** 2 - (PLUG[0] / 2) ** 2) - tail) * math.tan(th) - (SOLE_UNDER + SKIN5)   # its underside over the skin's edge, at the plug's corners: the edge is the boss's circle
+    knee = roof(CHANNEL5_RAMP[0]) - (PLUG[1] / math.cos(th) + (CHANNEL5_RAMP[0] - tail) * math.tan(th))   # its top under the knee where the roof starts to climb
+    corner = (tail - PLUG[1] * math.sin(th) + PLUG[2] * math.cos(th), PLUG[1] * math.cos(th) + PLUG[2] * math.sin(th))
+    out.append(("a plug over the skin's edge (TLT-39)", min(over, knee, roof(corner[0]) - corner[1]), "leaning %.0f degrees, its tail on the flange %.1f mm from the pan axis: %.2f over the skin's edge, %.2f under the roof's knee, its upper corner at %.2f, %.2f under the climbing roof"
+                % (PLUG_POSE5[0], tail, over, knee, corner[1], roof(corner[0]) - corner[1])))
+    out.append(("L-key on the north foot screws, its long arm in the screw (TLT-02)", KEY_RELIEF5[0] - (FOOT_HEAD + 3.0 + KEY_LONG + 1.25), "the motor room's roof is %.2f: relieved to %.1f from the front wall back to y %.1f, on 45 degrees, so the key's short arm (%.0f) turns over the head at z %.1f, its long arm (%.0f, ASSUMED: ISO 2936) in the screw; lid, plate and motor out"
+                % (ROOF5, KEY_RELIEF5[0], KEY_RELIEF5[1], KEY_ARM, FOOT_HEAD + 3.0 + KEY_LONG, KEY_LONG)))
+    out.append(("cam on the plate's lug", min(CAM5[0] + CAM5_E - CAM5[1] - (H - SLOT5[0] + PLATE5_Z[2]), H - SLOT5[1] + PLATE5_Z[2] - (CAM5[0] - CAM5_E - CAM5[1])), "pin at z %.1f in the block's rear face, disc r %.1f: it reaches from %.2f down to %.2f, the lug's top runs %.2f .. %.2f; its sweep ends %.2f under the 120T's flange"
+                % (CAM5[0], CAM5[1], CAM5[0] + CAM5_E - CAM5[1], CAM5[0] - CAM5_E - CAM5[1], H - SLOT5[1] + PLATE5_Z[2], H - SLOT5[0] + PLATE5_Z[2], H - PULLEY5_R - CAM5[0] - CAM5_E - CAM5[1])))
+    out.append(("plate over the sole at the slot's lower end", H - SLOT5[1] + PLATE5_Z[0] - FOOT_TOP, "its ears end %.1f under the motor's axis; between them it dips %.1f more, into the motor's pocket" % (-PLATE5_Z[0], PLATE5_DIP)))
+    out.append(("hook under the head (lid B)", HOOK5[4] - (HOOK5[1] - HOOK5[2]) - 0.3, "a tongue on the lid's inside, +-%.0f degrees at the crown, r %.1f .. %.1f with a bead to r %.1f behind a lip of r %.1f on the head's wall: the bead holds %.1f mm on its square face, its corner broken so that it swings in past the lip; the lid goes in leaning %.0f degrees, when the tongue's tip is %.1f lower"
+                % (HOOK5[0], HOOK5[3], HOOK5[2] - 0.4, HOOK5[1], HOOK5[2], HOOK5[1] - HOOK5[2] - HOOK5_BREAK, 15.0, HOOK5[4])))
+    for name, size, n, text in SCREWS5:
+        out.append(("%d x %s, %s" % (n, size, name), None, text))
     return out
 
 
 assert abs(over_flange(84.60, 120) - 325.5) < 0.1 and abs(over_flange(84.60, 100) - 301.4) < 0.1, "the fourth review's K2 figures"
 assert abs(STACK5 - STACK) < 1e-9 and DISC_T5 - CLAMP_SUNK5 - SHAFT_FLANGE[1] >= FLANGE_MIN, "the fifth pass's stack, and the floor under the clamp (TLT-40)"
 assert max(LID_SCREWS.values()) <= 4, "TLT-31: the cover comes off with at most four screws"
+assert channel_roof5() >= CHANNEL_ROOF5, "the roof over the cable channel is under the fifth pass's least size"
+assert PLATE5[1] - PLATE5[0] >= 4.0 and RAIL5[1] - RAIL5[0] >= 3.0 and INNER5 - FLANGE5[0] >= 8.0 and FLANGE5[1] - FOOT_TOP >= JOINT4_HOLE + 1.0, "plate, rails and the joint's flange (TLT-40: least sizes of what carries)"
+assert CAM5[0] + CAM5_E + CAM5[1] <= H - PULLEY5_R - CLR4 and 2 * CAM5_E >= SLOT5[1] - SLOT5[0], "the cam under the 120T's flange, and its travel"
 
 # --- least sizes (TLT-40): this file does not load when a carrying part falls under its own ---
 assert DISC_T >= 16.0 and DISC_T - CLAMP_SUNK >= 5.7 + 1.5, "the disc's floor under the clamp holds an M3 insert over a printed floor"
@@ -535,6 +629,10 @@ elif __name__ == "__main__" and "--form5" in sys.argv:
         print("  %2d. %s" % (i, step))
     for v in LID_SCREWS:
         print("screws out with the head on the pan, lid %s: " % v + "; ".join("%s %d (%s)" % (k, n, why) for k, (n, why) in screws5(v).items()))
+    for share in (1.0, 0.64, 0.53, 0.5, 0.35):
+        p, lo, hi, case = heat5(share)
+        print("  heat (B5, an estimate) at %3.0f %% of %.1f A: %.2f W; the wall round the motor's room %.0f to %.0f K over the air, the case %.0f K over the wall; holds %.2f / %.2f N·m at 7.5:1 / 6.25:1 (asked: %.1f)"
+              % (100 * share, HEAT[0], p, lo, hi, case, *(MOTOR_HOLD * share * t / 16 * EFFICIENCY for t, _ in SETUPS.values()), UNBALANCE))
 elif __name__ == "__main__":
     f = figures()
     for name in SETUPS:
