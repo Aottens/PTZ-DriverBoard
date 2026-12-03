@@ -36,6 +36,16 @@ C_BASE = math.radians(0.067)                          # base and pan stage, PAN-
 W2, W3 = 2.5 * G0 * 2, 2.5 * G0 * 3
 XIS, TS, MOTOR_LENS = (28, 30, 32, 34, 36, 38), (3.0, 4.0), (34.0, 38.0, 40.0, 48.0)
 OFF_MAX = (80.0, 92.0)                                # TLT-07, fourth pass: camera 125 / 150 mm wide
+# Block model (build_form_e.py, approved 2026-12-03): the belt runs inside the arm, the tilt axis carries one disc of Ø90, the clamp sunk in it.
+DTS, XIS_B, MOTORS_B = (12.0, 16.0, 20.0), (26, 28, 30, 32, 34, 36, 38), (24.0, 34.0, 38.0, 40.0)   # 24 = a pancake NEMA 17, torque not checked
+GAP, SUNK, JAWS, BRK, CAM = 1.5, 8.0, 6.0, 3.0, 3.0   # arm face to disc; clamp sunk in the disc; jaws proud; bracket beyond them; camera beyond that
+CLR, BELT_BACK = 1.5, 1.13                            # ASSUMED: clearance round pulley and belt; the belt's back beyond the pitch line (GT2 1.38 thick, 0.254 pitch line)
+PULLEY_W = tg.PULLEY[1] - tg.PULLEY[0]                # 10.9, the big pulley with its flanges
+BELT_T = tg.BEARING_I[0] - CLR - PULLEY_W / 2         # the belt plane, in the 18.5 free between the bearings, as far forward as the clearance allows (t, tilt_geom's axis)
+D_BELT = tg.WALL_I[1] - BELT_T                        # its depth behind the arm's inner face
+FACE_BELT = (39.5 - tg.MOTOR_FACE, 6.5)               # belt plane to the motor's face: cons = now (tilt_geom 39.5 - 26.5); opt ASSUMED 6.5 (a shorter shaft, pulley at the face)
+CLAMP_SCREWS = (29.5, 20.5)                           # ASSUMED: four M3 at z +-29.5 (tilt_geom PLATE_SCREW), x +-20.5 (4.5 in from the clamp's 50 mm side)
+INSERT_LEN, FLOOR_MIN, WALL_MIN = 5.7, 1.5, 1.6       # ASSUMED: M3 insert length, printed floor under it, least wall
 
 
 def sect(parts, n=0):
@@ -106,9 +116,39 @@ def sd2(rb, cs):
     return min(sum((rb + c) ** 2 for c in cs), sum((rb - c) ** 2 for c in cs))
 
 
-def offsets(XI):
-    """The camera's centre off the pan axis, 125 and 150 mm wide: the third pass's figure moved by the change of XI (the stack of 48.1 mm is kept)."""
-    return [w / 2 + STACK - XI for w in tg.CAMERA_W]
+def block_stack(DT):
+    return GAP + DT + JAWS + BRK + CAM                # from the arm's inner face to the camera's near side: 29.5 at DT 16
+
+
+def offsets(XI, DT=None):
+    """The camera's centre off the pan axis, 125 and 150 mm wide: the third pass's figure moved by the change of XI (the stack of 48.1 mm is kept
+    unless DT is given: then the block model's stack)."""
+    stack = STACK if DT is None else block_stack(DT)
+    return [w / 2 + stack - XI for w in tg.CAMERA_W]
+
+
+def fit_in(XI, T, DT, length, opt):
+    """Fit with the belt inside the arm: the motor's face sits FACE_BELT behind the belt plane, which lies D_BELT behind the inner face. Clearance in mm, positive fits."""
+    a = tg.MOTOR_SQ / 2
+    f = fit(XI, T, length)
+    d_face = D_BELT + FACE_BELT[opt]
+    f["d_face"] = d_face
+    f["corner"] = (R_BASE - T) - math.hypot(a, XI + d_face + length) - tg.MOTOR_BACK
+    f["Lmax"] = math.sqrt((R_BASE - T - tg.MOTOR_BACK) ** 2 - a * a) - XI - d_face      # the longest body that leaves the far corner 0.8 mm from the wall
+    f["zone"] = (tg.BEARING_I[0] - tg.BEARING_O[1]) - (PULLEY_W + 2 * CLR)
+    f["head"] = {n: (HALF - T) - (t / math.pi + BELT_BACK) - CLR for n, (t, b) in tg.SETUPS.items()}
+    f["floor"] = DT - SUNK - (INSERT_LEN + FLOOR_MIN)
+    f["rim"] = HALF - math.hypot(tg.CLAMP[0] / 2, tg.CLAMP[1] / 2) - WALL_MIN
+    return f
+
+
+def margins(XI, T, DT, length, opt=False):
+    f = fit_in(XI, T, DT, length, opt)
+    m = [("far corner", f["corner"]), ("beside the motor", f["side"]), ("bearing stack", f["stack"]), ("pulley between bearings", f["zone"]),
+         ("disc floor under the clamp", f["floor"]), ("clamp pocket to disc rim", f["rim"])]
+    for n in tg.SETUPS:
+        m += [(f"{n} pulley in head", f["head"][n]), (f"{n} motor under pocket", f[n]["under_pocket"] - 0.5), (f"{n} roof", f[n]["roof"]), (f"{n} 16T over sole", f[n]["pulley"])]
+    return m
 
 
 def fit(XI, T, length):
@@ -164,8 +204,8 @@ def disc(pat, opt, M=1.0):
     return 1000 * th, sg
 
 
-def evaluate(XI, T, opt):
-    """Roll and yaw links [(name, rad per N·m)] with their sum; opt = every uncertain model on its optimistic side together."""
+def evaluate(XI, T, opt, DT=None):
+    """Roll and yaw links [(name, rad per N·m)] with their sum; opt = every uncertain model on its optimistic side together. DT: the block model's disc thickness."""
     sx = [tg.YOKE_R * math.sin(math.radians(a)) for a in tg.YOKE_ANGLES]
     cx = [tg.YOKE_R * math.cos(math.radians(a)) for a in tg.YOKE_ANGLES]
     pat = joint_pattern(XI)
@@ -185,6 +225,18 @@ def evaluate(XI, T, opt):
     Lp = Rc - 55.6 / 2 if not opt else tg.PLATE_SCREW - tg.CLAMP[1] / 2   # cons: cantilever from the clamp plate's boss; opt: the rigid clamp covers it to its edge
     clamp = 1000 / (KS * S4) + stub(Lp, tg.PLATE_FLANGE)
     I_sh = shaft_I()[0]
+    if DT is not None:    # block model: the disc sits on the shaft's end, 1.5 mm off the arm; the clamp is sunk in it
+        rb = 31.0 if opt else 19.0                       # ASSUMED: pivot radius of the six M3 on YOKE_R: opt the Ø62 collar's rim (as the mount boss), cons 19 (screw circle less a seat)
+        six = 1000 / (KS * min(sd2(rb, sx), sd2(rb, cx)))
+        zs, xs_ = CLAMP_SCREWS
+        Sz, Sx = sd2(tg.CLAMP[0] / 2, [zs, -zs, zs, -zs]), sd2(tg.CLAMP[1] / 2, [xs_, -xs_, xs_, -xs_])   # roll lifts a z edge of the clamp, yaw an x edge
+        L, t = math.hypot(zs, xs_) - tg.YOKE_R, DT - SUNK     # cons: the floor under the clamp as a cantilever between the screw circle and the clamp's screws; opt: rigid
+        flex = lambda S: 0.0 if opt else 1000 * L ** 3 / (3 * E * (2 * L * t ** 3 / 12) * S)
+        base = [("two bearings", 2 * 1000 / (KB * SPAN ** 2)), ("shaft overhang", bend(tg.BEARING_I[1] + GAP - BRG_I, I_sh)), ("disc on shaft: six screws", six)]
+        tail_r = base + [("disc floor under the clamp", flex(Sz)), ("clamp: four screws", 1000 / (KS * Sz))]
+        tail_y = base + [("disc floor under the clamp", flex(Sx)), ("clamp: four screws", 1000 / (KS * Sx))]
+        return ([("foot: six screws", 1000 / (KS * sd2(BOSS_D / 2, sx))), ("sole disc bending", disc(pat, opt)[0]), ("sole-to-arm joint", jr)] + arm_r + tail_r,
+                [("sole-to-arm joint", jy)] + arm_y + tail_y)
     tail = [("two bearings", 2 * 1000 / (KB * SPAN ** 2)), ("shaft overhang", bend(tg.FACE - BRG_I, I_sh)),
             ("mount: boss, six screws", 1000 / (KS * min(sd2(tg.MOUNT_BOSS_D / 2, sx), sd2(tg.MOUNT_BOSS_D / 2, cx))) + bend(tg.MOUNT[0] - tg.FACE, math.pi / 64 * tg.MOUNT_BOSS_D ** 4)),
             ("mount: plate at the corner screws", stub(Rc - tg.MOUNT_BOSS_D / 2, tg.MOUNT[1] - tg.MOUNT[0])), ("clamp plate: screws and flange", clamp)]
@@ -201,9 +253,10 @@ def rock(c_roll, off, m_cam=2.0, m_head=1.5, head_h=0.1):
     return math.sqrt(1 / ((C_BASE + c_roll) * J)) / (2 * math.pi), J
 
 
-def strength(XI, T, opt):
-    """[(name, N/mm2, limit)]: the sole (2 g, along layers), the arm's root (3 g, across layers, with the file's factor 2 for holes unless opt), the shaft."""
-    off = offsets(XI)[1]                                    # the 150 mm camera, the worst lever; 2.5 kg
+def strength(XI, T, opt, DT=None):
+    """[(name, N/mm2, limit)]: the sole (2 g, along layers), the arm's root (3 g, across layers, with the file's factor 2 for holes unless opt), the shaft.
+    With DT also the pull on the farthest of the disc's six screws and of the clamp's four (N, against the insert's pull-out)."""
+    off = offsets(XI, DT)[1]                                # the 150 mm camera, the worst lever; 2.5 kg
     pat = joint_pattern(XI)
     _, _, yc_j = joint_links(pat)
     Mj = W2 * (off + yc_j)                                  # N·mm about the joint's centroid axis
@@ -212,9 +265,19 @@ def strength(XI, T, opt):
     ymax = max(y for _, y in arm_poly(XI))
     c = max(yc - XI, ymax - yc)
     arm = W3 * (off + yc) * c / Ir * (1 if opt else KT)
-    Ms = W3 * (tg.CAMERA_T + tg.CAMERA_W[1] / 2 - tg.BEARING_I[1]) / 1000
+    stack = STACK if DT is None else block_stack(DT)
+    Ms = W3 * (stack + tg.CAMERA_W[1] / 2) / 1000           # N·m at the bearing's outer face; the lever is the stack plus half the camera (old: CAMERA_T + W/2 - 32.5, the same 48.1)
     shaft = KT * Ms * 1000 / (shaft_I()[0] / (tg.SHAFT_D / 2))
-    return [("sole along layers", sole, ALONG), ("arm root across layers" + ("" if opt else " (x2)"), arm, ACROSS), ("shaft across layers", shaft, ACROSS)]
+    out = [("sole along layers", sole, ALONG), ("arm root across layers" + ("" if opt else " (x2)"), arm, ACROSS), ("shaft across layers", shaft, ACROSS)]
+    if DT is not None:
+        sx = [tg.YOKE_R * math.sin(math.radians(a)) for a in tg.YOKE_ANGLES]
+        cx = [tg.YOKE_R * math.cos(math.radians(a)) for a in tg.YOKE_ANGLES]
+        rb = 31.0 if opt else 19.0
+        cs = min((sd2(rb, c), c) for c in (sx, cx))
+        out.append(("disc's six screws N", W3 * (stack - GAP + tg.CAMERA_W[1] / 2) * (rb + max(map(abs, cs[1]))) / cs[0], INSERT))
+        zs = CLAMP_SCREWS[0]
+        out.append(("clamp's four screws N", W3 * (stack - (GAP + DT - SUNK) + tg.CAMERA_W[1] / 2) * (tg.CLAMP[0] / 2 + zs) / sd2(tg.CLAMP[0] / 2, [zs, -zs, zs, -zs]), INSERT))
+    return out
 
 
 def pan21(m, off):
@@ -236,13 +299,26 @@ def selftest():
     assert abs(sect([(arm_poly(XI), 1)])[0] / exact - 1) < 1e-3, "the arm's outline area"
     assert abs(sum(m for _, m, _ in [("M", 2.5 * G0 * 0.060 * 3, 0)]) - 4.41) < 0.01 and abs(pan21(2.5, 60.0)[0][1] - 4.41 / 0.0255) < 1, "pan_calc's own PAN-21 figure"
     assert abs(offsets(XI0)[0] - 61.1) < 0.05 and abs(offsets(XI0)[1] - 73.6) < 0.05, "the third pass's camera offsets"
-    print("selftest ok: thin rectangle (I and Bredt), arm outline area, PAN-21 at 60 mm, camera offsets at the third pass's inner face")
+    assert abs(block_stack(16.0) - 29.5) < 1e-9 and abs(offsets(32.0, 16.0)[0] - 60.0) < 1e-9, "the block model's stack of 29.5 and camera centre 60 mm at XI 32"
+    assert abs(D_BELT - 13.95) < 1e-9 and abs(FACE_BELT[0] - 13.0) < 1e-9, "belt plane 13.95 behind the face, 13.0 from the motor's face"
+    f = fit_in(32.0, 3.0, 16.0, 38.0, False)
+    assert abs(f["corner"]) > 0 and abs(math.hypot(tg.MOTOR_SQ / 2, 32.0 + f["d_face"] + f["Lmax"]) + tg.MOTOR_BACK - (R_BASE - 3.0)) < 1e-9, "Lmax puts the far corner exactly on the wall"
+    assert abs(f["head"]["7.5:1"] - (42.0 - 120 / math.pi - BELT_BACK - CLR)) < 1e-9, "the 120T in the head"
+    r, y = evaluate(32.0, 3.0, False, 16.0)
+    assert min(sum(v for _, v in r), sum(v for _, v in y)) > 0 and sum(v for _, v in evaluate(32.0, 3.0, True, 16.0)[0]) < sum(v for _, v in r), "block tail positive, optimistic below conservative"
+    print("selftest ok: thin rectangle (I and Bredt), arm outline area, PAN-21 at 60 mm, camera offsets at the third pass's inner face, block model stack and fit")
 
 
 def main():
     global KS, KB, E
     if "--selftest" in sys.argv:
         return selftest()
+    return main_old() if "--stack48" in sys.argv else main_new()
+
+
+def main_old():
+    """The first result: the belt in front of the arm, the third pass's 48.1 mm stack (--stack48)."""
+    global KS, KB, E
     I_sh, I_tube = shaft_I()
     print("FORM E, calculated before its design. Sizes from tilt_geom.py (third pass). Camera 2 kg for rocking; 2.5 kg design load for strength; limits: roll and yaw 0.08 deg/N·m, 10 Hz, TLT-37 J 250000 mm4.")
     print(f"shaft: the plain tube is {I_tube:.0f} mm4; with three Ø3.4 tie holes on r 12 and three grooves 5.2 wide from r 12.95 it is {I_sh:.0f} mm4 from tilt_geom's sizes; the review's 31052 is "
@@ -357,6 +433,123 @@ def main():
     for L in nearest:
         print("\n" + nearest[L][0].upper() + nearest[L][1:])
     print("\nFINAL: " + "; ".join(f"body {int(L)} mm: " + (", ".join(f"XI {a} T {b:.0f}" for a, b in w) + " pass" if w else "no combination passes") for L, w in verdict.items()))
+    return 0
+
+
+def main_new():
+    """Form E with the belt inside the arm and the block model's disc on the tilt axis (the default)."""
+    global KS, KB, E
+    I_sh, _ = shaft_I()
+    t120 = {T: HALF - T - 120 / math.pi - BELT_BACK - CLR for T in TS}
+    nmax = {T: int(math.pi * (HALF - T - BELT_BACK - CLR)) for T in TS}
+    print(f"PULLEY IN THE HEAD: the 120T fits the Ø90 head. Belt back r {120 / math.pi + BELT_BACK:.2f}; head inner r {HALF - TS[0]:.1f} (T 3) / {HALF - TS[1]:.1f} (T 4); with {CLR} clearance the margin is "
+          f"{t120[3.0]:+.2f} / {t120[4.0]:+.2f} mm (ASSUMED GT2 belt back {BELT_BACK}). Most teeth that fit: {nmax[3.0]} (T 3) / {nmax[4.0]} (T 4), i.e. {nmax[3.0] / 16:.1f}:1 / {nmax[4.0] / 16:.1f}:1 with the 16T; the 100T has {HALF - 3 - 100 / math.pi - BELT_BACK - CLR:+.1f} / {HALF - 4 - 100 / math.pi - BELT_BACK - CLR:+.1f}.")
+    best = max((fit_in(XI, T, 16.0, 38.0, o)["Lmax"], XI, T, o) for XI in XIS_B for T in TS for o in (False, True) if not o)
+    print(f"MOTOR DEPTH: the motor's face must sit {FACE_BELT[0]:.1f} (ASSUMED opt {FACE_BELT[1]:.1f}) behind the belt plane, which is {D_BELT:.2f} behind the arm's inner face, so the face is {D_BELT + FACE_BELT[0]:.1f} deep (opt {D_BELT + FACE_BELT[1]:.1f}). "
+          f"Longest body that fits per XI is in the FIT table; the best of the grid is {best[0]:.1f} mm (cons) at XI {best[1]} T {best[2]:.0f}, {max(fit_in(XI, T, 16.0, 38.0, True)['Lmax'] for XI in XIS_B for T in TS):.1f} mm in the optimistic model: "
+          + ("a 34 mm body fits somewhere in the grid." if best[0] >= 34 else "no 34, 38 or 40 mm body fits anywhere in XI 26 to 38."))
+    print("\nFORM E with the belt inside the arm, calculated before its design. Sizes from tilt_geom.py (third pass), block model from build_form_e.py. Camera 2 kg for rocking; 2.5 kg design load for strength.")
+    print("Gate (TLT-26 rewritten): roll and yaw <= 0.08 deg/N·m in the optimistic model, rocking >= 8 Hz in the conservative model, both cameras; 10 Hz is only a target (reported in the optimistic model). TLT-37 J >= 250000.")
+    print(f"ASSUMED: stack from the arm's inner face to the camera's near side = {GAP} gap + disc DT + {JAWS:.0f} jaws + {BRK:.0f} bracket + {CAM:.0f} camera = {block_stack(16):.1f} at DT 16 (build_form_e.py); camera centre = W/2 + stack - XI; "
+          f"the disc is Ø90 (the head's), the clamp 68 x 50 sunk {SUNK:.0f}; hub, mount plate and clamp plate are gone.")
+    print(f"ASSUMED: the disc is joined to the shaft's end by the six M3 on r {tg.YOKE_R:.0f} (tilt_geom YOKE_R), the joint plane {GAP} mm off the arm's face, so the shaft overhangs the bearing by {tg.BEARING_I[1] + GAP - BRG_I:.1f} mm (was {tg.FACE - BRG_I:.1f}); "
+          "pivot radius cons 19, opt 31 (the Ø62 collar); the clamp's four M3 at z +-29.5, x +-20.5 into the disc's floor; cons: the floor (DT - 8 thick) bends as a cantilever between the screw circle and the clamp's screws, opt: rigid; clamp rigid.")
+    print(f"ASSUMED: inside the arm, front to back: front wall with bearing (7), {CLR} clear, big pulley {PULLEY_W:.1f}, {CLR} clear, free space; rear bearing at the back. The belt plane is as far forward as the clearance allows ({D_BELT:.2f} behind the face); "
+          "the motor's shaft points forward and its body lies entirely behind the belt plane (the shaft must reach it); the motor's face is on a partition; 16T on the motor shaft, belt GT2.")
+    print(f"ASSUMED: M3 insert {INSERT_LEN} long + {FLOOR_MIN} printed floor must fit in the disc's floor DT - {SUNK:.0f}; least wall {WALL_MIN}; arm hollow with wall T all round, joint of eight M3, sole disc, foot, bearings (20000 N/mm) and E 2000 as in the first form E run; head 1.5 kg 0.1 m up; base and pan 0.067 deg/N·m.")
+    print(f"shaft I {I_sh:.0f} mm4 (from tilt_geom's sizes, as before).")
+
+    print(f"\nFIT (clearance in mm, positive fits; bodies 24 (pancake) / 34 / 38 / 40; the opt face depth in brackets), per T and XI. Longest body that fits: cons / opt:")
+    n1, n2 = tg.SETUPS
+    for T in TS:
+        print(f"  T {T:.0f}: XI | far corner 24 / 34 / 38 / 40 | longest body cons / opt | beside motor | bearing stack | pulleys between bearings | 120T in head | motor under pocket 7.5:1 / 6.25:1 | roof | 16T over sole")
+        for XI in XIS_B:
+            f = {L: fit_in(XI, T, 16.0, L, False) for L in MOTORS_B}
+            f38, fo = f[38.0], fit_in(XI, T, 16.0, 38.0, True)
+            print(f"       {XI} | " + " / ".join(f"{f[L]['corner']:+.1f}" for L in MOTORS_B) + f" | {f38['Lmax']:.1f} / {fo['Lmax']:.1f} | {f38['side']:+.1f} | {f38['stack']:+.1f} | {f38['zone']:+.1f} | {f38['head'][n1]:+.1f} | "
+                  f"{f38[n1]['under_pocket']:+.1f} / {f38[n2]['under_pocket']:+.1f} | {min(f38[n]['roof'] for n in tg.SETUPS):+.1f} | {min(f38[n]['pulley'] for n in tg.SETUPS):+.1f}")
+    print("  disc: floor under the clamp (DT - 8 against insert + floor " + f"{INSERT_LEN + FLOOR_MIN:.1f}): " + ", ".join(f"DT {int(d)}: {fit_in(32, 3.0, d, 38.0, False)['floor']:+.1f}" for d in DTS)
+          + f"; clamp pocket corner to the disc's rim (wall {WALL_MIN}): {fit_in(32, 3.0, 16.0, 38.0, False)['rim']:+.1f}")
+    print("\nSECTION of the arm (TLT-37 needs J >= 250000):")
+    for T in TS:
+        print(f"  T {T:.0f}: " + "; ".join(f"XI {XI} J {arm_section(XI, T)[4]:.0f} {'ok' if arm_section(XI, T)[4] >= tg.J_MIN else 'FAIL'}" for XI in XIS_B))
+
+    def mkrow(DT, T, XI):
+        off, res = offsets(XI, DT), {}
+        for opt in (False, True):
+            roll, yaw = evaluate(XI, T, opt, DT)
+            cr, cy = sum(r for _, r in roll), sum(r for _, r in yaw)
+            res[opt] = (deg(cr), deg(cy), [rock(cr, o)[0] for o in off], strength(XI, T, opt, DT), roll, yaw)
+        r0, r1 = res[False], res[True]
+        pan_ok = all(v <= lim for m in (2.0, 2.5) for o in off for _, v, lim in pan21(m, o))
+        J = arm_section(XI, T)[4]
+        offok = off[0] <= OFF_MAX[0] and off[1] <= OFF_MAX[1]
+        sbad = [n for n, v, lim in r0[3] if v > lim]
+        miss = [n for n, bad in (("TLT-07 offset", not offok), ("roll opt", r1[0] > 0.08), ("yaw opt", r1[1] > 0.08), ("Hz cons", min(r0[2]) < 8), ("stress: " + ", ".join(sbad), bool(sbad)), ("pan", not pan_ok), ("J", J < tg.J_MIN)) if bad]
+        fm = {L: min(margins(XI, T, DT, L), key=lambda q: q[1]) for L in MOTORS_B}
+        return dict(DT=DT, XI=XI, T=T, off=off, r0=r0, r1=r1, gate=not miss, miss=miss, t10=min(r1[2]) >= 10, fm=fm, pan=pan_ok, J=J)
+
+    rows = [mkrow(DT, T, XI) for DT in DTS for T in TS for XI in XIS_B]
+
+    print("\nSTIFFNESS, strength per DT, T, XI (cons / opt); Hz for the 125 mm and 150 mm camera:")
+    for r in rows:
+        r0, r1 = r["r0"], r["r1"]
+        w = max(r0[3], key=lambda s: s[1] / s[2])
+        print(f"  DT {r['DT']:.0f} T {r['T']:.0f} XI {r['XI']}: camera off {r['off'][0]:.1f} / {r['off'][1]:.1f}; roll {r0[0]:.3f} / {r1[0]:.3f}, yaw {r0[1]:.3f} / {r1[1]:.3f}; "
+              f"Hz 125: {r0[2][0]:.1f} / {r1[2][0]:.1f}, 150: {r0[2][1]:.1f} / {r1[2][1]:.1f}; worst stress cons {w[0]} {w[1]:.1f} of {w[2]:.0f}")
+    r = next(x for x in rows if (x["DT"], x["XI"], x["T"]) == (16.0, 32, 3.0))
+    big = lambda rows_: max(rows_, key=lambda q: q[1])
+    print(f"  link shares at DT 16, T 3, XI 32 (cons): roll " + ", ".join(f"{n} {100 * v / sum(q for _, q in r['r0'][4]):.0f} %" for n, v in sorted(r['r0'][4], key=lambda q: -q[1])[:4])
+          + "; yaw " + ", ".join(f"{n} {100 * v / sum(q for _, q in r['r0'][5]):.0f} %" for n, v in sorted(r['r0'][5], key=lambda q: -q[1])[:4]))
+    print(f"  shaft stress at XI 32, DT 16: {r['r0'][3][2][1]:.1f} of {ACROSS:.0f} N/mm2 (lever {block_stack(16) + tg.CAMERA_W[1] / 2:.1f} mm from the face; before {STACK + tg.CAMERA_W[1] / 2:.1f}); pan stage passes in {sum(x['pan'] for x in rows)} of {len(rows)} rows (PAN-21 times 3, pan_calc.py's formulas).")
+
+    print("\nSUMMARY: every row. gate = stiffness, strength, pan, J, offset (not the motor); 10 Hz = optimistic model reaches it at both widths")
+    print("  DT  XI  T | off 125/150 (limit 80/92) | roll opt | yaw opt | Hz cons min | Hz opt min | gate | 10 Hz | what misses")
+    for r in rows:
+        print(f"  {r['DT']:.0f}  {r['XI']}  {r['T']:.0f} | {r['off'][0]:.1f} / {r['off'][1]:.1f} | {r['r1'][0]:.3f} | {r['r1'][1]:.3f} | {min(r['r0'][2]):.1f} | {min(r['r1'][2]):.1f} | {'PASS' if r['gate'] else 'no'} | {'yes' if r['t10'] else 'no'} | {', '.join(r['miss'])}")
+    gate_rows = [r for r in rows if r["gate"]]
+    print(f"\nFIT of the rows that pass the gate ({len(gate_rows)} of {len(rows)}): smallest fit margin over all items and what limits it, per body (cons face depth; negative = does not fit); DT 16 shown, the other DT differ only in the disc floor (DT 12: -3.2)")
+    for r in (x for x in gate_rows if x["DT"] == 16.0):
+        print(f"  DT {r['DT']:.0f} XI {r['XI']} T {r['T']:.0f}: longest body {fit_in(r['XI'], r['T'], r['DT'], 38.0, False)['Lmax']:.1f} / {fit_in(r['XI'], r['T'], r['DT'], 38.0, True)['Lmax']:.1f} (cons / opt); " + "; ".join(f"{int(L)}: {m[1]:+.1f} {m[0]}" for L, m in r["fm"].items()))
+
+    real = (34.0, 38.0, 40.0)
+    full = [(r, L) for r in gate_rows for L in real if r["fm"][L][1] >= 0]
+    full10 = [(r, L) for r, L in full if r["t10"]]
+    safe = [(r, L) for r, L in full if r["fm"][L][1] >= 1.0]
+    panc = [(r, 24.0) for r in gate_rows if r["fm"][24.0][1] >= 0]
+    tag = lambda r, L: f"DT {r['DT']:.0f} XI {r['XI']} T {r['T']:.0f} body {int(L)}"
+    rec = min(safe, key=lambda q: (q[0]["off"][1], q[0]["off"][0])) if safe else None
+
+    print("\nOPTIONS for the motor, DT 16 (not in the grid; numbers only): the inner face XI at which each body just fits (far corner 0.8 from the wall), with the stiffness gate at that XI")
+    print("  XI below 28 puts the arm's hollow over the cable bay (tilt_geom BAY_Y 12.4 to 28.0) in the sole: NOT checked here")
+    for T in TS:
+        for L in MOTORS_B:
+            for opt in (False, True):
+                fo = fit_in(0.0, T, 16.0, L, opt)
+                XI = fo["Lmax"] - L                      # Lmax was computed at XI 0: the XI that makes the body just fit
+                r = mkrow(16.0, T, XI)
+                print(f"  T {T:.0f}, body {int(L)}, {'opt' if opt else 'cons'} face depth {fo['d_face']:.1f}: XI {XI:.1f}, camera off {r['off'][0]:.1f} / {r['off'][1]:.1f} (limit 80 / 92), roll opt {r['r1'][0]:.3f}, yaw opt {r['r1'][1]:.3f}, "
+                      f"Hz cons {min(r['r0'][2]):.1f}, gate {'PASS' if r['gate'] else 'no: ' + ', '.join(r['miss'])}")
+
+    # the sensitivity of one reference row to each assumption
+    ref =rec[0] if rec else next(x for x in rows if (x["DT"], x["XI"], x["T"]) == (16.0, 32, 3.0))
+    XI, T, DT = ref["XI"], ref["T"], ref["DT"]
+    c0 = sum(v for _, v in evaluate(XI, T, False, DT)[0])
+    print(f"\nSENSITIVITY at DT {DT:.0f}, XI {XI}, T {T:.0f} (conservative roll {deg(c0):.3f}, {rock(c0, offsets(XI, DT)[1])[0]:.1f} Hz at 150 mm): the change from each assumption alone")
+    for name, key, k in (("KS (M3 stiffness) x0.5", "KS", 0.5), ("KB (bearing stiffness) x0.5", "KB", 0.5), ("E (PETG) x0.8", "E", 0.8)):
+        old = globals()[key]
+        globals()[key] = old * k
+        c = sum(v for _, v in evaluate(XI, T, False, DT)[0])
+        globals()[key] = old
+        print(f"  {name}: roll {deg(c):.3f} ({100 * (c / c0 - 1):+.0f} %), {rock(c, offsets(XI, DT)[1])[0]:.1f} Hz")
+    co = sum(v for _, v in evaluate(XI, T, True, DT)[0])
+    print(f"  all models optimistic: roll {deg(co):.3f} ({100 * (co / c0 - 1):+.0f} %), {rock(co, offsets(XI, DT)[1])[0]:.1f} Hz; head mass 2.0 kg instead of 1.5: {rock(c0, offsets(XI, DT)[1], m_head=2.0)[0]:.1f} Hz (conservative roll)")
+
+    ls = lambda xs: ", ".join(tag(r, L) for r, L in xs) if xs else "none"
+    print(f"\nFINAL: gate passes (stiffness, strength, pan, J, offset): {len(gate_rows)} of {len(rows)} rows, with a 34, 38 or 40 mm motor that also fits: {ls(full)}.")
+    print(f"  of those also reaching 10 Hz in the optimistic model: {ls(full10)}.")
+    print(f"  recommended (smallest camera offset with every fit margin >= 1 mm): " + (f"{tag(*rec)}, camera off {rec[0]['off'][0]:.1f} / {rec[0]['off'][1]:.1f}, margin {rec[0]['fm'][rec[1]][1]:+.1f} ({rec[0]['fm'][rec[1]][0]})." if rec else "none."))
+    print(f"  with a 24 mm pancake (torque NOT checked) the gate rows that fit: {ls(panc)}.")
     return 0
 
 
