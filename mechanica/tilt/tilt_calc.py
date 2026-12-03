@@ -73,9 +73,9 @@ def sd2(rb, cs):
 
 
 # --- sizes: tilt_geom.py unless marked ---
-BH, BW, BB = tg.BOX_HALF, tg.BOX_WALL, tg.BOX_BACK
+BH, BW, BB, BE = tg.BOX_HALF, tg.BOX_WALL, tg.BOX_BACK, tg.BOX_EAST   # the box runs from x -BH (west wall outside) to +BE (east wall outside, wider: the wire lane)
 Y_F = (tg.y_of(tg.WALL_I[1]), tg.y_of(tg.WALL_I[0]))                # 49.5 .. 57.5 (build_tilt.py: Y_F, same expression)
-Y_M, Y_CB, CHX = tg.y_of(tg.MOTOR_FACE), tg.ARM_BACK - BB, BH - BW   # the motor's face 55.5; the room's back 94.3; the room's half width 21.65
+Y_M, Y_CB, CHX, CHE = tg.y_of(tg.MOTOR_FACE), tg.ARM_BACK - BB, BH - BW, BE - BW   # the motor's face 55.5; the room's back 94.3; the room's half width 21.65
 UNDER, FOOT_R, BOSS_D, Y_OPEN = 3.6, 38.4, 62.8, 78.0              # build_tilt.py: UNDER, FOOT_R, BOSS_D, and the cut that leaves the arm open below z 8.2 behind y 78
 MOUNT_HALF, CLAMP_PLATE_D = (46.0, 36.0), 55.6                      # build_tilt.py: the mount's plate 92 x 72; the clamp plate's boss (param clamp_plate_d)
 TUNNEL_D = 4.0                                                      # build_tilt.py: key holes of 4 mm
@@ -158,14 +158,14 @@ print(f"  {ok('TLT-07 COM 150', f['com_off_pan'][1], tg.COM_MAX[1])} centre of m
 print(f"  {ok('TLT-07 arm', f['corner_r'], tg.ARM_R_MAX)} arm's back corner {f['corner_r']:.1f} mm from the pan axis (limit {tg.ARM_R_MAX:.0f})")
 
 print("TLT-37, the box's torsion constant: tilt_geom.box_j() against an estimate made here from the wall mid-lines")
-xm = BH - BW / 2                                  # mid-line of a side wall
+xw, xe = -BH + BW / 2, BE - BW / 2                  # mid-lines of the side walls (the east wall stands further out: the wire lane)
 yb = tg.ARM_BACK - BB / 2                         # mid-line of the back wall
-cell = lambda front_t, y0: [(-xm, yb), (xm, yb), (xm, y0 + front_t / 2), (-xm, y0 + front_t / 2)]   # a plain box: y0 is the front wall's outer face
+cell = lambda front_t, y0: [(xw, yb), (xe, yb), (xe, y0 + front_t / 2), (xw, y0 + front_t / 2)]   # a plain box: y0 is the front wall's outer face
 J_plain = lambda front_t: bredt(cell(front_t, Y_F[0]), [BB, BW, front_t, BW])
 xh, yh = tg.HOOD_HALF + tg.HOOD_WALL / 2, tg.y_of(sum(tg.HOOD_T) / 2)
 yf = Y_F[0] + (Y_M - Y_F[0]) / 2                  # front wall at the motor: 6.0 thick, mid-line
 hood_t = tg.HOOD_T[1] - tg.HOOD_T[0]              # the hood's front wall as printed: 2.5, where box_j() uses the 2.8 of its sides
-J_hood = bredt([(-xm, yb), (xm, yb), (xm, yf), (xh, yf), (xh, yh), (-xh, yh), (-xh, yf), (-xm, yf)], [BB, BW, 6.0, tg.HOOD_WALL, hood_t, tg.HOOD_WALL, 6.0, BW])
+J_hood = bredt([(xw, yb), (xe, yb), (xe, yf), (xh, yf), (xh, yh), (-xh, yh), (-xh, yf), (xw, yf)], [BB, BW, 6.0, tg.HOOD_WALL, hood_t, tg.HOOD_WALL, 6.0, BW])
 mine = {"above the motor": J_plain(tg.WALL_I[1] - tg.WALL_I[0]), "at the motor's shaft": J_hood}
 BJ = tg.box_j()
 for k in BJ:
@@ -173,19 +173,19 @@ for k in BJ:
     print(f"  {k}: box_j() {BJ[k]:.0f}, this file {mine[k]:.0f} mm4, difference {d:+.1f} %{'  <-- more than 10 %' if abs(d) > 10 else ''}; limit {tg.J_MIN:.0f}, the smaller of the two counts: {ok('TLT-37 J ' + k, min(BJ[k], mine[k]), tg.J_MIN, True)}")
 J_motor_plain = J_plain(Y_M - Y_F[0])             # the box over the motor's room above the slit and hood: front wall 6.0
 c1, c2 = tg.closed()
-print(f"  closed over {100 * c2:.0f} % of {tg.BEARING_SEAT_Z - tg.FOOT_Z:.0f} mm with every slot and tunnel counted (limit {100 * tg.CLOSED_MIN:.0f} %, TLT-41) {ok('TLT-37 closed', c2, tg.CLOSED_MIN, True)}; {100 * c1:.0f} % if the slots are not counted; lids do not count. Hood walls stand in the bay block: both J are lower bounds")
-print("  walls: sides 3.0, back 2.7, front 8.0 (6.0 at the motor's face, from the code); a box of 49.3 x 47.5 outside")
+print(f"  closed over {100 * c2:.0f} % of {tg.BEARING_SEAT_Z - tg.BOX_Z[0]:.0f} mm with every slot and tunnel counted (limit {100 * tg.CLOSED_MIN:.0f} %, TLT-41) {ok('TLT-37 closed', c2, tg.CLOSED_MIN, True)}; {100 * c1:.0f} % if the slots are not counted; lids do not count. Hood walls stand in the bay block: both J are lower bounds")
+print(f"  walls: sides {BW:.1f}, back {BB:.1f}, front 8.0 (6.0 at the motor's face, from the code); a box of {BH + BE:.1f} x {tg.ARM_BACK - Y_F[0]:.1f} outside, x {-BH:.2f} to {BE:.2f} (box_j() takes it as 2 x {BH:.2f} wide, the narrower)")
 
 print("TLT-26, stiffness: degrees per N·m from the pan flange to the clamp's seat, printed parts, shaft and bearings; limit 0.08 in roll and in yaw")
 # --- sections, (x, y) in the arm and (x, z) in the block ---
-outer = rect(-BH, Y_F[0], BH, tg.ARM_BACK)
+outer = rect(-BH, Y_F[0], BE, tg.ARM_BACK)
 slit = (rect(-tg.SLIT_W / 2, Y_F[0], tg.SLIT_W / 2, Y_M), -1)
-secs = {"open": sect([(rect(-BH, Y_F[0], BH, Y_OPEN), 1), (rect(-CHX, Y_M, CHX, Y_OPEN), -1)]),
-        "motor": sect([(outer, 1), (rect(-CHX, Y_M, CHX, Y_CB), -1), slit]), "motor_above": sect([(outer, 1), (rect(-CHX, Y_M, CHX, Y_CB), -1)]),
-        "hollow": sect([(outer, 1), (rect(-CHX, Y_F[1], CHX, Y_CB), -1)]), "solid": sect([(outer, 1)])}
-J_open = Jthin(2 * BH, Y_M - Y_F[0]) + 2 * Jthin(Y_OPEN - Y_M, BW)  # front wall and two sides: a U, open behind and below; warping restraint by the block below is not counted
-a_, b_ = 2 * BH, tg.ARM_BACK - Y_F[0]
-J_solid = a_ * b_ ** 3 * (1 / 3 - 0.21 * (b_ / a_) * (1 - b_ ** 4 / (12 * a_ ** 4)))   # a solid rectangle 49.3 x 47.5
+secs = {"open": sect([(rect(-BH, Y_F[0], BE, Y_OPEN), 1), (rect(-CHX, Y_M, CHE, Y_OPEN), -1)]),
+        "motor": sect([(outer, 1), (rect(-CHX, Y_M, CHE, Y_CB), -1), slit]), "motor_above": sect([(outer, 1), (rect(-CHX, Y_M, CHE, Y_CB), -1)]),
+        "hollow": sect([(outer, 1), (rect(-CHX, Y_F[1], CHE, Y_CB), -1)]), "solid": sect([(outer, 1)])}
+J_open = Jthin(BH + BE, Y_M - Y_F[0]) + 2 * Jthin(Y_OPEN - Y_M, BW)  # front wall and two sides: a U, open behind and below; warping restraint by the block below is not counted
+a_, b_ = BH + BE, tg.ARM_BACK - Y_F[0]
+J_solid = a_ * b_ ** 3 * (1 / 3 - 0.21 * (b_ / a_) * (1 - b_ ** 4 / (12 * a_ ** 4)))   # a solid rectangle of the box's real width
 z_slit = tg.OPENINGS[1][2]                       # the slit reaches up to here (33.2); above it the front wall is whole
 zones = [("arm, open lower zone", tg.BOX_Z[0] - UNDER, "open", J_open), ("arm, motor zone (slit)", z_slit - tg.BOX_Z[0], "motor", min(BJ["at the motor's shaft"], mine["at the motor's shaft"])),
          ("arm, motor zone (above slit)", tg.MOTOR_ROOF - z_slit, "motor_above", J_motor_plain), ("arm, hollow box", tg.BOX_Z[1] - tg.MOTOR_ROOF, "hollow", min(BJ["above the motor"], mine["above the motor"])),
@@ -208,7 +208,10 @@ print(f"  the builder's webs either side of a 19 mm passage are NOT in the code 
 # --- joints and the rest ---
 sx = [tg.YOKE_R * math.sin(math.radians(a)) for a in tg.YOKE_ANGLES]    # the six screws' coordinates, as sin and as cos
 cx = [tg.YOKE_R * math.cos(math.radians(a)) for a in tg.YOKE_ANGLES]
-foot = 1000 / (KS * sd2(BOSS_D / 2, sx))                                # the foot's six screws, the end turning about the boss's edge
+jx, jy = [p[0] for p in tg.JOINT], [p[1] for p in tg.JOINT]            # the eight M3 x 20 that join sole and arm (tilt_geom.JOINT); the two printed pins are not credited
+jxc, jyc = sum(jx) / len(jx), sum(jy) / len(jy)
+joint = (1000 / (KS * sum((y - jyc) ** 2 for y in jy)), 1000 / (KS * sum((x - jxc) ** 2 + (y - jyc) ** 2 for x, y in zip(jx, jy))))   # (roll, yaw) ASSUMED: a pure moment about the pattern's centroid, each screw a spring of KS along its load (tension in roll, shear in yaw)
+foot = 1000 / (KS * sd2(BOSS_D / 2, sx))                               # the foot's six screws, the end turning about the boss's edge
 mount6 = 1000 / (KS * min(sd2(tg.MOUNT_BOSS_D / 2, sx), sd2(tg.MOUNT_BOSS_D / 2, cx)))
 cs = [tg.PLATE_SCREW, -tg.PLATE_SCREW, tg.PLATE_SCREW, -tg.PLATE_SCREW]
 dmax, S4 = tg.PLATE_SQ / 2 + tg.PLATE_SCREW, sd2(tg.PLATE_SQ / 2, cs)    # four corner screws about the flange's edge
@@ -280,8 +283,8 @@ def variant(H=tg.H, sole=SOLE, flange=tg.PLATE_FLANGE, edge=False, ch_top=ch[1],
     a = [(n, bend(L, secs[s][4]), tor(L, J)) for n, L, s, J in z]
     cp = 1000 / (KS * S4) + stub(L_edge if edge else Lp, flange)
     tail = [("two bearings", brg), ("shaft overhang", shaft), ("mount: boss, six screws", mount6 + boss), ("mount: plate at the corner screws", mount_plate), ("clamp plate: screws and flange", cp)]
-    roll = [("foot: six screws", foot)] + ([("foot plate bending", foot_bend(dH, ch_top))] if bend_foot else []) + [("bay block", bayblk[0])] + [(n, r) for n, r, _ in a] + tail
-    yaw = [("bay block", bayblk[1])] + [(n, y) for n, _, y in a] + tail
+    roll = [("foot: six screws", foot)] + ([("foot plate bending", foot_bend(dH, ch_top))] if bend_foot else []) + [("bay block", bayblk[0]), ("sole-to-arm joint: eight M3", joint[0])] + [(n, r) for n, r, _ in a] + tail
+    yaw = [("bay block", bayblk[1]), ("sole-to-arm joint: eight M3", joint[1])] + [(n, y) for n, _, y in a] + tail
     J_h = st.J + 2.0 * ((0.2 + dH / 1000) ** 2 - 0.2 ** 2)          # ASSUMED: the camera's 0.2 m rises with the axis, the head's 0.1 m does not
     fq_ = math.sqrt(1 / (c_base + sum(r for _, r in roll)) / J_h) / (2 * math.pi)
     return roll, yaw, fq_, max(foot_stress(dH, ch_top))[0]
@@ -327,7 +330,7 @@ print("TLT-27, strength: the foot, at a handling factor of 2, the camera's centr
 ft = tg.FOOT_TOP - UNDER
 res = foot_stress()
 sg, y_s, M, holes = max(res)
-print(f"  {ok('TLT-27 foot', sg, ACROSS)} foot at y {y_s:.1f}{', through two screws' if holes else ', where it meets the bay block'} ({ft:.1f} thick, a roof of {tg.FOOT_TOP - ch[1]:.1f} over the {ch[0]:.0f} mm channel): {M:.2f} N·m ({W2:.0f} N x {y_s + tg.COM_MAX[1]:.1f} mm) gives {sg:.1f} N/mm2 ACROSS layers (the yoke prints back face down; limit {ACROSS}); both sections: " + ", ".join(f"y {r[1]:.1f}: {r[0]:.1f}" for r in res))
+print(f"  {ok('TLT-27 foot', sg, ALONG)} foot at y {y_s:.1f}{', through two screws' if holes else ', where it meets the bay block'} ({ft:.1f} thick, a roof of {tg.FOOT_TOP - ch[1]:.1f} over the {ch[0]:.0f} mm channel): {M:.2f} N·m ({W2:.0f} N x {y_s + tg.COM_MAX[1]:.1f} mm) gives {sg:.1f} N/mm2 ALONG layers (the sole prints flat on the bed, so its bending runs along the layers; limit {ALONG}); both sections: " + ", ".join(f"y {r[1]:.1f}: {r[0]:.1f}" for r in res))
 print("       the full moment is put on the thin foot (the load goes from the arm through the block to the boss; the foot's lever is conservative)")
 tt = tg.UNBALANCE * 2 * 1000 * (3 + 1.8 * ft / (2 * FOOT_R)) / (2 * FOOT_R * ft ** 2)
 print(f"  {ok('TLT-27 foot torsion', tt, ALONG)} the same plate in torsion from 2 x the 1.5 N·m: {tt:.1f} N/mm2 along layers (limit {ALONG}; not reduced for the roof's channel)")
@@ -335,6 +338,11 @@ d = COM_T - (BRG_O + BRG_I) / 2
 Msag = 2.5 * G0 * d / 1000
 sag = deg(Msag * c_roll)
 print(f"  roll sag, 2.5 kg at the centre of a camera 150 mm wide, {d:.0f} mm from the bearings, {Msag:.2f} N·m on every link (an upper bound: nearer links see less; the bracket is rigid): {sag:.2f} degrees ({deg(c_roll):.3f} per N·m); at the clamp's seat alone the lever is {COM_T - tg.CLAMP_SEAT:.0f} mm")
+so = secs["open"]                                                    # the arm's lowest zone, where it meets the sole at the joint: the U, open behind
+c_ar = max(so[2] - Y_F[0], Y_OPEN - so[2])
+Mar = max(Msag, W3 * d / 1000)                                       # the same lever as the sag; the handling case of the shaft (x3) when it is larger
+sa = Mar * 1000 * c_ar / so[4]
+print(f"  {ok('TLT-27 arm root', sa, ACROSS)} arm root at the joint (the arm prints standing, so bending about x crosses the layers): {Mar:.2f} N·m ({Msag:.2f} N·m at 2.5 kg, x3 handling {W3 * d / 1000:.2f}) on the open U of {so[4]:.0f} mm4, fibre at {c_ar:.1f} mm = {sa:.1f} N/mm2 ACROSS layers (limit {ACROSS}; x{KT} for the screw holes and corners would be {KT * sa:.1f}, not counted; the U is open behind, so the box's closed walls are not credited at the root)")
 Ms = W3 * (COM_T - tg.BEARING_I[1]) / 1000
 ss = KT * Ms * 1000 / (Itube / (tg.SHAFT_D / 2))
 Fo, Fi = W3 * (COM_T - BRG_I) / SPAN, W3 * (COM_T - BRG_O) / SPAN
@@ -351,7 +359,7 @@ def variants():
     r0 = variant(bend_foot=False)
     print(f"\nVARIANTS (calculation only; tilt_geom.py unchanged). Check: the sizes of tilt_geom.py (headline sizes) without the foot bending give roll {deg(sum(r for _, r in r0[0])):.3f} yaw {deg(sum(r for _, r in r0[1])):.3f}, as the headline above less the foot link")
     print(f"foot plate's own bending at tilt_geom's H: {deg(foot_bend()):.3f} degrees per N·m (the review estimated about 0.04); with the boss's chord left out it would be {deg(foot_bend(boss_help=False)):.3f}; turning about the north edge {deg(foot_bend(edges=(1,))):.3f}, about the south edge {deg(foot_bend(edges=(-1,))):.3f}")
-    print("limits: roll 0.08, yaw 0.08 degrees per N·m, head 10 Hz with 2 kg, foot 10 N/mm2 across layers; sole = the foot continued under the box; cov = the clamp covers the flange to its edge; the foot-bending link is in roll")
+    print("limits: roll 0.08, yaw 0.08 degrees per N·m, head 10 Hz with 2 kg, foot 20 N/mm2 along layers; sole = the foot continued under the box; cov = the clamp covers the flange to its edge; the foot-bending link is in roll")
     for H in (115, 118, 121, 125):
         dH = H - tg.H
         print(f"\nH {H}: foot top {tg.FOOT_TOP + dH:.1f}, plate above the boss {tg.FOOT_TOP + dH - UNDER:.1f}, roof over the channel {tg.FOOT_TOP + dH - ch[1]:.1f}, solid bearing block {H - tg.BOX_Z[1]:.0f} mm, foot bending {deg(foot_bend(dH)):.3f}")
@@ -362,13 +370,13 @@ def variants():
                     roll, yaw, fq_, sg_ = variant(H, sole, fl, edge)
                     tr, ty = sum(r for _, r in roll), sum(r for _, r in yaw)
                     br, by_ = big(roll), big(yaw)
-                    good = deg(tr) <= 0.08 and deg(ty) <= 0.08 and fq_ >= 10 and sg_ <= ACROSS
+                    good = deg(tr) <= 0.08 and deg(ty) <= 0.08 and fq_ >= 10 and sg_ <= ALONG
                     print(f"  {'closed' if sole else 'open  '} {fl:>3}   {'cov' if edge else 'cons'}   {deg(tr):6.3f} {deg(ty):6.3f} {fq_:5.1f} {sg_:6.1f}  {br[0]} {100 * br[1] / tr:.0f} % / {by_[0]} {100 * by_[1] / ty:.0f} %".ljust(142) + ("PASS" if good else "fail"))
     print("\nsmallest whole-mm H (115 to 140) at which roll, yaw, 10 Hz and the foot all pass:")
     for sole in (True, False):
         for edge in (False, True):
             for fl in (3, 5, 7):
-                hs = [H for H in range(115, 141) if (lambda v: deg(sum(r for _, r in v[0])) <= 0.08 and deg(sum(r for _, r in v[1])) <= 0.08 and v[2] >= 10 and v[3] <= ACROSS)(variant(H, sole, fl, edge))]
+                hs = [H for H in range(115, 141) if (lambda v: deg(sum(r for _, r in v[0])) <= 0.08 and deg(sum(r for _, r in v[1])) <= 0.08 and v[2] >= 10 and v[3] <= ALONG)(variant(H, sole, fl, edge))]
                 print(f"  {'closed' if sole else 'open  '} sole, flange {fl}, {'covered' if edge else 'conservative'}: " + (f"H {hs[0]}" if hs else "none up to 140"))
 
 
