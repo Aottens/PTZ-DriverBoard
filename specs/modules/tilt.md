@@ -504,6 +504,32 @@ most 40 %. The belt goes over the flanged 16T at the slot's top with 0.56 mm to 
 Not settled by the layout: heat (B5), the channel under the sole against TLT-40's 8 mm (B7), the bracket's stop and
 balance range (B8), the checks (B9), the connector (B10), the bearing seats as lying printed bores.
 
+## Results (fifth pass, 2026-12-03)
+
+Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
+(`mechanica/tilt/export/check.log`: 109 ok, 1 FAIL, 5 notes), `check_print.py` (all ok, one listed support),
+`form_e.py --back` (`TLT-41 ok`) and `tilt_geom.py --form5`; blind review in
+`mechanica/tilt/review/blind-review-5.md` (1 KRITIEK, 17 BELANGRIJK, 11 SUGGESTIE). **Not ready to print sole and
+arm; the fit pieces can be printed.** The form and the way in through the back hold; what is left is in the
+cables, the sensor's magnet and details of reach.
+
+| Criterion | Result |
+| --- | --- |
+| TLT-43 a to e | the checks pass, TLT-43 d naming exactly the four foot screws in the sole's top; the outline is the block model's. A rim of 1.4 mm beside the lid runs to a knife edge in the crown's chamfer. Review B17: TLT-43 c judges sole and arm only, not lid or disc. **Met by the checks** |
+| TLT-07 | 84.0 / 96.5 mm (84 / 97). **Met** |
+| TLT-26, TLT-37, TLT-41 | roll 0.071 / 0.029, yaw 0.085 / 0.049 degrees per N·m, 9.0 Hz conservative with the lid carrying nothing (gate 8), on JOINT5 as built; openings listed. Review B16: a rise hole cuts the sole 2.5 mm from a joint screw's counterbore, which the calculation leaves out. **Met by calculation, B16 open** |
+| TLT-27 | shaft 7.5 of 10 N/mm², disc's four screws 160 of 400 N, clamp's two 124 of 400. The cam's pin of Ø5 across layers: 13 to 21 N/mm² against 10 (review B11). **Not met at the cam** |
+| TLT-40 | roof over the cable channels 6.24 mm (local least 6.0 by calculation: 11.5 of 20 N/mm²; 8 elsewhere). **Met as changed** |
+| TLT-23, TLT-21, TLT-22 | a 36 mm ball round the clamp's knob hits disc, camera and shaft; nothing stops the bracket in upright jaws; balance 32 mm in height and 0 along the lens (review B13). **Not met** |
+| TLT-18 | the magnet sits in the pulley, which has about ±1° of play on the shaft (review B1). **Not met** |
+| TLT-02 | the two foot screws under the arm: the L-key's relief is sized with the screw home and is 3.75 mm short over the screw's 5.5 mm of travel (review B2). **Not met** |
+| TLT-04, TLT-25, TLT-36 | the cable route is swept for a JST XHP-4 while the parts list names a JST SM pair of 28 × 13 × 7, at margins of 0.20 mm (review K1); twelve of sixteen camera wires have no route to the one port (B7); the motor's leads cannot be laid with a plug on (B6); the camera's cable is held about 145 mm from the port side (80). **Not met** |
+| TLT-16 | play set by three ties from the back; their tips end 0.2 mm before the disc's floor with a screw tolerance of ±0.6 (review B9); no hard stop (B10). **Partly** |
+| TLT-14 | half hold current holds 1.42 / 1.18 N·m; 1.5 N·m needs 53 % / 64 %, at which the review estimates a case of 64 to 73 °C and 81 to 95 °C on a PETG plate (B4). **Met at full current only** |
+| TLT-10, TLT-31 | sensor out 4 screws, belt 4, other reduction 7. Motor out and head off need the sensor bridge off as well: 8 and 14 by the review's count, not 6 and 12 (B3). **Met, counts corrected** |
+| TLT-39 | fourth review: K1 to K3, B1 to B4, B6, B7, B9 answered in the model (K2 and B2 unproven until fitted); B5 and B10 partly; B8 not. Fifth review: K1 and B1 to B17 open. **Not met** |
+| Print | `check_print.py` all ok; review B17: it matches a listed face by height within 1 mm only. |
+
 ## Results (fourth pass, 2026-12-03)
 
 Built by `build_tilt.py` in form E (commits d7d8ce2, 6ff8c15), checked by `fusion_tilt.py check`
@@ -699,9 +725,10 @@ last change.
 - **The motor for form E is a NEMA17 of 38 mm with 0.42 N·m,** not yet chosen by part number or priced. → S1-05
 - **The hold current at standstill is a firmware knob** (default about half), with the motor room's temperature
   to be measured on the first print; at 6.25:1 half current holds 1.25 N·m, under the 1.5 asked. → S4-03
-- **The fourth review's K1 to K3 and B1 to B10 are open** (`mechanica/tilt/review/blind-review-4.md`), with TLT-37,
-  TLT-23, TLT-31, TLT-16, TLT-19, TLT-25 and TLT-36: the form holds, the assembly from the arm's lower end does
-  not. The owner decides the way on (scallop, partition, how the parts enter). → S1-05
+- **The fifth review's K1 and B1 to B17 are open** (`mechanica/tilt/review/blind-review-5.md`): connector and cable
+  route, the magnet's seat, the L-key's relief, the cam's pin, the bracket's stop and balance. → S1-05
+- **Not known from the parts themselves:** the connector pair's real size, the motor's body length (room 38.8 mm),
+  the clamp's knob, thread depth and jaw travel, the bracket's sizes. → `tests/hardware/tilt-fit-test.md`
 - **`form_e.py --design` calculates a joint that is not the one built** (review B4); TLT-26, TLT-27 and TLT-37's
   torsion constant are to be redone on the built pattern. → S1-05
 - **`check_print.py` cannot fail usefully and TLT-43 d skips the sole's top** (review B9). → S1-05
