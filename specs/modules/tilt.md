@@ -1,6 +1,6 @@
 # Module spec: the tilt stage (TLT)
 
-Status: **revised on 2026-12-02 for the second pass (S1-05) and approved by the owner the same day (gate 1), P6 to P8 included: the cradle becomes the owner's aluminium L-bracket in his SmallRig clamp, and the arm a closed hollow housing ("Second pass" below; TLT-07, TLT-21, TLT-23, TLT-25 and TLT-26 are rewritten, TLT-37 to TLT-39 are new). The first version was approved on 2026-12-01 (gate 1) and its first pass was modelled and found not ready to print (S1-04). The second pass is modelled, calculated and blind-reviewed and is also not ready to print (S1-05, "Results (second pass)" below): TLT-26 and TLT-27 fail by calculation, and the wires cannot be laid in the order of the build notes. A third pass is specified ("Third pass" below: TLT-06 and TLT-07 rewritten, TLT-40 to TLT-42 new), approved by the owner on 2026-12-02 (gate 1), and built on 2026-12-03: its results are under "Results (third pass)" and it is not ready to print either. A fourth pass is specified ("Fourth pass" below: form, TLT-43; TLT-07 rewritten); its criteria wait for gate 1. Nothing is printed.**
+Status: **revised on 2026-12-02 for the second pass (S1-05) and approved by the owner the same day (gate 1), P6 to P8 included: the cradle becomes the owner's aluminium L-bracket in his SmallRig clamp, and the arm a closed hollow housing ("Second pass" below; TLT-07, TLT-21, TLT-23, TLT-25 and TLT-26 are rewritten, TLT-37 to TLT-39 are new). The first version was approved on 2026-12-01 (gate 1) and its first pass was modelled and found not ready to print (S1-04). The second pass is modelled, calculated and blind-reviewed and is also not ready to print (S1-05, "Results (second pass)" below): TLT-26 and TLT-27 fail by calculation, and the wires cannot be laid in the order of the build notes. A third pass is specified ("Third pass" below: TLT-06 and TLT-07 rewritten, TLT-40 to TLT-42 new), approved by the owner on 2026-12-02 (gate 1), and built on 2026-12-03: its results are under "Results (third pass)" and it is not ready to print either. A fourth pass is specified ("Fourth pass" below: form, TLT-43; TLT-07 rewritten), approved by the owner on 2026-12-03 (gate 1). Nothing is printed.**
 Grows out of MEC-02..04 and TGT-01..05 in `specs/PRD.md`. Stands on the pan stage's flange
 (`specs/modules/pan.md`, PAN-19, PAN-27 and its open point on the yoke) and reuses its parts and geometry
 (`mechanica/pan/build_pan.py`). To be built by backlog row S1-04.
@@ -380,7 +380,8 @@ Decided by the owner in chat, 2026-12-03, from sketches made outside Fusion and 
   single rounding about the tilt axis. A domed, tapering arm was rejected as dated. The owner's condition: the
   model must look better than the sketch, so he sees it as a block model before any detail is designed.
 
-Criteria proposed for the fourth pass (**they wait for gate 1**):
+Criteria for the fourth pass, approved by the owner in chat on 2026-12-03 (gate 1), with the arm's back as the
+base's cylinder continued (shown to him as a block model outside Fusion):
 
 - **TLT-43 Form.**
   - a. Every printed part of the tilt stage that does not tilt lies within 82.5 mm of the pan axis: nothing
