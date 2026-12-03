@@ -485,7 +485,8 @@ What this changes (proposed 2026-12-03; settled under "Approved for the fifth pa
 and the block model in `mechanica/tilt/export/form_e5/`, commits dfb3456 and e9016b5):
 
 - **TLT-43 d (rewritten)** No motor, belt, pulley, stop, wire or loose block shows. Screws show only on the face
-  towards the camera, under the sole, and two low on the back lid. The arm's back is one lid from the sole's top
+  towards the camera, under the sole, two low on the back lid, and the four pan-flange screws in counterbores in
+  the sole's top before the arm (owner, chat, 2026-12-03: TLT-02 wants them reached from above, caps turned down). The arm's back is one lid from the sole's top
   to the head's crown, hooked under the head, its seam on the inner edge of the arm's own chamfer and on the
   sole's top. The face towards the camera has the disc, its screws and one wire port of Ø10; the bay door is gone.
 - **TLT-43 e (rewritten)** At most three printed bodies show: sole, arm and back lid (the tilting disc apart).
