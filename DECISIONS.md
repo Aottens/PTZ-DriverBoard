@@ -4,6 +4,23 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-03 — The tilt stage gets a form before its parts
+
+**Decision:** The owner set, in chat, what the tilt stage is judged on: functional criteria, buildability, and a
+form that can be defended to the eye together with printability. The fourth pass starts from an outer form of the
+whole head that the owner picks from sketches; the third pass's model is kept as evidence, not as a base.
+
+**Alternatives considered:** fixing the third review's K1 and B1 to B6 on the third model (it would stay a
+collection of parts bolted on per finding).
+
+**Reasoning:** no TLT criterion spoke of form, so three rounds of checks and blind reviews passed anything stiff
+and buildable. The base and pan stage were made from one outer shape (the Ø165 cylinder) with the mechanism inside;
+the tilt stage was made the other way round. Kept from the three passes: axis at 125 mm, solid sole, the yoke in two
+prints, the wiring order and the stiffness figures.
+
+**Reversal trigger:** a chosen form cannot hold the mechanism at the stiffness TLT-26 asks; then the owner chooses
+between form and figure.
+
 ## 2026-12-02 — The tilt yoke is two prints: a sole plate and the arm
 
 **Decision:** The owner chose, in chat: the yoke is a flat sole plate and an arm (box and bay block in one

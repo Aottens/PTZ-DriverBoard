@@ -306,6 +306,12 @@ Decided by the owner in chat, 2026-12-02:
 - **O5 The tilt axis goes to 125 mm, everything printed,** rather than an aluminium sole plate or a smaller
   swing radius. The head is 10 mm taller than the second pass.
 - **O6 Buildability is checked at every step,** not only at the end.
+- **O8 Three things decide the tilt stage, in this order** (owner, chat, 2026-12-03, on seeing the third pass:
+  "een bij elkaar gezocht gedrocht" beside the base): the functional criteria; buildability; a form that can be
+  defended to the eye, and printability. The third pass's model is not built on. A fourth pass starts from one
+  outer form for the whole head, chosen by the owner from sketches and then written as a criterion (gate 1);
+  stops, belt cover and cables go inside that contour. The bracket stop is dropped until the owner's bracket and
+  clamp are measured.
 - **O7 The yoke is two prints** (owner, chat, 2026-12-02, on the builder's report that a solid sole, a closed
   box and the motor inside the arm cannot be had in one piece): a flat sole plate, and the arm with box and bay
   block in one piece, bolted together from below. The motor goes into the box before the sole goes on. TLT-37's
