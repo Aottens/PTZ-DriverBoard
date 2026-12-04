@@ -713,7 +713,7 @@ loop under the bridge; re-tensioning takes the lid off and nothing else. Each nu
   (3.0, R4) all at zero margin by construction; the plate's four screws with a straight 2.5 key against the fin
   +0.06 (R4); the spanner's handle under the bridge's collars at the slot's top +0.21 (R3); pocket's mouth to
   a post's root +0.23.
-- **R4 as read here, for the owner to confirm:** 3 mm of free height where the spanner is tightest, over the
+- **R4 as read here, confirmed by the owner (chat, 2026-12-05):** 3 mm of free height where the spanner is tightest, over the
   hex, and the handle 45 mm out of the back; along the handle only R3's 1.0 holds. With 3 mm all along the tool
   it fails under the collars by about 1.8.
 - At the slot's very top the handle swings 16 degrees each side (the spanner goes on 12 times a turn); from
