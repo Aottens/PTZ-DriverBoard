@@ -602,6 +602,16 @@ head, the tilt axis at 228.9 / 235.0, the camera's centre 96.5 mm off the pan ax
 volume 116 % of E's, every part within 174 x 174 x 170 mm on a bed of 256. Outer form only: the base's inside is
 the old layout scaled up, not S1-07's. Waiting for the owner's choice of form.
 
+Two alternatives beside it, on the owner's word (commit abbdbfb, same folder, base 48 only; the numbers are
+Claude's knobs). **F174T, a waist:** the arm 72 wide at the sole's top, its flanks straight up to a tangent on
+the head's r 47; 94 % of F174's volume. A harness plug passes beside the motor's wall with +1.16 mm (8.11 of
+6.95), but only 0.7 mm is left between the motor plate's fin and the flank: no cable passes there, which the
+cable group (TLT-44) must route round or the plate must narrow. Its two R2 lines for plug pairs FAIL and are
+obsolete since the harness. **F174S, soft edges:** the back rim rounded r 10, a concave fillet r 15 from the
+sole to the arm's two flanks, the sole's upper edge r 6; every line ok, the 120T's depth line +2.79 (was +3.46),
+volume as F174. Its block model has a small block at each back foot corner where fillet and rim meet: a
+modelling artefact, to be drawn properly if this form is chosen.
+
 **The harness through the bore, calculated (TLT-44, 2026-12-04),** `python3 mechanica/tilt/tilt_geom.py --harness`
 (commit cae0438, exits 0). In the bore's cross-section (16 mm) each plug, grown by R3's 1.0 mm, lies against the
 wall while the wires of the cables threaded before it are placed as loose circles by an explicit arrangement.
