@@ -1019,6 +1019,7 @@ R2_PLUG = 1.0                                      # R2 as rewritten: round a pl
 BEND_X = 4.0                                       # ASSUMED rule: no wire bent tighter than this many diameters (inside radius)
 CH6_ANGLE, CH6_W, CH6_TOP = 30.0, 16.0, 12.5       # one channel in the sole's underside, to the east bay: degrees from east (midway between the foot screws at 0 and 60), width, top above the flange
 CH6_W_SKIN = 24.0                                  # outside the boss, past the foot screws, the channel is this wide
+JOINT_CB6 = 6.0                                    # the joint screws' counterbore in the sole's underside (build_tilt.py:350: Ø6.0, 3.4 deep): the rise ends WALL_MIN6 before it (review B16)
 RISE6 = (1.0, 24.0)                                # the rise through the sole in the east bay, from the rail to the joint's flange: behind the front wall's inside by, and its length along y
 WINDOW6 = (12.0, (34.5, 63.5))                     # a window in the east rail at the motor's tail, from the front wall back, and its z: the motor's plug goes through it sideways, at any place of the slot
 PORT6 = ((22.5, 37.0), (34.5, 64.5))               # the port in the arm's face before that window (x, z), a slot under the disc: the four camera cables leave by it, and pliers reach the motor's plug through it
@@ -1039,6 +1040,7 @@ TAB_START5 = BEARING5_R[1]                         # 55.4: where the pulley's th
 BEARING_BORE5 = 30.0                               # the rear 6806's bore: its inner ring is steel from r 15 out, over BEARING5_R
 BRIDGE_SCREW5 = (6.3, 1.7, 3.0, 8.0)               # the bridge's two M3 x 8 DIN 7991: head Ø (build_tilt.py's countersink), head height, shank Ø, length; head flush with the bridge's rear face
 BRIDGE_PLATE5 = (13.7, 13.7)                       # the bridge as build_tilt.py:384 draws it: half width and top above the axis of the plate that carries the board (not a V). Not read by anything but --sensor
+SHAFT_BORE6 = 8.0                                  # the tilt shaft's bore: no cable goes through it any more; a hole for the draw bar and the punch only (a knob)
 SHAFT_G, TWIST_MAX6 = 700.0, 0.10                  # ASSUMED printed PETG: G = E / 2 (1 + nu) = 2000 / 2.8 = about 700 N/mm2 along the layers, less across them; and the twist a knob (degrees) between the camera mount and the magnet
 SENSOR_BOARD = (23.0, 23.0, 1.6)                   # ASSUMED, to be measured when bought: the AS5600 board (owner_bom.md line 50), the chip in its centre, a row of 2.54 pads along its east edge
 HDR_PITCH_ERR = 3 * (2.54 - 2.5)                   # a 2.5 mm header on 2.54 pads over four pins: 0.12 mm across, taken up by the holes
@@ -1101,7 +1103,7 @@ def cables():
     axis = (f["h"] - slot[1], f["h"] - slot[0])                      # the motor's axis, lowest and highest
     boss, skin = PAN_FLANGE_D / 2, SOLE_UNDER + SKIN5
     c, s = math.cos(math.radians(CH6_ANGLE)), math.sin(math.radians(CH6_ANGLE))
-    flange_x = inner - (INNER5 - FLANGE5[0])                         # the joint's flange along the side wall's foot, as the fifth pass's
+    flange_x = JOINT5[0][0] - JOINT_CB6 / 2 - WALL_MIN6              # the rise's east edge: WALL_MIN6 before the joint's front counterbore (review B16; it was the joint's flange, x %.2f)
     rise = ((rail, flange_x), (wall_in + RISE6[0], wall_in + RISE6[0] + RISE6[1]))
     fin = PLATE5_HALF + R3_PASS + FIN5[1]
     lane_x = (fin + inner) / 2
@@ -1283,14 +1285,14 @@ def sensor():
     g = math.hypot(max(BEARING_BORE5 / 2 - MAGNET_D / 2, 0.0), max(mag[0] - BEARING5_R[1], 0.0))
     line("TLT-19 the rear bearing's inner ring (6806)", g - 5.0, "%.2f away: bore Ø%.0f, ring y %.1f .. %.1f, %.1f behind it" % (g, BEARING_BORE5, BEARING5_R[0] + dy, BEARING5_R[1] + dy, mag[0] - BEARING5_R[1]))
     print("the shaft's twist between the camera mount and the magnet (TLT-45):")
-    J = math.pi / 32 * (SHAFT_D ** 4 - BORE_D ** 4)
+    J = math.pi / 32 * (SHAFT_D ** 4 - SHAFT_BORE6 ** 4)
     Jn = J - 3 * (math.pi / 32 * TIE_HOLE5 ** 4 + math.pi / 4 * TIE_HOLE5 ** 2 * TIE_R ** 2)
     flange = FORM_XI - DISC_GAP                                          # the flange's rear face: in front of the motor, so it does not move with dy
     L, L_end = TAB_START5 + dy - flange, SHAFT_END5 + dy - flange        # the shaft is dy longer in this form than in the fifth pass's
     twist = lambda j, l: math.degrees(UNBALANCE * 1000 * l / (SHAFT_G * j))
     line("twist from the flange to the pulley's tabs", TWIST_MAX6 - twist(J, L), "%.4f degrees of %.2f allowed: T %.1f N·m (UNBALANCE) over L %.1f (the flange's rear face at y %.1f to the tabs' start at y %.1f; the shaft is %.1f longer than the fifth pass's), Ø%.1f with a bore of Ø%.0f, J %.0f mm4, G %.0f N/mm2 (ASSUMED); "
          "with the ties' three holes taken off J (%.0f): %.4f; to the shaft's end (L %.1f, the tabs' whole length, a bound as the torque is gone by there): %.4f. The spigot carries none"
-         % (twist(J, L), TWIST_MAX6, UNBALANCE, L, flange, TAB_START5 + dy, dy, SHAFT_D, BORE_D, J, SHAFT_G, Jn, twist(Jn, L), L_end, twist(J, L_end)), "degrees")
+         % (twist(J, L), TWIST_MAX6, UNBALANCE, L, flange, TAB_START5 + dy, dy, SHAFT_D, SHAFT_BORE6, J, SHAFT_G, Jn, twist(Jn, L), L_end, twist(J, L_end)), "degrees")
     print("the module and its connector (the board's rear face y %.2f, the header %.2f .. %.2f, the plug to x %.1f):" % (hy[0] + dy, hy[0] + dy, hy[1] + dy, SENS_PLUG_END_X))
     line("header and mated plug under the lid (R3)", min(lid(x) for x in (hx[0], SENS_PLUG_END_X)) - (hy[1] + dy) - R3_PASS, "the header's top at y %.2f, the lid's inside at x %.1f (the plug's end) is %.2f; R3 %.1f" % (hy[1] + dy, SENS_PLUG_END_X, lid(SENS_PLUG_END_X), R3_PASS))
     rect = (hx[0], hx[1], hz[0], hz[1])
@@ -1313,7 +1315,7 @@ def sensor():
     print("header on the board: its pins span z %.2f .. %.2f of the board's +-%.1f (%.2f to the edge); the 2.5 mm pitch on 2.54 pads is %.2f mm off over four pins, taken up by the holes" % (HDR5_Z - 3.75, HDR5_Z + 3.75, SENSOR_BOARD[1] / 2, SENSOR_BOARD[1] / 2 - HDR5_Z - 3.75, HDR_PITCH_ERR))
     tip = MAGNET5 + dy - TIE_SCREW5[1] - TIE6
     line("ties reach their nuts (TLT-47: see --drive)", None, "M3 x %.0f: head seat y %.1f (behind the web), tip at y %.1f; the nuts' place, the thread past them and the disc's floor are the drive group's: --drive has the one line" % (TIE6, MAGNET5 + dy - TIE_SCREW5[1], tip))
-    line("shaft's bore (information)", None, "the Ø%.0f bore must end before the spigot, the shaft's rear end closed: open from the camera's side from the flange's front (y %.1f) to the spigot's root (y %.1f), at most %.1f mm; with a closing wall of %.1f (WALL_MIN6) %.1f" % (BORE_D, FORM_XI - DISC_GAP - SHAFT_FLANGE[1], SHAFT_END5 + dy, SHAFT_END5 + dy - (FORM_XI - DISC_GAP - SHAFT_FLANGE[1]), WALL_MIN6, SHAFT_END5 + dy - (FORM_XI - DISC_GAP - SHAFT_FLANGE[1]) - WALL_MIN6))
+    line("shaft's bore (information)", None, "the Ø%.0f bore (SHAFT_BORE6: a hole for the draw bar and the punch only) must end before the spigot, the shaft's rear end closed: open from the camera's side from the flange's front (y %.1f) to the spigot's root (y %.1f), at most %.1f mm; with a closing wall of %.1f (WALL_MIN6) %.1f" % (SHAFT_BORE6, FORM_XI - DISC_GAP - SHAFT_FLANGE[1], SHAFT_END5 + dy, SHAFT_END5 + dy - (FORM_XI - DISC_GAP - SHAFT_FLANGE[1]), WALL_MIN6, SHAFT_END5 + dy - (FORM_XI - DISC_GAP - SHAFT_FLANGE[1]) - WALL_MIN6))
     print("the fifth pass's lines on the sensor, for form %s:" % CAB_FORM)
     rows5 = {n: (m, t) for n, m, t in form5()}
     rows6 = {n: (m, t) for n, m, t in form6(CAB_FORM)}
@@ -1329,24 +1331,25 @@ def sensor():
 
 
 # ---- TLT-46, TLT-47: the drive group (--drive). Every number here is a knob of the drive group, not a requirement. y is given in the form's frame (--cables, --sensor): the fifth pass's y plus dy = rear6(f) - PULLEY5[1] ----
-# A. the belt's tension by a stud and nut (TLT-46): no cam, no printed pin. An M4 stud hangs from an M4 insert in the underside of the bearings' block on x = 0, in the plane of the motor's plate; the plate's lug has a U-slot
-#    round it, open to the back. On the stud an M4 nyloc nut over a washer on the lug's top: turned down, it pushes the plate down its slots; the belt's pull holds the plate up against it. A 7 mm open spanner from the open back.
-TENS6 = 45.0                                       # the stud's length (a knob; start at M4 x 45)
-STUD6 = (4.0, 3.3, 0.7)                            # M4: outer diameter, core diameter (for Euler), pitch
+# A. the belt's tension (TLT-46): three candidates compared, none chosen. A metal screw pushes or pulls the motor's plate along its slots; no printed pin across the layers; nothing swings past the sensor's posts.
+M3N = (5.5, 4.0, (7.0, 0.5), 2.5, 0.5)             # M3 nyloc: across flats, high; its washer (diameter, thickness); the screw's core diameter (for Euler), its pitch
+THREADS_UNDER6 = 2                                 # threads of a stud left under its nut at the slot's lowest end, or of a screw in its nut at the slot's top
+INS3 = (4.0, 4.6, 5.7)                             # the head's one insert size: build_tilt.py's hole Ø4.0 (insert_hole_d) for the RX-M3 x 5.7 of Ø4.6, ASSUMED length 5.7
+STUD_ENGAGE6 = 4.0                                 # ASSUMED: how far a stud's top end screws into its insert
+SQNUT3 = (5.5, 5.5, 1.8)                           # M3 square nut DIN 562: across, across, high
+LUG_SLOT3 = 3.6                                    # ASSUMED: the lug's or tab's U-slot round an M3 stud, wide (open to the back)
+LUG6 = (6.0, 6.0)                                  # the plate's lug (build_tilt.py:374): half width, and how far it may stand behind the plate
+BOSS_HOLE6 = 11.2                                  # the motor's boss hole in the plate (build_tilt.py:377: Ø22.4)
 STEEL_E6 = 200000.0                                # N/mm2
-NUT4 = (7.0, 5.0)                                  # M4 nyloc: across flats, high
-WASHER4 = (9.0, 0.8)                               # M4 washer: diameter, thickness
-THREADS_UNDER6 = 2                                 # threads of the stud left under the nut at the slot's lowest end (2 x 0.7 = 1.4 mm)
-INS4 = (5.6, 8.1)                                  # ASSUMED: the M4 heat-set insert (Ruthex RX-M4 x 8.1 by memory): outer diameter, length
-STUD_ENGAGE6 = 6.0                                 # ASSUMED: how far the stud's top end screws into the insert
-LUG_SLOT6 = 4.6                                    # ASSUMED: the lug's U-slot, wide (M4 and 0.6)
-LUG6 = (6.0, 6.0)                                  # the plate's lug as build_tilt.py:374 draws it: half width, and how far it stands behind the plate (its top is at PLATE5_Z[2] over the motor's axis)
-LUG_NOTCH5, NOTCH_HALF5 = 1.0, 6.5                 # build_tilt.py:308: the lug's notch in the block's underside: this far over the eaves, this half wide, open to the back
 BUCKLE6 = 3.0                                      # factor against buckling
 ACROSS6 = 10.0                                     # N/mm2 allowed in printed PETG across its layers (tilt_calc.py:23 ACROSS; TLT-27)
-SPAN7 = (16.0, 3.5, 100.0, 8.0)                    # ASSUMED 7 mm open spanner: head wide, head thick, handle long, handle wide; jaws at 15 degrees, so a swing of 30 degrees works
+SPAN55 = (13.0, 3.0, 80.0, 6.0)                    # ASSUMED 5.5 mm open spanner: head wide, head thick, handle long, handle wide; jaws at 15 degrees, so a swing of 30 degrees works
 SPAN_SWING6 = 30.0                                 # the handle's swing: +-15 degrees about the direction out of the open back (the jaws' 15 degrees centre the window by turning the spanner over)
+BELT_T6 = 4.0                                      # ASSUMED: the band a belt strand fills across its run: the belt's thickness and a tooth, inwards from hull6's outer edge
 BRIDGE_STEM5 = (15.5, 76.0 - H)                    # build_tilt.py:384: the bridge's stem under its plate: half width, its lower edge from the axis. Its narrow lower end (x +-5, down to 64.0) keeps the cam's pin: it goes with the cam, and is not here
+CH_LEN6 = 40.0                                     # the cable channel's length from the pan axis, to the rise (--cables)
+FOOT_CB6 = 3.25                                    # the foot screws' counterbore radius (build_tilt.py:350, Ø6.5)
+HEAD_M3 = (5.5, 3.0)                               # an M3 DIN 912 head: diameter, height
 # B. the ties and the hard stop (TLT-47)
 NUT3 = (5.5, 6.4, 4.0)                             # M3 nyloc: across flats, across corners, high
 TIE_NUT6 = (4.5, 8.5)                              # the nut's place in the shaft flange's pocket, y in the fifth pass's frame: the pocket runs from the flange's front (3.5) to 8.5, 0.5 behind the flange's back, 1.0 free before the nut
@@ -1363,7 +1366,6 @@ PETG_E6 = 2000.0                                   # ASSUMED, N/mm2: PETG's modu
 FOOT_THREAD6 = 5.5                                 # the foot screw's travel: M3 x 12, 5.5 mm in the pan flange's insert (SCREWS5, FOOT_HEAD)
 KEY_E6 = 1.5                                       # ASSUMED: the 2.5 mm key's engagement in the M3 socket (the standard asks 1.3 at least)
 SWING_HEX6 = 60.0                                  # degrees: what a hex needs (review B2)
-FOOT_ALT6 = (5.5, 2.4, 7.0, 0.5, 0.5)              # the alternative: an M3 nut, across flats, high; its washer's diameter and thickness (ASSUMED); the stud's end over the nut (ASSUMED)
 
 
 def _sat(P, Q):
@@ -1420,10 +1422,10 @@ def _sep_obstacle(P, z0, z1, ob):
     return math.hypot(dx, dz) - r if dx or dz else -(r + min(px - xr[0], xr[1] - px, pz - z0, z1 - pz))
 
 
-def _sweep(cx, cy, z0, z1, obstacles, head, long, wide, swing):
+def _sweep(cx, cy, z0, z1, obstacles, head, long, wide, swing, step=1):
     """The spanner's head (a disc) and handle (a rectangle out of the open back), turned through +-swing/2 degrees about the nut at (cx, cy): the least separation from the obstacles, and which."""
     best = (1e9, "")
-    for k in range(-int(swing / 2), int(swing / 2) + 1):
+    for k in range(-int(swing / 2), int(swing / 2) + 1, step):
         for P in (_handle(cx, cy, k, long, wide), _ngon(cx, cy, head / 2)):
             for ob in obstacles:
                 best = min(best, (_sep_obstacle(P, z0, z1, ob), "%s (%s)" % (ob[1], "handle at %+d degrees" % k if len(P) == 4 else "head")))
@@ -1466,85 +1468,181 @@ def drive():
     t16 = (plate[1] + CLR4, plate[1] + CLR4 + 2 * T16[0] + T16[1])   # the 16T's flanges, y
     r16 = T16[3] + 1.13
     zm_hi, zm_lo = f["h"] - slot[0], f["h"] - slot[1]                 # the motor's axis, highest and lowest
-    hull = lambda z: hull6(f, z) - R3_PASS                           # the belt's half width at z (hull6 has R3 round it)
-    ys = (plate[0] + plate[1]) / 2                                    # the stud: in the plane of the plate
+    hull_c = {}
+    hull = lambda z: (hull_c[round(z, 6)] if round(z, 6) in hull_c else hull_c.setdefault(round(z, 6), hull6(f, z))) - R3_PASS                           # the belt's half width at z (hull6 has R3 round it)
     posts = [(sx * BRIDGE5_FEET[0][0], f["h"] - (H - BRIDGE5_FEET[0][1])) for sx in (1, -1)]
     py = (r1b, BRIDGE5[0] + dy)
-    lug_top = lambda zm: zm + PLATE5_Z[2]
-    nut_bot = lambda zm: lug_top(zm) + WASHER4[1]
-    nut_top = lambda zm: nut_bot(zm) + NUT4[1]
-    z_b = nut_top(zm_hi) + CLR4                                       # DERIVED: the pocket's roof, where the insert is: the nut at the slot's top plus 1.5
-    tip = z_b + STUD_ENGAGE6 - TENS6
-    ac4 = NUT4[0] / math.cos(math.radians(30))
     pull = MOTOR_STALL / (16 * 2 / (2 * math.pi) / 1000)             # N: the stall torque over the 16T's pitch radius (review B11: 82)
+    travel = slot[1] - slot[0]
+    wall_h = 88.0 - H + f["h"]                                       # the fins' top (build_tilt.py: z 88 at H 125)
+    sample = [zm_hi + (zm_lo - zm_hi) * i / 20 for i in range(21)]
+    ac3 = M3N[0] / math.cos(math.radians(30))
+    flange_x = JOINT5[0][0] - JOINT_CB6 / 2 - WALL_MIN6              # the rise's east edge, as --cables
+    rise = ((bay6(f)[2], flange_x), (wall_in + RISE6[0], wall_in + RISE6[0] + RISE6[1]))
+    feet = [(YOKE_R * math.cos(math.radians(a)), YOKE_R * math.sin(math.radians(a))) for a in YOKE_ANGLES]
+    mbox = lambda zm: ((-MOTOR_SQ / 2, MOTOR_SQ / 2), (tail, face), (zm - MOTOR_SQ / 2, zm + MOTOR_SQ / 2))
+    b16 = lambda zm: ((-r16, r16), t16, (zm - r16, zm + r16))
+    strands = lambda z: [((hull(z) - BELT_T6, hull(z)), belt, (0, 300)), ((-hull(z), -hull(z) + BELT_T6), belt, (0, 300))]
     print("DRIVE (TLT-46, TLT-47, R1, R3, R4, review B2 B5 B9 B10 B11 B12 B16) in form %s: sole Ø%.0f, face %+.1f, half width %.1f, axis %.1f, the sole's top %.1f; R1 motor %.0f + %.0f behind; slot %.2f .. %.2f below the axis (motor's axis z %.2f .. %.2f)" % (CAB_FORM, 2 * f["sole"], f["xi"], f["half"], f["h"], f["top"], R1_MOTOR, R1_TAIL, *belts6(f)[1], zm_lo, zm_hi))
-    print("frame: the fifth pass's y moved by %+.2f (--sensor); motor y %.1f .. %.1f, plate %.1f .. %.1f, 16T's flanges %.1f .. %.1f, belt %.1f .. %.1f, the 120T's rear face %.1f, the bearings' block's rear face %.1f, the stud and nut at y %.1f, x 0" % (dy, tail, face, *plate, *t16, *belt, rear, r1b, ys))
-    print("inputs A: stud M4 x %.0f (core Ø%.1f, E %.0f), nut %.0f across flats x %.1f, washer Ø%.0f x %.1f, %d threads left under the nut; the belt's pull on the plate %.1f N (stall %.2f N·m over the 16T's pitch radius; review B11 says 82); the insert ASSUMED Ø%.1f x %.1f, the stud %.1f in it; "
-          "the lug's U-slot ASSUMED %.1f wide, the lug %.0f half wide, %.0f behind the plate (build_tilt.py:374), its notch in the block %.1f over the eaves and %.1f half wide (build_tilt.py:308); the pocket's roof for the insert is DERIVED: the nut at the slot's top + %.1f = z %.2f, the eaves at z %.2f"
-          % (TENS6, STUD6[1], STEEL_E6, NUT4[0], NUT4[1], *WASHER4, THREADS_UNDER6, pull, MOTOR_STALL, *INS4, STUD_ENGAGE6, LUG_SLOT6, *LUG6, LUG_NOTCH5, NOTCH_HALF5, CLR4, z_b, eaves))
-    print("        ASSUMED spanner: 7 mm open, head %.0f wide x %.1f thick, handle %.0f long x %.0f wide, jaws at 15 degrees: the handle swings +-%.0f degrees about the open back, the head laid on the washer; lid and plate as the notes say" % (SPAN7[0], SPAN7[1], SPAN7[2], SPAN7[3], SPAN_SWING6 / 2))
-    print("A. belt tension without a cam (TLT-46; review B11, B12):")
-    line("nut at the slot's top under the block, as build_tilt.py has the notch", eaves + LUG_NOTCH5 - nut_top(zm_hi) - CLR4, "the nut's top at z %.2f at the slot's top (lug z %.2f, washer, nut %.1f); the block's underside over the lug is z %.2f (eaves %.2f + %.1f): the pocket must rise to z %.2f, %.2f higher" % (nut_top(zm_hi), lug_top(zm_hi), NUT4[1], eaves + LUG_NOTCH5, eaves, LUG_NOTCH5, z_b, z_b - eaves - LUG_NOTCH5))
-    lo_need = nut_bot(zm_lo) - THREADS_UNDER6 * STUD6[2]
-    line("stud reaches the nut at the slot's lowest end", nut_bot(zm_lo) - tip - THREADS_UNDER6 * STUD6[2], "the stud's tip at z %.2f (insert face z %.2f, %.1f in it, M4 x %.0f); the nut's underside at z %.2f at the lowest end: %.2f of thread under it, asked %d x %.1f = %.1f"
-         % (tip, z_b, STUD_ENGAGE6, TENS6, nut_bot(zm_lo), nut_bot(zm_lo) - tip, THREADS_UNDER6, STUD6[2], THREADS_UNDER6 * STUD6[2]))
-    Lmin = z_b + STUD_ENGAGE6 - lo_need
-    gap_y = (ys - STUD6[0] / 2) - face
-    cands = [("the plate's upper edge (no slot in the plate below the lug)", zm_hi + PLATE5_Z[1] + R3_PASS, True), ("the motor's top", zm_hi + MOTOR_SQ / 2 + R3_PASS, gap_y < R3_PASS), ("the motor's shaft", zm_hi + 2.5 + R3_PASS, True)]
-    for what, need, meets in cands:
-        line("stud's tip at the slot's top, R3 over %s" % what, tip - need if meets else None, "the tip z %.2f against z %.2f (the motor's axis z %.2f at the slot's top); %s; %s"
-             % (tip, need, zm_hi, "the stud (y %.1f .. %.1f) meets it" % (ys - STUD6[0] / 2, ys + STUD6[0] / 2) if meets else "not met: %.2f clear behind it in y" % gap_y,
-                ("with the line above (M4 x %.1f or more) a stud of up to M4 x %.1f passes this: %s" % (Lmin, z_b + STUD_ENGAGE6 - need, "none does" if z_b + STUD_ENGAGE6 - need < Lmin else "a range")) if meets else "the stud clears it by its y"))
-    line("stud clear of the motor's rear face in y (R3)", (ys - STUD6[0] / 2) - face - R3_PASS, "the stud's front at y %.2f, the motor's face (and the plate's front) at y %.2f: the plate is %.1f thick and the stud %.1f across, so it fills the plate's thickness; it passes if the stud's centre is at y %.2f or more" % (ys - STUD6[0] / 2, face, plate[1] - plate[0], STUD6[0], face + STUD6[0] / 2 + R3_PASS))
-    line("stud tip to the 16T's front flange (R3)", t16[0] - (ys + STUD6[0] / 2) - R3_PASS, "the flange from y %.1f, the stud to y %.2f (the 16T's flange r %.2f at the motor's axis)" % (t16[0], ys + STUD6[0] / 2, r16))
-    line("insert's wall to the block's rear face", r1b - (ys + INS4[0] / 2) - WALL_MIN6, "the insert Ø%.1f at y %.1f reaches y %.2f, the block's rear face is at y %.2f (the bearings' seat, %.1f + %+.2f); a wall of %.1f asks the stud at y %.2f or less" % (INS4[0], ys, ys + INS4[0] / 2, r1b, BEARING5_R[1], dy, WALL_MIN6, r1b - INS4[0] / 2 - WALL_MIN6))
-    line("insert (information)", None, "the stud's load is a push upwards on its insert (the nut is pushed up by the belt's pull): it presses the insert into its hole, not out of it; no check")
-    l_free = z_b - nut_bot(zm_lo)
-    pcr = math.pi ** 2 * STEEL_E6 * (math.pi * STUD6[1] ** 4 / 64) / (2 * l_free) ** 2
-    line("stud's buckling at the belt's pull (B11)", pcr / pull - BUCKLE6, "Euler, fixed at the insert and free at the nut: Ø%.1f core, %.1f free above the nut at the slot's lowest end: %.0f N against %.1f N, a factor %.1f of %.0f" % (STUD6[1], l_free, pcr, pull, pcr / pull, BUCKLE6), "factor")
-    area = sum(0.05 * 0.05 for i in range(-90, 91) for j in range(-90, 91) if math.hypot(i * 0.05, j * 0.05) <= WASHER4[0] / 2 and abs(i * 0.05) <= LUG6[0] and plate[0] - ys <= j * 0.05 <= plate[1] + LUG6[1] - ys and not (abs(i * 0.05) < LUG_SLOT6 / 2 and j >= 0))
-    line("washer on the printed lug, across its layers (B11)", ACROSS6 - pull / area, "%.1f N on %.1f mm2 (the washer's Ø%.0f over the lug y %.1f .. %.1f, less the U-slot): %.2f N/mm2 against %.0f (TLT-27, across layers; the plate prints with the motor's side down, so the load is in the layers' plane: the stricter figure)" % (pull, area, WASHER4[0], plate[0], plate[1] + LUG6[1], pull / area, ACROSS6), "N/mm2")
-    sample = [(zm_hi + (zm_lo - zm_hi) * i / 20) for i in range(21)]
-    boxes = lambda zm: {"nut": ((-ac4 / 2, ac4 / 2), (ys - ac4 / 2, ys + ac4 / 2), (nut_bot(zm), nut_top(zm))), "washer": ((-WASHER4[0] / 2, WASHER4[0] / 2), (ys - WASHER4[0] / 2, ys + WASHER4[0] / 2), (lug_top(zm), nut_bot(zm)))}
-    stud = ((-STUD6[0] / 2, STUD6[0] / 2), (ys - STUD6[0] / 2, ys + STUD6[0] / 2), (tip, z_b))
-    strands = lambda b: [((hull(b[2][0]), 99.0), belt, (0, 200)), ((-99.0, -hull(b[2][0])), belt, (0, 200))]
-    for what, items in (("the nut and the washer, over the whole travel", lambda zm: boxes(zm).values()), ("the stud, over the whole travel", lambda zm: [stud])):
-        worst = (99.0, "")
-        for zm in sample:
-            for b in items(zm):
-                for n, p in (("a belt strand", strands(b)[0]), ("the other strand", strands(b)[1]), ("the 16T", ((-r16, r16), t16, (zm - r16, zm + r16)))):
-                    worst = min(worst, (_box_sep(b, p), n + " at the motor's axis z %.1f" % zm))
-        line("%s clear of the belt's strands and the 16T (moving to fixed)" % what, worst[0] - CLR4, "nearest %s, %.2f away, %.1f asked; both ratios: the belt's hull is that of --form6's belts for both, at either end of the slot (x +- %.1f at the nut's height)" % (worst[1], worst[0], CLR4, hull(nut_bot(zm_hi))))
-    over = min(_box_sep(b, ((-MOTOR_SQ / 2, MOTOR_SQ / 2), (tail, face), (zm - MOTOR_SQ / 2, zm + MOTOR_SQ / 2))) for zm in sample for b in boxes(zm).values())
-    line("nut and washer over the motor (moving to fixed)", over - CLR4, "the washer's underside is the lug's top, %.2f over the motor's top (%.2f over the motor's axis): %.2f clear" % (PLATE5_Z[2] - MOTOR_SQ / 2, PLATE5_Z[2], over))
-    z0 = lambda zm: max(nut_bot(zm), (nut_bot(zm) + nut_top(zm)) / 2 - SPAN7[1] / 2)
-    pocket = [("box", "the block beside the pocket", (NOTCH_HALF5, 99.0), (-99.0, r1b), (eaves, 300.0)), ("box", "the block beside the pocket", (-99.0, -NOTCH_HALF5), (-99.0, r1b), (eaves, 300.0)), ("box", "the pocket's roof", (-99.0, 99.0), (-99.0, r1b), (z_b, 300.0))]
-    wall_h = 88.0 - H + f["h"]                                     # the fins' top (build_tilt.py: z 88 at H 125)
-    obs = lambda zm: pocket + [("box", "a belt strand", (hull(z0(zm)), 99.0), belt, (0, 300)), ("box", "the other belt strand", (-99.0, -hull(z0(zm))), belt, (0, 300)), ("box", "the east side wall", (inner, 99.0), (-99.0, 99.0), (0, 300)), ("box", "the west side wall", (-99.0, -inner), (-99.0, 99.0), (0, 300)),
-                               ("box", "the sensor bridge's stem", (-BRIDGE_STEM5[0], BRIDGE_STEM5[0]), (BRIDGE5[0] + dy, BRIDGE5[1] + dy), (f["h"] + BRIDGE_STEM5[1], 300)),
-                               ("box", "the east fin", (PLATE5_HALF + 0.5, PLATE5_HALF + 0.5 + FIN5[1]), (face, 99.0), (0, wall_h)), ("box", "the west fin", (-PLATE5_HALF - 0.5 - FIN5[1], -PLATE5_HALF - 0.5), (face, 99.0), (0, wall_h)),
-                               ("box", "the lug", (-LUG6[0], LUG6[0]), (plate[0], plate[1] + LUG6[1]), (0, lug_top(zm)))] \
-        + [("cyl", "a bridge post", px, pz, POST5_D / 2, py) for px, pz in posts] + [("cyl", "the 120T's rear flange", 0.0, f["h"], PULLEY5_R, (rear - 1.0, rear)), ("cyl", "the 16T", 0.0, zm, r16, t16)]
-    spans = {}
-    for end, zm in (("slot's top", zm_hi), ("slot's lowest end", zm_lo)):
-        ob = obs(zm)
-        spans[end] = _sweep(0.0, ys, z0(zm), z0(zm) + SPAN7[1], ob, SPAN7[0], SPAN7[2], SPAN7[3], SPAN_SWING6)
-        post = _sweep(0.0, ys, z0(zm), z0(zm) + SPAN7[1], [o for o in ob if o[1] == "a bridge post"], SPAN7[0], SPAN7[2], SPAN7[3], SPAN_SWING6)
-        line("7 mm spanner on the nut at the %s: head and a handle swing of %.0f degrees (R3)" % (end, SPAN_SWING6), spans[end][0] - R3_PASS, "nearest %s, %.2f away (spanner z %.2f .. %.2f at the nut z %.2f .. %.2f; %.0f of handle stand out of the arm's back); the handle's way: from the open back, lid off" % (spans[end][1], spans[end][0], z0(zm), z0(zm) + SPAN7[1], nut_bot(zm), nut_top(zm), SPAN7[2] - (outline6(f, 0.0)[1] - ys)))
-        line("the spanner past the sensor's posts at the %s (R3)" % end, post[0] - R3_PASS, "the handle's nearest approach to a post of Ø%.0f at x +-%.0f, z %.1f, y %.1f .. %.1f: %.2f; only a hand tool passes the posts, and with this clearance" % (POST5_D, posts[0][0], posts[0][1], *py, post[0]))
-    mv = min(_box_sep(b, ((px - POST5_D / 2, px + POST5_D / 2), py, (pz - POST5_D / 2, pz + POST5_D / 2))) for zm in sample for b in list(boxes(zm).values()) + [((-PLATE5_HALF, PLATE5_HALF), plate, (zm - 18.5, zm + 21.0)), ((-r16, r16), t16, (zm - r16, zm + r16))] for px, pz in posts)
-    line("nothing of the drive swings past the sensor's posts (B12: the cam's sweep is gone)", mv - R3_PASS, "the nut, washer, plate and 16T over the whole travel come no nearer than %.2f to the posts' boxes (the cam passed at 0.28); a spanner is the one thing that passes them (the lines above)" % mv)
+    print("frame: the fifth pass's y moved by %+.2f (--sensor); motor y %.1f .. %.1f, plate %.1f .. %.1f, 16T's flanges %.1f .. %.1f, belt %.1f .. %.1f, the 120T's rear face %.1f, the bearings' block's rear face %.1f; the belt's pull on the plate %.1f N (stall %.2f N·m over the 16T's pitch radius; review B11 says 82)" % (dy, tail, face, *plate, *t16, *belt, rear, r1b, pull, MOTOR_STALL))
+    print("A. belt tension (TLT-46; review B11, B12): three candidates, each searched for its best placement, none chosen. M3 nyloc %.1f across flats x %.1f, washer Ø%.0f x %.1f, %d threads engaged; insert hole Ø%.1f x %.1f (build_tilt.py's Ø4.0; length ASSUMED), a stud %.1f in it; "
+          "ASSUMED 5.5 spanner: head %.0f wide x %.0f thick, handle %.0f x %.0f, +-%.0f degrees about the open back; belt strands a band of %.0f inside hull6's edge (ASSUMED); the plate slot may go down to the motor's boss hole (r %.1f) + %.1f"
+          % (M3N[0], M3N[1], *M3N[2], THREADS_UNDER6, INS3[0], INS3[2], STUD_ENGAGE6, *SPAN55, SPAN_SWING6 / 2, BELT_T6, BOSS_HOLE6, WALL_MIN6))
+
+    def fixed_obs(zlo):
+        h_ = hull(zlo)
+        return [("box", "a belt strand", (h_ - BELT_T6, h_), belt, (0, 300)), ("box", "the other belt strand", (-h_, -h_ + BELT_T6), belt, (0, 300)),
+                ("box", "the east side wall", (inner, 99.0), (-99.0, 99.0), (0, 300)), ("box", "the west side wall", (-99.0, -inner), (-99.0, 99.0), (0, 300)),
+                ("box", "the sensor bridge's stem", (-BRIDGE_STEM5[0], BRIDGE_STEM5[0]), (BRIDGE5[0] + dy, BRIDGE5[1] + dy), (f["h"] + BRIDGE_STEM5[1], 300)),
+                ("box", "the east fin", (PLATE5_HALF + 0.5, PLATE5_HALF + 0.5 + FIN5[1]), (face, 99.0), (0, wall_h)), ("box", "the west fin", (-PLATE5_HALF - 0.5 - FIN5[1], -PLATE5_HALF - 0.5), (face, 99.0), (0, wall_h))] \
+            + [("cyl", "a bridge post", px, pz, POST5_D / 2, py) for px, pz in posts] + [("cyl", "the 120T's rear flange", 0.0, f["h"], PULLEY5_R, (rear - 1.0, rear))]
+
+    def pad_area(r, yr, ys_, xh, slot_w):
+        """The washer's disc r on a pad (half width xh, y range yr) about a stud at y ys_, less the U-slot open to the back, mm2."""
+        return 0.01 * sum(1 for i in range(-int(r * 10), int(r * 10) + 1) for j in range(-int(r * 10), int(r * 10) + 1)
+                          if math.hypot(i, j) <= r * 10 and abs(i) <= xh * 10 and yr[0] <= ys_ + j / 10 <= yr[1] and not (abs(i) < slot_w * 5 and j >= 0))
+
+    def stud_lines(pre, xt, yt, ldz, ex, zb, step, floor_z, floor_what, pocket_obs, extra_obs, pad, fixed_boxes):
+        """The lines the two stud candidates share (T1 and T3): a stud down from an insert at (xt, yt), a nyloc nut and a washer on a lug or tab whose top is ldz over the motor's axis."""
+        lug = lambda zm: zm + ldz
+        nbot = lambda zm: lug(zm) + M3N[2][1]
+        ntop = lambda zm: nbot(zm) + M3N[1]
+        lo_lim = nbot(zm_lo) - THREADS_UNDER6 * M3N[4]
+        tip = (lo_lim + floor_z + R3_PASS) / 2                       # equalises the thread at the slot's lowest end and the clearance of the tip over its floor at the slot's top
+        out = [("%sthread under the nut at the slot's lowest end" % pre, lo_lim - tip, "the stud's tip z %.2f, the nut's underside z %.2f at the lowest end: %d threads (%.1f) asked; M3 x %.1f in the insert (face z %.2f)" % (tip, nbot(zm_lo), THREADS_UNDER6, THREADS_UNDER6 * M3N[4], zb + STUD_ENGAGE6 - tip, zb), "mm"),
+               ("%stip over %s at the slot's top (R3)" % (pre, floor_what), tip - floor_z - R3_PASS, "z %.2f against z %.2f + %.1f" % (tip, floor_z, R3_PASS), "mm")]
+        stud = ((xt - 1.5, xt + 1.5), (yt - 1.5, yt + 1.5), (tip, zb))
+        items = lambda zm: [((xt - ac3 / 2, xt + ac3 / 2), (yt - ac3 / 2, yt + ac3 / 2), (nbot(zm), ntop(zm))), ((xt - M3N[2][0] / 2, xt + M3N[2][0] / 2), (yt - M3N[2][0] / 2, yt + M3N[2][0] / 2), (lug(zm), nbot(zm)))]
+        worst = min((min(_box_sep(b, s) for s in strands(b[2][0]) + [b16(zm)]), "the nut/washer" if b is not stud else "the stud") for zm in sample for b in items(zm) + [stud])
+        out.append(("%snut, washer and stud clear of the belt's strands and the 16T over the travel (moving to fixed)" % pre, worst[0] - CLR4, "nearest %s, %.2f away, %.1f asked; both ratios: hull6 holds both slot ends" % (worst[1], worst[0], CLR4), "mm"))
+        out.extend((pre + n, m, t, "mm") for n, m, t in fixed_boxes(stud, items, lug))
+        l_free = zb - nbot(zm_lo)
+        pcr = math.pi ** 2 * STEEL_E6 * (math.pi * M3N[3] ** 4 / 64) / (2 * l_free) ** 2
+        out.append(("%sstud's buckling at the belt's pull" % pre, pcr / pull - BUCKLE6, "Euler, fixed at the insert, free at the nut: core Ø%.1f, %.1f free above the nut at the lowest end: %.0f N against %.1f N, a factor %.1f of %.0f" % (M3N[3], l_free, pcr, pull, pcr / pull, BUCKLE6), "factor"))
+        area = pad_area(M3N[2][0] / 2, pad[0], yt, pad[1], LUG_SLOT3)
+        out.append(("%swasher on the printed lug or tab, across its layers" % pre, ACROSS6 - pull / area, "%.1f N on %.1f mm2 (washer Ø%.0f on its pad, less the U-slot): %.2f N/mm2 against %.0f" % (pull, area, M3N[2][0], pull / area, ACROSS6), "N/mm2"))
+        for end, zm in (("slot's top", zm_hi), ("slot's lowest end", zm_lo)):
+            z0 = max(nbot(zm), (nbot(zm) + ntop(zm)) / 2 - SPAN55[1] / 2)
+            ob = fixed_obs(z0) + pocket_obs(zm) + extra_obs(zm, lug)
+            sp = _sweep(xt, yt, z0, z0 + SPAN55[1], ob, SPAN55[0], SPAN55[2], SPAN55[3], SPAN_SWING6, step)
+            pa = _sweep(xt, yt, z0, z0 + SPAN55[1], [o for o in ob if o[1] == "a bridge post"], SPAN55[0], SPAN55[2], SPAN55[3], SPAN_SWING6, step)
+            way = min((_sep_obstacle(_ngon(xt, p, SPAN55[0] / 2), z0, z0 + SPAN55[1], o), o[1]) for p in [yt + 4 * k for k in range(0, 14)] for o in ob)
+            out.append(("%s5.5 spanner on the nut at the %s: its way in from the back, then head and a swing of %.0f degrees (R3)" % (pre, end, SPAN_SWING6), min(sp[0], way[0]) - R3_PASS, "nearest %s, %.2f away (sweep: %s %.2f; way in: %s %.2f); spanner z %.2f .. %.2f at the nut z %.2f .. %.2f" % (sp[1] if sp[0] <= way[0] else way[1], min(sp[0], way[0]), sp[1], sp[0], way[1], way[0], z0, z0 + SPAN55[1], nbot(zm), ntop(zm)), "mm"))
+            out.append(("%sspanner past the sensor's posts at the %s (R3)" % (pre, end), pa[0] - R3_PASS, "the handle's nearest approach to a post: %.2f; only a hand tool passes the posts" % pa[0], "mm"))
+        mv = min(_box_sep(b, ((px - POST5_D / 2, px + POST5_D / 2), py, (pz - POST5_D / 2, pz + POST5_D / 2))) for zm in sample for b in items(zm) + [((-PLATE5_HALF, PLATE5_HALF), plate, (zm - 18.5, zm + 21.0)), b16(zm)] for px, pz in posts)
+        out.append(("%snothing of the drive swings past the sensor's posts (B12)" % pre, mv - R3_PASS, "nut, washer, plate and 16T over the travel come no nearer than %.2f to the posts' boxes" % mv, "mm"))
+        return out, tip
+
+    def t1(p, step):
+        ys_, boss, ldz, pk = p
+        zb = ldz + zm_hi + M3N[2][1] + M3N[1] + CLR4
+        floor = zm_hi + BOSS_HOLE6 + WALL_MIN6
+
+        def fixed_boxes(stud, items, lug):
+            rows = [("stud clear of the motor's body (R3)", min(_box_sep(stud, mbox(zm)) for zm in sample) - R3_PASS, "the stud (y %.1f .. %.1f) against the motor's face at y %.1f; z over the whole travel" % (ys_ - 1.5, ys_ + 1.5, face)),
+                    ("nut and washer over the motor (R3, both on the plate)", min(_box_sep(b, mbox(zm)) for zm in sample for b in items(zm)) - R3_PASS, "the lug's top is %.1f over the motor's axis, the motor's top %.2f" % (ldz, MOTOR_SQ / 2))]
+            return rows
+        extra = lambda zm, lug: [("box", "the lug", (-LUG6[0], LUG6[0]), (plate[0], max(plate[1], ys_ + 3.5)), (0, lug(zm))), ("box", "the plate", (-PLATE5_HALF, PLATE5_HALF), plate, (0, zm + PLATE5_Z[1])), ("box", "the motor", *mbox(zm)[:2], (0, zm + MOTOR_SQ / 2)), ("cyl", "the 16T", 0.0, zm, r16, t16)]
+        pocket = lambda zm: [("box", "the block beside the pocket", (pk, 99.0), (-99.0, r1b), (eaves, 300.0)), ("box", "the block beside the pocket", (-99.0, -pk), (-99.0, r1b), (eaves, 300.0)), ("box", "the pocket's roof", (-99.0, 99.0), (-99.0, boss), (zb, 300.0))]
+        lines, tip = stud_lines("", 0.0, ys_, ldz, None, zb, step, floor, "the plate's slot floor (the boss hole's top + wall)", pocket, extra, ((plate[0], max(plate[1], ys_ + 3.5)), LUG6[0]), fixed_boxes)
+        lines.insert(0, ("y within the stated range (motor's face + 2.5 .. belt's front - 1.5 - washer radius)", min(ys_ - (face + 2.5), belt[0] - CLR4 - M3N[2][0] / 2 - ys_), "y %.2f; the stated range is %.2f .. %.2f" % (ys_, face + 2.5, belt[0] - CLR4 - M3N[2][0] / 2), "mm"))
+        lines.insert(1, ("boss on the block's rear face clear of the belt and the 120T", min(belt[0] - CLR4 - boss, f["h"] - (zb + INS3[2] + WALL_MIN6) - (120 / math.pi + 1.13 + 0.2) - CLR4), "rear face at y %.2f (the block's own %.2f), the belt's front edge %.1f; the boss's top z %.2f against the 120T's belt radius" % (boss, r1b, belt[0], zb + INS3[2] + WALL_MIN6), "mm"))
+        lines.insert(2, ("insert's wall to the boss's rear face", boss - (ys_ + INS3[0] / 2) - WALL_MIN6, "hole Ø%.1f at y %.2f, the boss to y %.2f" % (INS3[0], ys_, boss), "mm"))
+        return lines, "x 0, y %.2f, lug top %.1f over the axis, pocket half %.1f, boss to y %.2f; stud M3 x %.1f (tip z %.2f), the plate slotted from its upper edge down to z %.2f at the slot's top, the insert face at z %.2f" % (ys_, ldz, pk, boss, zb + STUD_ENGAGE6 - tip, tip, floor, zb)
+
+    def t3(p, step):
+        xt, yt, tz = p                                            # the stud at (xt, yt), the tab's top tz over the motor's axis
+        zb = tz + zm_hi + M3N[2][1] + M3N[1] + CLR4
+        floor = (FLANGE5[1] if abs(xt) + 1.5 > FLANGE5[0] else f["top"]) + 0.0
+        fin_x = PLATE5_HALF + 0.5 + FIN5[1]
+
+        def fixed_boxes(stud, items, lug):
+            return []
+        extra = lambda zm, lug: [("box", "the tab", (-99.0, xt + 3.5), (plate[0], plate[1]), (0, lug(zm))), ("box", "the plate", (-PLATE5_HALF, PLATE5_HALF), plate, (0, zm + PLATE5_Z[1])), ("box", "the motor", *mbox(zm)[:2], (0, zm + MOTOR_SQ / 2)), ("cyl", "the 16T", 0.0, zm, r16, t16)]
+        lines, tip = stud_lines("", xt, yt, tz, None, zb, step, floor, "the bay's floor (%s)" % ("the joint's flange" if floor > f["top"] else "the sole's top"), lambda zm: [], extra, ((yt - 4.5, yt + 4.5), 4.5), fixed_boxes)
+        lines.insert(0, ("tab and washer inside the west wall (R3)", inner - abs(xt) - 3.5 - R3_PASS, "the stud at x %.1f, the wall's inside at x %.1f" % (xt, -inner), "mm"))
+        lines.insert(1, ("boss on the west wall clear of the fin (R3)", (-fin_x - (xt + INS3[1] / 2 + WALL_MIN6) - R3_PASS) if (yt + 3.6 > face and zb < wall_h) else 99.0, "the boss reaches from the wall to x %.1f (insert Ø%.1f and a wall of %.1f); the fin at |x| %.1f .. %.1f from y %.1f up to z %.1f" % (xt + INS3[1] / 2 + WALL_MIN6, INS3[1], WALL_MIN6, fin_x - FIN5[1], fin_x, face, wall_h), "mm"))
+        lines.insert(0, ("nut and washer clear of the west fin (R3)", (-fin_x - (xt + 3.5) - R3_PASS) if yt + 3.5 > face else 99.0, "the washer's east edge at x %.1f, the fin from x %.1f (the stud must stand in the bay beyond the fin: the tab passes the fin through a notch)" % (xt + 3.5, -fin_x), "mm"))
+        lines.insert(3, ("tab clear of the rail's thick end (R3)", (-fin_x - (xt + 4.5) - R3_PASS) if (yt + 4.5 > RAIL5_END[1] and yt - 4.5 < face) else 99.0, "the rail's thick end runs to |x| %.1f from y %.1f to the plate" % (RAIL5_END[0], RAIL5_END[1]), "mm"))
+        m_ = pull * abs(xt)
+        r_ = math.hypot(PLATE5_SCREW[0], PLATE5_SCREW[1])
+        lines.append(("moment on the plate, information", None, "%.1f N x %.1f off its centre line = %.0f N·mm about y; the plate's four screws (x +-%.0f, z +-%.0f, %.1f from the middle) take %.1f N each from the pull itself and %.1f N each from the moment, the larger two" % (pull, abs(xt), m_, PLATE5_SCREW[0], PLATE5_SCREW[1], r_, pull / 4, m_ * r_ / (4 * r_ ** 2)), "mm"))
+        lines.append(("what has to be cut (information)", None, "the tab leaves the plate's west edge (x %.1f) through the west fin (|x| %.1f .. %.1f, from y %.1f): a notch %.1f high (tab %.1f + travel %.2f + 2 x R3) in the fin; the rail is not met if the stud is behind y %.1f or beyond |x| %.1f" % (-PLATE5_HALF, fin_x - FIN5[1], fin_x, face, 4.0 + travel + 2 * R3_PASS, 4.0, travel, RAIL5_END[1], RAIL5_END[0]), "mm"))
+        return lines, "x %.1f, y %.1f, the tab's top %.1f over the axis; stud M3 x %.1f (tip z %.2f), the insert face at z %.2f in a boss on the west wall" % (xt, yt, tz, zb + STUD_ENGAGE6 - tip, tip, zb)
+
+    def t2(p, step):
+        xs, ys_, Fh = p
+        ax_ = abs(xs)
+        edge = PLATE5_Z[0] - (PLATE5_DIP if ax_ - 4.35 < 19.5 else 0.0)   # the plate's lower edge (its ears: 19.5 out; between them it dips)
+        fb = edge - Fh
+        nb, nt = fb + WALL_MIN6, fb + WALL_MIN6 + SQNUT3[2]
+        tip_abs = zm_hi + nb + THREADS_UNDER6 * M3N[4]
+        tip_rel = tip_abs - zm_lo
+        cbd = HEAD_M3[1] + 0.5
+        half = SQNUT3[0] / 2 + WALL_MIN6
+        hx = lambda x_: x_
+        circ = [("a joint screw's counterbore", x, y, 3.0) for x, y in JOINT5] + [("a foot screw's counterbore", x, y, FOOT_CB6) for x, y in feet]
+        dm = min((math.hypot(xs - x, ys_ - y) - 3.0 - r - WALL_MIN6, n) for n, x, y, r in circ)
+        dr = math.hypot(max(rise[0][0] - xs, xs - rise[0][1], 0.0), max(rise[1][0] - ys_, ys_ - rise[1][1], 0.0)) - 3.0 - WALL_MIN6
+        ca, sa = math.cos(math.radians(CH6_ANGLE)), math.sin(math.radians(CH6_ANGLE))
+        t_ = max(0.0, min(CH_LEN6, xs * ca + ys_ * sa))
+        dc = math.hypot(xs - t_ * ca, ys_ - t_ * sa) - CH6_W_SKIN / 2 - 3.0 - WALL_MIN6
+        # what is above the screw's tip and its nut in the plate (plate frame, z from the motor's axis): the boss hole, the motor's four screw holes (with their countersinks), the slots of the plate's screws
+        feats = [(0.0, 0.0, BOSS_HOLE6)] + [(sx * MOTOR_SCREW_X, sz * MOTOR_SCREW_X, 3.15) for sx in (1, -1) for sz in (1, -1)] \
+            + [(sx * PLATE5_SCREW[0], sz * PLATE5_SCREW[1] + d, 1.7) for sx in (1, -1) for sz in (1, -1) for d in (-travel / 2, 0.0, travel / 2)]
+        fm = min([math.hypot(abs(xs - fx), 0.0 if nt <= fz + 0 <= tip_rel else min(abs(fz - nt), abs(fz - tip_rel))) - fr - 1.7 - WALL_MIN6 for fx, fz, fr in feats] + [PLATE5_Z[1] - tip_rel - WALL_MIN6, PLATE5_HALF - ax_ - 1.7 - WALL_MIN6])
+        scr = ((xs - 1.5, xs + 1.5), (ys_ - 1.5, ys_ + 1.5), (f["top"], tip_abs))
+        sm = min(_box_sep(scr, mbox(zm)) for zm in sample) - CLR4
+        out = [("y within the stated limit (foot's rear to the belt's front - 1.5; its front not before the plate)", min(belt[0] - CLR4 - (ys_ + half), ys_ - half - plate[0]), "the square nut %.1f across with walls of %.1f needs y %.2f .. %.2f; the plate's rear is %.1f, the belt's front %.1f" % (SQNUT3[0], WALL_MIN6, ys_ - half, ys_ + half, plate[1], belt[0]), "mm"),
+               ("foot's underside over the sole's top at the slot's lowest end (moving to fixed)", zm_lo + fb - f["top"] - CLR4, "the foot hangs %.1f under the plate's lower edge (%.1f from the axis%s): its underside z %.2f, the sole's top %.1f" % (Fh, edge, ", in the dip" if edge < PLATE5_Z[0] else ", on an ear", zm_lo + fb, f["top"]), "mm"),
+               ("foot deep enough for the nut (square nut %.1f + a wall of %.1f below)" % (SQNUT3[2], WALL_MIN6), Fh - (SQNUT3[2] + WALL_MIN6), "foot %.1f" % Fh, "mm"),
+               ("hole's wall to the nearest counterbore (Ø6 round the screw's head)", dm[0], "%s: %.2f of wall (asked %.1f)" % (dm[1], dm[0], WALL_MIN6), "mm"),
+               ("hole's wall to the rise", dr, "the rise x %.2f .. %.2f, y %.1f .. %.1f" % (*rise[0], *rise[1]), "mm"),
+               ("hole's wall to the cable channel", dc, "channel %.0f wide (the skin's %.0f outside the boss) at %.0f degrees from east, %.0f long" % (CH6_W, CH6_W_SKIN, CH6_ANGLE, CH_LEN6), "mm"),
+               ("hole inside the arm's walls", min(inner - ax_ - 3.0 - WALL_MIN6, outline6(f, xs, FORM_T)[1] - ys_ - 3.0 - WALL_MIN6), "the counterbore Ø6 at (%.1f, %.1f), %.1f from the pan axis (the pan flange's r 31 and its cover are under the sole there: %s)" % (xs, ys_, math.hypot(xs, ys_), "outside the flange" if math.hypot(xs, ys_) > 31 + 3.0 else "OVER the flange"), "mm"),
+               ("head sunk under the sole's underside (over the pan cover: %.1f over it)" % (SOLE_UNDER - PAN_COVER_TOP), cbd - HEAD_M3[1] - 0.5, "counterbore %.1f deep for a head of %.1f: sunk 0.5 (asked at least 0.5)" % (cbd, HEAD_M3[1]), "mm"),
+               ("TLT-40 roof of the sole over the head", f["top"] - SOLE_UNDER - cbd - FOOT_PLATE_MIN, "the sole's top %.1f, its underside %.1f, the counterbore %.1f: %.1f of sole above the head (least %.0f)" % (f["top"], SOLE_UNDER, cbd, f["top"] - SOLE_UNDER - cbd, FOOT_PLATE_MIN), "mm"),
+               ("head's bearing on the counterbore's floor, across layers", ACROSS6 - pull / (math.pi / 4 * (HEAD_M3[0] ** 2 - 3.4 ** 2)), "%.1f N on %.1f mm2: %.2f N/mm2 against %.0f" % (pull, math.pi / 4 * (HEAD_M3[0] ** 2 - 3.4 ** 2), pull / (math.pi / 4 * (HEAD_M3[0] ** 2 - 3.4 ** 2)), ACROSS6), "N/mm2"),
+               ("screw's tip and the nut's column clear of the plate's holes, slots and edges (%d layers of them)" % len(feats), fm, "the nut's top %.1f and the tip %.1f under the motor's axis at the slot's lowest end; %.2f is the least wall to a hole of the plate" % (nt, tip_rel, fm), "mm"),
+               ("screw above the sole clear of the motor's body over the travel (moving to fixed)", sm, "the screw at y %.1f .. %.1f, the motor's face at y %.1f" % (ys_ - 1.5, ys_ + 1.5, face), "mm"),
+               ("foot clear of the fin (moving to fixed)", PLATE5_HALF + 0.5 - (ax_ + half) - CLR4, "the foot to |x| %.2f, the fin from |x| %.1f" % (ax_ + half, PLATE5_HALF + 0.5), "mm")]
+        return out, "x %.0f, y %.2f, a foot of %.1f under the plate's lower edge; screw M3 x %.0f from the head's seat (z %.1f) to its tip at z %.2f (%d threads in the nut at the slot's top)" % (xs, ys_, Fh, math.ceil(tip_abs - (SOLE_UNDER + 0.5 + HEAD_M3[1])), SOLE_UNDER + 0.5 + HEAD_M3[1], tip_abs, THREADS_UNDER6)
+
+    def score(lines):
+        return min([m if u == "mm" or m < 0 else 99.0 for _, m, _, u in lines if m is not None] or [99.0])
+
+    cand_pass = []
+    cands = [("T1 stud on the axis", t1, [(y / 4, b, d, pk) for y in range(int(4 * (face + 0.5)), int(4 * belt[0]) + 1, 2) for b in (r1b, r1b + 0.7, belt[0] - CLR4) for d in (22.0, 22.5, 23.0) for pk in (7.5, 9.0)], 5,
+              "lid off, a 5.5 spanner from the back turns the nyloc nut down the stud until the belt is tight, then the plate's four screws; re-tension: lid off, slacken the four screws, turn the nut, tighten them (bridge and motor stay)"),
+             ("T2 pull from below", t2, [(x, y / 2, fh) for x in range(-26, 27) for y in range(int(2 * (face + 1.5)), int(2 * belt[0]) + 1) for fh in (3.4, 4.5, 6.0)], 1,
+              "yoke off the pan stage (six foot screws, on the bench), a straight 2.5 key up the sole's underside turns the screw, the plate's four screws are tightened from the back with the lid off; re-tension: the same, the whole yoke off the pan stage"),
+             ("T3 stud in the west bay", t3, [(x / 2, float(y), tz) for x in range(-80, -68) for y in range(30, 59, 4) for tz in (14.0, 18.0, 21.0)], 5,
+              "lid off, a 5.5 spanner along the west bay turns the nut, then the plate's four screws; re-tension: lid off, slacken them, turn the nut, tighten them; the fin's notch lets the tab through")]
+    for name, ev, grid, step, how in cands:
+        best = max(grid, key=lambda g: score(ev(g, step)[0]))
+        lines, where = ev(best, 1)
+        sc = score(lines)
+        worst = min(((m, n, u) for n, m, _, u in lines if m is not None), key=lambda a: a[0])
+        print("  %s: best placement found (%d tried): %s" % (name, len(grid), where))
+        for n, m, t, u in lines:
+            print("    %s %s: %s%s" % ("    " if m is None else "ok  " if m >= -1e-9 else "FAIL", n, "" if m is None else "%+.2f %s; " % (round(m, 9) + 0.0, u), t))
+        ok_ = sc >= -1e-9
+        cand_pass.append(ok_)
+        print("    VERDICT %s: %s" % (name, "passes; tightest %s %+.2f %s" % (worst[1], worst[0], worst[2]) if ok_ else "fails on %s by %.2f %s" % (worst[1], -worst[0], worst[2])))
+        print("    tension and re-tension, %s: %s" % (name, how))
+    if not any(cand_pass):
+        fails.append("no tensioner candidate (T1, T2, T3) passes all its lines")
     print("B. the ties, the disc's floor and the hard stop (TLT-47; review B9, B10):")
     ti = MAGNET5 + dy - TIE_SCREW5[1] - TIE6
     nut_y = TIE_NUT6
     line("ties past their nuts' far face", nut_y[0] - ti - (TIE_OUT6 + TIE_TOL6), "M3 x %.0f: head seat y %.1f, tip at y %.2f; the nuts (%.1f high) at y %.1f .. %.1f in a pocket from the flange's front at y %.1f to %.1f; %.2f of thread stands past the far face (y %.1f): %.2f at -%.1f, %.2f at +%.1f; asked %.1f + %.1f" % (TIE6, MAGNET5 + dy - TIE_SCREW5[1], ti, NUT3[2], *nut_y, FORM_XI - DISC_GAP - SHAFT_FLANGE[1], nut_y[1], nut_y[0] - ti, nut_y[0], nut_y[0] - ti - TIE_TOL6, TIE_TOL6, nut_y[0] - ti + TIE_TOL6, TIE_TOL6, TIE_OUT6, TIE_TOL6))
     floor = (FORM_XI - DISC_GAP - DISC_T5, FORM_XI - DISC_GAP - SHAFT_FLANGE[1])
     line("ties' tips to the disc's front face, through holes of Ø%.1f in the floor" % FLOOR_HOLE6, ti - floor[0] - (TIE_OUT6 + TIE_TOL6), "the floor is y %.1f .. %.1f (%.1f thick); the clamp sits on its front face at y %.1f; the tip at y %.2f is %.2f behind it; the holes leave %.2f radially round a thread of Ø3: no floor for the tip to meet" % (*floor, floor[1] - floor[0], floor[0], ti, ti - floor[0], (FLOOR_HOLE6 - 3.0) / 2))
-    bore_r, shoulder_r = BORE_D / 2, RING_D / 2
+    bore_r, shoulder_r = SHAFT_BORE6 / 2, RING_D / 2
     for tag, af in (("a pocket of %.1f across flats (the spec's)" % NUT3[0], NUT3[0]), ("the pocket build_tilt.py cuts (%.1f: 5.5 and fit_clr 0.3 a side)" % (NUT3[0] + 0.6), NUT3[0] + 0.6)):
-        line("nut pocket's wall to the shaft's bore, %s" % tag, TIE_R - af / 2 - bore_r - WALL_MIN6, "centre at r %.1f, a flat towards the bore: %.2f of wall to the Ø%.0f bore (asked %.1f); it passes with the ties at r %.2f or more" % (TIE_R, TIE_R - af / 2 - bore_r, BORE_D, WALL_MIN6, bore_r + af / 2 + WALL_MIN6))
+        line("nut pocket's wall to the shaft's bore, %s" % tag, TIE_R - af / 2 - bore_r - WALL_MIN6, "centre at r %.1f, a flat towards the bore: %.2f of wall to the Ø%.0f bore (SHAFT_BORE6, asked %.1f); it passes with the ties at r %.2f or more" % (TIE_R, TIE_R - af / 2 - bore_r, SHAFT_BORE6, WALL_MIN6, bore_r + af / 2 + WALL_MIN6))
         line("nut pocket's wall to the outside, %s" % tag, shoulder_r - (TIE_R + af / 2) - WALL_MIN6, "the pocket runs %.1f behind the flange's back (y %.1f), into the shoulder of Ø%.0f (y %.1f .. %.1f): %.2f of wall (the flange itself, Ø72, leaves plenty); with a flat towards the bore the walls need %.1f of ring, the ring between bore and shoulder is (Ø%.0f - Ø%.0f)/2 = %.1f"
-             % (nut_y[1] - (FORM_XI - DISC_GAP), FORM_XI - DISC_GAP, RING_D, FORM_XI - DISC_GAP, BEARING5_F[0], shoulder_r - TIE_R - af / 2, af + 2 * WALL_MIN6, RING_D, BORE_D, (RING_D - BORE_D) / 2))
+             % (nut_y[1] - (FORM_XI - DISC_GAP), FORM_XI - DISC_GAP, RING_D, FORM_XI - DISC_GAP, BEARING5_F[0], shoulder_r - TIE_R - af / 2, af + 2 * WALL_MIN6, RING_D, SHAFT_BORE6, (RING_D - SHAFT_BORE6) / 2))
     cl = [("the other nut pockets", 2 * TIE_R * math.sin(math.radians(60)), NUT3[1] / 2), ("a head room of the clamp's screws (Ø11.8, build_tilt.py:132)", math.dist((TIE_R * math.cos(math.radians(180)), 0.0), (-CLAMP_SIDE[1], CLAMP_SIDE[0])), 11.8 / 2),
           ("a hole for the disc's screws", min(math.dist((TIE_R * math.cos(math.radians(a)), TIE_R * math.sin(math.radians(a))), p) for a in TIES4 for p in [(sx * 30.0, sz * 12.0) for sx in (1, -1) for sz in (1, -1)]), 3.4 / 2)]
     line("nut pockets clear of everything else in the flange", min(d - NUT3[1] / 2 - r for _, d, r in cl) - WALL_MIN6, "; ".join("%s: %.2f between centres, %.2f of wall" % (n, d, d - NUT3[1] / 2 - r) for n, d, r in cl) + "; the pockets' corners taken at the across-corners figure of %.1f" % NUT3[1])
@@ -1557,16 +1655,16 @@ def drive():
     printed = grip - 2 * 7.0
     dl = printed * (PETG_A6 - STEEL_A6) * DT6
     k_tie = 3 * STEEL_E6 * math.pi / 4 * TIE_CORE6 ** 2 / grip
-    k_st = PETG_E6 * a_sp / (rib[1] - rib[0])
-    line("thermal change of the stack against the ties, remaining clamp force (information; margin against 0)", 3 * CLAMP6 - k_tie * dl, "the ties clamp %.1f (head seat y %.1f to the nut's rear face y %.1f), of which the two steel rings %.0f and %.1f of PETG; %.0f K make %.3f mm; the three steel ties' stiffness %.0f N/mm (E %.0f, core Ø%.1f) turns that into %.0f N lost cold (%.0f N more warm) of the %.0f N clamped, "
-         "the printed stack's own stiffness ignored (an upper bound; with the ring alone at PETG E %.0f, ASSUMED, the loss is %.0f N)" % (grip, MAGNET5 + dy - TIE_SCREW5[1], nut_y[1], 14.0, printed, DT6, dl, k_tie, STEEL_E6, TIE_CORE6, k_tie * dl, k_tie * dl, 3 * CLAMP6, PETG_E6, dl * k_tie * k_st / (k_tie + k_st)), "N")
+    k_st = PETG_E6 * a_sp / printed                                  # the clamped printed stack: the spacer's section, the smallest ring in the path, over the clamped printed length
+    k_ser = k_tie * k_st / (k_tie + k_st)
+    line("thermal change of the stack against the ties, remaining clamp force (margin against 0)", 3 * CLAMP6 - k_ser * dl, "the ties clamp %.1f (head seat y %.1f to the nut's rear face y %.1f), of which the two steel rings %.0f and %.1f of PETG; %.0f K make %.3f mm; the three steel ties (EA/L: E %.0f, core Ø%.1f, %.0f N/mm) in series with the printed stack (E %.0f ASSUMED for PETG, the spacer's %.0f mm2 over %.1f, %.0f N/mm; creep is not in it) give %.0f N/mm and %.0f N lost cold (%.0f N more warm) of the %.0f N clamped; the ties alone, an upper bound, would lose %.0f N" % (grip, MAGNET5 + dy - TIE_SCREW5[1], nut_y[1], 14.0, printed, DT6, dl, STEEL_E6, TIE_CORE6, k_tie, PETG_E6, a_sp, printed, k_st, k_ser, k_ser * dl, k_ser * dl, 3 * CLAMP6, k_tie * dl), "N")
     print("C. the two foot screws under the arm (R4; review B2):")
     feet = [(YOKE_R * math.cos(math.radians(a)), YOKE_R * math.sin(math.radians(a))) for a in YOKE_ANGLES]
     ins = [p for p in feet if under6(f, *p, 2.75) == "inside"]
     print("  the six foot screws are on r %.0f at %s degrees; inside the arm's walls: %d, at %s (the north two: %s). Over them: the motor's room (x +-%.2f, y %.1f .. %.1f, no pocket in the sole), the motor (underside z %.2f at the slot's lowest end, %.2f at its top; %.2f over the sole's top at best), "
-          "the plate (y %.1f .. %.1f) is behind them, the rails (|x| %.2f ..) beside; the roof at z %.2f (eaves; KEY_RELIEF5's z %.1f was cut for the fifth pass's roof of %.2f and is under it in this form). The head goes on the pan with the motor out (the motor's underside is too near)"
-          % (YOKE_R, YOKE_ANGLES, len(ins), ", ".join("(%.1f, %.2f)" % p for p in ins), "FOOT_NORTH" if all(abs(abs(p[0]) - FOOT_NORTH[0]) < 0.01 and abs(p[1] - FOOT_NORTH[1]) < 0.01 for p in ins) else "not FOOT_NORTH", MOTOR_SQ / 2 + MOTOR_LANE, wall_in, face, zm_lo - MOTOR_SQ / 2, zm_hi - MOTOR_SQ / 2, zm_lo - MOTOR_SQ / 2 - f["top"], plate[0], plate[1], MOTOR_SQ / 2 + MOTOR_LANE, eaves, KEY_RELIEF5[0], ROOF5))
-    roof = max(eaves, KEY_RELIEF5[0])
+          "the plate (y %.1f .. %.1f) is behind them, the rails (|x| %.2f ..) beside; the roof at z %.2f (the eaves; the fifth pass's KEY_RELIEF5 lift is not needed in this form). The head goes on the pan with the motor out (the motor's underside is too near)"
+          % (YOKE_R, YOKE_ANGLES, len(ins), ", ".join("(%.1f, %.2f)" % p for p in ins), "FOOT_NORTH" if all(abs(abs(p[0]) - FOOT_NORTH[0]) < 0.01 and abs(p[1] - FOOT_NORTH[1]) < 0.01 for p in ins) else "not FOOT_NORTH", MOTOR_SQ / 2 + MOTOR_LANE, wall_in, face, zm_lo - MOTOR_SQ / 2, zm_hi - MOTOR_SQ / 2, zm_lo - MOTOR_SQ / 2 - f["top"], plate[0], plate[1], MOTOR_SQ / 2 + MOTOR_LANE, eaves))
+    roof = eaves
     head_top = FOOT_HEAD + 3.0
     key_top = head_top + FOOT_THREAD6 + KEY_LONG + 1.25
     line("R4 a 2.5 key in the north foot screws over the screw's whole travel", roof - R4_SPARE - key_top, "the screw rises %.1f from home, the head's top from z %.1f to %.1f; with the key %.1f in the socket the room over its short arm is %.2f + %.1f, lifting it clear needs %.1f + %.1f: the engagement cancels; long arm %.0f (ISO 2936 by memory, ASSUMED), its short arm's axis +%.2f, roof z %.2f, %.0f to spare (R4)"
@@ -1574,15 +1672,8 @@ def drive():
     ok_ = [(RAIL5[0] - abs(FOOT_NORTH[0] + KEY_ARM * math.cos(math.radians(a))) >= R3_PASS) and (FOOT_NORTH[1] + KEY_ARM * math.sin(math.radians(a)) - wall_in >= R3_PASS) for a in range(360)]
     best_run = max(next((k for k in range(360) if not ok_[(s + k) % 360]), 360) for s in range(360) if ok_[s]) if any(ok_) else 0
     line("short arm's swing round a north foot screw (the key's long arm in the screw)", best_run - SWING_HEX6, "the short arm (%.0f, ASSUMED) turns about the screw at (%.1f, %.2f) between the rail at |x| %.2f and the front wall at y %.1f with %.1f clear: %.0f degrees in one go, a hex needs %.0f (review B2)" % (KEY_ARM, FOOT_NORTH[0], FOOT_NORTH[1], RAIL5[0], wall_in, R3_PASS, best_run, SWING_HEX6), "degrees")
-    print("  the other way, if the key does not do (reported, not chosen): M3 studs (set screws) fixed in the flange's inserts, an M3 nut (%.1f across flats, %.1f high) with a washer (Ø%.0f x %.1f, ASSUMED) on the sole's top inside the arm, a 5.5 mm open spanner from the back (the same ASSUMED spanner as above):" % (FOOT_ALT6[0], FOOT_ALT6[1], FOOT_ALT6[2], FOOT_ALT6[3]))
-    top_alt = f["top"] + FOOT_ALT6[3] + FOOT_ALT6[1] + FOOT_ALT6[4]
-    line("stud, nut and washer under the motor over its travel (R3)", zm_lo - MOTOR_SQ / 2 - top_alt - R3_PASS, "the washer's top z %.2f, the nut's %.2f, the stud's end %.1f over it: z %.2f; the motor's underside z %.2f at the slot's lowest end (%.2f at its top)" % (f["top"] + FOOT_ALT6[3], f["top"] + FOOT_ALT6[3] + FOOT_ALT6[1], FOOT_ALT6[4], top_alt, zm_lo - MOTOR_SQ / 2, zm_hi - MOTOR_SQ / 2))
-    nz0 = f["top"] + FOOT_ALT6[3]
-    ob = [("box", "the east rail", (RAIL5[0], 99.0), (-99.0, face), (0, 300)), ("box", "the west rail", (-99.0, -RAIL5[0]), (-99.0, face), (0, 300)), ("box", "the front wall", (-99.0, 99.0), (-99.0, wall_in), (0, 300)), ("box", "the sole", (-99.0, 99.0), (-99.0, 99.0), (-99.0, f["top"] + FOOT_ALT6[3]))]
-    sp = _sweep(FOOT_NORTH[0], FOOT_NORTH[1], nz0, nz0 + SPAN7[1], ob, SPAN7[0], SPAN7[2], SPAN7[3], SPAN_SWING6)
-    line("5.5 mm spanner on a north foot nut: head and a handle swing of %.0f degrees (R3)" % SPAN_SWING6, sp[0] - R3_PASS, "nearest %s, %.2f away; the nut at (%.1f, %.2f), the motor and its plate out, lid off; %.0f of the handle's %.0f stand out of the arm's back" % (sp[1], sp[0], FOOT_NORTH[0], FOOT_NORTH[1], SPAN7[2] - (outline6(f, FOOT_NORTH[0])[1] - FOOT_NORTH[1]), SPAN7[2]))
     print("D. the rise hole against the joint screws (review B16):")
-    flange_x = inner - (INNER5 - FLANGE5[0])
+    flange_x = JOINT5[0][0] - JOINT_CB6 / 2 - WALL_MIN6              # as --cables
     rise = ((bay6(f)[2], flange_x), (wall_in + RISE6[0], wall_in + RISE6[0] + RISE6[1]))
     cb = [("a joint screw's counterbore (Ø6.0, build_tilt.py:350)", (x, y), 3.0) for x, y in JOINT5 if x > 0] + [("a foot screw's counterbore (Ø6.5)", p, 3.25) for p in feet]
     gaps = [(max(rise[0][0] - c[0], c[0] - rise[0][1], 0.0), max(rise[1][0] - c[1], c[1] - rise[1][1], 0.0), n, c, r) for n, c, r in cb]
