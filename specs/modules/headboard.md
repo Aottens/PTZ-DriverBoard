@@ -73,9 +73,43 @@ HB-01 to HB-03, HB-06: `check_netlist.py`. HB-04: the calculation, and DRC's tra
 HB-05, HB-07, HB-09, HB-10: `hardware/headboard/check_board.py` on the board file. HB-08: `tilt_geom.py`.
 HB-11: the scripts themselves in CI. HB-12: a line in the PR.
 
+## Results of the fit and the price (2026-12-04)
+
+**Fit (HB-08),** `python3 mechanica/tilt/tilt_geom.py --board` (commits e2fb391, 145faa2; it exits 1, nothing fits
+yet). With the top-entry headers this spec names, the envelope is 22.4 mm thick with plugs and wire bends, and no
+arrangement fits form E or form F: one board misses by 34 mm, two boards by 5.6 mm of bay width. With **side-entry**
+headers (S4B-XH-A, S4B-PH-K-S: same plugs and cables) the envelope is 13.5 mm thick, and the best case is:
+
+- **two boards,** a motor board of 24.4 x 42.2 mm and a sensor board of 21.2 x 34.7 mm, one in each bay beside the
+  motor, standing on edge against the arm's side wall, the plugs' axis along the tilt axis (inputs towards the
+  front, outputs towards the back);
+- each **slid from the open back into two printed grooves** and kept in by the back lid: no screw, since a driver
+  reaches no screw whose axis points sideways (R4);
+- in form F it misses by **3.0 mm of depth** (the motor board with plugs and wire bends needs 49.0 of 46.0);
+  width and height pass. In form E it misses by the same 3.0 mm.
+
+ASSUMED in that calculation: wire 1.3 mm over its insulation, bend 4 x that; which drawn figure of the side-entry
+headers is length and which height (the side views are drawn turned); grooves 1.9 wide and 1.5 deep; the pull
+line measures free travel along the plug's axis, not whether fingers reach it.
+
+This asks three changes to the spec as approved, **proposed and waiting for the owner (gate 1):** HB-02 names the
+side-entry headers; HB-08 settles on two boards; HB-09's two M3 screws become grooves and the lid. It also asks
+3 mm of depth of the arm, which the larger base gives (`specs/modules/pan.md`, "Room before form").
+
+**Price (HB-12),** seen on 2026-12-04, not at a checkout: headers, housings and contacts for one head at Reichelt
+5.82 euro without shipping (items 185075, 185087, 405981, 185051, 185043, 185072; the pages do not show the full
+JST type and list the headers as limited stock). Boards: AISLER, EU, by its published formula of 2023 (12 euro per
+job and 0.067 euro per cm² and board, sets of three, free shipping, about 10 days) about 21 euro with VAT for six
+of 45 x 30 mm; JLCPCB about 2 dollars for five, plus 3 euro duty and 2 euro handling per product type since 2026,
+plus shipping (not found) and a carrier's fee of up to 16.50 euro when it applies. Two different boards are two
+jobs unless both are drawn on one outline and broken apart. No ready-made PH cable and one XH cable (not in stock
+until February 2027) were found at Reichelt: the cables are crimped by the builder or bought elsewhere.
+
 ## Open points
 
 - **PH's 2.0 mm pitch does not fit 2.54 mm prototyping board,** so the first head cannot be built on stripboard as
   Claude suggested in chat; the board is ordered before the head is wired. → S1-06
-- **One board or two** (HB-08). → S1-06
+- **Two side-entry boards in grooves ask HB-02, HB-08 and HB-09 to change** and the arm 3 mm of depth; whether
+  fingers reach the plugs in a bay is not calculated. → S1-06
+- **Both boards on one outline, broken apart,** to stay one order; and a source for ready-made XH and PH cables. → S1-06
 - **The zoom and focus units' real cables** (A2). → IDEA-02
