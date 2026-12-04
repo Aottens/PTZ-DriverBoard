@@ -310,7 +310,7 @@ tilt stage's block model F.
 | Motor, slid in, to the board's plug boxes | 0.41 | 2.5 | 2.0 | 5.9 |
 | Envelope; printed shells if solid | 2072 cm³; 497 cm³ | +14 %; +12 % | +26 %; +18 % | +37 %; +27 % |
 | Base beside a camera of 125 / 150 mm | 1.32 / 1.10 times as wide | 1.36 / 1.14 | 1.39 / 1.16 | 1.45 / 1.21 |
-| Ethernet recess, wall to the outer circle | 27.9 mm | 30.6 | 32.5 | 36.0 |
+| Ethernet recess, wall to the outer circle | 27.9 mm | 30.6 | 32.5 | 35.9 |
 
 - **Smallest** buys every minimum at zero margin and a head 7 mm taller and 5 mm wider than today's. It rests on
   the board's half turn, which is a calculation on boxes: the bundle's 11.5 mm passes between the MCU module and
