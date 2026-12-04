@@ -615,6 +615,7 @@ FORMS6 = {  # sole: its radius. xi: the arm's face from the pan axis. back: the 
     "F": dict(name="form E grown outwards", sole=84.0, xi=FORM_XI, back=84.0, rc=0.0, half=47.0, h=127.0, top=19.0),
     "G": dict(name="form E moved inwards", sole=R_BASE, xi=-11.0, back=R_BASE, rc=0.0, half=47.0, h=125.0, top=17.0),
     "H": dict(name="a tower on the disc", sole=R_BASE, xi=-11.0, back=62.5, rc=20.0, half=47.0, h=125.0, top=17.0),
+    "F174": dict(name="form F flush on the base of 174", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=127.0, top=19.0),   # box and vol come from form6() like the others
 }
 ALT6 = {"G": ("the face at 7.5, as far as the depth alone asks", dict(xi=7.5)),          # what the other side of a pull gives: printed, not built
         "H": ("the column as far north as a ledge of 8 allows", dict(xi=-6.5, back=67.0))}

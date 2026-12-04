@@ -7,6 +7,11 @@ The numbers are tilt_geom.py's FORMS6 (`tilt_geom.py --form6` prints the room ea
   python3 mechanica/tilt/build_form6.py form6    # E, F, G and H in that document, each its own set of bodies form6_<form>_* (again: the old ones go first)
   python3 mechanica/tilt/build_form6.py views6   # five pictures per form into export/form6/, all from the same eye and at the same scale
   python3 mechanica/tilt/build_form6.py sweep6   # no Fusion: bracket, camera (150 wide) and lens tilted from -90 to +90 degrees against arm and sole
+  python3 mechanica/tilt/build_form6.py sizes6 --flange 53.9 --h 48 --forms F174   # no Fusion: heights, camera off the axis and the printed outlines against the P1S's bed
+
+Options after the step, all optional (without them the run is the one above, on the base as built, forms E to H):
+  --od 174 --h 48.0 --flange 53.9 --cover 56.0   the base's diameter and height, the flange's face and the cover's top above the rim (pan.md, "Three outer sizes")
+  --forms F174 --out form7 --prefix base48 --dz 7.1 --tag 7-base48   the forms to build, the folder under export/, a name part of each picture, a shift of eye and target in z, the tag of the document
 
 Nothing is saved: the owner saves. The same file runs inside Fusion (HERE set by the caller) and as the client that sends it there.
 """
@@ -26,6 +31,17 @@ E = {"__name__": "build_form_e", "HERE": HERE}  # noqa: F821 (set by the caller 
 exec(compile(open(os.path.join(HERE, "build_form_e.py"), encoding="utf-8").read(), os.path.join(HERE, "build_form_e.py"), "exec"), E)  # noqa: F821
 tg = E["tg"]
 PRE, TAG = "form6_", ("ptz", "tilt_pass", "6-block")
+KEYS = ("E", "F", "G", "H")                   # the forms drawn without --forms: the ones the sixth pass was drawn with
+BED = 256.0                                   # Bambu Lab P1S
+CFG = dict(od=None, h=None, flange=None, cover=None, forms=KEYS, out="form6", prefix="", dz=0.0, tag=TAG[2])
+
+
+def cfg(**kw):
+    """What differs from the base as built, for this run; tilt_geom's defaults are not changed for other modes."""
+    CFG.update({k: v for k, v in kw.items() if v is not None})
+    if CFG["flange"]:
+        tg.RIM_TO_FLANGE = CFG["flange"]
+
 EXTENT = 37.0                                 # every picture: the same eye, target and view extents (cm), no fit, so sizes compare between forms
 VIEWS6 = {  # eye, target (mm of the model), up, orthographic
     "34_camera_side": ((-560, -720, 520), (-10, -50, 150), (0, 0, 1), False),
@@ -75,23 +91,57 @@ def column(f):
     return {"arm": arm, "slab": slab, "outer": lambda x, y, z: abs(math.hypot(x, y) - f["sole"]) < 0.01 or z > top + 0.01}
 
 
-def sweep6():
-    for k in tg.FORMS6:
+def sweep6(**kw):
+    cfg(**kw)
+    for k in CFG["forms"]:
         f = use(k)
         print("%s, %s%s" % (k, f["name"], " (the column taken as square-cornered: the safe side)" if f["rc"] else ""))
         E["sweep"]()
 
 
-def base6():
-    E["base"]()
+def sizes6(**kw):
+    """No Fusion: the head's heights above the table, the camera's centre off the pan axis, and the printed outlines against the bed."""
+    cfg(**kw)
+    bh = CFG["h"] or 45.0
+    for k in CFG["forms"]:
+        tg.form6(k)                             # fills f["box"]
+        f = use(k)
+        near = E["stack"]("proud")[3]
+        x, y, z = f["box"]
+        print("%s on a base %.1f high: axis %.1f above the table, top of the arm's head %.1f; camera (150 wide) centre %.1f mm off the pan axis; sole and arm %.0f x %.0f x %.0f mm"
+              % (k, bh, bh + tg.RIM_TO_FLANGE + f["h"], bh + tg.RIM_TO_FLANGE + f["h"] + f["half"], abs(near - tg.CAMERA[0] / 2), x, y, z)
+              + ("" if max(x, y) <= BED else "  EXCEEDS the %.0f bed" % BED))
 
 
-def form6():
+def base6(**kw):
+    """build_form_e.base() on the base this run asks for: diameter, height, flange face and cover top are overridden in the loaded modules only."""
+    cfg(**kw)
+    path = os.path.join(HERE, "..", "pan", "build_pan.py")  # noqa: F821
+    m = types.ModuleType("build_pan")
+    m.__dict__["HERE"] = os.path.dirname(path)
+    exec(compile(open(path, encoding="utf-8").read(), path, "exec"), m.__dict__)
+    over = {"base_od": CFG["od"], "interior_h": None if CFG["h"] is None else CFG["h"] - m.bb.P["floor_t"]}
+    m.bb.PARAMS[:] = [(n, over.get(n) or v, c) for n, v, c in m.bb.PARAMS]
+    m.bb.P.update({n: v for n, v in over.items() if v})
+    if CFG["flange"]:
+        m.FLANGE = (m.FLANGE[0], CFG["flange"])     # thicker, not moved up: it stays joined to the shaft's teeth below it (hidden in these pictures)
+    if CFG["cover"]:
+        m.COVER = (m.COVER[0], CFG["cover"] - (m.COVER[2] - m.COVER[1]), CFG["cover"])
+    m.build()
+    E["info"]()
+    for o in adsk.fusion.Design.cast(adsk.core.Application.get().activeProduct).rootComponent.occurrences:
+        if o.component.name.startswith("print_") and o.isLightBulbOn:
+            bb = o.boundingBox
+            print("printed %-24s outline %.1f x %.1f x %.1f mm" % (o.component.name, *[(bb.maxPoint.x - bb.minPoint.x) * 10, (bb.maxPoint.y - bb.minPoint.y) * 10, (bb.maxPoint.z - bb.minPoint.z) * 10]))
+
+
+def form6(**kw):
+    cfg(**kw)
     root = adsk.fusion.Design.cast(adsk.core.Application.get().activeProduct).rootComponent
     for i in range(root.occurrences.count - 1, -1, -1):                        # the old blocks go first
         if root.occurrences.item(i).component.name.startswith(PRE):
             root.occurrences.item(i).deleteMe()
-    for k in tg.FORMS6:
+    for k in CFG["forms"]:
         f = use(k)
         print("--- %s, %s" % (k, f["name"]))
         E["form"](True)
@@ -104,7 +154,7 @@ def form6():
                     b.name = b.name.replace("125 wide", "150 wide").replace("165", "%.0f" % (2 * f["sole"]))
                     vol += b.volume if c.name.endswith(("_body", "_lid")) else 0.0
         print("%s: sole, arm and lid %.0f cm3 by Fusion" % (k, vol))
-    show("E")
+    show(CFG["forms"][0])
 
 
 def show(k):
@@ -114,13 +164,14 @@ def show(k):
         o.isLightBulbOn = n.startswith(E["SHOWN"]) or n.startswith(PRE + k + "_")
 
 
-def views6():
+def views6(**kw):
+    cfg(**kw)
     app = adsk.core.Application.get()
-    out = os.path.join(HERE, "export", "form6")  # noqa: F821
+    out = os.path.join(HERE, "export", CFG["out"])  # noqa: F821
     os.makedirs(out, exist_ok=True)
     vp = app.activeViewport
     root = adsk.fusion.Design.cast(app.activeProduct).rootComponent
-    for k in tg.FORMS6:
+    for k in CFG["forms"]:
         show(k)
         for name, (eye, target, up, ortho) in VIEWS6.items():
             root.occurrences.itemByName(PRE + k + "_camera:1").isLightBulbOn = name != "back_straight"
@@ -131,23 +182,28 @@ def views6():
             cam = vp.camera
             cam.isSmoothTransition = False
             cam.isFitView = False
-            cam.eye = adsk.core.Point3D.create(*[c / 10 for c in eye])
-            cam.target = adsk.core.Point3D.create(*[c / 10 for c in target])
+            cam.eye = adsk.core.Point3D.create(*[(c + CFG["dz"] * (i == 2)) / 10 for i, c in enumerate(eye)])
+            cam.target = adsk.core.Point3D.create(*[(c + CFG["dz"] * (i == 2)) / 10 for i, c in enumerate(target)])
             cam.upVector = adsk.core.Vector3D.create(*up)
             cam.viewExtents = EXTENT
             vp.camera = cam
             vp.refresh()
             adsk.doEvents()
-            vp.saveAsImageFile(os.path.join(out, "%s_%s.png" % (k, name)), 1600, 1200)
-            print("%s_%s.png" % (k, name), "eye to target %.0f mm, extents %.1f, angle %.1f" % (vp.camera.eye.distanceTo(vp.camera.target) * 10, vp.camera.viewExtents, math.degrees(vp.camera.perspectiveAngle)))
-    show("E")
+            vp.saveAsImageFile(os.path.join(out, "%s_%s%s.png" % (k, CFG["prefix"] + "_" if CFG["prefix"] else "", name)), 1600, 1200)
+            print("%s_%s%s.png" % (k, CFG["prefix"] + "_" if CFG["prefix"] else "", name), "eye to target %.0f mm, extents %.1f, angle %.1f" % (vp.camera.eye.distanceTo(vp.camera.target) * 10, vp.camera.viewExtents, math.degrees(vp.camera.perspectiveAngle)))
+    show(CFG["forms"][0])
 
 
 if __name__ == "__main__":
     sys.path.insert(0, os.path.join(HERE, "..", "base"))
     step = sys.argv[1] if len(sys.argv) > 1 else ""
-    if step == "sweep6":
-        sweep6()
+    opt = dict(zip(sys.argv[2::2], sys.argv[3::2]))
+    kw = {k: float(opt["--" + k]) for k in ("od", "h", "flange", "cover", "dz") if "--" + k in opt}
+    kw.update({k: opt["--" + k] for k in ("out", "prefix", "tag") if "--" + k in opt})
+    if "--forms" in opt:
+        kw["forms"] = tuple(opt["--forms"].split(","))
+    if step in ("sweep6", "sizes6"):
+        {"sweep6": sweep6, "sizes6": sizes6}[step](**kw)
         sys.exit()
     if step not in ("base6", "form6", "views6"):
         sys.exit(__doc__)
@@ -157,7 +213,7 @@ if __name__ == "__main__":
     g = {{'__name__': 'build_form6', 'HERE': {HERE!r}}}
     path = os.path.join({HERE!r}, 'build_form6.py')
     exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), g)
-    g[{step!r}]()
+    g[{step!r}](**{kw!r})
 """
     head = "import adsk.core, adsk.fusion, os\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n"
     if step == "base6":     # a new document; the owner's documents are not touched
@@ -166,7 +222,7 @@ if __name__ == "__main__":
     assert app.activeDocument == doc and not doc.isSaved
     d = adsk.fusion.Design.cast(app.activeProduct)
     d.designType = adsk.fusion.DesignTypes.ParametricDesignType
-    d.attributes.add(*{TAG!r})
+    d.attributes.add({TAG[0]!r}, {TAG[1]!r}, {kw.get('tag', TAG[2])!r})
 """ + run)
     else:                   # only in the one unsaved document that `base6` tagged
         fb.run_script(head + f"""
@@ -174,7 +230,7 @@ if __name__ == "__main__":
     for doc in app.documents:
         dd = adsk.fusion.Design.cast(doc.products.itemByProductType('DesignProductType'))
         a = dd and dd.attributes.itemByName({TAG[0]!r}, {TAG[1]!r})
-        if not doc.isSaved and a and a.value == {TAG[2]!r}:
+        if not doc.isSaved and a and a.value == {kw.get('tag', TAG[2])!r}:
             mine = doc
     assert mine, 'no unsaved document built by build_form6.py base6 is open'
     if app.activeDocument != mine:
