@@ -594,6 +594,17 @@ before Fusion:**
 - Heat (B4) stays with the hold current (S4-03); the checks' own weaknesses (B17) are fixed with the group
   they belong to. One bolt through the shaft, as on the DB3, is not taken over: the magnet needs the axis.
 
+**The harness through the bore, calculated (TLT-44, 2026-12-04),** `python3 mechanica/tilt/tilt_geom.py --harness`
+(commit cae0438, exits 0). In the bore's cross-section (16 mm) each plug, grown by R3's 1.0 mm, lies against the
+wall while the wires of the cables threaded before it are placed as loose circles by an explicit arrangement.
+Inputs: XHP-4 12.3 x 5.95, PHR-4 9.8 x 4.5 (datasheets); wire over insulation 1.6 mm for motors and 1.3 mm for
+sensors (ASSUMED, AWG 22 and AWG 26). The calculation shows every plug passes in both orders tried. The tightest
+step is the third motor plug with 16 wires already in: places for 40 in the driver board's port order (spare
+24), 26 with the three motor cables first (spare 18). At the datasheets' largest wires (1.9 and 1.5 mm) the
+tightest step has places for 26 where 16 are needed. Not covered: the section is ideal (straight, parallel
+wires; cables that cross take more), the bore's length and mouth, and the route beyond the bore into the arm
+(the rest of TLT-44). The builder threads in port order.
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
