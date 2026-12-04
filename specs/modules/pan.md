@@ -1,7 +1,7 @@
 # Module spec: the pan stage (PAN)
 
 Status: **approved by the owner on 2026-11-28 (gate 1); modelled the same day; a cover added on 2026-11-29 (PAN-27..30). A blind review of the cover on 2026-11-30 changed A8, PAN-19, PAN-27 and PAN-28, which the owner approved in chat. Results and open points are at the end.**
-**On 2026-12-04 the owner freed the base's size (only the driver board is fixed). The section "Room before form" below proposes minimums PAN-31..37 and three outer sizes; it waits for his approval (gate 1) and changes nothing as built.**
+**On 2026-12-04 the owner freed the base's size (only the driver board is fixed). The section "Room before form" below proposes minimums PAN-31..37 and three outer sizes. He chose Ø174 the same day (`DECISIONS.md`); the minimums themselves still wait for his approval (gate 1). Nothing as built is changed.**
 Nothing is printed or built.
 Grows out of MEC-02..08 and TGT-01..05 in `specs/PRD.md`. Stands on the base shell (`mechanica/base/base-spec.md`,
 BASE-13) and reuses the rig's geometry and parts (`specs/modules/rig.md`, `mechanica/rig/build_rig.py`).
@@ -288,6 +288,9 @@ PAN-02, PAN-05, PAN-27 and BASE-01, BASE-02 carry today's outer size and follow 
 PAN-03, PAN-06, PAN-07, PAN-11 and PAN-22 stay as written; the lines above say how each is measured.
 
 ### Three outer sizes
+
+**The owner chose Ø174 (chat, 2026-12-04).** The height follows from the layout: the board turned half a turn is
+tried first (base 48.0 mm), the board as it lies is the fallback (54.1 mm).
 
 The first two keep today's layout: the motor south of the axis on centres of 55.7 mm, the same belts, a wall of
 3 mm and a floor of 9 mm. The third was added after the owner said, on seeing the first two, that the base may
