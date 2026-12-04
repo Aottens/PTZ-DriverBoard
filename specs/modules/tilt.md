@@ -655,6 +655,30 @@ cables first, each from its unit towards the base.
   cables' loop outside the port over the tilt range (TLT-25, TLT-36); fin, rails, lid bosses and the sensor's
   bridge in the clearance check; the lid of this form.
 
+**The sensor group in form F174S (TLT-45, 2026-12-04),** `python3 mechanica/tilt/tilt_geom.py --sensor` (commits
+a76b71d, 8626bb7; **it exits 1 on one line that belongs to the drive group**). The choices, Claude's knobs:
+
+- **The magnet in the shaft itself** (review B1): a spigot of Ø10 on the shaft's rear end, one piece with it,
+  through a hole of Ø11 in the pulley's hub; the magnet Ø6 x 2.5 in its end. The pulley touches it nowhere:
+  0.50 mm round the spigot against the pulley's 0.3 of play (+0.20). Wall round the magnet 1.95 (+0.35 over
+  1.6). The shaft's Ø16 bore ends before the spigot.
+- **TLT-19:** the nearest steel is a tie's head at 6.25 mm (5 asked). The magnet's 0.3 mm to the centre line is
+  the spigot's printed runout: a fit print.
+- **Twist between camera and magnet:** the calculation shows 0.086 degrees at 1.5 N·m over the shaft from its
+  flange to the pulley's tabs, against 0.10 (Claude's limit); G 700 N/mm² ASSUMED, a print across layers is
+  weaker.
+- **The module's plug:** the AS5600 board on the owner's list has 2.54 mm pads, which a PH header does not fit.
+  A side-entry JST S4B-XH-A goes on its rear face above the axis, mouth east (2.5 on 2.54 mm: 0.12 off over four
+  pins), so the tilt sensor's cable is PHR-4 at the driver board and XHP-4 at the module. Under the lid +1.69;
+  the plug's way in +19.1; fingers +9.5. The bridge's plate gets a notch for the header (1.0 round it by
+  construction); 76 % of the board stays backed. `--cables` still exits 0 with this plug (+1.11 under the lid).
+- **FAIL, for the drive group (TLT-47):** the chain is 3.2 mm longer than the fifth pass's, so the ties become
+  M3 x 65, and those end 1.80 mm past their nuts where 2.0 is asked (-0.20); the nut's place is the drive
+  group's to lay out.
+- ASSUMED: the module 23 x 23 x 1.6 with the chip in its centre and its pads along one edge (to measure when
+  bought). Not covered: the notch and bridge as a part, the pad row's real place, the sensor's XHP-4 back
+  through rise, channel and bore on removal.
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
