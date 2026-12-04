@@ -4,6 +4,20 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-04 — A harness, no board at the arm's foot
+
+**Decision:** The owner, in chat: a cable harness for now, the head breakout board is dropped, and no room is
+reserved in the head for a later node (IDEA-02). This reverses the entry below of the same day.
+
+**Alternatives considered:** two side-entry boards in grooves (about 27 euro, 3 mm more arm depth, a schematic,
+a layout, a blind review and an order for six plug pairs); reserving a node's room in the arm.
+
+**Reasoning:** The board's reversal trigger was met: `tilt_geom.py --board` finds no place for it in form E or
+F. The board only served parting the head at the foot, which is rare; the head still comes off with the plugs
+at the motor and the sensor apart (TLT-04 as changed). A node above pan would replace the board anyway.
+
+**Reversal trigger:** the harness's plugs do not pass the 16 mm bore together (TLT-44), or IDEA-02 is planned.
+
 ## 2026-12-04 — The head's cables part on a small board, on JST XH and PH
 
 **Decision:** The owner chose, in chat: JST XH for the head's cables, and a small passive board in the tilt arm's

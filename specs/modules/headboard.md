@@ -1,6 +1,6 @@
 # Module spec: head breakout board (HB)
 
-Status: **approved by the owner on 2026-12-04 (chat, gate 1). Nothing is drawn: the fit (HB-08) and the price (HB-12) come first.**
+Status: **withdrawn by the owner on 2026-12-04 (chat): the head's cables are a harness with no break at the foot (`specs/modules/tilt.md`, TLT-04). Nothing was drawn or ordered. Kept as the record of the fit and the price, for IDEA-02.**
 Grows out of MEC-04 in `specs/PRD.md` (24 wires through the pan bore) and TLT-04 in `specs/modules/tilt.md`
 (every cable parts at the arm's foot). The owner chose a board over loose in-line plugs (chat, 2026-12-04,
 `DECISIONS.md`): JST XH and PH are wire-to-board series, and a board gives every plug one place, a name and a hold.
@@ -92,7 +92,7 @@ ASSUMED in that calculation: wire 1.3 mm over its insulation, bend 4 x that; whi
 headers is length and which height (the side views are drawn turned); grooves 1.9 wide and 1.5 deep; the pull
 line measures free travel along the plug's axis, not whether fingers reach it.
 
-This asks three changes to the spec as approved, **proposed and waiting for the owner (gate 1):** HB-02 names the
+This asks three changes to the spec as approved, **not taken up (withdrawn):** HB-02 names the
 side-entry headers; HB-08 settles on two boards; HB-09's two M3 screws become grooves and the lid. It also asks
 3 mm of depth of the arm, which the larger base gives (`specs/modules/pan.md`, "Room before form").
 

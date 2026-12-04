@@ -99,10 +99,11 @@ on an axis at 110 mm is ±90° and about 45° down.
   at a tilt angle the build notes state.
 - **TLT-03** For each of the six key holes in the pan cover there is a pan angle, stated in the build notes, at
   which nothing of the yoke or cradle is within r 72 to 80 mm for 60 mm above the lid.
-- **TLT-04** Every cable from the bore parts at the yoke's foot, in a connector pair of a type the parts list
-  names, in a bay with a lid and room for six pairs. The half from below passes the 16 mm bore. With the
-  plugs apart the yoke lifts off and no wire is cut or unsoldered. The bore's mouth is rounded and no screw
-  tip stands in the cables' path.
+- **TLT-04** (changed by the owner, chat, 2026-12-04: a harness, no break at the foot.) Every cable runs
+  unbroken from its port on the driver board to its motor, sensor or camera unit and parts only at those ends.
+  Each cable passes the 16 mm bore with its plug on and the others in place. With the plugs at the motor and
+  the sensor apart the yoke lifts off and no wire is cut or unsoldered. The bore's mouth is rounded and no
+  screw tip stands in the cables' path. Before: a connector pair per cable in a bay at the foot.
 - **TLT-05** At pan 0 the lens looks west (P4). The foot fits the flange two ways, half a turn apart, so the
   arm can stand on either side of the camera (TLT-35); a mark for each is named in the build notes.
 
@@ -569,8 +570,9 @@ Housing XHP-n is 2.5 (n - 1) + 4.8 wide, 5.7 deep with a 0.25 rib, 7.5 long: XHP
 XHP-6 17.3. On a top-entry header (B4B-XH-A) the mated pair stands 9.8 above the board and is 5.75 deep; on a
 side-entry header it is 14.3 long and 6.1 high. JST lists no free-hanging mating half: a pair at the arm's foot
 (TLT-04) is either a small board with headers or a third-party in-line housing with no datasheet. The owner
-chose the board (chat, 2026-12-04): `specs/modules/headboard.md`, HB-01 to HB-12, which also finds that the
-driver board's sensor ports are JST PH, not XH. R2 is resized on the real plugs with HB-08. `tilt_geom.py`'s `PLUG` has the length from memory
+first chose the board (`specs/modules/headboard.md`, which also finds that the driver board's sensor ports are
+JST PH, not XH), then withdrew it the same day when its fit asked two boards and 3 mm of arm: the cables are a
+harness with no break at the foot (TLT-04 as changed). R2 is resized on the real plugs with the cable group. `tilt_geom.py`'s `PLUG` has the length from memory
 (9.8); the datasheet's 7.5 goes in with the cable group.
 
 **Groups for the sixth pass, proposed (wait for gate 1), each built and checked on its own in `tilt_geom.py`
@@ -578,7 +580,8 @@ before Fusion:**
 
 - **Cables (fifth review K1, B6, B7, B8).** TLT-44: every wire that passes the arm has a named route from the
   bore to its end, swept with its real plug on, each opening meeting R2; all sixteen camera wires reach a port;
-  the motor's leads are laid with their plug on.
+  the motor's leads are laid with their plug on; the last plug passes the bore beside the five cables already
+  in it; a printed clamp at the foot holds the harness (strain relief).
 - **Sensor (B1).** TLT-45: the magnet is fixed to the tilt shaft itself, with nothing that can turn or shift
   between it and the camera's mount; the pulley's play on the shaft does not reach the sensor.
 - **Drive (B2, B5, B9 to B12, B16).** TLT-46: the belt is tensioned by a metal screw pushing the motor's plate
