@@ -523,6 +523,27 @@ sets the axial play, M5 bolts into M5 inserts for the structure, two bolt heads 
 plate to balance the camera along the lens, 40 mm more height in its "Pro" upright for larger cameras, PLA with
 the infill in each part's file name, glued splits, a reed switch for home and an AS5600 on the motor's shaft.
 
+**Room, proposed (Claude's numbers, each a knob; waits for gate 1 with the form):**
+
+- **R1** The motor's room takes a NEMA17 of 42.3 x 42.3 x 40 mm with 2 mm behind its tail (the DB3's motor is 39).
+- **R2** A mated plug pair of 28 x 13 x 7 mm passes every opening on its way with 2 mm all round, and lies in its
+  bay with 2 mm all round (the larger of the two candidates, until the owner names the connector).
+- **R3** A part that slides, swings or is lifted past another during assembly clears it by at least 1.0 mm; a
+  moving part clears a fixed one by 1.5 mm (TLT-11); the belt goes over a pulley's flange with 3 mm to spare.
+- **R4** A key or driver reaches its screw over the screw's whole travel with 3 mm to spare.
+- **R5** TLT-40's 8 mm roof and 5 mm floor hold as written; TLT-07 does not grow past 84 / 97.
+- **R6** One arm stays (P1), the back lid's way in stays (O10), the axis may rise from 125 to at most 140 mm.
+
+Three outer forms are drawn as block models on that room, beside form E as built, for the owner to pick from
+(`mechanica/tilt/build_form6.py`, pictures in `mechanica/tilt/export/form6/`, numbers by `tilt_geom.py --form6`):
+
+- **F, form E grown outwards.** E's language. The sole grows to a disc that overhangs the base, the arm's back on
+  that larger cylinder, the face where it is. The camera stays where it is.
+- **G, form E moved inwards.** E's language and the base's own Ø165 and r 82.5. The arm's face moves towards the
+  camera, to or past the pan axis, so the room comes from depth and the camera comes closer to the pan axis.
+- **H, a tower on the disc.** The sole stays the base's Ø165; the arm is a free-standing column with rounded
+  corners inside the disc's rim, over the pan bore, a ledge of sole all round it. The camera closest of the three.
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
