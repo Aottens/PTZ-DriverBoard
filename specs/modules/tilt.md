@@ -594,6 +594,14 @@ before Fusion:**
 - Heat (B4) stays with the hold current (S4-03); the checks' own weaknesses (B17) are fixed with the group
   they belong to. One bolt through the shaft, as on the DB3, is not taken over: the magnet needs the axis.
 
+**Block model of the whole head on the base of 174 (2026-12-04),** commit 4ef7b4f, pictures in
+`mechanica/tilt/export/form7/`, numbers from `build_form6.py sizes6` and `tilt_geom.py --form6` (form F174: form F
+with the sole at Ø174 and the arm's back on r 87.0). Every room line is ok; the depth lines gain 3 mm (+3.46 to
++3.96), the rest keep F's margins. On a base of 48.0 / 54.1 mm: 275.9 / 282.0 mm from the table to the top of the
+head, the tilt axis at 228.9 / 235.0, the camera's centre 96.5 mm off the pan axis (a camera of 150), outer
+volume 116 % of E's, every part within 174 x 174 x 170 mm on a bed of 256. Outer form only: the base's inside is
+the old layout scaled up, not S1-07's. Waiting for the owner's choice of form.
+
 **The harness through the bore, calculated (TLT-44, 2026-12-04),** `python3 mechanica/tilt/tilt_geom.py --harness`
 (commit cae0438, exits 0). In the bore's cross-section (16 mm) each plug, grown by R3's 1.0 mm, lies against the
 wall while the wires of the cables threaded before it are placed as loose circles by an explicit arrangement.
