@@ -656,6 +656,14 @@ def belts6(f):
     return pick, (top, max(centres(t, pick[n]) for n, (t, _) in SETUPS.items()) + TRAVEL)
 
 
+def bay6(f):
+    """The room beside the motor's wall: ((x, y, z) from the joint's flange to the eaves, the eaves' z, the rail's |x|)."""
+    eaves = f["h"] - belts6(f)[1][0] + MOTOR_SQ / 2 + 1.45
+    rail = MOTOR_SQ / 2 + R3_PASS + RAIL_MIN
+    corner = f["xi"] + FORM_T - outline6(f, rail + PAIR[2] + 2 * R2_ROUND, FORM_T)[0] if f["rc"] else 0.0   # a column's front corner takes this off the bay's length (a pair on edge against the rail)
+    return (f["half"] - FORM_T - rail, R1_TAIL + R1_MOTOR + PLATE5[1] - PLATE5[0] + corner, eaves - (f["top"] + FLANGE5[1] - FOOT_TOP)), eaves, rail
+
+
 def form6(k, f=None):
     """The room one outer form gives: [(name, margin mm or None, text)]. A negative margin is a finding for the owner."""
     f, out, inner = f or FORMS6[k], [], (f or FORMS6[k])["half"] - FORM_T
@@ -666,10 +674,7 @@ def form6(k, f=None):
     out.append(("head round the 120T (R3)", f["half"] - (PULLEY5_R + R3_BELT + FORM_T), "flange r %.0f, %.0f clear, wall %.0f: head radius %.1f" % (PULLEY5_R, R3_BELT, FORM_T, f["half"])))
     out.append(("120T out through the open back (R3)", inner - 1.0 - PULLEY5_R - R3_PASS, "the opening is %.0f wide less a ledge of 1.0 either side" % (2 * inner)))
     pick, slot = belts6(f)
-    eaves = f["h"] - slot[0] + MOTOR_SQ / 2 + 1.45
-    rail = MOTOR_SQ / 2 + R3_PASS + RAIL_MIN
-    corner = f["xi"] + FORM_T - outline6(f, rail + PAIR[2] + 2 * R2_ROUND, FORM_T)[0] if f["rc"] else 0.0   # a column's front corner takes this off the bay's length (a pair on edge against the rail)
-    room = (inner - rail, R1_TAIL + R1_MOTOR + PLATE5[1] - PLATE5[0] + corner, eaves - (f["top"] + FLANGE5[1] - FOOT_TOP))
+    room, eaves, rail = bay6(f)
     lay = {"on edge": (PAIR[2], PAIR[0], 3 * PAIR[1]), "flat": (PAIR[1], PAIR[0], 3 * PAIR[2])}
     best = max(lay, key=lambda n: min(a - b - 2 * R2_ROUND for a, b in zip(room, lay[n])))
     out.append(("R2 bay for three pairs, each side", min(a - b - 2 * R2_ROUND for a, b in zip(room, lay[best])), "beside the motor's wall (|x| %.2f) a room of %.2f x %.1f x %.1f high, from the joint's flange to the motor room's eaves at %.1f; three pairs %s with %.0f round the stack need %.0f x %.0f x %.0f"
@@ -702,6 +707,111 @@ def form6(k, f=None):
 
 
 assert all(abs(d - (m - FORM_XI)) < 0.01 for (_, _, d), m in zip(chain6(MOTOR_LEN, MOTOR_BACK, 0.5), (79.46 - 2.66, 78.74 - 2.99, 68.70 - 1.50))), "chain6 with the fifth pass's motor gives --form5's margins"
+
+# --- the head breakout board (specs/modules/headboard.md: HB-02, HB-05, HB-07, HB-08): its outline and where it sits in the arm. Every number is a knob ---
+HDRS = {"XH": dict(w=12.4, d=5.75, hdr=7.0, mated=9.8, plug=7.5),    # B4B-XH-A: JST eXH.pdf p.5 (A, B, 7 high), p.2 (mated 9.8), XHP-4 p.4 (7.5 long)
+        "PH": dict(w=9.9, d=4.5, hdr=6.0, mated=8.0, plug=6.85)}    # B4B-PH-K-S: JST ePH.pdf p.3 (B 9.9, 4.5 deep, 6 high), p.1 (mated 8), PHR-4 p.3 (6.85)
+HB_EDGE, HB_GAP, HB_HALVES, HB_KEEP, HB_TAIL = 1.5, 1.0, 3.0, 6.0, 3.4   # header to edge, header to header, motor half to sensor half (HB-05), an M3's keep-out circle, pin tails under the housing's base (PCB 1.6 inside it)
+WIRE_OD = 1.3                                     # ASSUMED: insulation of AWG 24 .. 22 (PH takes 0.5 .. 1.5, XH 0.9 .. 1.9); a wire bends at 4 x this
+DRIVER, R4_SPARE = 6.0, 3.0                       # a driver's shaft, and R4's spare round it
+ROW = ["XH"] * 3 + ["PH"] * 3                     # one edge's headers: three motor ports, three sensor ports
+
+
+def board6(row, mode):
+    """A board with `row` (header types, in order) along each of two opposite edges. mode "between": the M3 holes lie in a band between the rows; "ends": at the board's two ends."""
+    run = sum(HDRS[t]["w"] for t in row) + sum(HB_HALVES if a != b else HB_GAP for a, b in zip(row, row[1:]))
+    deep = max(HDRS[t]["d"] for t in row)
+    long, wide = (run + 2 * HB_EDGE, 2 * (HB_EDGE + deep) + HB_KEEP) if mode == "between" else (run + 2 * (HB_GAP + HB_KEEP), 2 * (HB_EDGE + deep) + HB_GAP)
+    tall = R2_ROUND + HB_TAIL + max(HDRS[t]["mated"] for t in row) + 4 * WIRE_OD + R2_ROUND   # R2 under the tails, the mated plug, its wires' bend, R2 over it
+    return dict(row=row, L=long, W=wide, env=(long + 2 * R2_ROUND, wide + 2 * R2_ROUND, tall), types=sorted(set(row)))
+
+
+ARRANGE6 = {"ONE": [board6(ROW, "between")], "TWO": [board6(ROW[:3], "between"), board6(ROW[3:], "between")], "STACK": [board6(ROW, "ends")]}
+
+
+def seat6(envs, t, room):
+    """Margins (x, y, z) of envelopes (L, W, T) packed side by side in a box, thickness along axis t, in the orientation whose tightest margin is the largest."""
+    o, best = [i for i in range(3) if i != t], None
+    for flip in (0, 1):
+        for p in (0, 1):                          # the axis they are lined up along
+            need = [0.0] * 3
+            for e in envs:
+                a, b = (e[1], e[0]) if flip else (e[0], e[1])
+                need[o[0]], need[o[1]], need[t] = (need[o[0]] + a if p == 0 else max(need[o[0]], a)), (need[o[1]] + b if p == 1 else max(need[o[1]], b)), max(need[t], e[2])
+            ms = [room[i] - need[i] for i in range(3)]
+            best = ms if best is None or min(ms) > min(best) else best
+    return best
+
+
+def hull6(f, z):
+    """Half width at height z of the belt with the 120T and 16T it runs over, R3 round them (the 16T at either end of its slot)."""
+    c1, r1, r2, w = f["h"], PULLEY5_R + R3_PASS, T16[3] + 1.13 + R3_PASS, 0.0
+    circle = lambda c, r: math.sqrt(max(r * r - (z - c) ** 2, 0.0))
+    for s in belts6(f)[1]:
+        c2 = f["h"] - s
+        phi = math.asin((r1 - r2) / (c1 - c2))
+        z1, z2 = c1 - r1 * math.sin(phi), c2 - r2 * math.sin(phi)
+        w = max(w, circle(c2, r2) if z < z2 else circle(c1, r1) if z > z1 else (r2 + (z - z2) / (z1 - z2) * (r1 - r2)) * math.cos(phi))
+    return w
+
+
+def places6(f):
+    """Where a board can sit in form f: (name, the axis its thickness (its plugs' axis) runs along, one box (x, y, z) per board; None: the side wall, worked out in sit6)."""
+    bay = bay6(f)[0]
+    under = (2 * (MOTOR_SQ / 2 + MOTOR_LANE), bay[1], f["h"] - belts6(f)[1][1] - MOTOR_SQ / 2 - (SOLE_UNDER + SOLE_BOX_MIN))   # the sole pocketed to its least size, the motor at its lowest
+    return [("1 lying in a bay beside the motor", 2, [bay, bay]),
+            ("2 on edge in a bay, against the side wall", 0, [bay, bay]),
+            ("2b on edge across a bay, facing the open back", 1, [bay, bay]),
+            ("3 lying on the sole under the motor", 2, [under]),
+            ("4 on edge on the side wall, behind the plate", 0, [None, None])]
+
+
+def sit6(f, t, slots, boards):
+    """(fit margins x y z, pull margin, screw margin) of `boards` in one place of form f. Pull: free travel along the plugs' axis, mated depth + 2. Screws: R4's channel along the screw's axis, the board's thickness axis."""
+    inner, envs = f["half"] - FORM_T, [b["env"] for b in boards]
+    if slots[0] is None:                          # the wall behind the plate: how far in the belt's hull lets a board reach depends on how high it stands
+        ymax, fits, tbox = outline6(f, inner, LID_T)[1] - PLATE5[1], [], []
+        for e in envs:
+            ms = [([inner - hull6(f, f["top"] + e[up]) - e[2], ymax - e[1 - up], f["h"] - f["top"] - e[up]], inner - hull6(f, f["top"] + e[up])) for up in (0, 1)]
+            fits.append(max(ms, key=lambda m: min(m[0]))[0])
+            tbox.append(max(ms, key=lambda m: min(m[0]))[1])
+        tbox = min(tbox)
+    else:
+        fits = [seat6(envs, t, slots[0])] if len(slots) < len(envs) else [seat6([e], t, s) for e, s in zip(envs, slots)]
+        tbox = min(s[t] for s in slots)
+    depth = lambda h: h["plug"] - (h["mated"] - h["hdr"])         # the plug's mated depth: its length less what stands proud of the header
+    pull = min(tbox - (R2_ROUND + HB_TAIL + h["mated"]) - (depth(h) + 2.0) for h in (HDRS[ty] for b in boards for ty in b["types"]))
+    need = DRIVER + 2 * R4_SPARE
+    return [min(m[i] for m in fits) for i in range(3)], pull, (inner - (PLATE5_HALF + R3_PASS + FIN5[1]) - need) if t == 1 else -need
+
+
+def board(forms=("E", "F")):
+    """Print the board's outlines and its places in forms E and F; the exit code is 0 when one arrangement fits form F with every line ok."""
+    print("HEAD BREAKOUT BOARD (HB-08): XH %s, PH %s (mm: width of 4 circuits, depth, header height, mated height, plug length); tails %.1f under the housing, wire OD %.1f ASSUMED, bend 4 x = %.1f, R2 %.0f round"
+          % (*(tuple(HDRS[t].values()) for t in HDRS), HB_TAIL, WIRE_OD, 4 * WIRE_OD, R2_ROUND))
+    for a, boards in ARRANGE6.items():
+        for b in boards:
+            print("  %-5s %s per edge: %.1f x %.1f mm, envelope with plugs on and wires bent %.1f x %.1f x %.1f" % (a, " + ".join("%d %s" % (b["row"].count(t), t) for t in b["types"]), b["L"], b["W"], *b["env"]))
+    ok, rows, name = False, [], ("width (bay / arm)", "depth (arm)", "height")
+    for k in forms:
+        f = FORMS6[k]
+        print("form %s, %s" % (k, f["name"]))
+        for a, boards in ARRANGE6.items():
+            for where, t, slots in places6(f):
+                fit, pull, screws = sit6(f, t, slots, boards)
+                tag = lambda m: "ok  " if m >= 0 else "FAIL"
+                grow = "; growth %s" % ", ".join("%s +%.1f" % (n, -m) for n, m in zip(name, fit) if m < 0) if k == "F" and min(fit) < 0 else ""
+                print("  %s %s, %s: %+.2f mm (margins x y z %s)%s" % (tag(min(fit)), a, where, min(fit), " ".join("%+.1f" % m for m in fit), grow))
+                if min(fit) >= 0 or k == "F":
+                    print("       %s each plug gripped and pulled along its axis (mated depth + 2): %+.2f mm%s" % (tag(pull), pull, "; growth %s +%.1f" % (name[t], -pull) if k == "F" and pull < 0 else ""))
+                    print("       %s both screws from the open back (R4, %.0f shaft + 2 x %.0f): %+.2f mm%s" % (tag(screws), DRIVER, R4_SPARE, screws, ("; growth the entry beside the plate +%.1f" % -screws if t == 1 else "; the screw's axis is along %s, where the arm has no opening" % "xyz"[t]) if k == "F" and screws < 0 else ""))
+                if k == "F":
+                    rows.append((min(*fit, pull, screws), a, where))
+                    ok = ok or rows[-1][0] >= 0
+    least, a, where = max(rows)
+    print("form F, the largest least margin: %+.2f mm, %s, %s%s" % (least, a, where, "" if ok else " (nothing fits with every line ok)"))
+    return 0 if ok else 1
+
 
 # --- least sizes (TLT-40): this file does not load when a carrying part falls under its own ---
 assert DISC_T >= 16.0 and DISC_T - CLAMP_SUNK >= 5.7 + 1.5, "the disc's floor under the clamp holds an M3 insert over a printed floor"
@@ -750,6 +860,8 @@ elif __name__ == "__main__" and "--form6" in sys.argv:
             for name, m, text in form6(k, dict(f, **change)):
                 if name.startswith(("R1 depth, 120T", "R5 camera", "pan bore", "ledge")):
                     print("    %s %s: %s%s" % ("    " if m is None else "ok  " if m >= 0 else "FAIL", name, "" if m is None else "%+.2f mm; " % m, text))
+elif __name__ == "__main__" and "--board" in sys.argv:
+    sys.exit(board())
 elif __name__ == "__main__":
     f = figures()
     for name in SETUPS:
