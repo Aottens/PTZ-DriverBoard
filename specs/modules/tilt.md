@@ -524,11 +524,13 @@ sets the axial play, M5 bolts into M5 inserts for the structure, two bolt heads 
 plate to balance the camera along the lens, 40 mm more height in its "Pro" upright for larger cameras, PLA with
 the infill in each part's file name, glued splits, a reed switch for home and an AS5600 on the motor's shaft.
 
-**Room, proposed (Claude's numbers, each a knob; waits for gate 1 with the form):**
+**Room, approved by the owner (chat, 2026-12-04, gate 1) with R2 rewritten for the harness; Claude's numbers, each a knob:**
 
 - **R1** The motor's room takes a NEMA17 of 42.3 x 42.3 x 40 mm with 2 mm behind its tail (the DB3's motor is 39).
-- **R2** A mated plug pair of 28 x 13 x 7 mm passes every opening on its way with 2 mm all round, and lies in its
-  bay with 2 mm all round (the larger of the two candidates, until the owner names the connector).
+- **R2** A cable's plug (JST XHP-4, 12.3 x 5.95 x 7.5, or PHR-4, 9.8 x 4.5) passes every opening of the arm on
+  its way lengthwise with at least 1.0 mm all round, beside the cables already laid there; through the 16 mm
+  bore as `tilt_geom.py --harness` calculates. No plug lies loose in the arm. (Before the harness: a mated pair
+  of 28 x 13 x 7 with 2 mm all round, and a bay for six.)
 - **R3** A part that slides, swings or is lifted past another during assembly clears it by at least 1.0 mm; a
   moving part clears a fixed one by 1.5 mm (TLT-11); the belt goes over a pulley's flange with 3 mm to spare.
 - **R4** A key or driver reaches its screw over the screw's whole travel with 3 mm to spare.
@@ -575,7 +577,7 @@ JST PH, not XH), then withdrew it the same day when its fit asked two boards and
 harness with no break at the foot (TLT-04 as changed). R2 is resized on the real plugs with the cable group. `tilt_geom.py`'s `PLUG` has the length from memory
 (9.8); the datasheet's 7.5 goes in with the cable group.
 
-**Groups for the sixth pass, proposed (wait for gate 1), each built and checked on its own in `tilt_geom.py`
+**Groups for the sixth pass, approved by the owner (chat, 2026-12-04, gate 1), each built and checked on its own in `tilt_geom.py`
 before Fusion:**
 
 - **Cables (fifth review K1, B6, B7, B8).** TLT-44: every wire that passes the arm has a named route from the
