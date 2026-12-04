@@ -540,9 +540,28 @@ Three outer forms are drawn as block models on that room, beside form E as built
 - **F, form E grown outwards.** E's language. The sole grows to a disc that overhangs the base, the arm's back on
   that larger cylinder, the face where it is. The camera stays where it is.
 - **G, form E moved inwards.** E's language and the base's own Ø165 and r 82.5. The arm's face moves towards the
-  camera, to or past the pan axis, so the room comes from depth and the camera comes closer to the pan axis.
+  camera, to or past the pan axis, so the room comes from depth. (Claude wrote here that the camera comes closer
+  to the pan axis; it goes further out, see the block models' result below.)
 - **H, a tower on the disc.** The sole stays the base's Ø165; the arm is a free-standing column with rounded
-  corners inside the disc's rim, over the pan bore, a ledge of sole all round it. The camera closest of the three.
+  corners inside the disc's rim, over the pan bore, a ledge of sole all round it.
+
+**The block models' result (2026-12-04, `tilt_geom.py --form6`, commit 3531bfa; nothing is chosen yet):**
+
+| | E as built | F | G | H |
+| --- | --- | --- | --- | --- |
+| Sole Ø, arm's back | 165, r 82.5 | 168, r 84.0 | 165, r 82.5 | 165, flat at 62.5, corners r 20 |
+| Face from the pan axis, depth | +9.5, 73.0 | +9.5, 74.5 | -11.0, 93.5 | -11.0, 73.5 |
+| Head r (disc Ø), axis | 45 (90), 125 | 47 (94), 127 | 47 (94), 125 | 47 (94), 125 |
+| Outer volume | 1185 cm³ | 110 % | 127 % | 104 % |
+| R1, R2, R3, head, roof | five lines fail by 0.5 to 1.7 mm | all ok | all ok | all ok |
+| Camera's centre (R5: 84 / 97) | 84.0 / 96.5 | 84.0 / 96.5 | 104.5 / 117.0, fails | 104.5 / 117.0, fails |
+| Pan bore | outside the arm | outside the arm | inside | inside |
+
+The camera hangs on the face's far side from the arm, so a face moved towards the camera carries the camera
+away from the pan axis by as much: G and H miss R5 by 20.5 mm, and Claude's line that they bring the camera closer
+was wrong. The room R1 to R6 ask is small: 1.5 mm of depth, 2 mm of head radius and 2 mm of height (the last only
+for the 8 mm roof), with belts of 310 and 290 mm. F's margins are zero over the stated minimums, by construction.
+Not checked: R4, stiffness (`form_e.py`) on any of the three.
 
 ## Results (fifth pass, 2026-12-03)
 
