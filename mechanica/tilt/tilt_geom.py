@@ -1638,6 +1638,228 @@ def drive():
     return 1 if fails else 0
 
 
+# ---- TLT-48: the camera mount group (--mount). Every number here is a knob of the mount group, not a requirement. Tilt frame: u along the lens towards the camera's back (+x at tilt 0), w up, both from the tilt axis; y as everywhere ----
+# The clamp stands on the disc's face as in the fifth pass (CLAMP_SUNK5, DISC_T5, STACK5 do not change), but off the axis towards its knob: the knob then stands past the disc's rim. Position U: jaws upright, the knob to the camera's back.
+# Position L (A10): the same disc a quarter turn on the shaft's flange, jaws along the lens, the knob up. The disc is held by three screws from the camera's side into heat-set inserts in the flange (B14): there is no loose nut.
+HAND_BALL = 36.0                                   # TLT-48 (TLT-23): the ball round the clamp's knob, centred on the middle of the knob
+CLAMP_OFF6 = 32.0                                  # the clamp's centre off the tilt axis, towards its knob: 27.6 frees the ball from the disc, 29.2 the key of the disc's screws, 29.8 the walls in the flange; 32 leaves each over 1 mm
+KNOB_UP6 = CLAMP[2] / 2                            # ASSUMED with CLAMP_KNOB: the knob's axis this far above the clamp's base (the middle of its 14)
+PINCH6 = (20.0, HAND_BALL)                         # ASSUMED, a proposal for the owner: thumb on one side of the knob and two fingers on the other: a slab this thick (a thumb's width, along the tilt axis) and this far across, over the knob's length
+CAM_BACK6 = 45.0                                   # ASSUMED, the largest plausible: the camera's back this far behind its tripod socket; the socket on the clamp's centre line (position U)
+BAL_LENS6 = 25.0                                   # TLT-48: the balance along the lens, either way
+SOCKET21 = (-10.0, 70.0)                           # TLT-21 as it was: the camera's thread from 10 ahead of the tilt axis to 70 behind it (information: its middle is 30 behind)
+QUARTER6 = (11.8, 6.6, 9.5, 25.4 / 20)             # the clamp's two 1/4"-20 x 3/8" button heads, from behind the floor: head room in the flange (build_tilt.py:132), hole in the floor, length, pitch
+DISC_R6, DISC_AT6, FLANGE_AT6 = 31.0, (90, 180, 270), (0, 90, 180, 270)   # the disc's screws: radius, their places in the disc (degrees from +u: all beside the clamp), and the inserts in the flange (one more: position L)
+INSERT6 = (4.0, 4.0, 5.0)                          # ASSUMED, to buy and measure: a short M3 heat-set insert: length, hole, diameter once set. The 5.7 long ones of the rest of the head do not fit the flange of 4.5
+DISC_SCREW6, DISC_SINK6 = (8.0, 6.3, 1.7, 0.3), 1.0   # M3 x 8 DIN 7991: length, head Ø, head height, length tolerance; and its head this far under the disc's face, so 3.5 of thread is in the insert and the tip stays inside the flange
+ENGAGE_MIN6 = 3.0                                  # least thread in the insert: one diameter
+KEY2 = 2.0 / math.cos(math.radians(30))            # the 2 mm key of an M3 DIN 7991, across its corners
+MOUNT_LOAD6 = (2.5, 200.0, 3.0)                    # A3's camera (kg); ASSUMED pull-out of a short insert in PETG (N; form_e.py takes 400 for the fifth pass's square nuts); the factor asked
+DISC_TIE6 = (40.5, (-70.0, -88.0), 3.5)            # the camera cables' tie on the disc (TLT-25): two holes through its rim under the clamp's lower end (radius, degrees from +u, diameter). DISC_TIE5's place is under the clamp now
+CABLE_X6 = 1 + math.sqrt(2)                        # four wires in a round bundle: its diameter over a wire's
+
+
+def _head6(f, p, th):
+    """Distance from a point p = (u, y, w) on what tilts, at tilt th degrees, to the head's own parts: (mm, which). Disc Ø2 half with the shaft inside it; the arm from its face back (head circle, flanks, fillet to the sole;
+    the lid is behind it); the sole (its rounded edge taken square: the safe side)."""
+    (u, y, w), c, s = p, math.cos(math.radians(th)), math.sin(math.radians(th))
+    x, z, drop, back = u * c - w * s, u * s + w * c, f["h"] - f["top"], f["xi"] - DISC_GAP
+    disc = math.hypot(max(math.hypot(u, w) - f["half"], 0.0), max(back - DISC_T5 - y, y - back, 0.0))
+    flat = min(max(math.hypot(x, z) - f["half"], 0.0), math.hypot(max(abs(x) - f["half"], 0.0), max(z, -drop - z, 0.0)), math.hypot(max(abs(x) - f["half"] - f.get("fil", 0.0), 0.0), max(z + drop - f.get("fil", 0.0), -drop - z, 0.0)))
+    return min((disc, "the disc"), (math.hypot(max(f["xi"] - y, 0.0), flat), "the arm's face"), (math.hypot(max(z + drop, 0.0), max(math.hypot(x, y) - f["sole"], 0.0)), "the sole"))
+
+
+def _pt_box(p, b):
+    """Distance from a point to a box ((x0, x1), (y0, y1), (z0, z1)); 0 inside it."""
+    return math.sqrt(sum(max(lo - v, v - hi, 0.0) ** 2 for v, (lo, hi) in zip(p, b)))
+
+
+def mount():
+    """TLT-48 (TLT-21, TLT-23, TLT-38; review B13, B14): the camera mount group on the disc of form F174S, line by line. Returns the exit code: the lines against the head's own parts. Lines against what the clamp holds
+    (bracket and camera, ASSUMED) are counted apart, for the owner."""
+    f = FORMS6[CAB_FORM]
+    face = f["xi"] - DISC_GAP - DISC_T5                              # the disc's face, the clamp's base
+    assert abs(_head6(f, (0.0, face - 5.0, 0.0), 30)[0] - 5.0) < 1e-9 and abs(_head6(f, (f["half"] + 3.0, face + 1.0, 0.0), 0)[0] - 3.0) < 1e-9, "self-check: a point before the disc and one beside its rim"
+    assert abs(_head6(f, (0.0, f["xi"] - 4.0, -80.0), 0)[0] - 4.0) < 1e-9 and _head6(f, (0.0, f["xi"] - 4.0, -80.0), 0)[1] == "the arm's face" and abs(_head6(f, (0.0, -40.0, f["top"] - f["h"] + 7.0), 0)[0] - 7.0) < 1e-9, "self-check: before the arm's face and over the sole"
+    assert _pt_box((3.0, 0.0, 0.0), ((0, 1), (-1, 1), (-1, 1))) == 2.0, "self-check: a point and a box"
+    fails, zeros, held = [], [], []
+
+    def line(name, m, text, unit="mm", own=True):
+        """own: against the head's own parts (the exit code). Not own: against the ASSUMED bracket and camera, counted apart."""
+        m = None if m is None else round(m, 9) + 0.0
+        tag = "    " if m is None else "ok  " if m >= -1e-9 else "FAIL" if own else "MISS"
+        print("  %s %s: %s%s" % (tag, name, "" if m is None else "%+.2f %s; " % (m, unit), text))
+        if m is not None and m < -1e-9:
+            (fails if own else held).append(name)
+        elif m is not None and abs(m) < 1e-9:
+            zeros.append(name)
+
+    rb, yk, out = HAND_BALL / 2, face - KNOB_UP6, CLAMP[1] / 2 + CLAMP_KNOB[1] / 2
+    ball = lambda cu, cw, ku, kw: (cu + ku * out, yk, cw + kw * out)
+    sweep = lambda p, lim: min((_head6(f, p, th)[0] - rb, _head6(f, p, th)[1], th) for th in range(-lim, lim + 1))
+    s = CLAMP_OFF6
+    U, L = ball(s, 0.0, 1, 0), ball(0.0, s, 0, 1)
+    need = f["half"] + math.sqrt(rb ** 2 - KNOB_UP6 ** 2) - out       # the least offset that takes the ball past the disc's rim
+    print("MOUNT (TLT-48; TLT-21, TLT-23, TLT-38; review B13, B14) in form %s: disc Ø%.0f x %.1f, its face at y %.1f, the arm's face at y %.1f, axis %.1f, the sole's top %.1f. Clamp %.0f x %.0f x %.0f on the face (CLAMP_SUNK5 %.0f, floor %.1f, stack %.1f: none changes), "
+          "its knob Ø%.0f x %.0f out of the middle of a %.0f side, its axis %.1f above the clamp's base (ASSUMED); the ball Ø%.0f round the knob's middle, %.1f from the clamp's centre"
+          % (CAB_FORM, 2 * f["half"], DISC_T5, face, f["xi"], f["h"], f["top"], *CLAMP, CLAMP_SUNK5, DISC_T5 - SHAFT_FLANGE[1], STACK5, *CLAMP_KNOB, CLAMP[0], KNOB_UP6, HAND_BALL, out))
+    print("A. the clamp's place and the knob (TLT-48: a ball of %.0f round the knob stays free; review B13). Chosen: the clamp's centre %.1f off the tilt axis towards its knob (CLAMP_OFF6; the ball passes the disc's rim from %.2f). "
+          "Position U: jaws upright, the knob to the camera's back, the clamp at u %.0f .. %.0f, w +-%.0f. Position L (A10): the same disc a quarter turn on the flange: jaws along the lens, the knob up, the clamp at w %.0f .. %.0f"
+          % (HAND_BALL, s, need, s - CLAMP[1] / 2, s + CLAMP[1] / 2, CLAMP[0] / 2, s - CLAMP[1] / 2, s + CLAMP[1] / 2))
+    for tag, p in (("U", U), ("L", L)):
+        m, who, th = sweep(p, 90)
+        free = [t_ for t_ in range(-90, 91) if _head6(f, p, t_)[0] - rb >= 1.0]
+        line("ball round the knob against the head's own parts, position %s, tilt -90 .. +90" % tag, m, "the ball's centre at u %.1f, w %.1f, y %.1f (%.1f before the disc's face, %.1f before the arm's); nearest %s at tilt %+d (negative: the knob's side goes down): %.2f from the centre, %.0f asked; 1 mm or more clear from %+d to %+d degrees%s"
+             % (p[0], p[2], yk, face - yk, f["xi"] - yk, who, th, m + rb, rb, min(free), max(free), "" if len(free) == 181 else ". Beyond that the ball's far side lies on the plane of the arm's face under the disc: the ball is %.1f deep and that plane %.1f behind the knob's axis, so the knob's height on the clamp (ASSUMED) sets this line" % (rb, f["xi"] - yk)))
+    free_u = [t_ for t_ in range(-90, 91) if _head6(f, U, t_)[0] - rb >= 1.0]
+    line("clamp, knob and ball inside the swing", min(CLAMP_R_MAX - (s + CLAMP[1] / 2 + CLAMP_KNOB[1]), f["h"] - f["top"] - (s + out + rb) - R3_PASS), "the knob's tip sweeps r %.1f (CLAMP_R_MAX %.0f), the clamp's far corners r %.1f, the ball's far side r %.1f; the sole's top is %.1f under the axis"
+         % (s + CLAMP[1] / 2 + CLAMP_KNOB[1], CLAMP_R_MAX, math.hypot(s + CLAMP[1] / 2, CLAMP[0] / 2), s + out + rb, f["h"] - f["top"]))
+    grid = [(s - CLAMP[1] / 2 + (i + 0.5) * 0.5, -CLAMP[0] / 2 + (j + 0.5) * 0.5) for i in range(int(CLAMP[1] * 2)) for j in range(int(CLAMP[0] * 2))]
+    on = sum(1 for u, w in grid if math.hypot(u, w) <= f["half"]) / len(grid)
+    line("clamp's seat on the disc (information)", None, "the clamp stands %.1f over the disc's rim at its middle; %.0f %% of its base lies on the disc, its centre at r %.1f and both its screws at r %.1f; aluminium, so the overhang carries itself. The owner sees it in the block model: the form is his"
+         % (s + CLAMP[1] / 2 - f["half"], 100 * on, s, math.hypot(s - CLAMP_SIDE[1], CLAMP_SIDE[0])))
+    line("floor under the clamp (TLT-40, R5)", DISC_T5 - SHAFT_FLANGE[1] - FLANGE_MIN, "%.1f over the shaft's flange; outside the flange (r %.0f) the disc is %.1f solid" % (DISC_T5 - SHAFT_FLANGE[1], SHAFT_FLANGE[0] / 2, DISC_T5))
+    r5 = [(m, t) for n, m, t in form6(CAB_FORM) if n.startswith("R5 camera")][0]
+    line("R5 camera's centre off the pan axis (TLT-07), from --form6", r5[0], "the clamp moves in the disc's plane only, the stack stays %.1f: %s" % (STACK5, r5[1].split(":")[0]))
+    line("camera's thread along the lens in position U (information)", None, "on the clamp's centre line (ASSUMED: an L-bracket's upright leg in upright jaws): %.0f behind the tilt axis. TLT-21 as it was asked %.0f ahead to %.0f behind, middle %.0f: a camera whose centre of mass is %.0f ahead of its thread balances"
+         % (s, -SOCKET21[0], SOCKET21[1], sum(SOCKET21) / 2, s))
+    print("  compared and not chosen, each with its miss:")
+    for name, p, extra in (("the fifth pass: the clamp on the axis, jaws upright, the knob to the back", ball(0, 0, 1, 0), ""), ("the clamp on the axis, a quarter turn, the knob up", ball(0, 0, 0, 1), ""),
+                           ("off the axis as chosen, the quarter turn about the clamp's own centre (a second set of holes in the floor)", ball(s, 0, 0, 1), "; so position L is the whole disc turned, the clamp %.0f above the axis" % s),
+                           ("off the axis by as much towards the lens, the knob to the lens", ball(-s, 0, -1, 0), "; the ball is free, but the camera's thread stands %.0f ahead of the tilt axis, %.0f from the middle of TLT-21's range: the lens' weight is then on the same side as the offset" % (s, s + sum(SOCKET21) / 2))):
+        m, who, th = sweep(p, 90)
+        line(name, None, "ball against %s %+.2f mm at tilt %+d%s" % (who, m, th, extra))
+    com = [STACK5 + (rb - KNOB_UP6) + w / 2 - f["xi"] for w in CAMERA_W]
+    line("the clamp further out along the tilt axis (the third pass's way)", None, "the ball clears the disc's face with the knob's axis %.0f before it: %.1f more stack; the camera's centre %.1f / %.1f against R5's %.0f / %.0f: %+.1f mm" % (rb, rb - KNOB_UP6, *com, *COM_MAX4, min(c_ - k for c_, k in zip(COM_MAX4, com))))
+    tie_s = [(TIE_R6 * math.cos(math.radians(a)), TIE_R6 * math.sin(math.radians(a))) for a in TIES4]                # the ties in the shaft's frame (--drive)
+    slot_w = CLAMP_SIDE[0] - QUARTER6[1] / 2 - max(z + FLOOR_HOLE6 / 2 for x, z in tie_s if s - CLAMP_SIDE[1] - BAL_LENS6 <= x <= s - CLAMP_SIDE[1] + BAL_LENS6)
+    line("the mount giving the balance: the clamp's screws in slots of +-%.0f along the lens in the floor" % BAL_LENS6, None, "a slot for a 1/4 inch screw (%.1f wide at w %.1f, u %.1f .. %.1f) runs %.2f into a tie's hole (Ø%.1f at u %.2f, w %.2f): %+.2f against a wall of %.1f; and the screws' heads are behind the floor, so every change takes the disc off"
+         % (QUARTER6[1], CLAMP_SIDE[0], s - CLAMP_SIDE[1] - BAL_LENS6, s - CLAMP_SIDE[1] + BAL_LENS6, -slot_w, FLOOR_HOLE6, tie_s[0][0], tie_s[0][1], slot_w - WALL_MIN6, WALL_MIN6))
+    print("B. the disc on the shaft's flange and the clamp's own screws (review B14; TLT-38): three M3 x %.0f DIN 7991 from the camera's side at r %.0f, %s degrees in the disc (all beside the clamp), heads %.1f under the face, into short heat-set inserts "
+          "(%.1f long, ASSUMED) set from the flange's back at %s degrees: three hold the disc in position U, the same three holes meet three inserts in position L. The clamp is held from behind the floor by its two 1/4 inch threads, as in the fifth pass; "
+          "its 3/8 inch thread in the centre is not used (TLT-38 names it: two screws already keep the clamp from turning)" % (DISC_SCREW6[0], DISC_R6, "/".join("%d" % a for a in DISC_AT6), DISC_SINK6, INSERT6[0], "/".join("%d" % a for a in FLANGE_AT6)))
+    pol = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+    turn = lambda p: (-p[1], p[0])                                   # a place in the disc, seen in the shaft's frame with the disc in position L
+    qd = [(s - CLAMP_SIDE[1], sz * CLAMP_SIDE[0]) for sz in (1, -1)]  # the clamp's two screws in the disc: ASSUMED on the far side of the centre from the knob, as build_tilt.py's SIDE
+    rooms = qd + [turn(p) for p in qd]                               # their heads' rooms in the flange: both positions
+    ins = [pol(DISC_R6, a) for a in FLANGE_AT6]
+    scr = [pol(DISC_R6, a) for a in DISC_AT6]
+    floor_t = tie_s + [(p[1], -p[0]) for p in tie_s]                 # the ties' holes in the floor: three for each position, six at 60 degrees
+    assert all(any(math.dist(q, i) < 1e-9 for i in ins) for p in scr for q in (p, turn(p))), "self-check: the disc's three holes meet inserts in both positions"
+    gap = lambda A, B: min((math.dist(a, b), a, b) for a in A for b in B)
+    pocket = (NUT3[0] + 0.6) / math.sqrt(3)                           # the tie nuts' pockets as build_tilt.py cuts them: their corners' radius
+    d, a, b = gap(rooms, tie_s)
+    line("clamp screws' head rooms to the ties' nut pockets, both positions", d - QUARTER6[0] / 2 - pocket - WALL_MIN6, "rooms Ø%.1f in the flange at (%.1f, +-%.1f) for U and (-+%.1f, %.1f) for L; nearest a pocket (corners r %.2f) at (%.2f, %.2f) from the room at (%.1f, %.1f): %.2f between centres, %.2f of wall, %.1f asked"
+         % (QUARTER6[0], *qd[0], qd[0][1], qd[0][0], pocket, *b, *a, d, d - QUARTER6[0] / 2 - pocket, WALL_MIN6))
+    d, a, b = gap(rooms, ins)
+    line("head rooms to the inserts and to the flange's rim", min(d - QUARTER6[0] / 2 - INSERT6[2] / 2, SHAFT_FLANGE[0] / 2 - math.hypot(*qd[0]) - QUARTER6[0] / 2) - WALL_MIN6, "nearest insert %.2f between centres, %.2f of wall; the rooms reach r %.2f in a flange of r %.0f; "
+         "a room of U and one of L run into one another (%.2f between centres): %.0f %% of the flange's ring at r %.1f is left" % (d, d - QUARTER6[0] / 2 - INSERT6[2] / 2, math.hypot(*qd[0]) + QUARTER6[0] / 2, SHAFT_FLANGE[0] / 2, gap(qd, rooms[2:])[0],
+                                                                                                                                     100 * sum(1 for k in range(720) if all(math.dist(pol(math.hypot(*qd[0]), k / 2), r_) > QUARTER6[0] / 2 for r_ in rooms)) / 720, math.hypot(*qd[0])))
+    d, a, b = gap(qd, floor_t)
+    d2, a2, b2 = gap(scr, floor_t)
+    d3 = gap(scr, qd)[0]
+    line("holes in the floor: the clamp's two, the ties' six, the disc's three", min(d - QUARTER6[1] / 2 - FLOOR_HOLE6 / 2, d2 - DISC_SCREW6[1] / 2 - FLOOR_HOLE6 / 2, d3 - DISC_SCREW6[1] / 2 - QUARTER6[1] / 2) - WALL_MIN6,
+         "a 1/4 inch hole (Ø%.1f) to a tie's hole (Ø%.1f at r %.2f, every 60 degrees for both positions): %.2f of wall; a disc screw's head bore (Ø%.1f) to a tie's hole %.2f, to a 1/4 inch hole %.2f; %.1f asked. Three of the ties' six holes show in the face beside the clamp"
+         % (QUARTER6[1], FLOOR_HOLE6, TIE_R6, d - QUARTER6[1] / 2 - FLOOR_HOLE6 / 2, DISC_SCREW6[1], d2 - DISC_SCREW6[1] / 2 - FLOOR_HOLE6 / 2, d3 - DISC_SCREW6[1] / 2 - QUARTER6[1] / 2, WALL_MIN6))
+    side = s - CLAMP[1] / 2 - max(p[0] for p in scr)                 # the clamp's side face past the nearest disc screws
+    line("R4 a straight 2 mm key in the disc's screws, beside the clamp", side - KEY2 / 2 - R4_SPARE, "the screws at u %.0f and %.0f; the clamp's side face at u %.1f: %.2f round the key (%.2f across corners), %.0f asked; the head's bore ends %.2f before the clamp. The carrier is out of the clamp (a camera would stand over the screws)"
+         % (max(p[0] for p in scr), min(p[0] for p in scr), s - CLAMP[1] / 2, side - KEY2 / 2, KEY2, R4_SPARE, side - DISC_SCREW6[1] / 2))
+    back = f["xi"] - DISC_GAP
+    tip = face + DISC_SINK6 + DISC_SCREW6[0]
+    line("insert in the flange's thickness", SHAFT_FLANGE[1] - INSERT6[0], "%.1f long in %.1f, set from the back and flush with it (y %.1f .. %.1f): the screw pulls it into the flange, not out of it" % (INSERT6[0], SHAFT_FLANGE[1], back - INSERT6[0], back))
+    line("insert's wall to the flange's rim", SHAFT_FLANGE[0] / 2 - DISC_R6 - INSERT6[2] / 2 - WALL_MIN6, "at r %.0f, Ø%.1f once set, in a flange of r %.0f: %.2f, %.1f asked" % (DISC_R6, INSERT6[2], SHAFT_FLANGE[0] / 2, SHAFT_FLANGE[0] / 2 - DISC_R6 - INSERT6[2] / 2, WALL_MIN6))
+    line("disc screw's thread in the insert, at its shortest", tip - DISC_SCREW6[3] - (back - INSERT6[0]) - ENGAGE_MIN6, "M3 x %.0f, its head's top %.1f under the face: tip at y %.1f, %.1f in the insert (%.1f at -%.1f); %.1f asked. Flush with the face it would be %.1f"
+         % (DISC_SCREW6[0], DISC_SINK6, tip, tip - (back - INSERT6[0]), tip - DISC_SCREW6[3] - (back - INSERT6[0]), DISC_SCREW6[3], ENGAGE_MIN6, tip - DISC_SINK6 - (back - INSERT6[0])))
+    line("disc screw's tip inside the flange's back, at its longest", back - tip - DISC_SCREW6[3], "the flange's back at y %.1f turns %.1f before the arm's face: the tip ends %.1f inside it (%.1f at +%.1f)" % (back, DISC_GAP, back - tip, back - tip - DISC_SCREW6[3], DISC_SCREW6[3]))
+    line("floor under a disc screw's head", DISC_T5 - SHAFT_FLANGE[1] - DISC_SINK6 - DISC_SCREW6[2] - WALL_MIN6, "%.1f of the floor's %.1f under the countersink, %.1f asked; beside the clamp, not under it (TLT-40's %.0f is the floor under the clamp)"
+         % (DISC_T5 - SHAFT_FLANGE[1] - DISC_SINK6 - DISC_SCREW6[2], DISC_T5 - SHAFT_FLANGE[1], WALL_MIN6, FLANGE_MIN))
+    lever = [SHAFT_FLANGE[0] / 2 + p[0] for p in scr]                # the joint opening on the clamp's side, where no screw is: it turns about the flange's far rim
+    arm = STACK5 - DISC_GAP - DISC_T5 + CAMERA_W[1] / 2              # the camera's centre before the disc's face
+    pull = MOUNT_LOAD6[0] * 9.81 * (arm + DISC_T5 - SHAFT_FLANGE[1]) * max(lever) / sum(l_ * l_ for l_ in lever)
+    line("disc's three screws under the camera's weight (ASSUMED pull-out)", MOUNT_LOAD6[1] / pull - MOUNT_LOAD6[2], "%.1f kg, its centre %.1f before the flange's front, in the worst direction (the joint opening on the clamp's side, tilt 90): %.1f N on a screw against %.0f N, a factor %.1f of %.0f; standing still, no shock"
+         % (MOUNT_LOAD6[0], arm + DISC_T5 - SHAFT_FLANGE[1], pull, MOUNT_LOAD6[1], MOUNT_LOAD6[1] / pull, MOUNT_LOAD6[2]), "factor")
+    line("1/4 inch screws' thread in the clamp (ASSUMED depth)", QUARTER6[2] - (DISC_T5 - SHAFT_FLANGE[1]) - 3 * QUARTER6[3], "%.1f long through a floor of %.1f: %.2f in the clamp, three threads (%.2f) asked; the clamp's thread must be that deep" % (QUARTER6[2], DISC_T5 - SHAFT_FLANGE[1], QUARTER6[2] - (DISC_T5 - SHAFT_FLANGE[1]), 3 * QUARTER6[3]))
+    slits = [math.degrees(math.atan2(z, x)) for x, z in DISC_SCREWS]
+    line("loose nuts with the disc off (B14)", None, "none: the inserts are melted into the flange; the ties' nyloc nuts stay tight on their ties; the clamp's two screws stay in the clamp. The fifth pass's four slits pointed at least %d below level at any tilt"
+         % min(sum(1 for a_ in slits if math.sin(math.radians(a_ + th)) < 0) for th in range(360)))
+    print("  compared and not chosen (B14):")
+    nut = 2.4                                                         # ASSUMED: an M3 hex nut DIN 934
+    line("hex nuts in pockets open to the flange's back, kept in by the shadow gap", None, "the gap (%.1f) is less than the nut (%.1f), so none falls; but a nut flush with the back takes %.1f of an M3 x %.0f's thread where %.1f is asked: %+.1f mm, and an M3 x %.0f ends %.1f in the shadow gap"
+         % (DISC_GAP, nut, tip - (back - nut), DISC_SCREW6[0], nut, tip - (back - nut) - nut, DISC_SCREW6[0] + 2, tip + 2 - back))
+    line("screws the other way round, from the flange into the disc", None, "their heads would face the arm across the shadow gap of %.1f: no key reaches them with the shaft in the arm" % DISC_GAP)
+    print("C. the stop and the balance (TLT-48, TLT-23, TLT-21). The head ends at the clamp (A9): these lines are against the ASSUMED bracket and camera and are counted apart")
+    yc = face - CLAMP[2]                                              # the clamp's face towards the camera
+    br = ((s - BRACKET[0] / 2, s + BRACKET[0] / 2), (yc - BRACKET_PROUD, yc + BRACKET_SUNK), (-CLAMP[0] / 2 - (BRACKET[2] - CLAMP[0]), CLAMP[0] / 2 + (BRACKET[2] - CLAMP[0])))   # the upright leg, over its whole travel
+    cam = ((s + CAM_BACK6 - CAMERA[1], s + CAM_BACK6), (yc - BRACKET_PROUD - CAMERA_GAP - CAMERA_W[0], yc - BRACKET_PROUD - CAMERA_GAP), (-CAMERA[2], CAMERA[3]))
+    for name, b in (("the bracket's upright leg (%.0f wide, %.0f proud of the jaws)" % (BRACKET[0], BRACKET_PROUD), br), ("the camera (its side %.0f before the clamp, its back %.0f behind its thread)" % (yc - cam[1][1], CAM_BACK6), cam)):
+        line("whole ball round the knob, position U, against %s" % name, _pt_box(U, b) - rb, "%.2f from the ball's centre, %.0f asked" % (_pt_box(U, b), rb), own=False)
+    line("what would free the whole ball from the camera (information)", None, "the camera's side is %.1f from the knob's axis, so the ball reaches %.1f past it: a camera's back at most %.1f behind its thread, or %.1f more between clamp and camera, which R5 does not have"
+         % (yk - cam[1][1], rb - (yk - cam[1][1]), U[0] - math.sqrt(rb ** 2 - (yk - cam[1][1]) ** 2) - s, rb - (yk - cam[1][1])))
+    pinch = lambda cu: ((cu + CLAMP[1] / 2, cu + CLAMP[1] / 2 + CLAMP_KNOB[1]), (yk - PINCH6[0] / 2, yk + PINCH6[0] / 2), (-PINCH6[1] / 2, PINCH6[1] / 2))
+    pb = pinch(s)
+    corners = [(u, y, w) for u in pb[0] for y in pb[1] for w in pb[2]]
+    own_ = min(_head6(f, c_, th)[0] for c_ in corners for th in range(-90, 91))
+    line("pinch grip on the knob against the head's own parts, position U (proposal, ASSUMED envelope)", own_, "thumb and two fingers across the knob: a slab %.0f thick (y %.1f .. %.1f) and %.0f across, over the knob's %.0f; its corners come no nearer than %.2f over tilt -90 .. +90. "
+         "On the fifth pass's place the same slab stands %.1f into the disc's face" % (PINCH6[0], *pb[1], PINCH6[1], CLAMP_KNOB[1], own_, pb[1][1] - face))
+    line("pinch grip against the bracket and the camera, position U (proposal)", min(_box_sep(pb, br), _box_sep(pb, cam)), "the slab is %.2f from the bracket's leg and %.2f from the camera's side: the fingers come from above, from below and from the arm's side, which are open; the hand's back does not fit, a pinch does"
+         % (_box_sep(pb, br), _box_sep(pb, cam)), own=False)
+    rise = BRACKET[2] - CLAMP[0]
+    line("balance in height, position U (TLT-21; information)", None, "the upright leg (%.0f, ASSUMED) slides in the jaws (%.0f): %.0f mm with the jaws full, less what its stop takes" % (BRACKET[2], CLAMP[0], rise))
+    line("balance along the lens +-%.0f with the owner's L-bracket, position U" % BAL_LENS6, 0.0 - BAL_LENS6, "the head gives none: an L-bracket's upright leg slides upright only, and the clamp's place is fixed at %.0f behind the axis (a second print of the disc could give %.1f .. %.1f: "
+         "the ball's and the key's least to the head rooms' wall in the flange). It is met only if the bracket's leg under the camera lets the camera's screw move along the lens: to measure"
+         % (s, max(need, CLAMP[1] / 2 + KEY2 / 2 + R4_SPARE), CLAMP_SIDE[1] + math.sqrt((SHAFT_FLANGE[0] / 2 - WALL_MIN6 - QUARTER6[0] / 2) ** 2 - CLAMP_SIDE[0] ** 2)), own=False)
+    line("balance along the lens +-%.0f, position L (information)" % BAL_LENS6, None, "the carrier slides along the lens in the jaws: it needs a dovetail along the lens of %.0f + 2 x %.0f = %.0f between its two stops for the jaws to stay full (a leg of %.0f gives +-%.0f). "
+         "The owner's L-bracket does not lie that way with a level camera; the carrier is IDEA-06's cradle or an Arca rail, its dovetail %.0f above the tilt axis" % (CLAMP[0], BAL_LENS6, CLAMP[0] + 2 * BAL_LENS6, BRACKET[2], rise / 2, s))
+    tongue = math.hypot(s + BRACKET[0] / 2, CLAMP[0] / 2 + rise + BRACKET[1]) - f["half"]
+    line("the stop (TLT-23): on the carrier, not on the head", None, "a stop on the head would have to catch the L-bracket's lower leg at the foot of its travel, %.1f below the axis: a tongue %.1f past the disc's rim, sized on a leg nobody measured; and in position L one at each end of a carrier, %.0f or more either side of the clamp, %.1f past the rim. "
+         "So the stop is a screw standing out of the carrier's clamped face, meeting the clamp's end: position U needs one within %.0f of the upright leg's free end (gravity pulls the bracket that way at every tilt angle; the other way the L's own corner must meet the jaws), "
+         "position L one at each end, %.0f apart for +-%.0f. From the bracket it needs a threaded hole there; from the clamp a bed that is lower than the jaws' seat and ends square, so the screw's head meets it: both to measure"
+         % (CLAMP[0] / 2 + rise + BRACKET[1], tongue, CLAMP[0] / 2 + BAL_LENS6, math.hypot(CLAMP[0] / 2 + BAL_LENS6, s) - f["half"], rise, CLAMP[0] + 2 * BAL_LENS6, BAL_LENS6), own=False)
+    held.append("the stop (TLT-23): on the carrier, not on the head")
+    cb = ((cam[0][1], -CAMERA[2]), (cam[0][0], -CAMERA[2]))
+    line("the ASSUMED camera inside the swing (TLT-08), position U", SWING_R - max(math.hypot(*p) for p in cb), "its base %.0f under the axis, its back %.0f behind it: the lower back corner at r %.1f of %.0f" % (CAMERA[2], cam[0][1], max(math.hypot(*p) for p in cb), SWING_R), own=False)
+    print("D. the four camera cables from the port to what tilts (TLT-25, TLT-36, as far as the mount touches them): out of the port in the arm's face, flat along the face between it and the plane of the disc's face, up to a tie through two holes in the disc's rim under the clamp's lower end, "
+          "then along the clamp's lens side to the carrier. A loop model is not made")
+    port = (PORT6[0][0], PORT6[1][1] - f["h"])                        # the port's corner nearest the tilt axis (u, w)
+    line("port clear of the disc's rim (moving to fixed)", math.hypot(*port) - f["half"] - CLR4, "its nearest corner at r %.1f, the disc r %.0f: the disc cannot close on a cable in the port" % (math.hypot(*port), f["half"]))
+    cable = CABLE_X6 * HARNESS_WIRE_D["assumed"]["motor"]
+    line("cables between the arm's face and what sweeps past the port", min(f["xi"] - face, f["xi"] - (yk + CLAMP_KNOB[0] / 2)) - CLR4 - cable, "the clamp's overhang (corners to r %.1f) passes %.1f before the arm's face, the knob (r %.1f .. %.1f) %.1f; a cable of four wires is Ø%.2f (ASSUMED wire Ø%.1f) and lies flat on the face; %.1f asked between what moves and it"
+         % (math.hypot(s + CLAMP[1] / 2, CLAMP[0] / 2), f["xi"] - face, s + CLAMP[1] / 2, s + CLAMP[1] / 2 + CLAMP_KNOB[1], f["xi"] - (yk + CLAMP_KNOB[0] / 2), cable, HARNESS_WIRE_D["assumed"]["motor"], CLR4))
+    tr, ta, td = DISC_TIE6
+    th_ = [pol(tr, a) for a in ta] + [(p[1], -p[0]) for p in [pol(tr, a) for a in ta]]   # the pair for position U, and the pair that comes to the same place in position L
+    clampbox = ((s - CLAMP[1] / 2, s + CLAMP[1] / 2), (-CLAMP[0] / 2, CLAMP[0] / 2))
+    line("tie holes in the disc's rim: beside the clamp, in solid rim", min(min(math.hypot(max(clampbox[0][0] - u, u - clampbox[0][1], 0.0), max(clampbox[1][0] - w, w - clampbox[1][1], 0.0)) for u, w in th_) - td / 2 - R3_PASS, tr - td / 2 - SHAFT_FLANGE[0] / 2 - WALL_MIN6, f["half"] - tr - td / 2 - WALL_MIN6,
+                                                                              gap(th_, scr)[0] - td / 2 - DISC_SCREW6[1] / 2 - WALL_MIN6),
+         "two holes Ø%.1f at r %.1f, %.0f and %.0f degrees, and the same pair a quarter turn back for position L: %.2f from the clamp's base (%.0f asked), %.2f of wall to the flange's pocket, %.2f to the rim, %.2f to a disc screw's head bore (%.1f asked)"
+         % (td, tr, *ta, min(math.hypot(max(clampbox[0][0] - u, u - clampbox[0][1], 0.0), max(clampbox[1][0] - w, w - clampbox[1][1], 0.0)) for u, w in th_) - td / 2, R3_PASS, tr - td / 2 - SHAFT_FLANGE[0] / 2, f["half"] - tr - td / 2, gap(th_, scr)[0] - td / 2 - DISC_SCREW6[1] / 2, WALL_MIN6))
+    pc = (sum(PORT6[0]) / 2, sum(PORT6[1]) / 2 - f["h"])
+    chord = [math.dist(pc, pol(tr, sum(ta) / 2 + th)) for th in range(-90, 91)]
+    line("the loop from the port to the tie (information)", None, "from the port's middle to the tie: %.1f mm at the nearest tilt, %.1f at +-90: the loop is at least %.0f long and has %.0f to lose in between; where that slack lies is not modelled" % (min(chord), max(chord), max(chord), max(chord) - min(chord)))
+    print("  order (TLT-48), the shaft in the arm, the disc on the bench:")
+    for i, step in enumerate(("four short inserts into the shaft's flange from its back, before the shaft goes into the arm (soldering iron; the flange lying on its front)",
+                              "the clamp on the disc's face, its knob over the rim; two 1/4 inch x 3/8 button heads from behind the floor (bench, the disc in the hand)",
+                              "the disc over the flange in position U (knob to the camera's back) or L (knob up): the ties' tips enter their holes in the floor; three M3 x %.0f from the camera's side with a 2 mm key beside the clamp" % DISC_SCREW6[0],
+                              "the camera's cables out of the port, flat up the arm's face, a tie-wrap through the two holes in the rim under the clamp",
+                              "a stop screw in the carrier's free end, the carrier into the jaws, the knob with thumb and two fingers at tilt 0",
+                              "disc off again (the stop's fillers, the belt): carrier out, three screws; nothing loose stays behind in the flange"), 1):
+        print("    %d. %s" % (i, step))
+    print("  ASSUMED: the knob (Ø%.0f x %.0f, in the middle of a long side, its axis %.1f above the base); the two 1/4 inch threads on the far side of the centre from the knob and their depth; the bracket (%.0f x %.0f, legs %.0f and %.0f, %.0f sunk in the jaws); the camera (%.0f long, back %.0f behind its thread); "
+          "the short insert (%.1f long, hole %.1f, Ø%.1f set) and its pull-out; the pinch's envelope; a cable's Ø. Not covered: the stop finger on the disc's back (STOP4) turns with the disc, so position L is a second print of the disc with the finger a quarter turn back; "
+          "the cables' loop and its slack; TLT-25's carrier for zoom and focus and TLT-36's clamp for the camera's own cables; the flange's stiffness with four head rooms; heat-setting an insert in a flange of %.1f without bending it (a fit print); build_tilt.py and --drive's line on the disc's screws still have the fifth pass's four"
+          % (*CLAMP_KNOB, KNOB_UP6, *BRACKET[:2], *BRACKET[2:], BRACKET_SUNK, CAMERA[1], CAM_BACK6, *INSERT6, SHAFT_FLANGE[1]))
+    print("  to measure, calliper on the part (each with the lines it can flip):")
+    for i, step in enumerate(("clamp: the knob's axis above the clamp's base (jaws of the calliper on the base and on the knob's top, less half the knob's Ø). Under %.1f the ball meets the plane of the arm's face once the knob's side is tilted more than %d degrees down" % (KNOB_UP6, -min(free_u)),
+                              "clamp: how far the knob stands out of the clamp's side with the jaw open, and its Ø. Under %.1f out the ball meets the disc (the ball's middle is taken at half of it); a larger Ø takes from the pinch's %.1f to the camera" % (2 * (need + out - s - CLAMP[1] / 2), _box_sep(pb, cam)),
+                              "clamp: on which side of the 3/8 inch thread the two 1/4 inch threads lie, seen from the knob, and their depth. On the knob's side the head rooms leave the flange and this place of the clamp does not hold; under %.1f deep the screws need another length" % (QUARTER6[2] - (DISC_T5 - SHAFT_FLANGE[1])),
+                              "clamp: the bed between the jaws: how far under the jaws' seat, and whether it ends square at both ends. It decides whether a stop screw in the carrier meets the clamp (TLT-23)",
+                              "bracket: the upright leg's length and width, its thickness in and out of the jaws, and any threaded hole within %.0f of its free end. They set the height's range, the stop, and the ball's %.2f to the leg" % (rise, _pt_box(U, br) - rb),
+                              "bracket: whether the camera's screw can move along the lens in the leg under the camera, and how far. It is the only way to +-%.0f along the lens with this bracket" % BAL_LENS6,
+                              "camera on the bracket: from its tripod thread to its back, and from the bracket's upright leg to its near side. They set the ball's and the pinch's lines against the camera"), 1):
+        print("    %d. %s" % (i, step))
+    print("RESULT: %d FAIL%s; zero margin: %s; against the ASSUMED bracket and camera, for the owner: %d not met: %s" % (len(fails), ": " + "; ".join(fails) if fails else "", "; ".join(zeros) or "none", len(held), "; ".join(held) or "none"))
+    return 1 if fails else 0
+
+
 if __name__ == "__main__" and "--form4" in sys.argv:
     print("FOURTH PASS, form E: arm's face %.1f mm from the pan axis, wall %.0f, half width %.0f; disc Ø%.0f x %.0f, %.1f off the face; stack %.1f; motor %.0f mm" % (FORM_XI, FORM_T, FORM_HALF, DISC_D, DISC_T, DISC_GAP, STACK, MOTOR_LEN))
     print("along the tilt axis, world y: front wall %.1f .. %.1f, belt's room %.1f .. %.1f (belt at %.2f), partition %.2f .. %.2f, motor %.2f .. %.2f; the closed cell starts at %.2f" % (*FRONT_WALL, *BELT_ROOM, BELT_Y, *PARTITION, *MOTOR_Y, CELL_FRONT))
@@ -1684,6 +1906,8 @@ elif __name__ == "__main__" and "--sensor" in sys.argv:
     sys.exit(sensor())
 elif __name__ == "__main__" and "--drive" in sys.argv:
     sys.exit(drive())
+elif __name__ == "__main__" and "--mount" in sys.argv:
+    sys.exit(mount())
 elif __name__ == "__main__":
     f = figures()
     for name in SETUPS:
