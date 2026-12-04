@@ -42,6 +42,7 @@ LIP = 22.0                                    # inlaid: the arm's face ends this
 FIVE = ("A", "B")                             # the fifth pass's lid: A four countersunk screws on the back, B hooked under the head with two screws low (tilt_geom LID_BOSS)
 SEAM, LID_W = 0.4, 43.6                       # the lid's seam as drawn, and the lid's half width and head radius: the seam lies on the inner edge of the arm's own chamfer
 UNDER = 2.1 + GAP                             # the sole's underside: the pan cover's top is 2.1 mm above the flange's face (build_pan.py COVER, FLANGE)
+SHAPE = None                                  # build_form6.py's column: its own arm(tools, za), outer(x, y, z) and slab(tools, w, zb) in place of form E's, built by form()
 
 
 def stack(v):
@@ -166,7 +167,7 @@ def form(five=False):
     def arm(za):
         """The arm's solid from za up: flat inner face, flat sides, the base's cylinder as its back, a half-cylinder about the tilt axis as its head."""
         plan = both(brick(-HALF, XI, za, HALF, R_BASE + 5, H + HALF + 5), rod((0, 0, za - 5), (0, 0, H + HALF + 10), 2 * R_BASE), INTER)
-        side = both(brick(-HALF, 0, za - 5, HALF, R_BASE + 5, H), rod((0, 0, H), (0, R_BASE + 5, H), 2 * HALF), UNION)
+        side = both(brick(-HALF, XI - 5, za - 5, HALF, R_BASE + 5, H), rod((0, XI - 5, H), (0, R_BASE + 5, H), 2 * HALF), UNION)   # from before the face: form G's lies south of the pan axis
         return both(plan, side, INTER)
 
     def add(name, bodies):
@@ -208,20 +209,22 @@ def form(five=False):
         screws = []
         inlaid = v == "inlaid"
         # sole and arm, one body: the disc with its boss through the lid's hole onto the flange, and the arm on it. Outer edges: the rim, and the arm's own above the sole
-        body = arm(TOP - 1.0)
+        tools = (brick, rod, both, UNION, DIFF, INTER)
+        body = SHAPE["arm"](tools, TOP - 1.0) if SHAPE else arm(TOP - 1.0)
         if inlaid:      # the pocket: a shadow gap round the disc and behind it; it is wider than the arm, so above LIP the disc is the head's front
             deep = XI + DISC_T + GAP
             body = both(body, both(rod((0, XI - 1, H), (0, deep, H), 2 * (HALF + GAP)), brick(-HALF - 5, XI - 1, H - LIP, HALF + 5, deep, H + HALF + 5), UNION), DIFF)
         pocket = lambda x, y, z: inlaid and y < XI + DISC_T + GAP + 0.01 and abs(math.hypot(x, z - H) - HALF - GAP) < 0.01
         outer = lambda x, y, z: not pocket(x, y, z) and (abs(math.hypot(x, y) - R_BASE) < 0.01 or (z > TOP + 0.01 and (abs(abs(x) - HALF) < 0.01 or abs(y - XI) < 0.01 or z > H + 0.01)))
+        outer, cut = (SHAPE["outer"], lambda w, zb: SHAPE["slab"](tools, w, zb)) if SHAPE else (outer, slab)
         sole = both(rod((0, 0, UNDER), (0, 0, TOP), 2 * R_BASE), rod((0, 0, 0), (0, 0, UNDER), 62.8), UNION)
         c = add(f"{pre}{v}_{'tmp' if five else 'body'}", [("sole of 165 and arm", both(sole, body, UNION))])
         print(f"{v}: sole and arm: chamfer {EDGE} mm on {break_edges(c, c.bRepBodies.item(0), EDGE, outer)} edges")
 
         if five:        # the chamfered body, cut into arm and lid; the wire port in the arm's face where the bay's door was
             full = tb.copy(c.bRepBodies.item(0))
-            lid = both(tb.copy(full), slab(LID_W - SEAM, TOP + SEAM), INTER)
-            rest = both(both(full, slab(LID_W, TOP), DIFF), rod((tg.PORT5[0], XI - 1, tg.PORT5[1]), (tg.PORT5[0], XI + 2, tg.PORT5[1]), tg.PORT5[2]), DIFF)
+            lid = both(tb.copy(full), cut(LID_W - SEAM, TOP + SEAM), INTER)
+            rest = both(both(full, cut(LID_W, TOP), DIFF), rod((tg.PORT5[0], XI - 1, tg.PORT5[1]), (tg.PORT5[0], XI + 2, tg.PORT5[1]), tg.PORT5[2]), DIFF)
             for x, z in tg.LID_BOSS[v]:
                 at = lambda r: (x / R_BASE * r, math.sqrt(R_BASE ** 2 - x * x) / R_BASE * r, z)
                 lid = both(lid, rod(at(R_BASE - 1.0), at(R_BASE + 1.0), 6.4), DIFF)

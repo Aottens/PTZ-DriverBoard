@@ -601,6 +601,108 @@ assert channel_roof5() >= CHANNEL_ROOF5, "the roof over the cable channel is und
 assert PLATE5[1] - PLATE5[0] >= 4.0 and RAIL5[1] - RAIL5[0] >= 3.0 and INNER5 - FLANGE5[0] >= 8.0 and FLANGE5[1] - FOOT_TOP >= JOINT4_HOLE + 1.0, "plate, rails and the joint's flange (TLT-40: least sizes of what carries)"
 assert CAM5[0] + CAM5_E + CAM5[1] <= H - PULLEY5_R - CLR4 and 2 * CAM5_E >= SLOT5[1] - SLOT5[0], "the cam under the 120T's flange, and its travel"
 
+# --- the sixth pass: room before form (specs/modules/tilt.md, "Sixth pass", R1 .. R6; a proposal, waits for gate 1) ---
+# Outer numbers only. The room is the fifth pass's chain with R1's motor and R3's clearances in it; nothing inside is designed here.
+PAN_BORE_D = 16.0                                # the pan shaft's cable bore (build_pan.py, cable_bore_d)
+R1_MOTOR, R1_TAIL = 40.0, 2.0                    # R1: the motor's body, and the room behind its tail
+R2_ROUND = 2.0                                   # R2: round a mated pair in its bay and in every opening on its way
+R3_PASS, R3_BELT = 1.0, 3.0                      # R3: a part passing another during assembly; the belt over a pulley's flange
+RAIL_MIN = 3.0                                   # the wall between the motor's room and a bay (asserted above for RAIL5)
+SWING = SWING_R + SWING_CLR                      # 108: the tilt axis over the sole's top (TLT-08)
+FORMS6 = {  # sole: its radius. xi: the arm's face from the pan axis. back: the radius of the back's cylinder, or with rc (the column's corner radius) the flat back's y.
+    #         half: the arm's half width and its head's radius. h: the tilt axis above the pan flange. top: the sole's top
+    "E": dict(name="as built: the fifth pass's outline", sole=R_BASE, xi=FORM_XI, back=R_BASE, rc=0.0, half=FORM_HALF, h=H, top=FOOT_TOP),
+    "F": dict(name="form E grown outwards", sole=84.0, xi=FORM_XI, back=84.0, rc=0.0, half=47.0, h=127.0, top=19.0),
+    "G": dict(name="form E moved inwards", sole=R_BASE, xi=-11.0, back=R_BASE, rc=0.0, half=47.0, h=125.0, top=17.0),
+    "H": dict(name="a tower on the disc", sole=R_BASE, xi=-11.0, back=62.5, rc=20.0, half=47.0, h=125.0, top=17.0),
+}
+ALT6 = {"G": ("the face at 7.5, as far as the depth alone asks", dict(xi=7.5)),          # what the other side of a pull gives: printed, not built
+        "H": ("the column as far north as a ledge of 8 allows", dict(xi=-6.5, back=67.0))}
+
+
+def outline6(f, x, inset=0.0):
+    """(front y, back y) of the arm's plan at x, moved `inset` inwards; None beside it."""
+    half = f["half"] - inset
+    if abs(x) > half:
+        return None
+    if not f["rc"]:
+        return f["xi"] + inset, math.sqrt((f["back"] - inset) ** 2 - x * x)
+    r = f["rc"] - inset
+    drop = r - math.sqrt(r * r - max(abs(x) - (half - r), 0.0) ** 2)
+    return f["xi"] + inset + drop, f["back"] - inset - drop
+
+
+def under6(f, cx, cy, r):
+    """Where a hole of radius r about (cx, cy) in the sole lies: inside the arm's walls, outside the arm, or under a wall."""
+    pts = [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for a in range(0, 360, 10)]
+    within = lambda inset: [bool(o) and o[0] <= y <= o[1] for (x, y) in pts for o in [outline6(f, x, inset)]]
+    return "inside" if all(within(FORM_T)) else "outside" if not any(within(0.0)) else "under a wall"
+
+
+def chain6(motor=R1_MOTOR, tail=R1_TAIL, lift=R3_PASS):
+    """The fifth pass's chain along the tilt axis from the arm's face: [(what, |x| where it meets the back, depth it needs inside the lid)]."""
+    plate = FORM_T + tail + motor + (PLATE5[1] - PLATE5[0])
+    pulley = plate + (PULLEY5[1] - PLATE5[1])
+    return [("motor's shaft tip", 2.5, FORM_T + tail + motor + MOTOR_SHAFT + CLR4),
+            ("sensor bridge", 11.0, pulley + (BRIDGE5[1] - PULLEY5[1]) + lift),
+            ("120T's rear flange", PULLEY5_R, pulley + CLR4)]
+
+
+def belts6(f):
+    """Per ratio: the longest closed belt (steps of 10 mm) that keeps the motor's underside R3 clear of the sole's top when tight; then the plate's slot."""
+    low = f["h"] - f["top"] - MOTOR_SQ / 2 - R3_PASS             # the motor's axis below the tilt axis, at most
+    pick = {n: max(b for b in range(200, 500, 10) if centres(t, b) + TRAVEL <= low) for n, (t, _) in SETUPS.items()}
+    top = math.floor(2 * min(fit_centre(t, pick[n] - R3_BELT) for n, (t, _) in SETUPS.items())) / 2
+    return pick, (top, max(centres(t, pick[n]) for n, (t, _) in SETUPS.items()) + TRAVEL)
+
+
+def form6(k, f=None):
+    """The room one outer form gives: [(name, margin mm or None, text)]. A negative margin is a finding for the owner."""
+    f, out, inner = f or FORMS6[k], [], (f or FORMS6[k])["half"] - FORM_T
+    need = max(d for _, _, d in chain6())
+    for what, x, d in chain6():
+        back = outline6(f, x, LID_T)[1]
+        out.append(("R1 depth, %s" % what, back - f["xi"] - d, "needs %.2f inside the lid at |x| %.1f, the lid's inside there is %.2f from the face" % (d, x, back - f["xi"])))
+    out.append(("head round the 120T (R3)", f["half"] - (PULLEY5_R + R3_BELT + FORM_T), "flange r %.0f, %.0f clear, wall %.0f: head radius %.1f" % (PULLEY5_R, R3_BELT, FORM_T, f["half"])))
+    out.append(("120T out through the open back (R3)", inner - 1.0 - PULLEY5_R - R3_PASS, "the opening is %.0f wide less a ledge of 1.0 either side" % (2 * inner)))
+    pick, slot = belts6(f)
+    eaves = f["h"] - slot[0] + MOTOR_SQ / 2 + 1.45
+    rail = MOTOR_SQ / 2 + R3_PASS + RAIL_MIN
+    corner = f["xi"] + FORM_T - outline6(f, rail + PAIR[2] + 2 * R2_ROUND, FORM_T)[0] if f["rc"] else 0.0   # a column's front corner takes this off the bay's length (a pair on edge against the rail)
+    room = (inner - rail, R1_TAIL + R1_MOTOR + PLATE5[1] - PLATE5[0] + corner, eaves - (f["top"] + FLANGE5[1] - FOOT_TOP))
+    lay = {"on edge": (PAIR[2], PAIR[0], 3 * PAIR[1]), "flat": (PAIR[1], PAIR[0], 3 * PAIR[2])}
+    best = max(lay, key=lambda n: min(a - b - 2 * R2_ROUND for a, b in zip(room, lay[n])))
+    out.append(("R2 bay for three pairs, each side", min(a - b - 2 * R2_ROUND for a, b in zip(room, lay[best])), "beside the motor's wall (|x| %.2f) a room of %.2f x %.1f x %.1f high, from the joint's flange to the motor room's eaves at %.1f; three pairs %s with %.0f round the stack need %.0f x %.0f x %.0f"
+                % (rail, *room, eaves, best, R2_ROUND, *(b + 2 * R2_ROUND for b in lay[best]))))
+    fin = PLATE5_HALF + R3_PASS + FIN5[1]
+    out.append(("R2 entry for a pair, beside the plate", inner - fin - PAIR[2] - 2 * R2_ROUND, "%.1f wide between the fin (plate %.0f, %.1f clear, fin %.1f) and the side wall; a pair on edge with %.0f round it needs %.0f x %.0f" % (inner - fin, 2 * PLATE5_HALF, R3_PASS, FIN5[1], R2_ROUND, PAIR[2] + 2 * R2_ROUND, PAIR[1] + 2 * R2_ROUND)))
+    out.append(("camera's swing over the sole (TLT-08)", f["h"] - SWING - f["top"], "axis %.1f, the sole's top %.1f: %.0f for the swing and %.0f clear" % (f["h"], f["top"], SWING_R, SWING_CLR)))
+    for n, (t, old) in SETUPS.items():
+        out.append(("%s belt over the 16T's flange (R3)" % n, pick[n] - over_flange(slot[0], t) - R3_BELT, "a closed GT2 belt of %d mm: needs %.1f at the slot's top (centres %.1f), runs at %.2f, tight to %.2f. Today's %d has %.2f at 81.33 and wants the axis at %.1f"
+                    % (pick[n], over_flange(slot[0], t), slot[0], centres(t, pick[n]), centres(t, pick[n]) + TRAVEL, old, old - over_flange(SLOT5[0], t), f["top"] + R3_PASS + MOTOR_SQ / 2 + centres(t, old) + TRAVEL)))
+    out.append(("motor's underside over the sole's top (R3)", f["h"] - slot[1] - MOTOR_SQ / 2 - f["top"] - R3_PASS, "underside %.2f at the slot's lower end, the sole's top %.1f, no pocket; one slot for both ratios %.1f .. %.2f below the axis, %.2f of travel (the fifth pass's cam gives %.1f)"
+                % (f["h"] - slot[1] - MOTOR_SQ / 2, f["top"], *slot, slot[1] - slot[0], 2 * CAM5_E)))
+    out.append(("motor room's ridge under the bearings' block", f["h"] - 21.0 - 3.0 - (eaves + MOTOR_SQ / 2 + R3_PASS), "eaves %.2f, ridge %.2f, the seats from %.0f" % (eaves, eaves + MOTOR_SQ / 2 + R3_PASS, f["h"] - 21.0)))
+    com = [STACK5 + w / 2 - f["xi"] for w in CAMERA_W]
+    out.append(("R5 camera's centre off the pan axis (TLT-07)", min(m - c for m, c in zip(COM_MAX4, com)), "%.1f / %.1f mm for a camera of %.0f / %.0f (at most %.0f / %.0f): the face, the stack of %.1f and half the camera" % (*com, *CAMERA_W, *COM_MAX4, STACK5)))
+    bore = under6(f, 0.0, 0.0, PAN_BORE_D / 2)
+    out.append(("pan bore not under a wall", None if bore != "under a wall" else min(abs(f["xi"] - PAN_BORE_D / 2), abs(f["xi"] + FORM_T + PAN_BORE_D / 2)) * -1, "the bore of %.0f lies %s" % (PAN_BORE_D, {"inside": "inside the arm: the wires rise straight into it, no channel under the sole", "outside": "outside the arm: a cable channel under the sole", "under a wall": "under the arm's front wall"}[bore])))
+    if bore != "inside":
+        out.append(("R5 roof over the cable channel (TLT-40)", f["top"] - CHANNEL5_TOP[1] - CHANNEL_ROOF_MIN, "the sole's top %.1f, the channel's top %.1f where it climbs: %.1f (at least %.0f, as written)" % (f["top"], CHANNEL5_TOP[1], f["top"] - CHANNEL5_TOP[1], CHANNEL_ROOF_MIN)))
+    feet = [under6(f, YOKE_R * math.cos(math.radians(a)), YOKE_R * math.sin(math.radians(a)), 2.75) for a in YOKE_ANGLES]
+    out.append(("foot screws on r %.0f" % YOKE_R, None, ", ".join("%d %s" % (feet.count(w), w) for w in ("inside", "under a wall", "outside") if feet.count(w)) + " (the arm's footprint; head of 5.5)"))
+    if f["rc"]:
+        ledge = f["sole"] - max(math.hypot(f["half"] - f["rc"], y) for y in (f["xi"] + f["rc"], f["back"] - f["rc"])) - f["rc"]
+        out.append(("ledge of sole round the column", ledge - 8.0, "%.1f at its narrowest (at least 8), corners of r %.0f" % (ledge, f["rc"])))
+    xs = [i / 10 for i in range(-int(f["half"] * 10) + 1, int(f["half"] * 10))]
+    area = sum(o[1] - o[0] for o in map(lambda x: outline6(f, x), xs)) * 0.1
+    vol = (math.pi * f["sole"] ** 2 * (f["top"] - SOLE_UNDER) + area * (f["h"] - f["top"]) + area * math.pi * f["half"] / 4) / 1000
+    f["box"], f["vol"], f["depth"] = (2 * max(f["sole"], f["half"]), f["sole"] + max(f["sole"], max(outline6(f, x)[1] for x in xs)), f["h"] + f["half"] - SOLE_UNDER), vol, need + LID_T
+    return out
+
+
+assert all(abs(d - (m - FORM_XI)) < 0.01 for (_, _, d), m in zip(chain6(MOTOR_LEN, MOTOR_BACK, 0.5), (79.46 - 2.66, 78.74 - 2.99, 68.70 - 1.50))), "chain6 with the fifth pass's motor gives --form5's margins"
+
 # --- least sizes (TLT-40): this file does not load when a carrying part falls under its own ---
 assert DISC_T >= 16.0 and DISC_T - CLAMP_SUNK >= 5.7 + 1.5, "the disc's floor under the clamp holds an M3 insert over a printed floor"
 assert abs(STACK - 31.0) < 1e-9 and abs(Y4_T0 - 42.0) < 1e-9 and abs(BELT_Y - 23.45) < 1e-9 and abs(PARTITION[1] - 36.45) < 1e-9, "the fourth pass's layout as form_e.py calculates it"
@@ -633,6 +735,21 @@ elif __name__ == "__main__" and "--form5" in sys.argv:
         p, lo, hi, case = heat5(share)
         print("  heat (B5, an estimate) at %3.0f %% of %.1f A: %.2f W; the wall round the motor's room %.0f to %.0f K over the air, the case %.0f K over the wall; holds %.2f / %.2f N·m at 7.5:1 / 6.25:1 (asked: %.1f)"
               % (100 * share, HEAT[0], p, lo, hi, case, *(MOTOR_HOLD * share * t / 16 * EFFICIENCY for t, _ in SETUPS.values()), UNBALANCE))
+elif __name__ == "__main__" and "--form6" in sys.argv:
+    print("SIXTH PASS, room before form: R1 motor %.0f with %.0f behind its tail, R2 %.0f round a pair of %.0f x %.0f x %.0f, R3 %.0f passing and %.0f over a flange; the chain needs %.1f from the arm's face to its back"
+          % (R1_MOTOR, R1_TAIL, R2_ROUND, *PAIR, R3_PASS, R3_BELT, max(d for _, _, d in chain6()) + LID_T))
+    for k, f in FORMS6.items():
+        rows = form6(k)
+        print("%s, %s: sole Ø%.0f, face %+.1f, back %s, half width and head r %.1f, axis %.1f, sole's top %.1f" % (k, f["name"], 2 * f["sole"], f["xi"], "flat at %.1f, corners r %.0f" % (f["back"], f["rc"]) if f["rc"] else "on r %.1f" % f["back"], f["half"], f["h"], f["top"]))
+        for name, m, text in rows:
+            print("  %s %s: %s%s" % ("    " if m is None else "ok  " if m >= 0 else "FAIL", name, "" if m is None else "%+.2f mm; " % m, text))
+        print("       printed outline %.0f x %.0f x %.0f mm (along the lens, along the tilt axis, high); outer volume about %.0f cm3, %.0f %% of E's" % (*f["box"], f["vol"], 100 * f["vol"] / FORMS6["E"]["vol"]))
+        if k in ALT6:       # the other side of the pull, not drawn
+            why, change = ALT6[k]
+            print("  the other way, %s:" % why)
+            for name, m, text in form6(k, dict(f, **change)):
+                if name.startswith(("R1 depth, 120T", "R5 camera", "pan bore", "ledge")):
+                    print("    %s %s: %s%s" % ("    " if m is None else "ok  " if m >= 0 else "FAIL", name, "" if m is None else "%+.2f mm; " % m, text))
 elif __name__ == "__main__":
     f = figures()
     for name in SETUPS:
