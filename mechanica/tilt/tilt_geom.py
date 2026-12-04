@@ -860,6 +860,110 @@ assert SOLE_CLOSED and BOX_Z[0] == FOOT_TOP, "the box must stand on the sole: no
 assert figures()["motor_bottom"] - SOLE_BOX_TOP >= 0.5, "the motor comes down into the sole"
 assert H <= 125.0
 
+# ---- TLT-44 / TLT-04: the harness through the pan bore (--harness) ----
+# Inputs, one place. Change them here.
+HARNESS_PLUG = {"motor": (12.3, 5.95), "sensor": (9.8, 4.5)}   # plug cross-sections, mm: JST XHP-4 (eXH.pdf p.4: 5.7 + 0.25 rib), JST PHR-4 (ePH.pdf p.3)
+HARNESS_WIRES = 4                                              # wires per cable, both kinds
+HARNESS_WIRE_D = {"assumed": {"motor": 1.6, "sensor": 1.3},    # over the insulation: ASSUMED, AWG 22 UL1007 and AWG 26
+                  "datasheet max": {"motor": 1.9, "sensor": 1.5}}   # the datasheets' maxima (reported, does not set the exit code)
+HARNESS_ORDERS = {"a, port order": ["motor", "sensor"] * 3, "b, motors first": ["motor"] * 3 + ["sensor"] * 3}   # the driver board's ports: tilt, zoom, focus
+# the plug's rectangle grows by R3_PASS in total on width and on height (0.5 per side)
+
+
+def _rect_dist(p, r):
+    """Distance from point p to the rectangle r = (cx, cy, w, h); 0 inside."""
+    return math.hypot(max(abs(p[0] - r[0]) - r[2] / 2, 0.0), max(abs(p[1] - r[1]) - r[3] / 2, 0.0))
+
+
+def harness_rects(plug):
+    """The grown plug against the wall, as (cx, cy, w, h): one side's two corners on the circle, the long or the short side outward; those that fit the bore."""
+    R, out = BORE_D / 2, []
+    for a, b in (plug, plug[::-1]):
+        a, b = a + R3_PASS, b + R3_PASS
+        if a / 2 > R:
+            continue
+        yc = b / 2 - math.sqrt(R * R - (a / 2) ** 2)
+        if math.hypot(a / 2, yc + b / 2) <= R + 1e-9:
+            out.append((0.0, yc, a, b))
+    return out
+
+
+def _grids(d, rect):
+    """Candidate centres of Ø d circles, fully inside the bore and outside rect, per hex grid (3 turns x 4 x 4 offsets)."""
+    R, res = BORE_D / 2, []
+    for k in range(3):
+        ang = k * math.pi / 9
+        e1, e2 = (math.cos(ang), math.sin(ang)), (math.cos(ang + math.pi / 3), math.sin(ang + math.pi / 3))
+        for i in range(4):
+            for j in range(4):
+                o = (i / 4 * d * e1[0] + j / 4 * d * e2[0], i / 4 * d * e1[1] + j / 4 * d * e2[1])
+                pts = []
+                for m in range(-12, 13):
+                    for n in range(-12, 13):
+                        p = (o[0] + d * (m * e1[0] + n * e2[0]), o[1] + d * (m * e1[1] + n * e2[1]))
+                        if math.hypot(*p) + d / 2 <= R + 1e-9 and (rect is None or _rect_dist(p, rect) >= d / 2 - 1e-9):
+                            pts.append(p)
+                res.append(pts)
+    return res
+
+
+def harness_place(need, rect):
+    """need = [(diameter, count)], thickest first. Returns the spare: placed minus needed, smallest over the diameters (negative = does not fit).
+    The thicker are put first on their grid (as many as needed), the thinner (or, alone, the thicker) into what is left, as many as fit.
+    ponytail: greedy, so a lower bound; a real packer could find more places. Add one if a pass fails by a hair."""
+    need = [(d, n) for d, n in need if n > 0]
+    if not need:
+        return 10 ** 6
+    best = -10 ** 6
+
+    def go(k, placed, spare):
+        nonlocal best
+        if k == len(need):
+            best = max(best, spare)
+            return
+        d, n = need[k]
+        for pts in _grids(d, rect):
+            free = [p for p in pts if all(math.hypot(p[0] - q[0], p[1] - q[1]) >= (d + dq) / 2 - 1e-9 for q, dq in placed)]
+            take = free if k == len(need) - 1 else free[:n]
+            go(k + 1, placed + [(p, d) for p in take], min(spare, len(take) - n if k == len(need) - 1 or len(take) < n else 10 ** 6))
+    go(0, [], 10 ** 6)
+    return best
+
+
+def harness():
+    """TLT-44: each plug through the bore with the wires of the cables before it lying in it. Returns the exit code."""
+    assert harness_place([(BORE_D, 1)], None) == 0, "self-check: a single wire of the bore's diameter, no plug, gives exactly one place"
+    assert harness_place([(1.6, 0)], None) > 0, "self-check: zero wires always fit"
+    assert harness_place([(BORE_D + 0.1, 1)], None) < 0, "self-check: a wire wider than the bore does not fit"
+    assert harness_rects((BORE_D + 0.1, 3.0)) == [] and harness_rects((3.0, BORE_D + 0.1)) == [], "self-check: a plug wider than the bore fails the precondition"
+    print("HARNESS (TLT-44): six cables of %d wires up the Ø%.0f bore, one after another; the plug grown by R3's %.1f mm sits on the wall (two corners of its outer side on the circle, long or short side out, the better)" % (HARNESS_WIRES, BORE_D, R3_PASS))
+    print("the wires of the cables before it lie loose as circles, placed on a hex grid (an explicit, greedy placement: a lower bound). Only the ASSUMED diameters set the exit code")
+    ok_assumed = False
+    for case, wd in HARNESS_WIRE_D.items():
+        print("wire case %s: motor %.1f, sensor %.1f mm" % (case, wd["motor"], wd["sensor"]))
+        res = {}
+        for oname, order in HARNESS_ORDERS.items():
+            worst, lines = 10 ** 6, []
+            for i, kind in enumerate(order):
+                rects = harness_rects(HARNESS_PLUG[kind])
+                nm = HARNESS_WIRES * order[:i].count("motor")
+                ns = HARNESS_WIRES * order[:i].count("sensor")
+                need = sorted([(wd["motor"], nm), (wd["sensor"], ns)], reverse=True)
+                spare = max((harness_place(need, r) for r in rects), default=-10 ** 6)   # no rectangle that fits the empty bore: the precondition fails
+                worst = min(worst, spare)
+                lines.append("    %s %d %s plug (%.2f x %.2f + R3): %d wires already in, %s" % ("ok  " if spare >= 0 else "FAIL", i + 1, kind, *HARNESS_PLUG[kind], nm + ns,
+                             "the plug alone does not pass the empty bore" if not rects else "none to place" if spare >= 10 ** 5 else "places found %d, spare %d" % (nm + ns + spare, spare)))
+            res[oname] = worst
+            print("  order %s: smallest spare %s" % (oname, "-" if worst >= 10 ** 5 else worst))
+            print("\n".join(lines))
+        best = max(res, key=res.get)
+        print("  best order, %s: smallest spare %d%s" % (best, res[best], "" if res[best] >= 0 else " (FAIL)"))
+        if case == "assumed":
+            ok_assumed = res[best] >= 0
+    print("RESULT at the ASSUMED diameters: %s" % ("a threading order passes" if ok_assumed else "no order passes"))
+    return 0 if ok_assumed else 1
+
+
 if __name__ == "__main__" and "--form4" in sys.argv:
     print("FOURTH PASS, form E: arm's face %.1f mm from the pan axis, wall %.0f, half width %.0f; disc Ø%.0f x %.0f, %.1f off the face; stack %.1f; motor %.0f mm" % (FORM_XI, FORM_T, FORM_HALF, DISC_D, DISC_T, DISC_GAP, STACK, MOTOR_LEN))
     print("along the tilt axis, world y: front wall %.1f .. %.1f, belt's room %.1f .. %.1f (belt at %.2f), partition %.2f .. %.2f, motor %.2f .. %.2f; the closed cell starts at %.2f" % (*FRONT_WALL, *BELT_ROOM, BELT_Y, *PARTITION, *MOTOR_Y, CELL_FRONT))
@@ -896,6 +1000,8 @@ elif __name__ == "__main__" and "--form6" in sys.argv:
             for name, m, text in form6(k, dict(f, **change)):
                 if name.startswith(("R1 depth, 120T", "R5 camera", "pan bore", "ledge")):
                     print("    %s %s: %s%s" % ("    " if m is None else "ok  " if m >= 0 else "FAIL", name, "" if m is None else "%+.2f mm; " % m, text))
+elif __name__ == "__main__" and "--harness" in sys.argv:
+    sys.exit(harness())
 elif __name__ == "__main__" and "--board" in sys.argv:
     sys.exit(board())
 elif __name__ == "__main__":
