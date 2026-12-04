@@ -4,6 +4,21 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-04 — The base is free apart from the board
+
+**Decision:** The owner said, in chat: the pan base's Ø165 was given as fixed but is not; base and pan stage may
+get more room. Only the driver board's size is fixed: the board is ordered and on its way. The base is reworked in
+a session of its own, not in the tilt stage's build.
+
+**Alternatives considered:** keeping the base as built and letting the tilt stage's sole overhang it (a lip of
+1.5 mm reads as a fault; one of about 4 mm as a form).
+
+**Reasoning:** the tilt stage's form was sized on r 82.5 as a given, and the pan stage has margins of its own that
+fail (PAN-03 1.76 of 2.0 mm, PAN-07 0.00 of 0.3 mm). One outer form for the whole head serves the owner's aim, the
+best and best-looking DIY head.
+
+**Reversal trigger:** the board's outline changes in a later revision.
+
 ## 2026-12-04 — The tilt stage may outgrow the base
 
 **Decision:** The owner chose, in chat: the tilt stage may be larger than the Ø165 base, its printed bodies may be
