@@ -4,6 +4,21 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-04 — The tilt stage may outgrow the base
+
+**Decision:** The owner chose, in chat: the tilt stage may be larger than the Ø165 base, its printed bodies may be
+split into more parts, and a maker must be able to build it. Room goes before the outline, but not to the bulk
+of Digital Bird's DB3: the aim is the best and best-looking DIY PTZ head, and looks stay a requirement.
+
+**Alternatives considered:** a sixth pass on details inside form E as built (five passes ended with margins of
+0.2 to 0.6 mm and criteria moved to fit the form); loosening only the head's radius and the face's offset.
+
+**Reasoning:** the findings of the fourth and fifth review share one cause, a form that is full. The owner would
+rather have a larger head that goes together by hand than a tight one that needs five reviews.
+
+**Reversal trigger:** the larger form misses TLT-26's gate or PAN-21 by calculation, or the owner rejects its
+block model.
+
 ## 2026-12-03 — The tilt arm opens at its back
 
 **Decision:** The owner chose, in chat, on the fourth blind review: the arm gets an open back with a lid, so the

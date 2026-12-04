@@ -504,6 +504,25 @@ most 40 %. The belt goes over the flanged 16T at the slot's top with 0.56 mm to 
 Not settled by the layout: heat (B5), the channel under the sole against TLT-40's 8 mm (B7), the bracket's stop and
 balance range (B8), the checks (B9), the connector (B10), the bearing seats as lying printed bores.
 
+## Sixth pass: room before form (2026-12-04)
+
+**O11 (owner, chat, 2026-12-04, on five passes that did not converge):** the tilt stage may be larger than the
+Ø165 base and need not fall on its outline; printed bodies may be split into more parts; a maker must be able to
+build it. Over five passes the margins stayed under 1 mm (0.56, 0.28, 0.20, 0.2 mm) and criteria moved to keep the
+form (TLT-07 64 / 76 to 84 / 97, 10 Hz to a gate of 8, the roof 8 to 6 mm). Form E's outline, TLT-43 a to e and
+whatever numbers follow from Ø165 and r 82.5 are therefore **open again and wait for gate 1** on a new outer
+form with room: every clearance for a hand, tool, wire or tolerance stack at least a stated number, not a remainder.
+The owner's bound on that, same day, on the DB3 below: "not as bulky as this one"; the aim is the best and the
+best-looking DIY PTZ head, so the form stays a requirement (TLT-43) and growth goes only where a margin needs it.
+
+Reference the owner named: Digital Bird's DB3 head (Instructables, "DB3 4 Axis PAN TILT HEAD With VISCA & WIFI",
+read 2026-12-04). By its text: tilt on two 61806 bearings in one printed upright, a NEMA17 42 x 42 x 39 mm of
+0.45 N·m low in that upright, a closed GT2 belt of 360 mm from a 16T to a printed gear glued from two halves, a
+tensioner pulley on an M4 bolt in a block printed solid, the tilt wheel on an M5 x 50 bolt with a nyloc nut that
+sets the axial play, M5 bolts into M5 inserts for the structure, two bolt heads as the clamp's stop, a 100 mm
+plate to balance the camera along the lens, 40 mm more height in its "Pro" upright for larger cameras, PLA with
+the infill in each part's file name, glued splits, a reed switch for home and an AS5600 on the motor's shaft.
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
