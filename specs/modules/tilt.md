@@ -563,6 +563,33 @@ was wrong. The room R1 to R6 ask is small: 1.5 mm of depth, 2 mm of head radius 
 for the 8 mm roof), with belts of 310 and 290 mm. F's margins are zero over the stated minimums, by construction.
 Not checked: R4, stiffness (`form_e.py`) on any of the three.
 
+**The connector is JST XH (owner, chat, 2026-12-04).** From JST's XH datasheet (eXH.pdf, pages 1 to 4, fetched
+2026-12-04; no revision on those pages): a 2.5 mm pitch **wire-to-board** series, 3 A at AWG 22, wire AWG 30 to 22.
+Housing XHP-n is 2.5 (n - 1) + 4.8 wide, 5.7 deep with a 0.25 rib, 7.5 long: XHP-4 12.3 x 5.95 x 7.5, XHP-2 7.3,
+XHP-6 17.3. On a top-entry header (B4B-XH-A) the mated pair stands 9.8 above the board and is 5.75 deep; on a
+side-entry header it is 14.3 long and 6.1 high. JST lists no free-hanging mating half: a pair at the arm's foot
+(TLT-04) is either a small board with headers or a third-party in-line housing with no datasheet. Which, the
+owner chooses; until then R2 stays sized on 28 x 13 x 7. `tilt_geom.py`'s `PLUG` has the length from memory
+(9.8); the datasheet's 7.5 goes in with the cable group.
+
+**Groups for the sixth pass, proposed (wait for gate 1), each built and checked on its own in `tilt_geom.py`
+before Fusion:**
+
+- **Cables (fifth review K1, B6, B7, B8).** TLT-44: every wire that passes the arm has a named route from the
+  bore to its end, swept with its real plug on, each opening meeting R2; all sixteen camera wires reach a port;
+  the motor's leads are laid with their plug on.
+- **Sensor (B1).** TLT-45: the magnet is fixed to the tilt shaft itself, with nothing that can turn or shift
+  between it and the camera's mount; the pulley's play on the shaft does not reach the sensor.
+- **Drive (B2, B5, B9 to B12, B16).** TLT-46: the belt is tensioned by a metal screw pushing the motor's plate
+  along its slots, no printed pin loaded across its layers, and nothing swings past the sensor's posts.
+  TLT-47: the ties that set the axial play end in through nuts with 2 mm of thread to spare either way, against a
+  hard stop between the bearings' inner rings. R1 and R4 cover the motor's room and the L-key.
+- **Camera mount (B13, B14, TLT-23).** TLT-48: the bracket meets a stop in the clamp, the clamp's knob can be
+  gripped (a 36 mm ball round it stays free), the camera's balance can be set along the lens over at least
+  +-25 mm (a knob, ASSUMED until the clamp and bracket are measured), and no nut falls out when the disc is off.
+- Heat (B4) stays with the hold current (S4-03); the checks' own weaknesses (B17) are fixed with the group
+  they belong to. One bolt through the shaft, as on the DB3, is not taken over: the magnet needs the axis.
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
