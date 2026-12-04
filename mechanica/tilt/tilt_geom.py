@@ -711,28 +711,48 @@ assert all(abs(d - (m - FORM_XI)) < 0.01 for (_, _, d), m in zip(chain6(MOTOR_LE
 # --- the head breakout board (specs/modules/headboard.md: HB-02, HB-05, HB-07, HB-08): its outline and where it sits in the arm. Every number is a knob ---
 HDRS = {"XH": dict(w=12.4, d=5.75, hdr=7.0, mated=9.8, plug=7.5),    # B4B-XH-A: JST eXH.pdf p.5 (A, B, 7 high), p.2 (mated 9.8), XHP-4 p.4 (7.5 long)
         "PH": dict(w=9.9, d=4.5, hdr=6.0, mated=8.0, plug=6.85)}    # B4B-PH-K-S: JST ePH.pdf p.3 (B 9.9, 4.5 deep, 6 high), p.1 (mated 8), PHR-4 p.3 (6.85)
+SIDE = {"XH": dict(w=12.4, h=6.1, len=9.2, mated=14.3),             # S4B-XH-A: eXH.pdf p.5 (B 12.4, C 9.2 long), p.2 (6.1 high, mated 14.3); the plug is XHP-4 as above
+        "PH": dict(w=9.9, h=4.8, len=7.6, mated=9.6)}               # S4B-PH-K-S: ePH.pdf p.3 (B 9.9, 7.6 long), p.1 (4.8 high, mated 9.6). ASSUMED: which of the drawn figures is length and which height
 HB_EDGE, HB_GAP, HB_HALVES, HB_KEEP, HB_TAIL = 1.5, 1.0, 3.0, 6.0, 3.4   # header to edge, header to header, motor half to sensor half (HB-05), an M3's keep-out circle, pin tails under the housing's base (PCB 1.6 inside it)
 WIRE_OD = 1.3                                     # ASSUMED: insulation of AWG 24 .. 22 (PH takes 0.5 .. 1.5, XH 0.9 .. 1.9); a wire bends at 4 x this
 DRIVER, R4_SPARE = 6.0, 3.0                       # a driver's shaft, and R4's spare round it
+GROOVE = (1.6 + 0.3, 1.5)                         # ASSUMED: a printed groove for the board's edge: its width (board and clearance), its depth
 ROW = ["XH"] * 3 + ["PH"] * 3                     # one edge's headers: three motor ports, three sensor ports
 
 
+def run6(row):
+    """The length of a row of headers, side by side: 1.0 between bodies, 3.0 between the motor half and the sensor half (HB-05)."""
+    return sum(HDRS[t]["w"] for t in row) + sum(HB_HALVES if a != b else HB_GAP for a, b in zip(row, row[1:]))
+
+
 def board6(row, mode):
-    """A board with `row` (header types, in order) along each of two opposite edges. mode "between": the M3 holes lie in a band between the rows; "ends": at the board's two ends."""
-    run = sum(HDRS[t]["w"] for t in row) + sum(HB_HALVES if a != b else HB_GAP for a, b in zip(row, row[1:]))
-    deep = max(HDRS[t]["d"] for t in row)
+    """A top-entry board with `row` (header types, in order) along each of two opposite edges. mode "between": the M3 holes lie in a band between the rows; "ends": at the board's two ends."""
+    run, deep = run6(row), max(HDRS[t]["d"] for t in row)
     long, wide = (run + 2 * HB_EDGE, 2 * (HB_EDGE + deep) + HB_KEEP) if mode == "between" else (run + 2 * (HB_GAP + HB_KEEP), 2 * (HB_EDGE + deep) + HB_GAP)
     tall = R2_ROUND + HB_TAIL + max(HDRS[t]["mated"] for t in row) + 4 * WIRE_OD + R2_ROUND   # R2 under the tails, the mated plug, its wires' bend, R2 over it
-    return dict(row=row, L=long, W=wide, env=(long + 2 * R2_ROUND, wide + 2 * R2_ROUND, tall), types=sorted(set(row)))
+    return dict(row=row, L=long, W=wide, env=(long + 2 * R2_ROUND, wide + 2 * R2_ROUND, tall), types=sorted(set(row)), side=False)
 
 
-ARRANGE6 = {"ONE": [board6(ROW, "between")], "TWO": [board6(ROW[:3], "between"), board6(ROW[3:], "between")], "STACK": [board6(ROW, "ends")]}
+def board_s(row):
+    """A side-entry board: the plugs enter along its plane from two opposite edges, the holes between the rows. env: (along the plug axis, along the row, thickness) with the wires' bend, envs: with
+    the wires running straight on. ASSUMED: the headers' mouths flush with the board's edge."""
+    mated, ax = max(SIDE[t]["mated"] for t in row), 0.0
+    ax = 2 * mated + HB_KEEP
+    wide, tall = run6(row) + 2 * HB_EDGE, 2 * R2_ROUND + HB_TAIL + max(SIDE[t]["h"] for t in row)
+    return dict(row=row, L=2 * max(SIDE[t]["len"] for t in row) + HB_KEEP, W=wide, ax=ax, side=True, types=sorted(set(row)),
+                env=(ax + 2 * (4 * WIRE_OD + R2_ROUND), wide + 2 * R2_ROUND, tall), envs=(ax + 2 * R2_ROUND, wide + 2 * R2_ROUND, tall))
 
 
-def seat6(envs, t, room):
-    """Margins (x, y, z) of envelopes (L, W, T) packed side by side in a box, thickness along axis t, in the orientation whose tightest margin is the largest."""
+ARRANGE6 = {"ONE": [board6(ROW, "between")], "TWO": [board6(ROW[:3], "between"), board6(ROW[3:], "between")], "STACK": [board6(ROW, "ends")],
+            "ONE-S": [board_s(ROW)], "TWO-S": [board_s(ROW[:3]), board_s(ROW[3:])]}
+
+
+def seat6(envs, t, room, pa=None):
+    """Margins (x, y, z) of envelopes (L, W, T) packed side by side in a box, thickness along axis t, in the orientation whose tightest margin is the largest; with pa the L runs along that axis."""
     o, best = [i for i in range(3) if i != t], None
     for flip in (0, 1):
+        if pa is not None and o[flip] != pa:
+            continue
         for p in (0, 1):                          # the axis they are lined up along
             need = [0.0] * 3
             for e in envs:
@@ -756,7 +776,7 @@ def hull6(f, z):
 
 
 def places6(f):
-    """Where a board can sit in form f: (name, the axis its thickness (its plugs' axis) runs along, one box (x, y, z) per board; None: the side wall, worked out in sit6)."""
+    """Where a board can sit in form f: (name, the axis its thickness runs along, one box (x, y, z) per board; None: the side wall, worked out in sit6)."""
     bay = bay6(f)[0]
     under = (2 * (MOTOR_SQ / 2 + MOTOR_LANE), bay[1], f["h"] - belts6(f)[1][1] - MOTOR_SQ / 2 - (SOLE_UNDER + SOLE_BOX_MIN))   # the sole pocketed to its least size, the motor at its lowest
     return [("1 lying in a bay beside the motor", 2, [bay, bay]),
@@ -766,50 +786,66 @@ def places6(f):
             ("4 on edge on the side wall, behind the plate", 0, [None, None])]
 
 
-def sit6(f, t, slots, boards):
-    """(fit margins x y z, pull margin, screw margin) of `boards` in one place of form f. Pull: free travel along the plugs' axis, mated depth + 2. Screws: R4's channel along the screw's axis, the board's thickness axis."""
-    inner, envs = f["half"] - FORM_T, [b["env"] for b in boards]
+def sit6(f, t, slots, boards, pa=None, groove=False):
+    """(fit margins x y z, pull margin, screw margin or None) of `boards` in one place of form f. pa: the axis side-entry plugs run along (None: top entry, they run along t). Pull: free travel
+    along the plugs' axis, mated depth + 2 (side entry: the spare length shared between the two ends). Screws: R4's channel along the board's thickness axis. groove: the board slides into two
+    grooves from the open back and the back lid keeps it: the room gains the grooves' depth either side and there is no screw."""
+    inner, envs = f["half"] - FORM_T, [b["envs"] if pa == 2 else b["env"] for b in boards]   # the wires run straight on where the plugs' axis is up
     if slots[0] is None:                          # the wall behind the plate: how far in the belt's hull lets a board reach depends on how high it stands
         ymax, fits, tbox = outline6(f, inner, LID_T)[1] - PLATE5[1], [], []
         for e in envs:
-            ms = [([inner - hull6(f, f["top"] + e[up]) - e[2], ymax - e[1 - up], f["h"] - f["top"] - e[up]], inner - hull6(f, f["top"] + e[up])) for up in (0, 1)]
+            ms = [([inner - hull6(f, f["top"] + e[up]) - e[2], ymax - e[1 - up], f["h"] - f["top"] - e[up]], inner - hull6(f, f["top"] + e[up])) for up in ((0, 1) if pa is None else (0,) if pa == 2 else (1,))]
             fits.append(max(ms, key=lambda m: min(m[0]))[0])
             tbox.append(max(ms, key=lambda m: min(m[0]))[1])
-        tbox = min(tbox)
+        tbox, along = min(tbox), (None, ymax, f["h"] - f["top"])
     else:
-        fits = [seat6(envs, t, slots[0])] if len(slots) < len(envs) else [seat6([e], t, s) for e, s in zip(envs, slots)]
-        tbox = min(s[t] for s in slots)
+        if groove:
+            slots = [(s[0], s[1], s[2] + 2 * GROOVE[1]) for s in slots]
+        fits = [seat6(envs, t, slots[0], pa)] if len(slots) < len(envs) else [seat6([e], t, s, pa) for e, s in zip(envs, slots)]
+        tbox, along = min(s[t] for s in slots), [min(s[i] for s in slots) for i in range(3)]
     depth = lambda h: h["plug"] - (h["mated"] - h["hdr"])         # the plug's mated depth: its length less what stands proud of the header
-    pull = min(tbox - (R2_ROUND + HB_TAIL + h["mated"]) - (depth(h) + 2.0) for h in (HDRS[ty] for b in boards for ty in b["types"]))
+    if pa is None:
+        pull = min(tbox - (R2_ROUND + HB_TAIL + h["mated"]) - (depth(h) + 2.0) for h in (HDRS[ty] for b in boards for ty in b["types"]))
+    else:
+        pull = min((along[pa] - b["ax"]) / 2 - (depth(HDRS[ty]) + 2.0) for b in boards for ty in b["types"])
     need = DRIVER + 2 * R4_SPARE
-    return [min(m[i] for m in fits) for i in range(3)], pull, (inner - (PLATE5_HALF + R3_PASS + FIN5[1]) - need) if t == 1 else -need
+    screws = None if groove else (inner - (PLATE5_HALF + R3_PASS + FIN5[1]) - need) if t == 1 else -need
+    return [min(m[i] for m in fits) for i in range(3)], pull, screws
 
 
 def board(forms=("E", "F")):
-    """Print the board's outlines and its places in forms E and F; the exit code is 0 when one arrangement fits form F with every line ok."""
-    print("HEAD BREAKOUT BOARD (HB-08): XH %s, PH %s (mm: width of 4 circuits, depth, header height, mated height, plug length); tails %.1f under the housing, wire OD %.1f ASSUMED, bend 4 x = %.1f, R2 %.0f round"
-          % (*(tuple(HDRS[t].values()) for t in HDRS), HB_TAIL, WIRE_OD, 4 * WIRE_OD, R2_ROUND))
+    """Print the board's outlines and its places in forms E and F; the exit code is 0 when one variant fits form F with every line ok."""
+    print("HEAD BREAKOUT BOARD (HB-08): top entry XH %s, PH %s (mm: width of 4 circuits, depth, header height, mated height, plug length); side entry XH %s, PH %s (width, height, length, mated length);"
+          " tails %.1f under the housing, wire OD %.1f ASSUMED, bend 4 x = %.1f, R2 %.0f round, grooves %.1f wide %.1f deep ASSUMED"
+          % (*(tuple(HDRS[t].values()) for t in HDRS), *(tuple(SIDE[t].values()) for t in SIDE), HB_TAIL, WIRE_OD, 4 * WIRE_OD, R2_ROUND, *GROOVE))
     for a, boards in ARRANGE6.items():
         for b in boards:
-            print("  %-5s %s per edge: %.1f x %.1f mm, envelope with plugs on and wires bent %.1f x %.1f x %.1f" % (a, " + ".join("%d %s" % (b["row"].count(t), t) for t in b["types"]), b["L"], b["W"], *b["env"]))
+            print("  %-5s %s per edge: %.1f x %.1f mm, envelope with plugs on and wires bent %.1f x %.1f x %.1f%s" % (a, " + ".join("%d %s" % (b["row"].count(t), t) for t in b["types"]), b["L"], b["W"], *b["env"],
+                  ", wires straight on %.1f x %.1f x %.1f (plug axis along the first)" % b["envs"] if b["side"] else ""))
     ok, rows, name = False, [], ("width (bay / arm)", "depth (arm)", "height")
     for k in forms:
         f = FORMS6[k]
         print("form %s, %s" % (k, f["name"]))
         for a, boards in ARRANGE6.items():
             for where, t, slots in places6(f):
-                fit, pull, screws = sit6(f, t, slots, boards)
-                tag = lambda m: "ok  " if m >= 0 else "FAIL"
-                grow = "; growth %s" % ", ".join("%s +%.1f" % (n, -m) for n, m in zip(name, fit) if m < 0) if k == "F" and min(fit) < 0 else ""
-                print("  %s %s, %s: %+.2f mm (margins x y z %s)%s" % (tag(min(fit)), a, where, min(fit), " ".join("%+.1f" % m for m in fit), grow))
-                if min(fit) >= 0 or k == "F":
-                    print("       %s each plug gripped and pulled along its axis (mated depth + 2): %+.2f mm%s" % (tag(pull), pull, "; growth %s +%.1f" % (name[t], -pull) if k == "F" and pull < 0 else ""))
-                    print("       %s both screws from the open back (R4, %.0f shaft + 2 x %.0f): %+.2f mm%s" % (tag(screws), DRIVER, R4_SPARE, screws, ("; growth the entry beside the plate +%.1f" % -screws if t == 1 else "; the screw's axis is along %s, where the arm has no opening" % "xyz"[t]) if k == "F" and screws < 0 else ""))
-                if k == "F":
-                    rows.append((min(*fit, pull, screws), a, where))
-                    ok = ok or rows[-1][0] >= 0
-    least, a, where = max(rows)
-    print("form F, the largest least margin: %+.2f mm, %s, %s%s" % (least, a, where, "" if ok else " (nothing fits with every line ok)"))
+                for pa in ((2, 1) if boards[0]["side"] else (None,)):
+                    if pa == t:
+                        continue
+                    for groove in (False, True) if t == 0 else (False,):
+                        label = "%s%s, %s%s" % (a, "" if pa is None else " plug axis %s" % ("vertical" if pa == 2 else "along y"), where, ", in grooves, the lid keeps it" if groove else "")
+                        if groove and pa == 2:
+                            print("  ---- %s: not possible, the grooves lie where the plugs enter" % label)
+                            continue
+                        fit, pull, screws = sit6(f, t, slots, boards, pa, groove)
+                        least = min(*fit, pull, *([] if screws is None else [screws]))
+                        grow = "; growth " + ", ".join(["%s +%.1f" % (n, -m) for n, m in zip(name, fit) if m < 0] + (["%s +%.1f for the plugs' pull" % (name[t if pa is None else pa], -pull)] if pull < 0 else [])
+                                                      + (["the entry beside the plate +%.1f" % -screws] if screws is not None and screws < 0 and t == 1 else ["no opening on the screw's axis (%s)" % "xyz"[t]] if screws is not None and screws < 0 else [])) if k == "F" and least < 0 else ""
+                        print("  %s %s: least %+.2f mm; fit x y z %s, pull %+.2f, R4 %s%s" % ("ok  " if least >= 0 else "FAIL", label, least, " ".join("%+.1f" % m for m in fit), pull, "not needed" if screws is None else "%+.2f" % screws, grow))
+                        if k == "F":
+                            rows.append((least, label))
+                            ok = ok or least >= 0
+    least, label = max(rows)
+    print("form F, the largest least margin: %+.2f mm, %s%s" % (least, label, "" if ok else " (nothing fits with every line ok)"))
     return 0 if ok else 1
 
 

@@ -16,8 +16,8 @@ focus units at the camera. With the six lower plugs out, the head lifts off the 
 
 | Ref | Part | Fitted by | Datasheet read |
 | --- | --- | --- | --- |
-| J1 … J6 | JST B4B-XH-A, top entry, 4 circuits | owner | JST eXH.pdf, pages 1 to 4 (fetched 2026-12-04, no revision shown): pitch 2.5, 3 A at AWG 22, mated height 9.8, depth 5.75; XHP-4 12.3 × 5.95 × 7.5 |
-| J7 … J12 | JST B4B-PH-K-S, top entry, 4 circuits | owner | JST ePH.pdf, pages 1 to 3 (fetched 2026-12-04, no revision shown): pitch 2.0, 2 A at AWG 24, wire AWG 32 to 24 (insulation 0.5 to 1.5); B4B-PH-K-S 9.9 wide (A 6.0), 4.5 deep, 6 high with 3.4 of pin under it (p.3); mated height 8 (p.1); PHR-4 9.8 wide, 4.5 deep, 6.85 high (p.3). XH width checked against eXH.pdf p.5: B4B-XH-A is 12.4 wide, 7 high; XHP-4 on p.4 is drawn 5.7 deep, not 5.95 |
+| J1 … J6 | JST B4B-XH-A, top entry, 4 circuits | owner | JST eXH.pdf, pages 1 to 4 (fetched 2026-12-04, no revision shown): pitch 2.5, 3 A at AWG 22, mated height 9.8, depth 5.75; XHP-4 12.3 × 5.95 × 7.5. Side entry S4B-XH-A: 12.4 wide, 9.2 long (C, p.5), 6.1 high and mated length 14.3 (p.2); which drawn figure is length and which height is read from the drawing, not stated in text |
+| J7 … J12 | JST B4B-PH-K-S, top entry, 4 circuits | owner | JST ePH.pdf, pages 1 to 3 (fetched 2026-12-04, no revision shown): pitch 2.0, 2 A at AWG 24, wire AWG 32 to 24 (insulation 0.5 to 1.5); B4B-PH-K-S 9.9 wide (A 6.0), 4.5 deep, 6 high with 3.4 of pin under it (p.3); mated height 8 (p.1); PHR-4 9.8 wide, 4.5 deep, 6.85 high (p.3). Side entry S4B-PH-K-S: 9.9 wide, 7.6 long (p.3), 4.8 high and mated length 9.6 (p.1); length and height read from the drawings, ASSUMED which is which. XH width checked against eXH.pdf p.5: B4B-XH-A is 12.4 wide, 7 high; XHP-4 on p.4 is drawn 5.7 deep, not 5.95 |
 | JP1 | Solder jumper, open by default | bare copper | |
 | TP1 | Solder pad `PE`, 2 mm | bare copper | |
 | H1, H2 | Mounting hole, 3.2 mm | | |
