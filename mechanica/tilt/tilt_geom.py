@@ -619,7 +619,7 @@ FORMS6 = {  # sole: its radius. xi: the arm's face from the pan axis. back: the 
     # waist: the arm's half width at the sole's top; each flank then runs straight to where it is tangent to the head's circle (half, about the tilt axis)
     "F174T": dict(name="F174 with a waist", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=127.0, top=19.0, waist=36.0),
     # rb: the back rim rounded, up both sides and over the head. fil: a concave fillet between the sole's top and the two flanks. sr: the sole's upper outer edge
-    "F174S": dict(name="F174 with soft edges", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=127.0, top=19.0, rb=10.0, fil=15.0, sr=6.0),
+    "F174S": dict(name="F174 with soft edges", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=128.5, top=20.5, rb=10.0, fil=15.0, sr=6.0),   # sole and axis 1.5 higher than F174 (owner, 2026-12-04): an XHP-4 passes the channel over the skin (--cables)
 }
 ALT6 = {"G": ("the face at 7.5, as far as the depth alone asks", dict(xi=7.5)),          # what the other side of a pull gives: printed, not built
         "H": ("the column as far north as a ledge of 8 allows", dict(xi=-6.5, back=67.0))}
@@ -1017,12 +1017,12 @@ PHR6 = (13.8, 4.5, 6.85)                           # ASSUMED: the tilt motor's o
 SOCKET6 = (6.0, 3.0)                               # ASSUMED: the motor's socket in a side face: its centre from the tail's end, and how far the mated plug stands proud. Turned to the east, its long side upright
 R2_PLUG = 1.0                                      # R2 as rewritten: round a plug in every opening
 BEND_X = 4.0                                       # ASSUMED rule: no wire bent tighter than this many diameters (inside radius)
-CH6_ANGLE, CH6_W, CH6_TOP = 30.0, 16.0, 11.0       # one channel in the sole's underside, to the east bay: degrees from east (midway between the foot screws at 0 and 60), width, top above the flange
+CH6_ANGLE, CH6_W, CH6_TOP = 30.0, 16.0, 12.5       # one channel in the sole's underside, to the east bay: degrees from east (midway between the foot screws at 0 and 60), width, top above the flange
 CH6_W_SKIN = 24.0                                  # outside the boss, past the foot screws, the channel is this wide
 RISE6 = (1.0, 24.0)                                # the rise through the sole in the east bay, from the rail to the joint's flange: behind the front wall's inside by, and its length along y
-WINDOW6 = (12.0, (33.0, 62.0))                     # a window in the east rail at the motor's tail, from the front wall back, and its z: the motor's plug goes through it sideways, at any place of the slot
-PORT6 = ((22.5, 37.0), (33.0, 63.0))               # the port in the arm's face before that window (x, z), a slot under the disc: the four camera cables leave by it, and pliers reach the motor's plug through it
-STRAIN6 = (40.0, 40.0, (4.0, 5.5))                 # the strain relief: a boss on the east side wall, its rear face at this y, the screw at this z; a printed saddle with two notches (wide, deep), one M3 from the back
+WINDOW6 = (12.0, (34.5, 63.5))                     # a window in the east rail at the motor's tail, from the front wall back, and its z: the motor's plug goes through it sideways, at any place of the slot
+PORT6 = ((22.5, 37.0), (34.5, 64.5))               # the port in the arm's face before that window (x, z), a slot under the disc: the four camera cables leave by it, and pliers reach the motor's plug through it
+STRAIN6 = (40.0, 41.5, (4.0, 5.5))                 # the strain relief: a boss on the east side wall, its rear face at this y, the screw at this z; a printed saddle with two notches (wide, deep), one M3 from the back
 WALL_MIN6 = 1.6                                    # least printed wall beside the channel (TLT-42's thinnest wall)
 KEY_HEX = 2.5 / math.cos(math.radians(30))         # a 2.5 mm key across its corners
 PLIERS = (6.0, 3.0, 40.0)                          # ASSUMED, the owner's to confirm on a fit print: long-nose pliers, jaw width, jaw thickness, reach. The motor's plug is mated and pulled with them

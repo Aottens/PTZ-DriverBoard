@@ -640,8 +640,11 @@ cables first, each from its unit towards the base.
 - **One real shortfall: 1.15 mm.** Outside the pan flange (r 31.0) the channel is 6.80 high between the skin and
   the roof; an XHP-4 with R2's 1.0 round it needs 7.95. The three motor plugs FAIL there, and with them the
   lines for review K1 and B8. The smallest change the script prints: the sole's top and the tilt axis 1.15
-  higher (R6 allows the axis up to 140), or no skin and 0.55 higher, or a pan flange of about r 41.7. Waiting
-  for the owner.
+  higher (R6 allows the axis up to 140), or no skin and 0.55 higher, or a pan flange of about r 41.7.
+  **The owner chose 1.5 mm higher (chat, 2026-12-04):** form F174S now has the sole's top at 20.5 and the tilt
+  axis at 128.5; channel top 12.5, window, port and saddle 1.5 higher with the motor. `--cables` then exits 0:
+  the motor plugs pass over the skin with +0.35, and `--form6` keeps every room line of F174S ok (outline
+  174 x 174 x 172, the head 1.5 mm higher in all). The block model's pictures still show 127.0.
 - Thin: the roof at 8.0 exactly; wall between channel and foot screws +0.15; the motor's plug back out through
   the channel on removal +0.20 to +0.30; pliers through the port +0.52; the rail's window +0.75.
 - ASSUMED: a 6-pin PH socket in the motor's east side face near its tail; a side-entry PH header on the sensor
