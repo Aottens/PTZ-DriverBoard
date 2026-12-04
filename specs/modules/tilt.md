@@ -610,7 +610,10 @@ cable group (TLT-44) must route round or the plate must narrow. Its two R2 lines
 obsolete since the harness. **F174S, soft edges:** the back rim rounded r 10, a concave fillet r 15 from the
 sole to the arm's two flanks, the sole's upper edge r 6; every line ok, the 120T's depth line +2.79 (was +3.46),
 volume as F174. Its block model has a small block at each back foot corner where fillet and rim meet: a
-modelling artefact, to be drawn properly if this form is chosen.
+modelling artefact, to be drawn properly now that this form is chosen.
+
+**The owner chose F174S (chat, 2026-12-04):** soft edges on the straight arm, no waist: "I like the tilt arm
+going straight up". The radii (10, 15, 6) stay Claude's knobs. The technique goes into this form.
 
 **The harness through the bore, calculated (TLT-44, 2026-12-04),** `python3 mechanica/tilt/tilt_geom.py --harness`
 (commit cae0438, exits 0). In the bore's cross-section (16 mm) each plug, grown by R3's 1.0 mm, lies against the

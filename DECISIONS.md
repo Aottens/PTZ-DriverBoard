@@ -22,6 +22,18 @@ does not limit it.
 **Reversal trigger:** the layout cannot meet PAN-31..37 inside Ø174, or the owner's motor measures larger than
 42.3 mm square.
 
+## 2026-12-04 — The head's outer form: a straight arm with soft edges (F174S)
+
+**Decision:** The owner chose, from block models of the whole head on the base of 174: form F174S, the straight
+arm flush on the sole of 174 with its back rim rounded, a concave foot at its flanks and a rounded sole edge.
+
+**Alternatives considered:** F174 with sharp edges; F174T with a waist (72 wide at the foot), which Claude
+recommended together with the soft edges, and which left 0.7 mm beside the motor's plate for cables.
+
+**Reasoning:** The owner's words: he likes the tilt arm going straight up. Every room line is ok in this form.
+
+**Reversal trigger:** a group of the sixth pass (cables, sensor, drive, camera mount) cannot be laid out in it.
+
 ## 2026-12-04 — A harness, no board at the arm's foot
 
 **Decision:** The owner, in chat: a cable harness for now, the head breakout board is dropped, and no room is
