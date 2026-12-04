@@ -1,7 +1,7 @@
 # Module spec: the pan stage (PAN)
 
 Status: **approved by the owner on 2026-11-28 (gate 1); modelled the same day; a cover added on 2026-11-29 (PAN-27..30). A blind review of the cover on 2026-11-30 changed A8, PAN-19, PAN-27 and PAN-28, which the owner approved in chat. Results and open points are at the end.**
-**On 2026-12-04 the owner freed the base's size (only the driver board is fixed). The section "Room before form" below proposes minimums PAN-31..37 and two outer sizes; it waits for his approval (gate 1) and changes nothing as built.**
+**On 2026-12-04 the owner freed the base's size (only the driver board is fixed). The section "Room before form" below proposes minimums PAN-31..37 and three outer sizes; it waits for his approval (gate 1) and changes nothing as built.**
 Nothing is printed or built.
 Grows out of MEC-02..08 and TGT-01..05 in `specs/PRD.md`. Stands on the base shell (`mechanica/base/base-spec.md`,
 BASE-13) and reuses the rig's geometry and parts (`specs/modules/rig.md`, `mechanica/rig/build_rig.py`).
@@ -287,27 +287,30 @@ drive belt to deck and frame (3.65 and 2.75), stiffness (`pan_calc.py`; a wider 
 PAN-02, PAN-05, PAN-27 and BASE-01, BASE-02 carry today's outer size and follow the size the owner picks.
 PAN-03, PAN-06, PAN-07, PAN-11 and PAN-22 stay as written; the lines above say how each is measured.
 
-### Two outer sizes
+### Three outer sizes
 
-Both keep today's layout: the motor south of the axis on centres of 55.7 mm, the same belts, a wall of 3 mm and a
-floor of 9 mm. Above the rim both are the same: with PAN-32 and PAN-33 the flange's face comes 53.9 mm above the
+The first two keep today's layout: the motor south of the axis on centres of 55.7 mm, the same belts, a wall of
+3 mm and a floor of 9 mm. The third was added after the owner said, on seeing the first two, that the base may
+well be larger if that is needed, and named his printer, a Bambu Lab P1S (bed 256 × 256 mm): it takes the next
+belts up (280 and 250 mm), which put the motor 5.45 mm further out. Above the rim all three are the same: with PAN-32 and PAN-33 the flange's face comes 53.9 mm above the
 rim (was 49.8) and the cover's top 56.0 (was 51.9). Margins over the minimums are zero by construction, as in the
 tilt stage's block model F.
 
-| | As built | Smallest | Roomier |
-| --- | --- | --- | --- |
-| Base, diameter × height | 165 × 45 | **170.3 × 48.0** (Ø171 rounded up) | **174 × 54.1** |
-| Head in all, to the cover's top | 96.9 | 104.0 | 110.1 |
-| What sets the diameter | — | PAN-31: the motor's square corner at r 81.15, 1.0 mm, a 3 mm wall | The bed: 3 mm free each side on 180 mm (Claude's number) |
-| What sets the height | — | PAN-31: a 40 mm motor with 2.0 under its tail | PAN-35 with the board as it lies: 15 mm under the mouth, over the MCU module |
-| Where the board lies | South edge to the motor | **Turned half a turn**, 0.65 mm further from the motor: the bore's mouth comes over the low strip, 22.8 mm free | As today, 1.6 mm further from the motor |
-| Motor's corner to the wall | -0.25 | 1.00 | 2.85 |
-| Deck over the heat sinks | 1.76 | 4.76 | 10.9 |
-| Sole of block model F (Ø168) | -1.5 on the radius | +1.2 | +3.0 |
-| Free each side on a 180 mm bed | 7.5 | 4.85 | 3.0 |
-| Envelope; printed shells if solid | 2072 cm³; 497 cm³ | +14 %; +12 % | +26 %; +18 % |
-| Base beside a camera of 125 / 150 mm | 1.32 / 1.10 times as wide | 1.36 / 1.14 | 1.39 / 1.16 |
-| Ethernet recess, wall to the outer circle | 27.9 mm | 30.6 | 32.5 |
+| | As built | Smallest | Roomier | Widest |
+| --- | --- | --- | --- | --- |
+| Base, diameter × height | 165 × 45 | **170.3 × 48.0** (Ø171 rounded up) | **174 × 54.1** | **180.9 × 54.1** (Ø181) |
+| Head in all, to the cover's top | 96.9 | 104.0 | 110.1 | 110.1 |
+| What sets the diameter | — | PAN-31: the motor's square corner at r 81.15, 1.0 mm, a 3 mm wall | 1.85 mm on the radius over the smallest, for what the calculation cannot see (Claude's number; it was the limit of a 180 mm bed) | PAN-31 on belt centres of 61.15 mm |
+| What sets the height | — | PAN-31: a 40 mm motor with 2.0 under its tail | PAN-35 with the board as it lies: 15 mm under the mouth, over the MCU module | The same |
+| Where the board lies | South edge to the motor | **Turned half a turn**, 0.65 mm further from the motor: the bore's mouth comes over the low strip, 22.8 mm free | As today, 1.6 mm further from the motor | As today, not moved |
+| Motor's corner to the wall | -0.25 | 1.00 | 2.85 | 1.00 (corner at r 86.43) |
+| Deck over the heat sinks | 1.76 | 4.76 | 10.9 | 10.9 |
+| Sole of block model F (Ø168) | -1.5 on the radius | +1.2 | +3.0 | +6.4 |
+| Free each side on the P1S's 256 mm bed | 45.5 | 42.85 | 41.0 | 37.6 |
+| Motor, slid in, to the board's plug boxes | 0.41 | 2.5 | 2.0 | 5.9 |
+| Envelope; printed shells if solid | 2072 cm³; 497 cm³ | +14 %; +12 % | +26 %; +18 % | +37 %; +27 % |
+| Base beside a camera of 125 / 150 mm | 1.32 / 1.10 times as wide | 1.36 / 1.14 | 1.39 / 1.16 | 1.45 / 1.21 |
+| Ethernet recess, wall to the outer circle | 27.9 mm | 30.6 | 32.5 | 36.0 |
 
 - **Smallest** buys every minimum at zero margin and a head 7 mm taller and 5 mm wider than today's. It rests on
   the board's half turn, which is a calculation on boxes: the bundle's 11.5 mm passes between the MCU module and
@@ -317,11 +320,15 @@ tilt stage's block model F.
 - **Roomier** buys 1.85 mm more on the radius for what a calculation cannot see (the motor's real corners and
   leads, a belt that wants more than 1.5 mm of travel, a sole with margin for the tilt stage), a cable loop
   without moving the board's ends about, 10.9 mm of air over the heat sinks and room for a motor of 46 mm. It
-  costs 13 mm of height over today, the deepest Ethernet recess, and the bed's last 3 mm.
+  costs 13 mm of height over today and a deeper Ethernet recess.
+- **Widest** buys 5.9 mm between the motor and the board's plug row where the others have 2.0 to 2.5, so the
+  board stays where it lies, and 5.8 teeth in mesh at 6.25:1 where 240 mm gives 5.5. It buys no minimum the
+  others miss. It costs 16 mm of diameter over today, a base 1.45 times as wide as a 125 mm camera, and the
+  7.5:1 set-up's idlers have to be placed again for 280 mm, which is not solved here.
 - **Pan inertia is not a cost of either.** The base does not turn. A tilt sole that follows the base's diameter
   adds 0.12 or 0.22 g·m² about the pan axis (10 mm of solid PETG, **assumed**), against about 16 for a 2 kg camera
   90 mm off the axis.
-- The two choices are separate: the diameter (170.3 or 174) and the board's lie (turned, 48 mm; or as today, 54.1 mm).
+- The two choices are separate: the diameter (170.3, 174 or 180.9) and the board's lie (turned, 48 mm; or as today, 54.1 mm).
 
 ### What the outer size does not solve
 
@@ -349,6 +356,6 @@ starts from (S1-07).
 - **The driver's heat sink (12 mm) and the wires (1.5 mm, a bundle of 8.5) are assumed.** The owner measures them when the modules arrive. → S1-06
 - **The board's half turn is a calculation on boxes.** The shell's recesses, fan seat, supply inlet and the wires' route are not laid out for it. → S1-07
 - **No temperature is calculated** for the drivers under a closed deck; the minimum over the heat sinks is PAN-03's 2 mm, not a cooling figure. → RB-04
-- **Which printer:** both sizes assume a bed of 180 × 180 mm; on a larger bed the roomier size's limit of Ø174 falls away. → S1-06
+- **The bed is 256 × 256 mm** (the owner's Bambu Lab P1S, chat, 2026-12-04), so no size here is limited by it. `mechanica/base/base-spec.md` (A1) and TLT-28 still say 180 × 180. → S1-07
 - **The Ethernet recess gets deeper with the diameter** (27.9 mm today, 30.6 or 32.5), and a finger at the latch was never tried. → `tests/hardware/base-fit-test.md`
 - **The six rim screws under a round tilt sole.** This stage asks the yoke to leave r 72 to 80 free over each key hole at some pan angle; a sole as wide as the base covers all six at every angle, at any base size (the screws move out with the wall, to r 78.7 or 80.5). Key holes through the sole, or another way to hold the deck. → S1-07

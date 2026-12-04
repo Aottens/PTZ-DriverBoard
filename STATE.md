@@ -19,7 +19,7 @@ model and spec; what it asks of the yoke is listed under the spec's open points.
 
 **The base's size is free again** (owner, 2026-12-04: only the board is fixed). `specs/modules/pan.md`, "Room before form", proposes
 minimums PAN-31..37 and two outer sizes, from `mechanica/pan/pan_geom.py` (no Fusion): Ø170.3 × 48 mm with the board turned half a turn,
-or Ø174 × 54.1 mm with the board as it lies; the head grows from 96.9 to 104 or 110 mm. Proposed, not approved; as built, 28 lines
+or Ø174 × 54.1 mm with the board as it lies, or Ø180.9 on longer belts; the head grows from 96.9 to 104 or 110 mm. Proposed, not approved; as built, 28 lines
 are under their proposed minimum, so the script exits non-zero until base and stage are laid out again (S1-07). The prints of base
 and pan stage wait for that choice.
 
@@ -52,5 +52,5 @@ The research phase goes on beside it: findings in `docs/research/README.md`. The
 - Which W5500 module to buy: two are named, with what differs.
 - Confirm owned: lab supply to 17 V with a current limit, 1/4" camera bolt, ball-end hex key. Which 14-140 mm: 265 g or 460 g.
 - The repository is public without a licence, so all rights stay reserved until one is added.
-- Base and pan stage (S1-06): approve PAN-31..37; pick Ø170.3 or Ø174; the board turned half a turn (48 mm base) or as it lies (54.1 mm).
-- To measure for S1-06: the pan motor across its corners and its length, a driver's heat sink, the printer's bed.
+- Base and pan stage (S1-06): approve PAN-31..37; pick Ø170.3, Ø174 or Ø180.9 (longer belts; the owner said it may be larger if needed); the board turned half a turn (48 mm base) or as it lies (54.1 mm).
+- To measure for S1-06: the pan motor across its corners and its length, a driver's heat sink. The printer is a Bambu Lab P1S (bed 256 mm).

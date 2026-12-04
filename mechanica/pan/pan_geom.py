@@ -58,7 +58,9 @@ EXIT_W = BUNDLE + 2 * RUN     # PAN-35: over this width under the mouth
 OVER_BOARD = 2.0              # PAN-36: deck and whatever hangs under it, over every box (PAN-03's number)
 KEY_FREE = 1.0                # PAN-37: round a straight key's shank
 SMD_H = 2.0                   # ASSUMED: tallest part on the board that is not a box (SOD-123, SOT-23, jumpers, test points)
-BED, BED_EDGE = 180.0, 3.0    # base-spec A1 and TLT-28; free each side of a part on the bed (Claude's number)
+BED, BED_EDGE = 256.0, 3.0    # the owner's Bambu Lab P1S (chat, 2026-12-04); free each side of a part on the bed (Claude's number)
+SPARE = 1.85                  # the roomier size: on the radius, over the smallest, for what this calculation cannot see (Claude's number)
+LONG = (280, 250)             # the next closed belts up from 270 and 240 mm, for the widest size
 
 # --- as built ---
 A = MOTOR_ROOM[0] / 2
@@ -68,13 +70,13 @@ SOUTH, NORTH = BOARD["outline"][1], BOARD["outline"][3]
 BELT_Z = (11.65, 18.35)       # build_pan.refs: the drive belt's hull, 0.35 mm wider than the belt each side
 ARM_Z, SEAT_Z = (24.2, 32.3), 40.8                           # build_pan.build_sensor
 BELT_T = 1.6                  # the belt's band in plan, inside its hull (GT2: 1.38 thick)
-BUILT = dict(name="as built", od=P["base_od"], wall=P["wall_t"], relief=P["motor_relief"], floor=P["floor_t"], interior=P["interior_h"],
+BUILT = dict(name="as built", C=C, od=P["base_od"], wall=P["wall_t"], relief=P["motor_relief"], floor=P["floor_t"], interior=P["interior_h"],
              out=PAN["TRAVEL_OUT"], in_=PAN["TRAVEL_IN"], shift=0.0, turned=False, deck=PAN["DECK"][1], flange=PAN["FLANGE"][1], cover=PAN["COVER"][2])
 
 
 def corner_r(g, diag=None):
     """How far the motor's outer corner is from the pan axis at full travel out: square, or chamfered to `diag`."""
-    y = C + g["out"]
+    y = g["C"] + g["out"]
     if diag is None:
         return math.hypot(A, y + A)
     k = diag / math.sqrt(2) - A
@@ -97,7 +99,7 @@ def under_mouth(g):
 def motor_side(g):
     """Gap from the motor at full travel in to the board's edge, and to the nearest box beside it."""
     _, d = axis_on_board(g)
-    face = C - g["in_"] - A
+    face = g["C"] - g["in_"] - A
     inset = min((NORTH - b["xy"][3]) if g["turned"] else (b["xy"][1] - SOUTH) for b in BOARD["boxes"] if b["xy"][0] < A + MOTOR_BOX and b["xy"][2] > -A - MOTOR_BOX)
     return face - d, face - d + inset
 
@@ -118,7 +120,7 @@ def size_lines(g):
     top, what = under_mouth(g)
     edge, box = motor_side(g)
     r_in = g["od"] / 2 - g["wall"]
-    out = [("PAN-31", "motor's square corner to the wall, %.1f mm out" % g["out"], r_in + g["relief"] - corner_r(g), MOTOR_WALL, "corner at r %.2f; with corners chamfered to 54 mm (ASSUMED in the base): %.2f" % (corner_r(g), r_in + g["relief"] - corner_r(g, 54.0))),
+    out = [("PAN-31", "motor's square corner to the wall, %.1f mm out" % g["out"], r_in + g["relief"] - corner_r(g), MOTOR_WALL, "belt centres %.2f, corner at r %.2f; with corners chamfered to 54 mm (ASSUMED in the base): %.2f" % (g["C"], corner_r(g), r_in + g["relief"] - corner_r(g, 54.0))),
            ("PAN-31", "wall left at the motor's relief", g["wall"] - g["relief"], g["wall"], "the full wall, no relief"),
            ("PAN-31", "under the tail of a %.0f mm motor" % MOTOR_ROOM[1], g["interior"] + PAN["MOTOR_FACE"] - MOTOR_ROOM[1], MOTOR_TAIL, "a 38 mm motor has %.1f" % (g["interior"] + PAN["MOTOR_FACE"] - 38.0)),
            ("PAN-31", "motor, %.1f mm in, to the board's edge" % g["in_"], edge, MOTOR_EDGE, "board %s, %.2f mm north of where it lies today" % ("turned half a turn" if g["turned"] else "as it lies", g["shift"])),
@@ -126,7 +128,7 @@ def size_lines(g):
            ("PAN-35", "free under the bore's mouth", g["interior"] - BOARD_TOP - top + PAN["CAP"][0], EXIT, "over %s, %.1f mm wide round the axis" % (what, EXIT_W)),
            ("PAN-35", "free height for the bundle over the MCU module", g["interior"] - BOARD_TOP - [b for b in BOARD["boxes"] if b["ref"] == "A201"][0]["z"][1], LANE, "bundle of %.1f mm (ASSUMED)" % BUNDLE)]
     out += [("PAN-36", "deck over %s" % ref, g["interior"] - BOARD_TOP - z, OVER_BOARD, "box top %.2f mm above the board; a heat sink of 12 mm is ASSUMED" % z) for z, ref in tall]
-    out.append(("bed", "free each side on a %.0f mm bed" % BED, (BED - g["od"]) / 2, BED_EDGE, "the owner's printer is not named in the repo"))
+    out.append(("bed", "free each side on a %.0f mm bed" % BED, (BED - g["od"]) / 2, BED_EDGE, "Bambu Lab P1S"))
     return out
 
 
@@ -175,9 +177,9 @@ def stack():
     return deck, flange, flange + (p["COVER"][2] - p["FLANGE"][1])
 
 
-def option(name, od=None, turned=False, interior=None):
+def option(name, od=None, turned=False, interior=None, c=C):
     """An outer size on the minimums, margins zero by construction unless od or interior is given."""
-    g = dict(BUILT, name=name, relief=0.0, turned=turned)
+    g = dict(BUILT, name=name, relief=0.0, turned=turned, C=c)
     edge, box = motor_side(g)
     g["shift"] = max(MOTOR_EDGE - edge, MOTOR_BOX - box, 0.0)
     g["od"] = od or 2 * (corner_r(g) + MOTOR_WALL + g["wall"])
@@ -216,7 +218,11 @@ if __name__ == "__main__":
     print("  %d lines under their proposed minimum as built\n" % bad)
 
     options = [option("smallest: board turned half a turn", turned=True), option("smallest, board as it lies"),
-               option("roomier: board as it lies", od=BED - 2 * BED_EDGE)]
+               option("roomier: board as it lies", od=option("")["od"] + 2 * SPARE)]
+    c_long = belts.center_distance(LONG[1], 16, 100)
+    options.append(option("widest: belts of %d and %d mm, board as it lies" % LONG, c=c_long))
+    print("widest: 16T to 100T on %d mm: centres %.2f mm, %.1f teeth in mesh (%.1f on 240 mm). 16T to 120T on %d mm needs its idlers moved: not solved here\n" % (
+        LONG[1], c_long, belts.teeth_in_mesh(c_long, 16, 100), belts.teeth_in_mesh(belts.center_distance(240, 16, 100), 16, 100), LONG[0]))
     h0, v0, s0, j0, _ = cost(BUILT)
     for g in options:
         h, v, s, j, tip = cost(g)
