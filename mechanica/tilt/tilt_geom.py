@@ -1039,13 +1039,14 @@ TAB_START5 = BEARING5_R[1]                         # 55.4: where the pulley's th
 BEARING_BORE5 = 30.0                               # the rear 6806's bore: its inner ring is steel from r 15 out, over BEARING5_R
 BRIDGE_SCREW5 = (6.3, 1.7, 3.0, 8.0)               # the bridge's two M3 x 8 DIN 7991: head Ø (build_tilt.py's countersink), head height, shank Ø, length; head flush with the bridge's rear face
 BRIDGE_PLATE5 = (13.7, 13.7)                       # the bridge as build_tilt.py:384 draws it: half width and top above the axis of the plate that carries the board (not a V). Not read by anything but --sensor
-BRIDGE_ARM5 = POST5_D                              # ASSUMED: the V's arms, from each foot up to the axis, are as wide as the posts
 SHAFT_G, TWIST_MAX6 = 700.0, 0.10                  # ASSUMED printed PETG: G = E / 2 (1 + nu) = 2000 / 2.8 = about 700 N/mm2 along the layers, less across them; and the twist a knob (degrees) between the camera mount and the magnet
 SENSOR_BOARD = (23.0, 23.0, 1.6)                   # ASSUMED, to be measured when bought: the AS5600 board (owner_bom.md line 50), the chip in its centre, a row of 2.54 pads along its east edge
 HDR_PITCH_ERR = 3 * (2.54 - 2.5)                   # a 2.5 mm header on 2.54 pads over four pins: 0.12 mm across, taken up by the holes
 HDR5_Z, HDR5_OVER = 6.2, 0.0                       # the S4B-XH-A's centre above the axis (its lower end then on the axis, its upper end 0.9 over the board's edge); its mouth this far past the board's east edge
 SENSOR_PLUG = HARNESS_PLUG["motor"]                # the cable's unit end: XHP-4, 12.3 x 5.95, 7.5 along the wires (eXH.pdf p.4); the driver end stays PHR-4
 HDR_MX = SENSOR_BOARD[0] / 2 + HDR5_OVER           # the header's mouth: x
+BRIDGE_NOTCH6 = (HDR_MX - SIDE["XH"]["len"] - R3_PASS, HDR5_Z - SIDE["XH"]["w"] / 2 - R3_PASS)   # the bridge plate is cut away for x >= this and z >= this (x, z from the axis), open to the east and to the top
+TIE6 = 65.0                                        # M3 x 65 for the sixth pass's chain, 3.2 longer than the fifth pass's (a knob for the drive group)
 SENS_PLUG_END_X = HDR_MX + SIDE["XH"]["mated"] - SIDE["XH"]["len"]   # the mated plug's outer end: eXH.pdf p.2 mated 14.3 less the header's 9.2
 SENS_BOARD_OFF = BOARD5 + SENSOR_BOARD[2] - PULLEY5[1]   # the board's rear face behind the 120T's rear face
 HDR_TOP5 = SENS_BOARD_OFF + SIDE["XH"]["h"]        # the header's top behind the 120T's rear face
@@ -1060,11 +1061,6 @@ def rear6(f):
 def cyl_gap(d, r1, r2, y1, y2):
     """Least distance between two cylinders along y, axes d apart, radii r1 and r2, over y ranges y1 and y2: a lower bound (exact when one range is outside the other)."""
     return math.hypot(max(d - r1 - r2, 0.0), max(y2[0] - y1[1], y1[0] - y2[1], 0.0))
-
-
-def rect_seg(r, a, b, n=20000):
-    """Least distance from the rectangle r = (x0, x1, z0, z1) to the segment a..b, sampled (too large by under 0.01 mm)."""
-    return min(math.hypot(max(r[0] - p[0], p[0] - r[1], 0.0), max(r[2] - p[1], p[1] - r[3], 0.0)) for p in ((a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)))
 
 
 def _rows(regions, need):
@@ -1247,7 +1243,6 @@ def cables():
 def sensor():
     """TLT-45, TLT-18, TLT-19: the sensor group in the arm of form F174S, line by line. Returns the exit code."""
     assert abs(cyl_gap(10.0, 1.0, 2.0, (0.0, 1.0), (3.0, 4.0)) - math.hypot(7.0, 2.0)) < 1e-9 and cyl_gap(1.0, 1.0, 2.0, (0.0, 5.0), (1.0, 2.0)) == 0.0, "self-check: the gap between two cylinders"
-    assert abs(rect_seg((0.0, 1.0, 0.0, 1.0), (3.0, -4.0), (3.0, 4.0)) - 2.0) < 1e-9 and rect_seg((0.0, 1.0, 0.0, 1.0), (0.5, -4.0), (0.5, 4.0)) == 0.0, "self-check: a rectangle to a segment"
     assert abs(rear6(FORMS6[CAB_FORM]) - FORMS6[CAB_FORM]["xi"] - (chain6(lift=0.0)[1][2] - (BRIDGE5[1] - PULLEY5[1]))) < 1e-9, "self-check: rear6 against chain6"
     f, wd = FORMS6[CAB_FORM], HARNESS_WIRE_D["assumed"]
     fails, zeros = [], []
@@ -1270,7 +1265,7 @@ def sensor():
     print("inputs: spigot Ø%.1f through a hub hole of Ø%.1f, magnet Ø%.1f x %.1f in a pocket of Ø%.1f; pulley's play %.1f a side (review B1); M3 head Ø%.1f x %.1f, seat Ø%.1f at r %.0f; JST S4B-XH-A %.1f wide, %.1f long, %.1f high, mated %.1f (eXH.pdf p.2, p.5); XHP-4 %.2f x %.2f x %.1f (p.4)"
           % (SPIGOT_D, HUB_HOLE_D, MAGNET_D, MAGNET_H, POCKET_D, PULLEY_PLAY5, TIE_SCREW5[0], TIE_SCREW5[1], TIE_SEAT5, TIE_R, hw, hl, hh, hm, *SENSOR_PLUG, CAB_PLUG_LEN["motor"]))
     print("        ASSUMED: the AS5600 board %.0f x %.0f x %.1f with the chip in its centre and a row of 2.54 pads along its east edge (measure it when bought); the header's centre %.1f above the axis, its mouth %.1f past the board's edge; "
-          "G = %.0f N/mm2 of printed PETG (a print across its layers is weaker); the V's arms %.1f wide; ties' holes Ø%.1f; wire Ø%.1f, bend %.0f x that" % (*SENSOR_BOARD, HDR5_Z, HDR5_OVER, SHAFT_G, BRIDGE_ARM5, TIE_HOLE5, wd["sensor"], BEND_X))
+          "G = %.0f N/mm2 of printed PETG (a print across its layers is weaker); ties' holes Ø%.1f; wire Ø%.1f, bend %.0f x that" % (*SENSOR_BOARD, HDR5_Z, HDR5_OVER, SHAFT_G, TIE_HOLE5, wd["sensor"], BEND_X))
     print("the magnet in the shaft's own end (B1):")
     line("spigot's wall round the magnet's pocket", (SPIGOT_D - POCKET_D) / 2 - WALL_MIN6, "Ø%.1f round a pocket of Ø%.1f: %.2f; least %.1f (WALL_MIN6)" % (SPIGOT_D, POCKET_D, (SPIGOT_D - POCKET_D) / 2, WALL_MIN6))
     line("spigot in the pulley's hub hole", (HUB_HOLE_D - SPIGOT_D) / 2 - PULLEY_PLAY5, "%.2f a side against the pulley's play of %.1f: the pulley's hub meets the spigot nowhere" % ((HUB_HOLE_D - SPIGOT_D) / 2, PULLEY_PLAY5))
@@ -1281,7 +1276,7 @@ def sensor():
     line("magnet within 0.3 mm of the centre line (information)", None, "cannot be calculated for a print: it is the spigot's printed runout and the pocket's position, for the fit print (TLT-19)")
     print("no steel within 5 mm of the magnet (TLT-19), the magnet's surface to the nearest surface of:")
     foot = math.hypot(BRIDGE5_FEET[0][0], H - BRIDGE5_FEET[0][1])
-    for name, d, r, ys in (("a tie screw's head", TIE_R, TIE_SCREW5[0] / 2, (MAGNET5 - TIE_SCREW5[1], MAGNET5)), ("a tie screw's shank", TIE_R, TIE_SCREW5[2] / 2, (MAGNET5 - TIE_SCREW5[1] - TIE5, MAGNET5 - TIE_SCREW5[1])),
+    for name, d, r, ys in (("a tie screw's head", TIE_R, TIE_SCREW5[0] / 2, (MAGNET5 - TIE_SCREW5[1], MAGNET5)), ("a tie screw's shank", TIE_R, TIE_SCREW5[2] / 2, (MAGNET5 - TIE_SCREW5[1] - TIE6, MAGNET5 - TIE_SCREW5[1])),
                            ("a bridge screw's head", foot, BRIDGE_SCREW5[0] / 2, (BRIDGE5[1] - BRIDGE_SCREW5[1], BRIDGE5[1])), ("a bridge screw's shank", foot, BRIDGE_SCREW5[2] / 2, (BRIDGE5[1] - BRIDGE_SCREW5[3], BRIDGE5[1]))):
         g = cyl_gap(d, MAGNET_D / 2, r, mag, ys)
         line("TLT-19 %s" % name, g - 5.0, "%.2f away: its axis %.1f from the centre line, radius %.2f, y %.1f .. %.1f; the magnet y %.1f .. %.1f" % (g, d, r, ys[0] + dy, ys[1] + dy, mag[0] + dy, mag[1] + dy))
@@ -1300,26 +1295,32 @@ def sensor():
     line("header and mated plug under the lid (R3)", min(lid(x) for x in (hx[0], SENS_PLUG_END_X)) - (hy[1] + dy) - R3_PASS, "the header's top at y %.2f, the lid's inside at x %.1f (the plug's end) is %.2f; R3 %.1f" % (hy[1] + dy, SENS_PLUG_END_X, lid(SENS_PLUG_END_X), R3_PASS))
     rect = (hx[0], hx[1], hz[0], hz[1])
     feet = [(sx * BRIDGE5_FEET[0][0], BRIDGE5_FEET[0][1] - H) for sx in (1, -1)]
-    arm = min(rect_seg(rect, ft, (0.0, 0.0)) for ft in feet) - BRIDGE_ARM5 / 2
-    line("header clear of the bridge's V", arm, "the header x %.1f .. %.1f, z %.1f .. %.1f; the V from the feet (x +-%.0f, z %.1f) up to the axis, its arms %.1f wide (ASSUMED): %.2f from their centre lines. It takes arms %.2f wide, or the header moved out by about %.2f"
-         % (*hx, *hz, BRIDGE5_FEET[0][0], feet[0][1], BRIDGE_ARM5, arm + BRIDGE_ARM5 / 2, 2 * (arm + BRIDGE_ARM5 / 2), max(-arm, 0.0)))
     post = min(math.hypot(max(rect[0] - x, x - rect[1], 0.0), max(rect[2] - z, z - rect[3], 0.0)) for x, z in feet) - POST5_D / 2
     line("header clear of the bridge's posts", post, "posts of Ø%.0f at x +-%.0f, z %.1f below the axis" % (POST5_D, BRIDGE5_FEET[0][0], feet[0][1]))
     pw, pz = BRIDGE_PLATE5
-    over = min(hy[1], BRIDGE5[1]) - max(hy[0], BRIDGE5[0]) if hx[0] < pw and hz[0] < pz else 0.0
-    line("header through the bridge as build_tilt.py draws it (line 384)", -over, "the bridge there is a plate, |x| <= %.1f up to z %.1f above the axis, y %.2f .. %.2f, not a V: the header (y %.2f .. %.2f) stands through it. It needs a window of at least %.1f x %.1f (header with R3 round it), or the plate cut back under z %.1f"
-         % (pw, pz, BRIDGE5[0] + dy, BRIDGE5[1] + dy, hy[0] + dy, hy[1] + dy, hl + 2 * R3_PASS, hw + 2 * R3_PASS, hz[0] - R3_PASS))
+    nx, nz = BRIDGE_NOTCH6
+    line("header in the bridge plate's notch", min(hx[0] - nx, hz[0] - nz) - R3_PASS, "the plate (|x| <= %.1f, up to z %.1f, build_tilt.py:384) is cut away for x >= %.1f and z >= %.1f, open east and up; the header's west side is %.2f and its lower end %.2f from the notch's edges: R3 by construction, so +0.00 over the minimum"
+         % (pw, pz, nx, nz, hx[0] - nx, hz[0] - nz))
+    cover = SENSOR_BOARD[0] * SENSOR_BOARD[1] - max(SENSOR_BOARD[0] / 2 - nx, 0.0) * max(SENSOR_BOARD[1] / 2 - nz, 0.0)
+    line("what is left of the plate behind the board (information)", None, "%.0f of the board's %.0f x %.0f = %.0f mm2 (%.0f %%) is still backed by the plate; the notch takes %.1f x %.1f of it" % (cover, *SENSOR_BOARD[:2], SENSOR_BOARD[0] * SENSOR_BOARD[1], 100 * cover / (SENSOR_BOARD[0] * SENSOR_BOARD[1]), SENSOR_BOARD[0] / 2 - nx, SENSOR_BOARD[1] / 2 - nz))
+    strip = (nx + pw, nz + pz)
+    line("plate's narrowest strip beside the notch", min(strip) - WALL_MIN6, "%.1f between the notch and the plate's west edge (x %.1f), %.1f between it and the plate's lower edge (ASSUMED at z %.1f, the plate's own half width: build_tilt.py's plate runs on down to the V, so this is the least); least %.1f" % (strip[0], -pw, strip[1], -pz, WALL_MIN6))
     plug_out, bend = hm - hl, (BEND_X + 1) * wd["sensor"]
     way = wall_x(hz[1]) - HDR_MX
     line("plug's way in from the east", way - plug_out - bend, "from the mouth (x %.1f) to the head's inside at z %.1f (x %.1f): %.1f; the plug stands %.1f out of the header and its wires' bend (%.0f + 1 x %.1f) %.1f" % (HDR_MX, hz[1], wall_x(hz[1]), way, plug_out, BEND_X, wd["sensor"], bend))
     gx = HDR_MX + GRIP[0]
     line("fingers at the plug, the lid off", math.sqrt(inner ** 2 - gx ** 2) - hz[1] - GRIP[1], "as --cables: a zone %.0f wide and %.0f deep above the plug's upper end (z %.1f), open to the back; the head's inside is %.1f from the axis at x %.1f" % (*GRIP, hz[1], math.sqrt(inner ** 2 - gx ** 2), gx))
     print("header on the board: its pins span z %.2f .. %.2f of the board's +-%.1f (%.2f to the edge); the 2.5 mm pitch on 2.54 pads is %.2f mm off over four pins, taken up by the holes" % (HDR5_Z - 3.75, HDR5_Z + 3.75, SENSOR_BOARD[1] / 2, SENSOR_BOARD[1] / 2 - HDR5_Z - 3.75, HDR_PITCH_ERR))
+    nut = (FORM_XI - DISC_GAP - SHAFT_FLANGE[1] + 0.2, FORM_XI - DISC_GAP - 0.3)         # the nyloc nuts in the shaft flange's front, as the fifth pass places them (the flange does not move with dy)
+    tip = MAGNET5 + dy - TIE_SCREW5[1] - TIE6
+    need = math.ceil((MAGNET5 + dy - TIE_SCREW5[1] - nut[0] + 2.0) / 5) * 5
+    line("ties reach their nuts (TLT-47)", nut[0] - tip - 2.0, "M3 x %.0f: head seat y %.1f (behind the web), tip at y %.1f; the nut at y %.1f .. %.1f, so %.2f of thread stands past its far face against 2.0 to spare. A length that passes: M3 x %.0f in steps of 5" % (TIE6, MAGNET5 + dy - TIE_SCREW5[1], tip, *nut, nut[0] - tip, need))
+    line("shaft's bore (information)", None, "the Ø%.0f bore must end before the spigot, the shaft's rear end closed: open from the camera's side from the flange's front (y %.1f) to the spigot's root (y %.1f), at most %.1f mm; with a closing wall of %.1f (WALL_MIN6) %.1f" % (BORE_D, FORM_XI - DISC_GAP - SHAFT_FLANGE[1], SHAFT_END5 + dy, SHAFT_END5 + dy - (FORM_XI - DISC_GAP - SHAFT_FLANGE[1]), WALL_MIN6, SHAFT_END5 + dy - (FORM_XI - DISC_GAP - SHAFT_FLANGE[1]) - WALL_MIN6))
     print("the fifth pass's lines on the sensor, for form %s:" % CAB_FORM)
     rows5 = {n: (m, t) for n, m, t in form5()}
     rows6 = {n: (m, t) for n, m, t in form6(CAB_FORM)}
     m5, t5 = rows5["tie heads to the board"]
-    line("tie heads to the board", m5, "from --form5's line, which takes no form: a difference of y, the same in every form (its y in the fifth pass's frame, as are the ties' M3 x %.0f: in this form's frame their tip is %.1f short of that nut); %s" % (TIE5, dy, t5))
+    line("tie heads to the board", m5, "from --form5's line, which takes no form: a difference of y, the same in every form (its y and its M3 x %.0f are the fifth pass's: see the line on the ties for this form); %s" % (TIE5, t5))
     m5, t5 = rows5["bridge posts clear of the 120T's flange"]
     line("bridge posts clear of the 120T's flange", m5, "from --form5's line, which takes no form: it uses the posts' offsets from the axis (%.1f below it), so the form changes nothing; %s" % (H - BRIDGE5_FEET[0][1], t5.split(";")[0]))
     line("sensor bridge to the lid", lid(11.0) - (BRIDGE5[1] + dy) - 0.5, "recomputed as --form5's, for this form (that one takes form E's lid): the bridge's rear face at y %.2f, the lid's inside at x 11 is %.2f" % (BRIDGE5[1] + dy, lid(11.0)))
