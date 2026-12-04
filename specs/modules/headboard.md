@@ -108,8 +108,8 @@ until February 2027) were found at Reichelt: the cables are crimped by the build
 ## Open points
 
 - **PH's 2.0 mm pitch does not fit 2.54 mm prototyping board,** so the first head cannot be built on stripboard as
-  Claude suggested in chat; the board is ordered before the head is wired. → S1-06
+  Claude suggested in chat; the board is ordered before the head is wired. → S1-08
 - **Two side-entry boards in grooves ask HB-02, HB-08 and HB-09 to change** and the arm 3 mm of depth; whether
-  fingers reach the plugs in a bay is not calculated. → S1-06
-- **Both boards on one outline, broken apart,** to stay one order; and a source for ready-made XH and PH cables. → S1-06
+  fingers reach the plugs in a bay is not calculated. → S1-08
+- **Both boards on one outline, broken apart,** to stay one order; and a source for ready-made XH and PH cables. → S1-08
 - **The zoom and focus units' real cables** (A2). → IDEA-02

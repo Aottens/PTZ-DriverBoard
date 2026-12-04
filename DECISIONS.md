@@ -4,6 +4,24 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-04 — The base becomes Ø174
+
+**Decision:** The owner chose, in chat, a base of Ø174 mm from the three sizes in `specs/modules/pan.md` ("Room
+before form"), after saying it may be larger if needed. Its height is not chosen: the layout tries the board turned
+half a turn first (base 48.0 mm) and falls back to the board as it lies (54.1 mm). The minimums PAN-31..37 the
+sizes stand on are still proposed.
+
+**Alternatives considered:** Ø170.3, every minimum at zero margin; Ø180.9 on belts of 280 and 250 mm, which buys
+5.9 mm between motor and plug row but no minimum the others miss, and is 1.45 times as wide as a 125 mm camera.
+
+**Reasoning:** `mechanica/pan/pan_geom.py` shows the pan motor's square corner sets the diameter (r 81.15 at
+1.5 mm of travel, 1.0 mm, a 3 mm wall: Ø170.3). Ø174 adds 1.85 mm on the radius for what the calculation cannot
+see: the motor's real corners and leads, more belt travel, a tilt sole with margin. The owner's P1S (256 mm bed)
+does not limit it.
+
+**Reversal trigger:** the layout cannot meet PAN-31..37 inside Ø174, or the owner's motor measures larger than
+42.3 mm square.
+
 ## 2026-12-04 — A harness, no board at the arm's foot
 
 **Decision:** The owner, in chat: a cable harness for now, the head breakout board is dropped, and no room is
