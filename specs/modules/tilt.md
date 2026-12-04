@@ -679,6 +679,32 @@ a76b71d, 8626bb7; **it exits 1 on one line that belongs to the drive group**). T
   bought). Not covered: the notch and bridge as a part, the pad row's real place, the sensor's XHP-4 back
   through rise, channel and bore on removal.
 
+**The drive group in form F174S (TLT-46, TLT-47, 2026-12-04),** `python3 mechanica/tilt/tilt_geom.py --drive`
+(commits af8e7fa, 89532cf; **it exits 1: no belt tensioner fits yet**). Settled, each a knob of Claude's:
+
+- **Foot screws under the arm (review B2):** R4 passes as written in this form, +1.35 mm for the 2.5 L-key over
+  the screw's travel, 143 degrees of swing where 60 are needed.
+- **Ties (B9):** three M3 x 65, their nyloc nuts in pockets at y 4.5 .. 8.5 in the shaft flange's front, 2.60 of
+  thread past the nut (2.00 at a screw 0.6 short); three through holes of Ø3.6 in the disc's floor, the tip
+  0.8 over its minimum from the disc's front. **One line FAILs by 0.15:** a pocket as `build_tilt.py` cuts it
+  (6.1 across flats) leaves 1.45 of wall to the shaft's Ø33 shoulder; the ties on r 11.85 would pass.
+- **The shaft's bore is Ø8** (was 16): no cable passes the tilt shaft; it serves the draw bar and the punch.
+  The twist between camera and magnet falls to 0.080 degrees.
+- **Hard stop (B10):** a printed spacer ring between the bearings' inner rings, 35.1 long, in five lengths of
+  0.1 apart, picked on the fit test; 4.3 N/mm² at three ties of 300 N (ASSUMED). 20 K colder takes 289 N of
+  the 900 N clamped (ties in series with the printed stack, E 2000 ASSUMED, creep not in it).
+- **Rise hole (B16):** its east edge now ends 1.6 before the joint screw's counterbore (x 33.40, was 35.50);
+  the motor plugs still pass it with +0.30, `--cables` exits 0. The sole's strength with the rise is still not
+  in `form_e.py`.
+- **Sensor:** `--sensor` exits 0.
+
+**Open: the tensioner (TLT-46; B11, B12).** The cam is gone. Four ways of a metal screw on the plate were
+calculated and none fits: Claude's first (an M4 stud over the lug) met motor, block and bridge; then an M3 stud
+on the axis (misses by 1.83 mm: a boss on the block against belt and 120T), an M3 screw pulling from below
+through the sole (1.85 mm, and re-tensioning would take the yoke off), and a stud in the west bay (7.5 mm: no
+room for a spanner). Between the motor's face, the block and the belt there are about 2 mm too few. Next: a
+layout of the tensioner with the belt's plane and the plate free to move, not a fifth guess.
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
