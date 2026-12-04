@@ -616,16 +616,42 @@ FORMS6 = {  # sole: its radius. xi: the arm's face from the pan axis. back: the 
     "G": dict(name="form E moved inwards", sole=R_BASE, xi=-11.0, back=R_BASE, rc=0.0, half=47.0, h=125.0, top=17.0),
     "H": dict(name="a tower on the disc", sole=R_BASE, xi=-11.0, back=62.5, rc=20.0, half=47.0, h=125.0, top=17.0),
     "F174": dict(name="form F flush on the base of 174", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=127.0, top=19.0),   # box and vol come from form6() like the others
+    # waist: the arm's half width at the sole's top; each flank then runs straight to where it is tangent to the head's circle (half, about the tilt axis)
+    "F174T": dict(name="F174 with a waist", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=127.0, top=19.0, waist=36.0),
+    # rb: the back rim rounded, up both sides and over the head. fil: a concave fillet between the sole's top and the two flanks. sr: the sole's upper outer edge
+    "F174S": dict(name="F174 with soft edges", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=127.0, top=19.0, rb=10.0, fil=15.0, sr=6.0),
 }
 ALT6 = {"G": ("the face at 7.5, as far as the depth alone asks", dict(xi=7.5)),          # what the other side of a pull gives: printed, not built
         "H": ("the column as far north as a ledge of 8 allows", dict(xi=-6.5, back=67.0))}
 
 
-def outline6(f, x, inset=0.0):
-    """(front y, back y) of the arm's plan at x, moved `inset` inwards; None beside it."""
-    half = f["half"] - inset
+def waist6(f):
+    """A waisted arm: (z above the flange where the flank meets the head's circle, |x| there, dx/dz of the flank). The flank starts at (waist, the sole's top) and is tangent to the circle of r half about the tilt axis."""
+    px, pz = f["waist"], f["top"] - f["h"]                    # the foot's corner from the axis
+    t = math.acos(f["half"] / math.hypot(px, pz)) - math.atan2(-pz, px)       # px cos t + pz sin t = half  ->  t = acos(half / d) - atan2(-pz, px)
+    tx, tz = f["half"] * math.cos(t), f["half"] * math.sin(t)
+    return f["h"] + tz, tx, (tx - px) / (tz - pz)
+
+
+def half6(f, z):
+    """The arm's half width at z above the flange (the head's circle above the flank's tangent point)."""
+    if not f.get("waist"):
+        return f["half"]
+    zt, xt, slope = waist6(f)
+    if z <= zt:
+        return f["waist"] + slope * (z - f["top"])
+    return math.sqrt(max(f["half"] ** 2 - (z - f["h"]) ** 2, 0.0))
+
+
+def outline6(f, x, inset=0.0, z=None):
+    """(front y, back y) of the arm's plan at x, moved `inset` inwards; None beside it. z: the height, for an arm whose width changes with it (else its widest)."""
+    half = (f["half"] if z is None else half6(f, z)) - inset
     if abs(x) > half:
         return None
+    if f.get("rb"):         # the back rim rounded, where the flank meets the back (taken as a right angle: the safe side, the real corner is blunter)
+        r = f["rb"] - inset
+        drop = r - math.sqrt(r * r - max(abs(x) - (half - r), 0.0) ** 2)
+        return f["xi"] + inset, math.sqrt((f["back"] - inset) ** 2 - x * x) - drop
     if not f["rc"]:
         return f["xi"] + inset, math.sqrt((f["back"] - inset) ** 2 - x * x)
     r = f["rc"] - inset
@@ -657,17 +683,23 @@ def belts6(f):
     return pick, (top, max(centres(t, pick[n]) for n, (t, _) in SETUPS.items()) + TRAVEL)
 
 
+def wall6(f):
+    """The wall's thickness measured across, as a horizontal distance: a sloping flank's FORM_T is a little more than that sideways."""
+    return FORM_T / math.cos(math.atan(waist6(f)[2])) if f.get("waist") else FORM_T
+
+
 def bay6(f):
     """The room beside the motor's wall: ((x, y, z) from the joint's flange to the eaves, the eaves' z, the rail's |x|)."""
     eaves = f["h"] - belts6(f)[1][0] + MOTOR_SQ / 2 + 1.45
     rail = MOTOR_SQ / 2 + R3_PASS + RAIL_MIN
     corner = f["xi"] + FORM_T - outline6(f, rail + PAIR[2] + 2 * R2_ROUND, FORM_T)[0] if f["rc"] else 0.0   # a column's front corner takes this off the bay's length (a pair on edge against the rail)
-    return (f["half"] - FORM_T - rail, R1_TAIL + R1_MOTOR + PLATE5[1] - PLATE5[0] + corner, eaves - (f["top"] + FLANGE5[1] - FOOT_TOP)), eaves, rail
+    return (half6(f, f["top"] + FLANGE5[1] - FOOT_TOP) - wall6(f) - rail, R1_TAIL + R1_MOTOR + PLATE5[1] - PLATE5[0] + corner, eaves - (f["top"] + FLANGE5[1] - FOOT_TOP)), eaves, rail
 
 
 def form6(k, f=None):
     """The room one outer form gives: [(name, margin mm or None, text)]. A negative margin is a finding for the owner."""
     f, out, inner = f or FORMS6[k], [], (f or FORMS6[k])["half"] - FORM_T
+    low = f["h"] - belts6(f)[1][1] - MOTOR_SQ / 2             # the motor's underside, its lowest position (z above the flange)
     need = max(d for _, _, d in chain6())
     for what, x, d in chain6():
         back = outline6(f, x, LID_T)[1]
@@ -679,9 +711,14 @@ def form6(k, f=None):
     lay = {"on edge": (PAIR[2], PAIR[0], 3 * PAIR[1]), "flat": (PAIR[1], PAIR[0], 3 * PAIR[2])}
     best = max(lay, key=lambda n: min(a - b - 2 * R2_ROUND for a, b in zip(room, lay[n])))
     out.append(("R2 bay for three pairs, each side", min(a - b - 2 * R2_ROUND for a, b in zip(room, lay[best])), "beside the motor's wall (|x| %.2f) a room of %.2f x %.1f x %.1f high, from the joint's flange to the motor room's eaves at %.1f; three pairs %s with %.0f round the stack need %.0f x %.0f x %.0f"
-                % (rail, *room, eaves, best, R2_ROUND, *(b + 2 * R2_ROUND for b in lay[best]))))
+                % (rail, *room, eaves, best, R2_ROUND, *(b + 2 * R2_ROUND for b in lay[best])) + ("; OBSOLETE: the plug pairs went for a harness (TLT-04 as changed); the room is taken at the bay's lowest edge, where the flank is narrowest" if f.get("waist") else "")))
+    if f.get("waist"):      # a plug of the harness passing beside the motor's wall, between it and the flank's inside
+        zs = (low, f["h"] - belts6(f)[1][0] - MOTOR_SQ / 2)
+        wide = [half6(f, z) - wall6(f) - rail for z in zs]
+        out.append(("harness plug beside the motor's wall (waist)", min(wide) - (5.95 + R3_PASS), "between the wall (|x| %.2f) and the flank's inside: %.2f at the lowest position's underside (z %.1f), %.2f at the highest position's underside (z %.1f); an XHP-4 plug 5.95 thick passing with R3's %.0f needs %.2f"
+                    % (rail, wide[0], zs[0], wide[1], zs[1], R3_PASS, 5.95 + R3_PASS)))
     fin = PLATE5_HALF + R3_PASS + FIN5[1]
-    out.append(("R2 entry for a pair, beside the plate", inner - fin - PAIR[2] - 2 * R2_ROUND, "%.1f wide between the fin (plate %.0f, %.1f clear, fin %.1f) and the side wall; a pair on edge with %.0f round it needs %.0f x %.0f" % (inner - fin, 2 * PLATE5_HALF, R3_PASS, FIN5[1], R2_ROUND, PAIR[2] + 2 * R2_ROUND, PAIR[1] + 2 * R2_ROUND)))
+    out.append(("R2 entry for a pair, beside the plate", half6(f, low) - wall6(f) - fin - PAIR[2] - 2 * R2_ROUND, "%.1f wide between the fin (plate %.0f, %.1f clear, fin %.1f) and the side wall; a pair on edge with %.0f round it needs %.0f x %.0f" % (half6(f, low) - wall6(f) - fin, 2 * PLATE5_HALF, R3_PASS, FIN5[1], R2_ROUND, PAIR[2] + 2 * R2_ROUND, PAIR[1] + 2 * R2_ROUND)))
     out.append(("camera's swing over the sole (TLT-08)", f["h"] - SWING - f["top"], "axis %.1f, the sole's top %.1f: %.0f for the swing and %.0f clear" % (f["h"], f["top"], SWING_R, SWING_CLR)))
     for n, (t, old) in SETUPS.items():
         out.append(("%s belt over the 16T's flange (R3)" % n, pick[n] - over_flange(slot[0], t) - R3_BELT, "a closed GT2 belt of %d mm: needs %.1f at the slot's top (centres %.1f), runs at %.2f, tight to %.2f. Today's %d has %.2f at 81.33 and wants the axis at %.1f"
@@ -703,6 +740,13 @@ def form6(k, f=None):
     xs = [i / 10 for i in range(-int(f["half"] * 10) + 1, int(f["half"] * 10))]
     area = sum(o[1] - o[0] for o in map(lambda x: outline6(f, x), xs)) * 0.1
     vol = (math.pi * f["sole"] ** 2 * (f["top"] - SOLE_UNDER) + area * (f["h"] - f["top"]) + area * math.pi * f["half"] / 4) / 1000
+    if f.get("waist"):      # the arm's plan narrows towards the foot: its area at each height, by sampling
+        zs = [f["top"] + (i + 0.5) * 0.5 for i in range(int((f["h"] - f["top"]) / 0.5))]
+        lower = sum(sum(o[1] - o[0] for o in (outline6(f, x, 0.0, z) for x in xs) if o) * 0.1 for z in zs) * 0.5
+        vol += (lower - area * (f["h"] - f["top"])) / 1000
+    if f.get("rb"):         # an estimate: the sole's rounded edge off the arc the arm does not cover, the two fillets of the flanks on
+        free = 1 - math.asin(f["half"] / f["sole"]) / math.pi
+        vol += (-(1 - math.pi / 4) * f["sr"] ** 2 * 2 * math.pi * (f["sole"] - 0.223 * f["sr"]) * free + 2 * (1 - math.pi / 4) * f["fil"] ** 2 * (math.sqrt(f["sole"] ** 2 - f["half"] ** 2) - f["xi"])) / 1000
     f["box"], f["vol"], f["depth"] = (2 * max(f["sole"], f["half"]), f["sole"] + max(f["sole"], max(outline6(f, x)[1] for x in xs)), f["h"] + f["half"] - SOLE_UNDER), vol, need + LID_T
     return out
 

@@ -42,7 +42,7 @@ LIP = 22.0                                    # inlaid: the arm's face ends this
 FIVE = ("A", "B")                             # the fifth pass's lid: A four countersunk screws on the back, B hooked under the head with two screws low (tilt_geom LID_BOSS)
 SEAM, LID_W = 0.4, 43.6                       # the lid's seam as drawn, and the lid's half width and head radius: the seam lies on the inner edge of the arm's own chamfer
 UNDER = 2.1 + GAP                             # the sole's underside: the pan cover's top is 2.1 mm above the flange's face (build_pan.py COVER, FLANGE)
-SHAPE = None                                  # build_form6.py's column: its own arm(tools, za), outer(x, y, z) and slab(tools, w, zb) in place of form E's, built by form()
+SHAPE = None                                  # build_form6.py's column: its own arm(tools, za), outer(x, y, z) and slab(tools, w, zb) in place of form E's, built by form( (and, optionally, its own sole(tools))
 
 
 def stack(v):
@@ -217,7 +217,7 @@ def form(five=False):
         pocket = lambda x, y, z: inlaid and y < XI + DISC_T + GAP + 0.01 and abs(math.hypot(x, z - H) - HALF - GAP) < 0.01
         outer = lambda x, y, z: not pocket(x, y, z) and (abs(math.hypot(x, y) - R_BASE) < 0.01 or (z > TOP + 0.01 and (abs(abs(x) - HALF) < 0.01 or abs(y - XI) < 0.01 or z > H + 0.01)))
         outer, cut = (SHAPE["outer"], lambda w, zb: SHAPE["slab"](tools, w, zb)) if SHAPE else (outer, slab)
-        sole = both(rod((0, 0, UNDER), (0, 0, TOP), 2 * R_BASE), rod((0, 0, 0), (0, 0, UNDER), 62.8), UNION)
+        sole = SHAPE["sole"](tools) if SHAPE and "sole" in SHAPE else both(rod((0, 0, UNDER), (0, 0, TOP), 2 * R_BASE), rod((0, 0, 0), (0, 0, UNDER), 62.8), UNION)
         c = add(f"{pre}{v}_{'tmp' if five else 'body'}", [("sole of 165 and arm", both(sole, body, UNION))])
         print(f"{v}: sole and arm: chamfer {EDGE} mm on {break_edges(c, c.bRepBodies.item(0), EDGE, outer)} edges")
 

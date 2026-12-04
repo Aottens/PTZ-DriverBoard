@@ -56,10 +56,11 @@ def use(k):
     """Sets build_form_e.py and its tilt_geom to form k's numbers, with the fifth pass's disc and a camera of 150 mm."""
     f = tg.FORMS6[k]
     tg.FORM_XI, tg.H, tg.FOOT_TOP, tg.CAMERA = f["xi"], f["h"], f["top"], (150.0,) + tg.CAMERA[1:]
-    tg.LID_BOSS = {"B": [] if f["rc"] else [(s * (f["half"] - 7.0), f["top"] + 10.0) for s in (1, -1)]}
-    tg.PORT5 = (min(33.5, f["half"] - f["rc"] - 7.0), f["top"] + 13.0, 10.0)
+    lx = tg.half6(f, f["top"] + 10.0) - 7.0 if f.get("waist") else f["half"] - f["rb"] - 2.0 if f.get("rb") else f["half"] - 7.0   # the lid's screws stay on the flat of the back and inside the flanks
+    tg.LID_BOSS = {"B": [] if f["rc"] else [(s * lx, f["top"] + 10.0) for s in (1, -1)]}
+    tg.PORT5 = (min(33.5, tg.half6(f, f["top"] + 13.0) - f["rc"] - 7.0), f["top"] + 13.0, 10.0)
     E.update(R_BASE=f["sole"], HALF=f["half"], LID_W=f["half"] - 1.4, XI=f["xi"], DISC_T=tg.DISC_T5, SUNK=tg.CLAMP_SUNK5, VARIANTS=("proud",), FIVE=("B",),
-             SHAPE=column(f) if f["rc"] else None, info=lambda: None)
+             SHAPE=column(f) if f["rc"] else waisted(f) if f.get("waist") else soft(f) if f.get("rb") else None, info=lambda: None)
     return f
 
 
@@ -91,6 +92,117 @@ def column(f):
     return {"arm": arm, "slab": slab, "outer": lambda x, y, z: abs(math.hypot(x, y) - f["sole"]) < 0.01 or z > top + 0.01}
 
 
+def _fusion():
+    d = adsk.fusion.Design.cast(adsk.core.Application.get().activeProduct)
+    return adsk.fusion.TemporaryBRepManager.get(), d.userParameters.itemByName("rim_z").value * 10 + tg.RIM_TO_FLANGE
+
+
+def waisted(f):
+    """Form F174T's arm: from the sole's top the flanks lean outwards in straight lines to where they are tangent to the head's circle; the lid's seam and the chamfers follow."""
+    xi, b, half, h, top = f["xi"], f["back"], f["half"], f["h"], f["top"]
+    zt, xt, slope = tg.waist6(f)
+    al = math.atan(slope)
+
+    def prism(t, za, delta, y0, y1):
+        """From za up to the tangent point, between the two flank planes (moved inwards by delta), y0 to y1."""
+        brick, rod, both, UNION, DIFF, INTER = t
+        tb, z0 = _fusion()
+        P3, V3 = adsk.core.Point3D, adsk.core.Vector3D
+        body = brick(-60, y0, za, 60, y1, zt)
+        for sx in (1, -1):      # a big box is the half space inside one flank plane
+            n = (sx * math.cos(al), 0.0, -math.sin(al))
+            p = (sx * (f["waist"] - delta), top)
+            c = (p[0] - 100 * n[0], (y0 + y1) / 2, p[1] - 100 * n[2])
+            body = both(body, tb.createBox(adsk.core.OrientedBoundingBox3D.create(P3.create(c[0] / 10, c[1] / 10, (z0 + c[2]) / 10), V3.create(*n), V3.create(0, 1, 0), 20.0, (y1 - y0) / 10 + 4, 80.0)), INTER)
+        return body
+
+    def arm(t, za):
+        brick, rod, both, UNION, DIFF, INTER = t
+        plan = both(brick(-half, xi, za, half, b + 5, h + half + 5), rod((0, 0, za - 5), (0, 0, h + half + 10), 2 * b), INTER)
+        side = both(prism(t, za - 5, 0.0, xi - 5, b + 5), rod((0, xi - 5, h), (0, b + 5, h), 2 * half), UNION)
+        return both(plan, side, INTER)
+
+    def slab(t, w, zb):
+        brick, rod, both, UNION, DIFF, INTER = t
+        tomb = both(prism(t, zb, half - w, 0.0, b + 5), rod((0, 0, h), (0, b + 5, h), 2 * w), UNION)
+        ring = both(rod((0, 0, 0), (0, 0, h + half + 5), 2 * b + 10), rod((0, 0, -1), (0, 0, h + half + 6), 2 * (b - tg.LID_T)), DIFF)
+        return both(tomb, ring, INTER)
+
+    return {"arm": arm, "slab": slab, "outer": lambda x, y, z: abs(math.hypot(x, y) - f["sole"]) < 0.01 or (z > top + 0.01 and (abs(abs(x) - tg.half6(f, z)) < 0.03 or abs(y - xi) < 0.01 or z > h + 0.01))}
+
+
+def soft(f):
+    """Form F174S: the back rim of the arm rounded (a Fusion fillet on a scratch copy), a concave fillet of the sole's top to each flank, the sole's upper edge rounded."""
+    xi, b, half, h, top, rb, fil, sr = f["xi"], f["back"], f["half"], f["h"], f["top"], f["rb"], f["fil"], f["sr"]
+    cache = {}
+
+    def rounded(body, r, rr, za):
+        """Fillets the edges of the back face (on the cylinder of radius rr, above za) with r; returns the filleted solid as a loose copy."""
+        tb, z0 = _fusion()
+        root = adsk.fusion.Design.cast(adsk.core.Application.get().activeProduct).rootComponent
+        occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        c = occ.component
+        c.name = "scratch_fillet"
+        bf = c.features.baseFeatures.add()
+        bf.startEdit()
+        c.bRepBodies.add(body, bf)
+        bf.finishEdit()
+        edges = adsk.core.ObjectCollection.create()
+        for e in c.bRepBodies.item(0).edges:
+            _, a0, a1 = e.evaluator.getParameterExtents()
+            _, pt = e.evaluator.getPointAtParameter((a0 + a1) / 2)
+            if abs(math.hypot(pt.x * 10, pt.y * 10) - rr) < 0.05 and pt.z * 10 - z0 > za + 0.5:
+                edges.add(e)
+        print("scratch fillet r %.1f on %d edges of the back" % (r, edges.count))
+        fi = c.features.filletFeatures.createInput()
+        fi.edgeSetInputs.addConstantRadiusEdgeSet(edges, adsk.core.ValueInput.createByReal(r / 10), True)
+        c.features.filletFeatures.add(fi)
+        out = tb.copy(c.bRepBodies.item(0))
+        occ.deleteMe()
+        return out
+
+    def arm0(t, za, hw, rr, y0):
+        brick, rod, both, UNION, DIFF, INTER = t
+        plan = both(brick(-hw, y0, za, hw, rr + 5, h + hw + 5), rod((0, 0, za - 5), (0, 0, h + hw + 10), 2 * rr), INTER)
+        side = both(brick(-hw, y0 - 5, za - 5, hw, rr + 5, h), rod((0, y0 - 5, h), (0, rr + 5, h), 2 * hw), UNION)
+        return both(plan, side, INTER)
+
+    def arm(t, za):
+        za = top - sr - 1.0         # down to where the sole's rounding begins, so the back stays flush with the sole's cylinder
+        return rounded(arm0(t, za, half, b, xi), rb, b, za)
+
+    def slab(t, w, zb):
+        """The lid: the arm less what lies inside it by one lid's thickness, bounded by the tomb of half width w and from zb up."""
+        brick, rod, both, UNION, DIFF, INTER = t
+        tb, z0 = _fusion()
+        if "inner" not in cache:
+            cache["inner"] = rounded(arm0(t, zb - 1.0, half - tg.LID_T, b - tg.LID_T, -1.0), rb - tg.LID_T, b - tg.LID_T, zb - 1.0)
+        tomb = both(brick(-w, 0, zb, w, b + 5, h), rod((0, 0, h), (0, b + 5, h), 2 * w), UNION)
+        return both(tomb, tb.copy(cache["inner"]), DIFF)
+
+    def sole(t):
+        brick, rod, both, UNION, DIFF, INTER = t
+        tb, z0 = _fusion()
+        P3, V3 = adsk.core.Point3D, adsk.core.Vector3D
+        R, under = f["sole"], E["UNDER"]
+        body = both(rod((0, 0, under), (0, 0, top - sr), 2 * R), rod((0, 0, top - sr), (0, 0, top), 2 * (R - sr)), UNION)
+        ring = tb.createTorus(P3.create(0, 0, 0), V3.create(0, 0, 1), (R - sr) / 10, sr / 10)    # createTorus ignores its centre here: made at the origin, then moved
+        move = adsk.core.Matrix3D.create()
+        move.translation = V3.create(0, 0, (z0 + top - sr) / 10)
+        tb.transform(ring, move)
+        body = both(body, ring, UNION)
+        body = both(body, rod((0, 0, 0), (0, 0, under), 62.8), UNION)
+        for sx in (1, -1):     # the concave fillet along each flank: from the face to the back's cylinder, flush with both
+            strip = brick(sx * (half - 0.1), xi, top - sr, sx * (half + fil), R + 5, top + fil)
+            strip = both(strip, rod((sx * (half + fil), xi - 1, top + fil), (sx * (half + fil), R + 5, top + fil), 2 * fil), DIFF)
+            strip = both(strip, rod((0, 0, top - sr - 1), (0, 0, top + fil + 1), 2 * R), INTER)
+            body = both(body, strip, UNION)
+        return body
+
+    return {"arm": arm, "slab": slab, "sole": sole,
+            "outer": lambda x, y, z: (abs(y - xi) < 0.01 and z > top + 0.01) or (abs(math.hypot(x, y) - f["sole"]) < 0.01 and z < top - sr - 1.0)}
+
+
 def sweep6(**kw):
     cfg(**kw)
     for k in CFG["forms"]:
@@ -111,6 +223,8 @@ def sizes6(**kw):
         print("%s on a base %.1f high: axis %.1f above the table, top of the arm's head %.1f; camera (150 wide) centre %.1f mm off the pan axis; sole and arm %.0f x %.0f x %.0f mm"
               % (k, bh, bh + tg.RIM_TO_FLANGE + f["h"], bh + tg.RIM_TO_FLANGE + f["h"] + f["half"], abs(near - tg.CAMERA[0] / 2), x, y, z)
               + ("" if max(x, y) <= BED else "  EXCEEDS the %.0f bed" % BED))
+        tg.form6("F174")
+        print("   outer volume about %.0f cm3 = %.1f %% of F174's %.0f cm3" % (f["vol"], 100 * f["vol"] / tg.FORMS6["F174"]["vol"], tg.FORMS6["F174"]["vol"]))
 
 
 def base6(**kw):
@@ -139,7 +253,7 @@ def form6(**kw):
     cfg(**kw)
     root = adsk.fusion.Design.cast(adsk.core.Application.get().activeProduct).rootComponent
     for i in range(root.occurrences.count - 1, -1, -1):                        # the old blocks go first
-        if root.occurrences.item(i).component.name.startswith(PRE):
+        if root.occurrences.item(i).component.name.startswith(tuple(PRE + k + "_" for k in CFG["forms"])):
             root.occurrences.item(i).deleteMe()
     for k in CFG["forms"]:
         f = use(k)
