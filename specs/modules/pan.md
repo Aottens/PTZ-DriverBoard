@@ -1,7 +1,7 @@
 # Module spec: the pan stage (PAN)
 
 Status: **approved by the owner on 2026-11-28 (gate 1); modelled the same day; a cover added on 2026-11-29 (PAN-27..30). A blind review of the cover on 2026-11-30 changed A8, PAN-19, PAN-27 and PAN-28, which the owner approved in chat. Results and open points are at the end.**
-**On 2026-12-04 the owner freed the base's size (only the driver board is fixed). The section "Room before form" below proposes minimums PAN-31..37 and three outer sizes. He chose Ø174 the same day (`DECISIONS.md`); the minimums themselves still wait for his approval (gate 1). Nothing as built is changed.**
+**On 2026-12-04 the owner freed the base's size (only the driver board is fixed). The section "Room before form" below proposes minimums PAN-31..37 and three outer sizes. He chose Ø174 the same day (`DECISIONS.md`); and approved PAN-31..37 as criteria in chat (gate 1). Nothing as built is changed; the re-layout is S1-07.**
 Nothing is printed or built.
 Grows out of MEC-02..08 and TGT-01..05 in `specs/PRD.md`. Stands on the base shell (`mechanica/base/base-spec.md`,
 BASE-13) and reuses the rig's geometry and parts (`specs/modules/rig.md`, `mechanica/rig/build_rig.py`).
@@ -220,9 +220,10 @@ Report: `mechanica/pan/review/cover-blind-review.md` (2026-11-30, three BELANGRI
 | K11 checklist | Four lines added to `tests/hardware/pan-fit-test.md` |
 | K12 service order | Stated in `pan-build.md`: no more holes |
 
-## Room before form: proposed minimums and the outer size (2026-12-04, waits for gate 1)
+## Room before form: minimums and the outer size (approved by the owner on 2026-12-04, gate 1)
 
-**Proposed by Claude, not approved.** The owner said on 2026-12-04 that the base's Ø165 was never a requirement:
+**Proposed by Claude and approved by the owner in chat on 2026-12-04 (gate 1). The numbers stay knobs: a
+measurement of the real motor, plug or bundle may move them.** The owner said on 2026-12-04 that the base's Ø165 was never a requirement:
 base and pan stage may get room, and only the driver board's size is fixed, because the board is ordered
 (`DECISIONS.md`, "The base is free apart from the board", written on branch `claude/tilt-second-pass`). The stage
 above was drawn into Ø165 × 50 mm, and its clearances are what was left over. This section gives each clearance
@@ -264,7 +265,7 @@ wall), the wires' lane over the MCU module (10.5 mm for a bundle of 8.5), the up
 drive belt to deck and frame (3.65 and 2.75), stiffness (`pan_calc.py`; a wider and 1 mm thicker deck tips
 0.0087° per N·m where today's tips 0.0090).
 
-### Proposed criteria
+### Criteria (approved 2026-12-04)
 
 - **PAN-31 The motor's room** takes a NEMA 17 of 42.3 × 42.3 mm with square corners, 40 mm long, over its whole
   travel (PAN-06: 1.5 mm out, 0.5 in): at least 1.0 mm to the shell's wall at its full thickness with no relief

@@ -8,7 +8,7 @@ is hardware/ptz-driver.kicad_pcb, Rev B as ordered, commit 59c37e0), measures th
 prints ok / FAIL per line and exits non-zero on a FAIL. Then it sizes two outer forms on those minimums.
 It changes nothing as built: the as-built lines are meant to fail until the base and the stage are redrawn.
 
-Every minimum below is Claude's number, a knob, and waits for the owner (gate 1). Figures marked "Fusion" were
+Every minimum below is Claude's number, a knob; the owner approved them on 2026-12-04 (gate 1). Figures marked "Fusion" were
 measured in the model on 2026-11-28..30 (pan.md, Results) and are entered here by hand.
 
 ponytail: plan-view chains and height stacks only, on boxes. No 3D interference, no belt path round the idlers
