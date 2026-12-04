@@ -628,6 +628,30 @@ tightest step has places for 26 where 16 are needed. Not covered: the section is
 wires; cables that cross take more), the bore's length and mouth, and the route beyond the bore into the arm
 (the rest of TLT-44). The builder threads in port order.
 
+**The cable group laid out in form F174S (TLT-44, 2026-12-04),** `python3 mechanica/tilt/tilt_geom.py --cables`
+(commit 7acea07; **it exits 1**). The route: all six cables up the bore, a quarter turn into one channel under
+the sole at 30 degrees from east (16 wide, top 11.0, roof 8.0), up one rise hole in the east bay's floor, into a
+printed saddle on the east side wall (one M3 from the back). From there the tilt motor's cable goes forward to a
+window in the east rail and its plug sideways into the motor (review B6: no lane beside the motor); the four
+camera cables leave through one port in the arm's face, 14.5 x 30 under the disc (B7: all sixteen wires); the
+tilt sensor's cable runs back outside the fin and up behind the 120T under the lid. Threading: the three motor
+cables first, each from its unit towards the base.
+
+- **One real shortfall: 1.15 mm.** Outside the pan flange (r 31.0) the channel is 6.80 high between the skin and
+  the roof; an XHP-4 with R2's 1.0 round it needs 7.95. The three motor plugs FAIL there, and with them the
+  lines for review K1 and B8. The smallest change the script prints: the sole's top and the tilt axis 1.15
+  higher (R6 allows the axis up to 140), or no skin and 0.55 higher, or a pan flange of about r 41.7. Waiting
+  for the owner.
+- Thin: the roof at 8.0 exactly; wall between channel and foot screws +0.15; the motor's plug back out through
+  the channel on removal +0.20 to +0.30; pliers through the port +0.52; the rail's window +0.75.
+- ASSUMED: a 6-pin PH socket in the motor's east side face near its tail; a side-entry PH header on the sensor
+  board; wire 1.6 and 1.3 mm, bends of 4 diameters; pliers with 6 x 3 jaws at the motor's plug and fingers at
+  the sensor's (a fit print); the camera units' plugs no larger than the driver-end plugs.
+- Not covered: a sweep of the plug over the skin's edge and up the rise (cross-sections only); the stiffness of
+  the rail with its window, the face with its port and the sole with its rise; the saddle's grip; the camera
+  cables' loop outside the port over the tilt range (TLT-25, TLT-36); fin, rails, lid bosses and the sensor's
+  bridge in the clearance check; the lid of this form.
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
