@@ -1,6 +1,6 @@
 # Module spec: head breakout board (HB)
 
-Status: **proposed on 2026-12-04, waiting for the owner's approval (gate 1). Nothing is drawn.**
+Status: **approved by the owner on 2026-12-04 (chat, gate 1). Nothing is drawn: the fit (HB-08) and the price (HB-12) come first.**
 Grows out of MEC-04 in `specs/PRD.md` (24 wires through the pan bore) and TLT-04 in `specs/modules/tilt.md`
 (every cable parts at the arm's foot). The owner chose a board over loose in-line plugs (chat, 2026-12-04,
 `DECISIONS.md`): JST XH and PH are wire-to-board series, and a board gives every plug one place, a name and a hold.
