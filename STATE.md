@@ -1,6 +1,6 @@
 # PTZ driver board — State
 
-_Last updated: 2026-12-01_
+_Last updated: 2026-12-04_
 
 This file is the handoff: where we are, what is next, what waits. It is not a log.
 
@@ -16,6 +16,12 @@ spec, results and open points in `mechanica/base/base-spec.md`. Checked in the m
 is modelled on it** (S1-03, `specs/modules/pan.md`): flange 49.8 mm above the rim, under a cover, 96.9 mm in all on the 45 mm base. PAN-03, PAN-11 and PAN-14
 are not met as written; the results say why. A blind review of the cover (`mechanica/pan/review/cover-blind-review.md`) is worked into
 model and spec; what it asks of the yoke is listed under the spec's open points.
+
+**The base's size is free again** (owner, 2026-12-04: only the board is fixed). `specs/modules/pan.md`, "Room before form", sets the approved
+minimums PAN-31..37 and two outer sizes, from `mechanica/pan/pan_geom.py` (no Fusion): Ø170.3 × 48 mm with the board turned half a turn,
+or Ø174 × 54.1 mm with the board as it lies, or Ø180.9 on longer belts. **The owner chose Ø174** (`DECISIONS.md`); the height follows from the layout (48.0 mm if the board can turn half a turn, else 54.1); the head grows from 96.9 to 104 or 110 mm. Proposed, not approved; as built, 28 lines
+are under their proposed minimum, so the script exits non-zero until base and stage are laid out again (S1-07). The prints of base
+and pan stage wait for that choice.
 
 The research phase goes on beside it: findings in `docs/research/README.md`. The rig can still overturn part choices
 (the sensor, the belt ratio). The rig's frame is modelled and reviewed on paper: `specs/modules/rig.md`.
@@ -46,3 +52,5 @@ The research phase goes on beside it: findings in `docs/research/README.md`. The
 - Which W5500 module to buy: two are named, with what differs.
 - Confirm owned: lab supply to 17 V with a current limit, 1/4" camera bolt, ball-end hex key. Which 14-140 mm: 265 g or 460 g.
 - The repository is public without a licence, so all rights stay reserved until one is added.
+- Base and pan stage (S1-06): PAN-31..37 are approved (gate 1, 2026-12-04) and the diameter is Ø174. Next is the re-layout (S1-07), on the owner's word.
+- To measure for S1-06: the pan motor across its corners and its length, a driver's heat sink. The printer is a Bambu Lab P1S (bed 256 mm).

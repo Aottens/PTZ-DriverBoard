@@ -134,3 +134,4 @@ Ethernet recess widened to the north; the 3/8" boss thickened at two corners; tw
 - **The GX12 nut bears on two lines** inside the curved wall, and only its lock washer stops the socket turning. → `tests/hardware/base-fit-test.md`
 - **Stock of the parts and the fan's type** were not looked up. → `tests/hardware/base-fit-test.md`
 - **The 12 mm heat sink** is still an assumption; a taller one eats the 1.8 mm under the rim. → RB-04
+- **Ø165 is no longer a limit** (owner, 2026-12-04; only the board is fixed). The room the base needs and two outer sizes are proposed in `specs/modules/pan.md`, "Room before form"; BASE-01 and BASE-02 follow the owner's choice. → S1-06

@@ -1,6 +1,7 @@
 # Module spec: the pan stage (PAN)
 
 Status: **approved by the owner on 2026-11-28 (gate 1); modelled the same day; a cover added on 2026-11-29 (PAN-27..30). A blind review of the cover on 2026-11-30 changed A8, PAN-19, PAN-27 and PAN-28, which the owner approved in chat. Results and open points are at the end.**
+**On 2026-12-04 the owner freed the base's size (only the driver board is fixed). The section "Room before form" below proposes minimums PAN-31..37 and three outer sizes. He chose Ø174 the same day (`DECISIONS.md`); and approved PAN-31..37 as criteria in chat (gate 1). Nothing as built is changed; the re-layout is S1-07.**
 Nothing is printed or built.
 Grows out of MEC-02..08 and TGT-01..05 in `specs/PRD.md`. Stands on the base shell (`mechanica/base/base-spec.md`,
 BASE-13) and reuses the rig's geometry and parts (`specs/modules/rig.md`, `mechanica/rig/build_rig.py`).
@@ -219,6 +220,127 @@ Report: `mechanica/pan/review/cover-blind-review.md` (2026-11-30, three BELANGRI
 | K11 checklist | Four lines added to `tests/hardware/pan-fit-test.md` |
 | K12 service order | Stated in `pan-build.md`: no more holes |
 
+## Room before form: minimums and the outer size (approved by the owner on 2026-12-04, gate 1)
+
+**Proposed by Claude and approved by the owner in chat on 2026-12-04 (gate 1). The numbers stay knobs: a
+measurement of the real motor, plug or bundle may move them.** The owner said on 2026-12-04 that the base's Ø165 was never a requirement:
+base and pan stage may get room, and only the driver board's size is fixed, because the board is ordered
+(`DECISIONS.md`, "The base is free apart from the board", written on branch `claude/tilt-second-pass`). The stage
+above was drawn into Ø165 × 50 mm, and its clearances are what was left over. This section gives each clearance
+a stated minimum, as the tilt stage's R1..R6 do (`specs/modules/tilt.md`, sixth pass), and sizes the base on them.
+**Every number here is Claude's and a knob.** Calculation only: `python3 mechanica/pan/pan_geom.py`, which runs
+without Fusion and prints every line below. Nothing is drawn, built or measured.
+
+### What is given: the board
+
+`hardware/ptz-driver.kicad_pcb`, Rev B as ordered on 2026-11-30 (last changed in commit 59c37e0; its title block
+carries no revision), through `mechanica/base/board_data.json` and `hardware/check_fit.py`: outline 100.0 × 80.0 mm,
+1.6 mm thick, four mounting holes on 92 × 72 mm. With modules and plugs on, by `check_fit.py`'s boxes above the
+board's top face: the four drivers 24.6 mm (a 12 mm heat sink, **assumed**), the supply plug with its cable bend
+24.5, the header plugs 22.5, the Ethernet jack 19.8, the motor plugs 17.8 in a row 1.5 mm inside one long edge,
+the MCU module 15.9, the sensor and home plugs 14.0 in a row at the other long edge. USB leaves at one short edge
+and Ethernet at the other. Between the MCU module and the driver row lies a strip 12.2 mm wide and 58 mm long with
+only jumpers, test points and parts under 2 mm (**assumed** height; read from the footprints, not measured).
+**Where the board lies in the base is not given:** `specs/modules/board.md` put its edge 1 mm from the motor.
+
+### What is under a sensible minimum today
+
+| What | Today | What limits it | What room costs in outer size |
+| --- | --- | --- | --- |
+| Motor's outer corner to the shell's wall, slid 1.5 mm out (PAN-06, BASE-12) | -0.25 mm for a motor with square corners; 0.72 mm if its corners are cut to 54 mm, which the base **assumed**. The wall is thinned from 3.0 to 1.6 mm there | Belt centres of 55.7 mm (belts of 270 and 240 mm) put a 42.3 mm motor's corner at r 81.15, inside an inner radius of 79.5 | **Ø170.3** for 1.0 mm to a full 3 mm wall (Ø168.4 if the owner measures 54 mm or less across his motor's corners). This is what sets the diameter |
+| Under the motor's tail | 1.0 mm for a 38 mm motor; a 40 mm one (the tilt stage's R1) does not fit by 1.0 | `interior_h` of 36 mm | +3.0 mm of base height |
+| Motor, slid 0.5 mm in, to the board | 0.35 mm to the board's edge, 0.41 mm to the boxes of five plugs. PAN-03 asks 2 mm; `check_pan.py` measures only the printed parts against the boxes, so this never showed | `board.md`'s 1 mm between motor and board | None: the board moves 1.6 mm away from the motor (corners at r 69.2, wall at r 82.2) |
+| Deck over the board (PAN-03) | 1.76 mm over the driver's heat sinks, 1.90 over the supply plug's bend; 2.0 asked | `interior_h`, and an assumed heat sink | +0.24 mm of height; inside the 3.0 above |
+| Under the bore's lower mouth (PAN-14) | 5.86 mm from the cap to the MCU module: no loop, 24 wires twist in the bore | The pan axis stands over the MCU module | +9.1 mm of base height, **or none** if the board is turned half a turn (below) |
+| Parts that turn against parts that do not, above the deck (PAN-05) | 0.6 mm block over pulley, 0.7 disc under plate, 0.6 and 0.8 over the plate, 0.8 to 1.2 round the sensor belt, 1.0 pulley under flange, 1.4 tooth under arm | PAN-05's 50 mm, which was Claude's guess | +3.1 mm of stage height for 1.5 mm everywhere |
+| Lip under the lower bearing (PAN-12) | 1.0 mm of PETG carries the bearing load | The 8 mm deck | +1.0 mm of stage height |
+| Walls beside holes (PAN-22) | 0.95 to 1.3 mm in shaft, cap, flange, idler spacer and sensor seat | A 6806's 30 mm bore holds a 16 mm cable bore and three M3 screws | None: a pair of 6807 (35 × 47 × 7 mm), and the shaft's ring grows from 60 to 68 teeth by A4's rule (belt length not looked up) |
+| The cable bore (PAN-11) | 16 mm, 18 asked: an XHP-4 housing passes with 1.1 mm all round | The same | None: the same 6807 pair |
+| Cover's wall outside the sensor carriage (PAN-30) | A skin of 1.2 mm, 29 × 7 mm, where 2.0 is asked; the carriage's screw heads reach r 80.2 | The carriage's foot stands beyond the sensor board | Ø166.3 as designed, so inside Ø170.3; none if the feet stand beside the pulley |
+| Key on the motor's two inner screws (PAN-06) | The 6.25:1 belt lies over them (-0.9 mm); a ball-end key at an angle in the other set-up | NEMA 17's 31 mm hole square under a belt 30 to 38 mm wide there | None: the motor on a slide plate with its screws outside the loop. A matter of layout |
+| Drive belt (PAN-07) | `check_pan.py` prints 0.00 of 0.3: **a fault in the check, not a margin.** It measures the idlers' bolts, which stand inside the belt's hull drawn without idlers. By calculation the hull is 1.45 mm over the motor's screw heads. The 7.5:1 path round the idlers was never drawn; `belts.py` puts an idler's flange 1.4 mm from the 16T's (assumed) flange | — | None |
+
+Looked at and not short: the board's corners to the wall (11.4 mm), the rim bosses and their inserts (2.5 mm of
+wall), the wires' lane over the MCU module (10.5 mm for a bundle of 8.5), the upper bearing's ledge (2.0), the
+drive belt to deck and frame (3.65 and 2.75), stiffness (`pan_calc.py`; a wider and 1 mm thicker deck tips
+0.0087° per N·m where today's tips 0.0090).
+
+### Criteria (approved 2026-12-04)
+
+- **PAN-31 The motor's room** takes a NEMA 17 of 42.3 × 42.3 mm with square corners, 40 mm long, over its whole
+  travel (PAN-06: 1.5 mm out, 0.5 in): at least 1.0 mm to the shell's wall at its full thickness with no relief
+  cut into it, 2.0 mm under its tail, 1.0 mm to the board's edge and 2.0 mm to every box on the board.
+- **PAN-32 Running room.** A part that turns clears every part that does not by at least 1.5 mm, and so do both
+  belts over their whole path in both set-ups, the 7.5:1 path drawn round its idlers (PAN-29 and TLT-11 use the
+  same number). A part that is slid to adjust (motor, sensor carriage) keeps 1.0 mm at both ends of its travel.
+- **PAN-33 Walls.** No printed wall under 1.6 mm, beside holes too; shell and cover keep their full wall all
+  round, with no relief and no skin; a lip or ledge under a bearing's ring is at least 2.0 mm thick.
+- **PAN-34 The bore** passes a JST XHP-4 housing (12.5 × 5.75 mm, 13.8 across its corners) with 2.0 mm all round
+  (the tilt stage's R2): 17.8 mm, so PAN-11's 18 mm stands, now with its reason.
+- **PAN-35 The cables' exit.** Under the bore's lower mouth at least 15 mm is free down to the nearest thing, over
+  a width of 11.5 mm, so a bundle of 24 wires (8.5 mm, **assumed** at 1.5 mm a wire) turns level on an inside bend
+  of 6.5 mm; where the bundle runs between deck and board it has its own diameter and 1.5 mm.
+- **PAN-36 Over the board.** The deck and whatever hangs under it stay 2.0 mm above every box of the board model
+  (PAN-03's number), with each bought part at its largest candidate until the owner has measured it.
+- **PAN-37 Tools.** Every screw of the stage is reached by a straight key on its own axis with 1.0 mm free round
+  the key's shank, belts on, in both set-ups.
+
+PAN-02, PAN-05, PAN-27 and BASE-01, BASE-02 carry today's outer size and follow the size the owner picks.
+PAN-03, PAN-06, PAN-07, PAN-11 and PAN-22 stay as written; the lines above say how each is measured.
+
+### Three outer sizes
+
+**The owner chose Ø174 (chat, 2026-12-04).** The height follows from the layout: the board turned half a turn is
+tried first (base 48.0 mm), the board as it lies is the fallback (54.1 mm).
+
+The first two keep today's layout: the motor south of the axis on centres of 55.7 mm, the same belts, a wall of
+3 mm and a floor of 9 mm. The third was added after the owner said, on seeing the first two, that the base may
+well be larger if that is needed, and named his printer, a Bambu Lab P1S (bed 256 × 256 mm): it takes the next
+belts up (280 and 250 mm), which put the motor 5.45 mm further out. Above the rim all three are the same: with PAN-32 and PAN-33 the flange's face comes 53.9 mm above the
+rim (was 49.8) and the cover's top 56.0 (was 51.9). Margins over the minimums are zero by construction, as in the
+tilt stage's block model F.
+
+| | As built | Smallest | Roomier | Widest |
+| --- | --- | --- | --- | --- |
+| Base, diameter × height | 165 × 45 | **170.3 × 48.0** (Ø171 rounded up) | **174 × 54.1** | **180.9 × 54.1** (Ø181) |
+| Head in all, to the cover's top | 96.9 | 104.0 | 110.1 | 110.1 |
+| What sets the diameter | — | PAN-31: the motor's square corner at r 81.15, 1.0 mm, a 3 mm wall | 1.85 mm on the radius over the smallest, for what the calculation cannot see (Claude's number; it was the limit of a 180 mm bed) | PAN-31 on belt centres of 61.15 mm |
+| What sets the height | — | PAN-31: a 40 mm motor with 2.0 under its tail | PAN-35 with the board as it lies: 15 mm under the mouth, over the MCU module | The same |
+| Where the board lies | South edge to the motor | **Turned half a turn**, 0.65 mm further from the motor: the bore's mouth comes over the low strip, 22.8 mm free | As today, 1.6 mm further from the motor | As today, not moved |
+| Motor's corner to the wall | -0.25 | 1.00 | 2.85 | 1.00 (corner at r 86.43) |
+| Deck over the heat sinks | 1.76 | 4.76 | 10.9 | 10.9 |
+| Sole of block model F (Ø168) | -1.5 on the radius | +1.2 | +3.0 | +6.4 |
+| Free each side on the P1S's 256 mm bed | 45.5 | 42.85 | 41.0 | 37.6 |
+| Motor, slid in, to the board's plug boxes | 0.41 | 2.5 | 2.0 | 5.9 |
+| Envelope; printed shells if solid | 2072 cm³; 497 cm³ | +14 %; +12 % | +26 %; +18 % | +37 %; +27 % |
+| Base beside a camera of 125 / 150 mm | 1.32 / 1.10 times as wide | 1.36 / 1.14 | 1.39 / 1.16 | 1.45 / 1.21 |
+| Ethernet recess, wall to the outer circle | 27.9 mm | 30.6 | 32.5 | 35.9 |
+
+- **Smallest** buys every minimum at zero margin and a head 7 mm taller and 5 mm wider than today's. It rests on
+  the board's half turn, which is a calculation on boxes: the bundle's 11.5 mm passes between the MCU module and
+  the driver sockets with 0.3 mm a side, the motor plugs and capacitors come to stand beside the motor (2.5 mm),
+  USB and Ethernet change sides, and the 3/8" insert's roof comes under the driver sockets' pins instead of the
+  MCU module's. If the layout shows it does not hold, the base is 54.1 mm tall, as in the other column.
+- **Roomier** buys 1.85 mm more on the radius for what a calculation cannot see (the motor's real corners and
+  leads, a belt that wants more than 1.5 mm of travel, a sole with margin for the tilt stage), a cable loop
+  without moving the board's ends about, 10.9 mm of air over the heat sinks and room for a motor of 46 mm. It
+  costs 13 mm of height over today and a deeper Ethernet recess.
+- **Widest** buys 5.9 mm between the motor and the board's plug row where the others have 2.0 to 2.5, so the
+  board stays where it lies, and 5.8 teeth in mesh at 6.25:1 where 240 mm gives 5.5. It buys no minimum the
+  others miss. It costs 16 mm of diameter over today, a base 1.45 times as wide as a 125 mm camera, and the
+  7.5:1 set-up's idlers have to be placed again for 280 mm, which is not solved here.
+- **Pan inertia is not a cost of either.** The base does not turn. A tilt sole that follows the base's diameter
+  adds 0.12 or 0.22 g·m² about the pan axis (10 mm of solid PETG, **assumed**), against about 16 for a 2 kg camera
+  90 mm off the axis.
+- The two choices are separate: the diameter (170.3, 174 or 180.9) and the board's lie (turned, 48 mm; or as today, 54.1 mm).
+
+### What the outer size does not solve
+
+PAN-32, PAN-33, PAN-34 and PAN-37 are met by a new layout inside either size, not by the size: the 6807 pair with
+a 68-tooth ring, the carriage's feet, the motor's slide plate, a 2 mm lip. `pan_geom.py` lists their as-built
+lines as FAIL and exits non-zero until base and stage are laid out again; that is the failing check the rebuild
+starts from (S1-07).
+
 ## Open points
 
 - **The yoke does not exist.** What this stage asks of it: (1) a boss of at most Ø63 through the lid's hole, and outside it an underside 3.6 mm or more above the flange's face, overlapping the Ø66 hole; (2) a spigot of Ø20, at most 1.0 mm high, with the cable bore through it, into the flange's recess; (3) six M3 screws on r 25, at most 6 mm into the flange; (4) every cable through a plug at the yoke's foot, because the cover is a ring round the cables and comes off only with yoke and cables gone; (5) at some pan angle, nothing of the yoke within r 72 to 80 for 60 mm above each of the six key holes. → S1-02
@@ -233,3 +355,11 @@ Report: `mechanica/pan/review/cover-blind-review.md` (2026-11-30, three BELANGRI
 - **The rig has not run:** reduction, motor and sensor can still change. → R-T1
 - **The cover's fits are estimates:** the seam to the deck, the flange in its hole, the key through 33 mm of guide, and a finger at the Ethernet latch between the cover's walls (open upwards and outwards by geometry, not tried). → `tests/hardware/pan-fit-test.md`
 - **Stock of the parts** was not looked up. The three belt lengths were found for sale on 2026-11-29. → `tests/hardware/pan-fit-test.md`
+- **`check_pan.py`'s PAN-07 line measures the idlers' bolts** against a belt hull drawn without idlers, and prints 0.00; and the 7.5:1 path round the idlers is not in the model. → S1-07
+- **The motor is not measured:** across its corners (54 mm assumed in the base, square in PAN-31), its length (38 or 40 mm) and where its leads leave. Ø168.4 against Ø170.3 hangs on the first. → S1-06
+- **The driver's heat sink (12 mm) and the wires (1.5 mm, a bundle of 8.5) are assumed.** The owner measures them when the modules arrive. → S1-06
+- **The board's half turn is a calculation on boxes.** The shell's recesses, fan seat, supply inlet and the wires' route are not laid out for it. → S1-07
+- **No temperature is calculated** for the drivers under a closed deck; the minimum over the heat sinks is PAN-03's 2 mm, not a cooling figure. → RB-04
+- **The bed is 256 × 256 mm** (the owner's Bambu Lab P1S, chat, 2026-12-04), so no size here is limited by it. `mechanica/base/base-spec.md` (A1) and TLT-28 still say 180 × 180. → S1-07
+- **The Ethernet recess gets deeper with the diameter** (27.9 mm today, 30.6 or 32.5), and a finger at the latch was never tried. → `tests/hardware/base-fit-test.md`
+- **The six rim screws under a round tilt sole.** This stage asks the yoke to leave r 72 to 80 free over each key hole at some pan angle; a sole as wide as the base covers all six at every angle, at any base size (the screws move out with the wall, to r 78.7 or 80.5). Key holes through the sole, or another way to hold the deck. → S1-07

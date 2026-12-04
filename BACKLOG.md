@@ -51,6 +51,8 @@ Covers S2-01 to S3-03 below. The research questions and slice 1 stay open: the r
 | S1-02 | The first 3D design of the new head holds the agreed board, heat path, bore and sensor positions. | MEC-01..07, BRD-01 | L | todo |
 | S1-03 | The pan stage (deck, pan motor, pulley, hollow shaft on two bearings, sensor take-off, flange) is modelled on the base shell and every PAN criterion has its result. | PAN-01..30, MEC-02..04, MEC-07 | L | gate3: `tests/hardware/pan-fit-test.md` |
 | S1-04 | The tilt stage (yoke, tilt motor, pulley, shaft on two bearings, sensor on the axis, cradle and camera plate) is modelled on the pan flange and every TLT criterion has its result. | TLT-01..36, MEC-02..04 | L | todo (spec approved 2026-12-01, gate 1) |
+| S1-06 | The room base and pan stage need round the fixed board is calculated: `mechanica/pan/pan_geom.py` prints every proposed minimum (PAN-31..37) and two outer sizes, and the owner approves the minimums and picks the size and the board's lie (gate 1). | PAN-31..37, BASE-01, BASE-02 | M | done (2026-12-04, #20; the board's lie follows from S1-07) |
+| S1-07 | Base and pan stage are laid out again in `pan_geom.py` on the chosen size until every PAN-31..37 line prints ok, with the 7.5:1 belt path round its idlers and the motor against the board's boxes in the check, and then rebuilt in a new Fusion document. | PAN-01..37, BASE-01..19 | L | todo (after S1-06) |
 
 ## Slice 2 — schematic
 

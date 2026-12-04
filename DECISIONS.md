@@ -4,6 +4,24 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-04 — The base becomes Ø174
+
+**Decision:** The owner chose, in chat, a base of Ø174 mm from the three sizes in `specs/modules/pan.md` ("Room
+before form"), after saying it may be larger if needed. Its height is not chosen: the layout tries the board turned
+half a turn first (base 48.0 mm) and falls back to the board as it lies (54.1 mm). The minimums PAN-31..37 the
+sizes stand on are still proposed.
+
+**Alternatives considered:** Ø170.3, every minimum at zero margin; Ø180.9 on belts of 280 and 250 mm, which buys
+5.9 mm between motor and plug row but no minimum the others miss, and is 1.45 times as wide as a 125 mm camera.
+
+**Reasoning:** `mechanica/pan/pan_geom.py` shows the pan motor's square corner sets the diameter (r 81.15 at
+1.5 mm of travel, 1.0 mm, a 3 mm wall: Ø170.3). Ø174 adds 1.85 mm on the radius for what the calculation cannot
+see: the motor's real corners and leads, more belt travel, a tilt sole with margin. The owner's P1S (256 mm bed)
+does not limit it.
+
+**Reversal trigger:** the layout cannot meet PAN-31..37 inside Ø174, or the owner's motor measures larger than
+42.3 mm square.
+
 ## 2026-12-01 — The tilt stage: one arm, axis at 110 mm, magnet on the shaft
 
 **Decision (owner, in chat):** `specs/modules/tilt.md` is approved as written (gate 1), with Claude's five proposals: one arm with the camera beside it on an L-shaped cradle (P1); the tilt axis 110 mm above the pan flange, ±90° for a camera that swings 105 mm or less and less down for a longer one, on movable hard stops (P2); the sensor's magnet on the tilt shaft's outer end, the zoom and focus cables in a loop outside the shaft (P3); the lens looks west at pan 0, away from the plugs (P4); the camera on one 1/4"-20 screw in a slot with a stop against twisting (P5).
