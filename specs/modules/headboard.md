@@ -1,0 +1,81 @@
+# Module spec: head breakout board (HB)
+
+Status: **proposed on 2026-12-04, waiting for the owner's approval (gate 1). Nothing is drawn.**
+Grows out of MEC-04 in `specs/PRD.md` (24 wires through the pan bore) and TLT-04 in `specs/modules/tilt.md`
+(every cable parts at the arm's foot). The owner chose a board over loose in-line plugs (chat, 2026-12-04,
+`DECISIONS.md`): JST XH and PH are wire-to-board series, and a board gives every plug one place, a name and a hold.
+
+## What it is
+
+A small passive board in the foot of the tilt arm. Six cables come up through the pan bore from the driver board
+(`hardware/ASSEMBLY.md`: three motor cables on XHP-4, three sensor cables on PHR-4, for tilt, zoom and focus) and
+plug into it; six cables leave it, to the tilt motor, the tilt sensor and, through the wire port, the zoom and
+focus units at the camera. With the six lower plugs out, the head lifts off the pan stage.
+
+## Parts
+
+| Ref | Part | Fitted by | Datasheet read |
+| --- | --- | --- | --- |
+| J1 … J6 | JST B4B-XH-A, top entry, 4 circuits | owner | JST eXH.pdf, pages 1 to 4 (fetched 2026-12-04, no revision shown): pitch 2.5, 3 A at AWG 22, mated height 9.8, depth 5.75; XHP-4 12.3 × 5.95 × 7.5 |
+| J7 … J12 | JST B4B-PH-K-S, top entry, 4 circuits | owner | **not read yet**: JST ePH.pdf is read, page by page, before the layout (HB-11) |
+| JP1 | Solder jumper, open by default | bare copper | |
+| TP1 | Solder pad `PE`, 2 mm | bare copper | |
+| H1, H2 | Mounting hole, 3.2 mm | | |
+
+## Assumptions
+
+- **A1** The driver board's motor ports are B4B-XH-A and its sensor ports B4B-PH-K-S (`hardware/ASSEMBLY.md`,
+  J301 … J601 and J303 … J603); the board is ordered and does not change.
+- **A2** The zoom and focus units are not designed: their cables are taken as one 4-wire motor cable and one 4-wire
+  sensor cable each, as MEC-04 counts them.
+- **A3** No home input goes up: tilt reads its angle from the magnet on its shaft (MEC-02).
+- **A4** Motor current is at most 2.0 A rms per phase (ASSUMED: the largest a StepStick module gives; the tilt
+  motor is rated 1.5 A).
+
+## Acceptance criteria
+
+- **HB-01 Passive and straight through.** Connectors and copper only. Pin n of an input joins pin n of its output
+  and nothing else; a cable from the driver board plugged straight into its motor or sensor would behave the same.
+- **HB-02 Ports.** Three motor pairs (J1/J2 tilt, J3/J4 zoom, J5/J6 focus) of B4B-XH-A and three sensor pairs
+  (J7/J8, J9/J10, J11/J12) of B4B-PH-K-S: the driver board's own headers, so one cable type serves both ends.
+  Nets `M<axis>_1..4` and `S<axis>_1..4`, pin order as the driver board's port.
+- **HB-03 No harmful wrong plug.** A motor plug (2.5 mm pitch) does not enter a sensor header (2.0 mm) nor the
+  other way. Motor ports and sensor ports stand in the driver board's order, tilt first.
+- **HB-04 Current.** A motor trace carries 2.0 A rms with at most 10 K of rise and at most 20 mV of drop, by a
+  calculation in `hardware/headboard/calc/` with its inputs written down (IPC-2221, copper weight as ordered).
+- **HB-05 Motors apart from sensors.** Motor copper and sensor copper lie on separate halves, at least 3 mm
+  apart, and do not cross on either layer. A ground pour on both layers under the sensor half joins the three
+  sensor grounds; no pour under the motor half.
+- **HB-06 Motor housing to ground.** `PE` takes a lead from the tilt motor's housing (`hardware/ASSEMBLY.md`: a
+  belt on a plastic pulley charges it); JP1 joins `PE` to the sensor ground and is open by default.
+- **HB-07 Lower plugs on one edge, upper plugs on the other.** The six inputs stand along the edge towards the
+  pan bore, the six outputs along the opposite edge: no cable crosses the board or another cable.
+- **HB-08 Fit, checked by code** in `mechanica/tilt/tilt_geom.py` before the layout is fixed: the board, each
+  header, each mating plug and its wires' bend (2 mm clear all round, tilt R2) inside the arm's foot, both
+  mounting screws reachable by a driver from the open back (tilt R4), each plug gripped and pulled with the
+  motor in place. The outline and where it sits come out of that calculation; whether it is one board or a motor
+  board and a sensor board in two bays is decided there too, and put before the owner.
+- **HB-09 Buildable by a maker.** Through-hole only, all parts on the top side, 1.6 mm, two layers, two M3
+  screws into heat-set inserts in printed posts. No part needs more than a soldering iron.
+- **HB-10 Silkscreen.** Top: the driver board's port name at each header, `from base` along the input edge and
+  `to head` along the output edge, pin 1 at every header, `PE`, board name with revision and date. Bottom: the pin
+  order of every header and what JP1 does.
+- **HB-11 Checked before it is drawn.** `hardware/headboard/check_netlist.py` holds the expected pin → net
+  table from this spec and the two datasheets; ERC and DRC are clean through `kicad-cli`; the JLC files come from
+  `make_jlc.py`.
+- **HB-12 Cost counted first.** Five boards with shipping and import are priced before the layout starts and
+  the figure is put before the owner; the headers and plugs are priced at an EU shop. The order gate in
+  `CLAUDE.md` holds for this board as for any other, the blind review included.
+
+## How each will be checked
+
+HB-01 to HB-03, HB-06: `check_netlist.py`. HB-04: the calculation, and DRC's track width rule set from it.
+HB-05, HB-07, HB-09, HB-10: `hardware/headboard/check_board.py` on the board file. HB-08: `tilt_geom.py`.
+HB-11: the scripts themselves in CI. HB-12: a line in the PR.
+
+## Open points
+
+- **PH's 2.0 mm pitch does not fit 2.54 mm prototyping board,** so the first head cannot be built on stripboard as
+  Claude suggested in chat; the board is ordered before the head is wired. → S1-06
+- **One board or two** (HB-08). → S1-06
+- **The zoom and focus units' real cables** (A2). → IDEA-02

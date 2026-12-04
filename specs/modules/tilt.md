@@ -568,8 +568,9 @@ Not checked: R4, stiffness (`form_e.py`) on any of the three.
 Housing XHP-n is 2.5 (n - 1) + 4.8 wide, 5.7 deep with a 0.25 rib, 7.5 long: XHP-4 12.3 x 5.95 x 7.5, XHP-2 7.3,
 XHP-6 17.3. On a top-entry header (B4B-XH-A) the mated pair stands 9.8 above the board and is 5.75 deep; on a
 side-entry header it is 14.3 long and 6.1 high. JST lists no free-hanging mating half: a pair at the arm's foot
-(TLT-04) is either a small board with headers or a third-party in-line housing with no datasheet. Which, the
-owner chooses; until then R2 stays sized on 28 x 13 x 7. `tilt_geom.py`'s `PLUG` has the length from memory
+(TLT-04) is either a small board with headers or a third-party in-line housing with no datasheet. The owner
+chose the board (chat, 2026-12-04): `specs/modules/headboard.md`, HB-01 to HB-12, which also finds that the
+driver board's sensor ports are JST PH, not XH. R2 is resized on the real plugs with HB-08. `tilt_geom.py`'s `PLUG` has the length from memory
 (9.8); the datasheet's 7.5 goes in with the cable group.
 
 **Groups for the sixth pass, proposed (wait for gate 1), each built and checked on its own in `tilt_geom.py`

@@ -4,6 +4,21 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-04 — The head's cables part on a small board, on JST XH and PH
+
+**Decision:** The owner chose, in chat: JST XH for the head's cables, and a small passive board in the tilt arm's
+foot where they part (`specs/modules/headboard.md`), not loose in-line plugs.
+
+**Alternatives considered:** third-party in-line XH housings (no datasheet, sizes differ by maker, six loose
+pairs in a bay); JST SM in-line pairs (28 x 13 x 7 mm each, the fifth review's K1); no break at the foot.
+
+**Reasoning:** JST's XH datasheet lists the series as wire-to-board only. A board has sizes from a datasheet, one
+named place per plug and a hold for the cables from the bore; the driver board's own headers (XH for motors, PH
+for sensors) are reused, so a motor plug cannot enter a sensor port.
+
+**Reversal trigger:** the fit calculation (HB-08) finds no place for it in a head the owner accepts, or its
+priced order (HB-12) is out of proportion to six plug pairs.
+
 ## 2026-12-04 — The base is free apart from the board
 
 **Decision:** The owner said, in chat: the pan base's Ø165 was given as fixed but is not; base and pan stage may

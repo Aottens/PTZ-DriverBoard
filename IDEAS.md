@@ -15,6 +15,7 @@ How an idea moves: **new** → **triaged** → **specced** → **backlog** → *
 | IDEA-03 | Power over Ethernet | new | after v1 | hardware |
 | IDEA-04 | Capstan drive instead of a belt | new | if the rig shows a visible wave | mechanics |
 | IDEA-06 | Machined, anodised, thicker cradle in place of the bought L-bracket | new | after a loaded print of the tilt stage | mechanics |
+| IDEA-07 | Passive breakout board in the tilt arm's foot | specced | now, S1-06 | hardware |
 | IDEA-05 | Ruthex tripod inserts instead of the two captive nuts | planned | RB-10 | mechanics |
 
 ### IDEA-01 — Field control box with joystick over ESP-NOW
@@ -40,3 +41,9 @@ The owner has Ruthex heat-set inserts for 1/4"-20 and 3/8"-16 (chat, 2026-11-30)
 The owner (chat, 2026-12-02): the L-bracket he has is stiff enough for his Canon R8; if the head has to be truly
 robust, a thicker machined and anodised part could replace it later. No design or criteria until a loaded print shows
 what the bracket does under a heavier camera (`specs/modules/tilt.md`, O3, TLT-26). The phase is Claude's proposal.
+
+### IDEA-07 — Passive breakout board in the tilt arm's foot
+The owner (chat, 2026-12-04), choosing JST XH for the head's cables: XH is wire-to-board, so the pair at the arm's
+foot (TLT-04) becomes a small board with headers instead of loose in-line plugs: "we design a board for this, I want
+it done well". Passive, six cables in and six out. Spec: `specs/modules/headboard.md`. It also gives IDEA-02's
+remote node its place and mount, should that come.
