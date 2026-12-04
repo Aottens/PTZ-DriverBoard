@@ -726,6 +726,39 @@ loop under the bridge; re-tensioning takes the lid off and nothing else. Each nu
   block's stiffness with the pocket, the bridge with its raised stem as a part; `build_tilt.py` still draws
   the fifth pass's cam.
 
+**The camera mount group in form F174S (TLT-48, 2026-12-05),** `python3 mechanica/tilt/tilt_geom.py --mount`
+(commit a871d55). **It exits 0 on the head's own parts only; TLT-48 as written is partly met:** four lines
+against the ASSUMED bracket and camera are printed as MISS and wait for the owner. Each number a knob of Claude's.
+
+- **The clamp stands 32 mm off the tilt axis towards its knob** (`CLAMP_OFF6`), on the disc's face as before
+  (stack 31.0, R5 unchanged at 84.0 / 96.5), so the knob stands past the disc's rim: the clamp overhangs the rim
+  by 10.0, 71 % of its base on the disc. Position U: jaws upright, knob to the camera's back. Position L (A10):
+  the same disc a quarter turn on the flange, knob up. **A form change, for the owner to see and decide.**
+- **Knob:** a 36 mm ball clears the head's own parts over tilt -90 .. +90 (U +0.00: it lies on the arm's face
+  plane beyond 38 degrees down; L +4.14). **Not met** against the bracket (-0.88) and the camera (-5.00): the
+  whole ball needs 5.0 more stack, which R5 does not have. Proposed instead: thumb and two fingers, a slab 20 x
+  36 over the knob (ASSUMED), clear of camera by 3.0 and bracket by 6.0.
+- **Stop (TLT-23): not on the head.** A head-side stop would need a tongue 42.9 past the disc's rim. Proposed: a
+  screw in the carrier's clamped face meeting the clamp's end, after the bracket is measured.
+- **Balance along the lens: not met with the L-bracket** (the head gives a fixed 32 behind the axis; the upright
+  leg slides in height only). +-25 comes only from the bracket's lower leg, if its camera screw can move, or
+  from a carrier whose dovetail runs along the lens in position L (IDEA-06).
+- **No nut falls (B14): met.** The disc goes on by three M3 x 8 countersunk from the camera's side at r 31 into
+  short heat-set inserts (4.0 long, a new part) set from the flange's back; four inserts serve both positions.
+  Thin: thread in the insert +0.20, screw tip inside the flange +0.20, insert in the 4.5 flange +0.50.
+- The clamp on its two 1/4"-20 from behind the floor; the 3/8" of TLT-38 is not used. Six tie holes in the floor
+  (three per position). The camera cables go from the port up the arm's face to a tie in the disc's rim.
+- Rejected, calculated: the clamp on the axis in either turn (ball -11.0 into the disc), turned about its own
+  centre (-10.9), further out along the axis (R5 -11.0), balance by slots in the floor (-3.16 at a tie's hole),
+  hex nuts in pockets (-0.5 of thread), screws from the flange's side (no key reaches).
+- **To measure by the owner** (the mode prints the list): the knob's axis above the clamp's base, its length
+  and Ø; on which side of the 3/8" thread the two 1/4" lie, seen from the knob, and their depth (if on the
+  knob's side this place fails); the bed between the jaws; the bracket's upright leg and any threaded hole near
+  its free end; whether the camera screw moves along the lower leg; the camera's thread to its back.
+- Not covered: the stop finger for position L (a second print of the disc), the cables' loop (56 mm of slack
+  over the range), TLT-25's carrier and TLT-36's clamp, the flange's stiffness with its head rooms, setting an
+  insert in a 4.5 flange (a fit print); `build_tilt.py` and one line of `--drive` still have the four screws.
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
