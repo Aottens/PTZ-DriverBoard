@@ -61,7 +61,7 @@ the underside of the floor. The board's north edge is at y = 46.3, its west edge
 | --- | --- | --- | --- |
 | BASE-01 | Fits the head's limit | Outer diameter 174 mm (the owner's choice, 2026-12-04; was at most 165); inner radius 84 mm outside the two recesses | Fusion bounding box; `pan_geom.py` |
 | BASE-02 | Height for the board | Rim is `interior_h` above the floor: 39.0 mm in the layout on Ø174 (`mechanica/pan/pan_layout.py`; 36 mm as built at Ø165), so the base is 48.0 mm tall; at least 25 mm from the board's top face to the rim | Parameters; measured in the model |
-| BASE-03 | Board mounting | Four posts under the board's holes at (±46, 42.3) and (±46, -29.7), at least 5 mm tall, each with an M3 insert; every through-hole pad at least 0.5 mm outside a post | Hole positions from the PCB file against the model; pad distances by script |
+| BASE-03 | Board mounting | Four posts under the board's holes at (±46, 43.0) and (±46, -29.0) (the board turned half a turn; reworded 2026-12-05, owner's word with brief S1-10; until then (±46, 42.3) and (±46, -29.7)), at least 5 mm tall, each with an M3 insert; every through-hole pad at least 0.5 mm outside a post | Hole positions from the PCB file against the model; pad distances by script |
 | BASE-04 | Board off the plastic (MEC-06) | Only the four posts touch the board; at least 1.0 mm from the board's edge to any wall; nothing printed under a solder joint closer than 0.5 mm | Interference check with the STEP; pad distances by script |
 | BASE-05 | Ethernet reachable from outside | A recess with a window in line with the jack, the jack's face at most 4 mm behind the outer face of that wall; window = jack face + 1.0 mm all round; recess at least 30 mm wide for fingers | Model; a plug box of 12 × 8.5 × 22 mm placed in the jack without interference |
 | BASE-06 | USB reachable from outside | A recess with a window 9 mm tall over the module's whole width, so a plug's moulded body passes the wall | Model; window against the module's box |
@@ -89,7 +89,7 @@ model or a calculation.** No blind review of this layout yet. "Measured" below m
 | --- | --- | --- |
 | BASE-01 | met | Bounding box 174.0 × 174.0 × 48.0 mm; inner radius 84.0 mm; 334 cm³ of plastic if solid |
 | BASE-02 | met | `interior_h` 39.0, base 48.0 tall; board's top face to the rim 29.4 mm (25 asked); tallest boxes end 24.6 mm above the board |
-| BASE-03 | met, positions follow the turned board | Posts 8.0 mm tall under the board's holes at (±46, 43.0) and (±46, -29.0): the criterion's (±46, 42.3) and (±46, -29.7) are the board before its half turn. Nearest through-hole pads clear in plan: A202 3.28, J302 1.45, J601 2.89, C101 1.09 mm |
+| BASE-03 | met | Posts 8.0 mm tall under the board's holes at (±46, 43.0) and (±46, -29.0), as the criterion now names them (`pan_geom.py`: the holes are 0.05 mm from those points). Nearest through-hole pads clear in plan: A202 3.28, J302 1.45, J601 2.89, C101 1.09 mm |
 | BASE-04 | met | No unexpected interference with the board's STEP, boxes and plugs; nothing of the shell within 1.0 mm of the board's edge; ribs end 0.66 mm under the lowest pins |
 | BASE-05 | met in the model | West recess 33.5 mm wide; jack face 3.75 mm behind its wall's outer face; plug and boot clear. **Whether fingers release the latch is not checked** |
 | BASE-06 | met in the model | East: USB slot 19.7 mm tall, open to the rim, over the module's whole width |
@@ -131,7 +131,5 @@ Ethernet recess widened to the north; the 3/8" boss thickened at two corners; tw
 - **The GX12 nut bears on two lines** inside the curved wall, and only its lock washer stops the socket turning. → `tests/hardware/base-fit-test.md`
 - **Stock of the parts and the fan's type** were not looked up. → `tests/hardware/base-fit-test.md`
 - **The 12 mm heat sink** is still an assumption; a taller one eats the room under the pan stage's cap (PAN-35). → RB-04
-- **BASE-03's criterion still names the posts of the board before its half turn** ((±46, 42.3), (±46, -29.7)); the
-  model has them at (±46, 43.0) and (±46, -29.0). Rewording needs the owner. → S1-10
-- **No blind review of the shell on Ø174** (BASE-16). → S1-10
+- **No blind review of the shell on Ø174** (BASE-16). → S1-12
 - **The harness between bore and board** needs slack for opening the base from below; how much is not laid out. → `tests/hardware/pan-fit-test.md`

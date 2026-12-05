@@ -70,6 +70,8 @@ C_IN, C_OUT = L.BELT_C - L.TRAVEL_IN, L.BELT_C + L.TRAVEL_OUT
 BELT_Z = ((L.PULLEY[0] + L.PULLEY[1]) / 2 - BELT_HALF_W, (L.PULLEY[0] + L.PULLEY[1]) / 2 + BELT_HALF_W)
 RING_R = L.RING_TEETH / math.pi - 0.25                       # a GT2 pulley's tip radius
 NUT_HALF = (5.5 + 2 * P["fit_clr"]) / 2                      # an M3 nut's pocket, across its flats
+CAP_R = L.CAP_D / 2                                          # the cap under the lower bearing
+NUT_T, BRIDGE_MAX = 2.4, 26.0                                # an M3 nut (DIN 934); the longest bridge a print may hold (BASE-14's number)
 
 
 def bundle(n):
@@ -176,7 +178,8 @@ def drive_lines():
             out += [("PAN-32", "%s: idler's flange to the 16T's flange, slide full in" % setup, math.hypot(ix, iy + C_IN) - belts.IDLER_FLANGE_R - belts.PULLEY_FLANGE_R, RUN, "both turn; the 16T's flange of r %.1f is ASSUMED" % belts.PULLEY_FLANGE_R),
                     ("PAN-32", "%s: belt on an idler to the belt on the pulley" % setup, math.hypot(ix, iy) - big - BELT_OUT - belts.IDLER_PITCH_R - BELT_IN, RUN, "both run"),
                     ("PAN-32", "%s: the two idlers' flanges apart" % setup, 2 * ix - 2 * belts.IDLER_FLANGE_R, RUN, ""),
-                    ("PAN-33", "deck between an idler's seat and the 16T's slot, slide full in", math.hypot(ix, iy + C_IN) - L.DECK_SHAFT_HOLE_D / 2 - L.IDLER_SPACER_D / 2 - 0.15, WALL_MIN, ""),
+                    ("PAN-33", "deck between an idler's pocket and the nearest slide screw's slot", min(math.hypot(ix - sx, iy - sy + cc) for sx, sy in L.SLIDE_SCREWS for cc in (C_IN, C_OUT)) - L.IDLER_POCKET[0] - P["m3_clear_d"] / 2, WALL_MIN,
+                     "towards the 16T's slot the pocket's wall would be %.2f mm: cut away there, the pocket opens into the slot" % (math.hypot(ix, iy + C_IN) - L.DECK_SHAFT_HOLE_D / 2 - L.IDLER_POCKET[0])),
                     ("PAN-32", "16T's flange in its slot in the deck", L.DECK_SHAFT_HOLE_D / 2 - belts.PULLEY_FLANGE_R, RUN, "ASSUMED flange")]
         for k, ((x, y), name) in enumerate(zip(L.SLIDE_SCREWS, ("south-west", "south-east", "north-west", "north-east"))):
             p = (x, y - c)
@@ -199,7 +202,7 @@ def face_screw_note():
 # --- the motor against the board ---
 def slide_pocket():
     """The pocket in the deck's underside as two boxes: the slide plate's body and its ears, over the travel and ADJUST at each end."""
-    return [(-w, -C_OUT - h - ADJUST, w, -C_IN + h + ADJUST) for w, h in ((A + 0.5, L.SLIDE[1]), (L.SLIDE[0], L.SLIDE[2]))]
+    return [(-w, -C_OUT - h - ADJUST, w, -C_IN + h + ADJUST) for w, h in ((A + 0.5, L.SLIDE[1]), (L.SLIDE[0] + P["fit_clr"], L.SLIDE[2]))]
 
 
 def motor_lines():
@@ -221,7 +224,10 @@ def motor_lines():
             ("PAN-31", "motor over its travel to every box of the board, nearest %s" % near[0][1], near[0][0], MOTOR_BOX, "in space, all %d boxes; then %s at %.2f" % (len(BOXES), near[1][1], near[1][0])),
             ("PAN-33", "deck between a rim insert and the slide plate's pocket", boss, WALL_MIN, "the pocket is the plate over its travel and %.1f mm at each end" % ADJUST),
             ("PAN-33", "deck's seat on the rim outside the slide plate's pocket", R_IN - reach, WALL_MIN, "the pocket's farthest corner is at r %.2f" % reach),
-            ("PAN-33", "slide plate's ear beside its nut", (L.SLIDE[0] - A - 0.5 - 2 * NUT_HALF) / 2, WALL_MIN, "nut pockets with their flats across the ear"),
+            ("PAN-33", "slide plate's ear outside its nut pocket", L.SLIDE[0] - max(x for x, _ in L.SLIDE_SCREWS) - NUT_HALF, WALL_MIN, "nut pockets with their flats across the ear"),
+            ("PAN-33", "slide plate's ear past its nut pocket's corner", L.SLIDE[2] - max(y for _, y in L.SLIDE_SCREWS) - NUT_HALF / math.cos(math.radians(30)), WALL_MIN, ""),
+            ("PAN-33", "slide plate left over a nut", L.SLIDE_Z[1] - L.SLIDE_Z[0] - L.SLIDE_NUT_DEPTH, WALL_MIN, "the nut stands %.1f mm out below" % (NUT_T - L.SLIDE_NUT_DEPTH)),
+            ("PAN-06", "slide screw's thread beyond deck and plate, for its nut", L.SLIDE_SCREW - 0.5 - (L.DECK[1] - L.SLIDE_Z[1]) - (L.SLIDE_Z[1] - L.SLIDE_Z[0] - L.SLIDE_NUT_DEPTH), NUT_T, "M3 x %.0f on a 0.5 mm washer" % L.SLIDE_SCREW),
             ("PAN-33", "frame's plate between an idler's bolt head and the 16T's notch, slide full in", math.hypot(L.IDLERS[1][0], L.IDLERS[1][1] + C_IN) - L.PLATE_SHAFT_HOLE_D / 2 - 3.1, WALL_MIN, "")]
 
 
@@ -231,6 +237,12 @@ def recess(side):
     ref, lo, hi = L.RECESS[side]
     yc = (BOX[ref]["xy"][1] + BOX[ref]["xy"][3]) / 2
     return yc + lo, yc + hi, yc + lo - P["recess_wall_t"], yc + hi + P["recess_wall_t"]
+
+
+def recess_cuts():
+    """Where the deck is cut away over the shell's two recesses, as boxes."""
+    edge = P["board_half_w"] + P["pcb_gap"] + P["recess_wall_t"]
+    return [rect(s * edge, recess(side)[0], s * R_OUT, recess(side)[1]) for s, side in ((1, "east"), (-1, "west"))]
 
 
 def fan_rect():
@@ -251,6 +263,14 @@ def wall_arcs():
     return sorted(((n, a0 % 360, a0 % 360 + (a1 - a0)) for n, a0, a1 in arcs), key=lambda t: t[1])
 
 
+def arch_rect(pts, tie):
+    """A cable arch's footprint under the deck: L.TIE[2] along the segment of its lane it stands on, L.TIE[3] across."""
+    x, y = tie
+    level = any(abs(y0 - y) < 1e-6 and abs(y1 - y) < 1e-6 and min(x0, x1) - 1e-6 <= x <= max(x0, x1) + 1e-6 for (x0, y0), (x1, y1) in zip(pts, pts[1:]))
+    a, c = (L.TIE[2] / 2, L.TIE[3] / 2) if level else (L.TIE[3] / 2, L.TIE[2] / 2)
+    return (x - a, y - c, x + a, y + c)
+
+
 def lane(pts, width):
     """Tallest box within half a lane's width of its centre line: (height above the board, ref)."""
     hit = [(b["z"][1], b["ref"]) for b in BOXES if min(pt_rect(p, b["xy"]) for p in along(pts)) < width / 2]
@@ -258,7 +278,9 @@ def lane(pts, width):
 
 
 def base_lines():
+    posts = [to_base(*h) for h in BOARD["holes"]]
     out = [("BASE-01", "outer diameter %.0f mm on a %.0f mm bed, free each side" % (L.BASE_OD, BED), (BED - L.BASE_OD) / 2, BED_EDGE, "Bambu Lab P1S; inner radius %.1f" % R_IN),
+           ("BASE-03", "posts at (±46, 43.0) and (±46, -29.0): 0.1 less the farthest hole's offset", 0.1 - max(min(math.hypot(x - sx * 46.0, y - py) for sx in (-1, 1) for py in (43.0, -29.0)) for x, y in posts), 0.0, "the board's four holes, turned with it"),
            ("BASE-04", "board's corners to the wall", R_IN - max(math.hypot(x, y) for x in BOARD_RECT[::2] for y in BOARD_RECT[1::2]), P["pcb_gap"], "")]
     arcs = wall_arcs()
     gaps = sorted(((b[1] - a[2]) % 360 * math.pi / 180 * R_IN, a[0], b[0]) for a, b in zip(arcs, arcs[1:] + arcs[:1]))
@@ -288,10 +310,16 @@ def base_lines():
         d = bundle(n)
         top = lane(pts, d + 2 * RUN)
         out.append(("PAN-35", "%s wires: free height along their lane" % name, UNDER_DECK - top[0], d + RUN, "%d wires, %.1f mm (ASSUMED), lane %.1f wide; tallest under it %s" % (n, d, d + 2 * RUN, top[1])))
-        for x, y in ties:
-            t = max([b["z"][1] for b in BOXES if pt_rect((x, y), b["xy"]) < L.TIE[3] / 2] + [SMD_H])
-            out += [("PAN-35", "%s wires under their arch at (%.1f, %.1f)" % (name, x, y), UNDER_DECK - L.TIE[0] - L.TIE[1] - t, d + RUN, "the bundle is tied under the arch"),
-                    ("PAN-36", "that arch over the board", UNDER_DECK - L.TIE[0] - L.TIE[1] - t, OVER_BOARD, "")]
+        for tie in ties:
+            fp, bottom = arch_rect(pts, tie), UNDER_DECK - L.TIE[0] - L.TIE[1]
+            t = max([b["z"][1] for b in BOXES if rect_gap(fp, b["xy"]) < RUN] + [SMD_H])
+            near = min((math.hypot(rect_gap(fp, b["xy"]), max(0.0, bottom - b["z"][1])), b["ref"]) for b in BOXES)
+            axis = pt_rect((0.0, 0.0), fp)
+            out += [("PAN-35", "%s wires under their arch at (%.1f, %.1f)" % (name, *tie), bottom - t, d + RUN, "the bundle is tied under the arch"),
+                    ("PAN-03", "that arch, its whole footprint, to the nearest box, %s" % near[1], near[0], OVER_BOARD, "in space; footprint x %.1f..%.1f, y %.1f..%.1f" % (fp[0], fp[2], fp[1], fp[3])),
+                    ("PAN-35", "that arch's feet on the deck outside the lower bearing's seat", axis - (L.BEARING[1] + 0.15) / 2, WALL_MIN, "the seat is open from below"),
+                    ("PAN-32", "that arch to the cap under the bearing, which turns", axis - CAP_R, RUN, ""),
+                    ("PAN-33", "that arch's feet to the slide plate's pocket and the recesses' cut-outs", min(rect_gap(fp, r) for r in slide_pocket() + recess_cuts()), WALL_MIN, "they stand on full deck")]
         if name == "south":
             south_edge = min(y for _, y in pts) - d / 2 - RUN
     out += [("PAN-31", "south wires' lane to the motor, %.1f mm in" % L.TRAVEL_IN, south_edge - (-C_IN + A), ADJUST, "along the motor plugs"),
@@ -306,21 +334,20 @@ def base_lines():
 
 # --- the stage above the deck ---
 def stage_lines():
-    seat_r = L.IDLER_SPACER_D / 2
-    far = max(math.hypot(x, y + L.SENSOR_TRAVEL) for x, y in ((L.FOOT[0], L.FOOT[2]), (L.CARRIAGE_W, L.COLUMN_Y[1]), (L.FEET[1][0] + 2.75, L.FEET[1][1] + 2.75)))
+    far = max(math.hypot(x, y + L.SENSOR_TRAVEL) for x, y in ((L.FOOT[0], L.FOOT[2]), (L.CARRIAGE_W, L.COLUMN_Y[1]), (L.CARRIAGE_W, L.SEAT_Y[1]), (L.FEET[1][0] + 2.75, L.FEET[1][1] + 2.75)))
+    half = P["m3_clear_d"] / 2
     post = polar(L.COVER_POST_R, L.COVER_POSTS[0])
     ring = RING_R + BELT_OUT
     foot = L.FEET[1]
     key_foot = min(math.hypot(foot[0], foot[1] - L.SENSOR_Y) - L.SENSOR_FLANGE_D / 2, foot[0] - L.CARRIAGE_W) - KEY[2.5]
     leg = min(min(pt_rect(polar(L.LEG_SCREW_R, a), r) for r in slide_pocket() +
-                  [(x - L.TIE[3] / 2, y - L.TIE[3] / 2, x + L.TIE[3] / 2, y + L.TIE[3] / 2) for _, _, ties in L.WIRES.values() for x, y in ties]) for a in L.LEG_SCREWS)
+                  [arch_rect(pts, t) for _, pts, ties in L.WIRES.values() for t in ties]) for a in L.LEG_SCREWS)
     idler_r = math.hypot(*L.IDLERS[1])
     return [
         # heights
         ("PAN-32", "pulley over the deck", L.PULLEY[0] - L.DECK[1], RUN, ""),
-        ("PAN-32", "pulley's recess over the deck's lip", L.PULLEY_RECESS[1] - L.LIP[1], RUN, ""),
-        ("PAN-32", "pulley's recess round the deck's lip", L.PULLEY_RECESS[0] - L.LIP_R[1], RUN, ""),
-        ("PAN-32", "spacer inside the deck's lip", L.LIP_R[0] - L.RING_D / 2, RUN, ""),
+        ("PAN-32", "spacer inside the deck's lip", L.LIP_BORE_R - L.RING_D / 2, RUN, ""),
+        ("PAN-32", "stop block's inner face outside the stop disc's rim", L.STOP_BLOCK_R - L.STOP_R[0], RUN, ""),
         ("PAN-32", "cap inside the deck, under the bearing", L.BEARING[1] / 2 - LEDGE_MIN - L.RING_D / 2 - 0.5, RUN, "the outer ring's shoulder is ASSUMED 2 mm wide"),
         ("PAN-32", "stop block over the pulley", L.STOP_BLOCK_Z - L.PULLEY[1], RUN, ""),
         ("PAN-32", "stop disc under the frame's plate", L.PLATE[0] - L.DISC[1], RUN, ""),
@@ -331,9 +358,11 @@ def stage_lines():
         ("PAN-32", "sensor pulley under the shaft's flange", L.FLANGE[0] - L.S_TEETH[1], RUN, "two parts turning on different axes"),
         ("PAN-32", "sensor belt over the carriage's arm", L.S_TEETH[0] - L.ARM[1], RUN, ""),
         ("PAN-32", "sensor belt under the seat", L.SEAT[0] - L.S_TEETH[1], RUN, ""),
-        ("PAN-32", "drive belt over the deck's lip", BELT_Z[0] - L.LIP[1], RUN, ""),
+        ("PAN-32", "drive belt over the deck", BELT_Z[0] - L.DECK[1], RUN, ""),
+        ("PAN-32", "drive belt inside the pulley's height, below", BELT_Z[0] - L.PULLEY[0], 0.0, "the pulley has no flange: the 16T's guide the belt"),
         ("PAN-32", "drive belt under the stop block", L.STOP_BLOCK_Z - BELT_Z[1], RUN, ""),
-        ("PAN-32", "idler over its lower spacer's shoulder", L.IDLER[0] - 0.4 - L.DECK[1], RUN, "the spacer touches the inner ring only"),
+        ("PAN-32", "idler's flange over its lower spacer's foot", L.IDLER[0] - L.IDLER_FOOT[2], RUN, "the spacer's 5 mm step touches the inner ring only"),
+        ("PAN-32", "idler's flange to the rim of its pocket in the deck", math.hypot(L.IDLER_POCKET[0] - belts.IDLER_FLANGE_R, L.IDLER[0] - L.DECK[1]), RUN, ""),
         # plan
         ("PAN-32", "sensor pulley's flange to the shaft's ring, carriage full in", L.SENSOR_Y - L.SENSOR_TRAVEL - L.SENSOR_FLANGE_D / 2 - ring, RUN, "%dT on both, %d mm belt, centres %.1f" % (L.RING_TEETH, L.SENSOR_BELT, L.SENSOR_Y)),
         ("PAN-32", "sensor belt to the carriage's column", L.COLUMN_Y[0] - L.SENSOR_Y - ring, RUN, ""),
@@ -348,8 +377,8 @@ def stage_lines():
         # walls
         ("PAN-33", "cover's wall, all round", L.COVER_WALL, 2.0, "no skin: nothing reaches into it"),
         ("PAN-33", "lip in the deck over the lower bearing", L.LIP[1] - L.LIP[0], LEDGE_MIN, "carries the bearing load (PAN-12)"),
-        ("PAN-33", "wall of that lip's boss round the bearing", L.LIP_R[1] - (L.BEARING[1] + 0.15) / 2, WALL_MIN, ""),
         ("PAN-33", "ledge under the upper bearing", L.BEARING_U[0] - L.PLATE[0], LEDGE_MIN, ""),
+        ("PAN-33", "that ledge's width under the outer ring", (L.BEARING[1] - L.LEDGE_BORE_D) / 2, LEDGE_MIN, "the ring's shoulder of Ø%.0f is ASSUMED" % L.LEDGE_BORE_D),
         ("PAN-33", "shaft's wall outside the tie screws", L.SHAFT_D / 2 - L.TIE_R - P["m3_clear_d"] / 2, WALL_MIN, ""),
         ("PAN-33", "shaft's wall inside the tie screws", L.TIE_R - P["m3_clear_d"] / 2 - L.CABLE_BORE_D / 2, WALL_MIN, ""),
         ("PAN-33", "shaft's wall under a groove", L.GROOVE_R - L.CABLE_BORE_D / 2, WALL_MIN, ""),
@@ -357,11 +386,24 @@ def stage_lines():
         ("PAN-33", "cap's wall outside the nut pockets", L.RING_D / 2 - L.TIE_R - NUT_HALF, WALL_MIN, ""),
         ("PAN-33", "flange between the tie screws' heads and the bore", L.TIE_R - L.TIE_HEAD_D / 2 - L.CABLE_BORE_D / 2, WALL_MIN, "the %.1f mm ridge to the Ø%.0f recess is cut away, as built" % (L.TIE_R - L.TIE_HEAD_D / 2 - L.CENTRE_D / 2, L.CENTRE_D)),
         ("PAN-33", "idler's lower spacer at its nut", L.IDLER_SPACER_D / 2 - NUT_HALF / math.cos(math.radians(30)), WALL_MIN, ""),
-        ("PAN-33", "deck under an idler's seat", L.DECK[1] - L.SLIDE_Z[1] - 1.0, WALL_MIN, "the seat is 1 mm deep, r %.2f" % (seat_r + 0.15)),
+        ("PAN-33", "deck under an idler's pocket", L.IDLER_POCKET[1] - L.SLIDE_Z[1], WALL_MIN, "over the slide plate; the lower spacer's foot of Ø%.1f sits in the pocket" % L.IDLER_FOOT[0]),
+        ("PAN-33", "idler's lower spacer over its nut", L.IDLER[0] - 0.4 - L.IDLER_FOOT[1] - 1.9, WALL_MIN, "a thin nut (DIN 439) in a 1.9 mm pocket"),
+        ("PAN-33", "leg screw's thread in the leg's insert", L.LEG_SCREW[0] - (L.DECK[1] - L.LEG_SCREW[1]), SCREW_GRIP, "M3 x %.0f from under the deck, head %.1f mm deep" % L.LEG_SCREW),
         ("PAN-33", "deck over the slide plate", L.DECK[1] - L.SLIDE_Z[1], WALL_MIN, ""),
         ("PAN-33", "frame's plate outside an idler's bolt head", L.PLATE_R - idler_r - 3.1, WALL_MIN, ""),
         ("PAN-33", "leg beside its insert", (L.LEG_R[1] - L.LEG_R[0] - P["insert_hole_d"]) / 2, WALL_MIN, ""),
         ("PAN-33", "sensor seat beside the board's pocket", L.CARRIAGE_W - L.BOARD_POCKET, WALL_MIN, ""),
+        ("PAN-33", "carriage's column beside a seat insert", min(L.SEAT_SCREWS[0][1] - L.COLUMN_Y[0], L.COLUMN_Y[1] - L.SEAT_SCREWS[0][1]) - P["insert_hole_d"] / 2, WALL_MIN, ""),
+        # printing (PAN-22): a part lies on one flat face and nothing hangs in the air beyond a bridge
+        ("PAN-33", "sensor seat north of a screw", L.SEAT_Y[1] - L.SEAT_SCREWS[0][1] - half, WALL_MIN, ""),
+        ("PAN-33", "carriage's foot outside its slot", L.FOOT[0] - L.FEET[1][0] - half, WALL_MIN, ""),
+        ("PAN-33", "carriage's foot south of its slot", L.FEET[1][1] - L.SENSOR_TRAVEL - half - L.FOOT[1], WALL_MIN, ""),
+        # printing (PAN-22): a part lies on one flat face and nothing hangs in the air beyond a bridge
+        ("PAN-22", "deck, top face down: its top face is one plane (what stands proud of it, as a shortfall)", L.DECK[1] - L.LIP[1], 0.0, L.PRINT["deck"]),
+        ("PAN-22", "deck: bridge over an idler's pocket, under the longest allowed", BRIDGE_MAX - 2 * L.IDLER_POCKET[0], 0.0, "%.1f mm up from the bed; a 0.2 mm skin closes the bolt's hole, drilled out afterwards" % (L.DECK[1] - L.IDLER_POCKET[1])),
+        ("PAN-22", "deck: bridge of a cable arch's bar, under the longest allowed", BRIDGE_MAX - (L.TIE[3] - 2 * L.TIE[4]), 0.0, "%.1f mm between its feet" % (L.TIE[3] - 2 * L.TIE[4])),
+        ("PAN-22", "carriage, north face down: column and feet end in one plane", 0.0 - abs(L.FOOT[2] - L.COLUMN_Y[1]), 0.0, L.PRINT["sensor_carriage"]),
+        ("PAN-22", "carriage: the arm stands on the column in the print (inside its height)", min(L.ARM[0] - L.DECK[1], L.SEAT[0] - L.ARM[1]), 0.0, "the journal's bore lies level: ream it if it prints oval"),
         ("PAN-34", "round an XHP-4 housing in the bore", (L.CABLE_BORE_D - PLUG) / 2, PLUG_ROUND, "bore %.0f mm (PAN-11)" % L.CABLE_BORE_D),
         # tools
         ("PAN-37", "key on an idler's bolt, to the shaft's flange", idler_r - L.FLANGE_D / 2 - KEY[2.5], KEY_FREE, "from above, its head sunk in the frame's plate"),

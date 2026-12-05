@@ -4,6 +4,28 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-05 — A deck of 11 mm that prints top face down
+
+**Decision (Claude, in S1-10, within the open choices of its brief, which the owner approved on 2026-12-05):** the
+pan stage's deck is 11 mm thick and flat on top, so it prints top face down without support. The lip over the lower
+bearing is the deck's own top 2 mm instead of a boss; the drive pulley is a plain disc from 12.5 to 21.5 mm; each
+idler stands in a pocket of r 7.25 whose floor is a bridge. The sensor carriage prints on its north face. Cable
+arches are 8 mm across, at (0, 36.5), (-33, 0) and (-49.6, -26). Numbers in `mechanica/pan/pan_layout.py`.
+
+**Alternatives considered:** support under the deck's whole top face; a loose lip ring (2.4 mm of room for its
+screws); the bearing flush in a 9 mm deck (the cap 0.16 mm over the heat sinks); an inner hub as a separate part;
+the belt plane 2 mm higher (the stop tooth 0.15 mm over the belt). Each with its number in `specs/modules/pan.md`,
+"Corrections to the layout".
+
+**Reasoning:** the calculation shows all 130 lines of `pan_geom.py` at or over their minimum, with no outer size,
+board position or criterion changed: the flange stays 53.9 mm above the rim. The deck's skin over the slide plate
+goes from 3 to 5 mm.
+
+**Reversal trigger:** a printed deck whose idler pocket floors sag so the spacers do not seat, or a rebuild in
+Fusion (S1-11) that shows an interference the arithmetic missed.
+
+---
+
 ## 2026-12-05 — The layout on Ø174: board turned, rim screws from below, motor on a slide plate
 
 **Decision (Claude, in S1-07; the owner approved the rewordings of PAN-01, PAN-06, PAN-28, PAN-37 and the 0.2 mm
