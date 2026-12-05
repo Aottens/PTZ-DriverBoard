@@ -48,9 +48,10 @@ shell's rim, so the deck starts at z = 0 and the base is below.
 ## Acceptance criteria
 
 ### Fit on the base
-- **PAN-01** The deck sits on the shell's rim and takes six M3 screws from above into the rim's inserts, at
-  56°, 124°, -30°, -150°, -65° and -115° on a radius of 76.0 mm. It fits one way round only. Every one of the six
-  screws is reached with a 2.5 mm hex key when the pan stage is complete, without taking anything else off.
+- **PAN-01** The deck sits on the shell's rim and takes six M3 screws from under the floor into inserts in the
+  deck, at 53°, 127°, -33°, -147°, -62° and -118° on a radius of 80.5 mm. It fits one way round only. Every one of
+  the six screws is reached with a 2.5 mm hex key under the base when the pan stage is complete, without taking
+  anything else off. (Reworded 2026-12-05, owner's word in chat; until then: from above, r 76.0.)
 - **PAN-02** Nothing of the pan stage is outside Ø165 mm, at any pan angle.
 - **PAN-03** Nothing reaches below z = 0 except the motor, the shaft's lower end and the cables. Those clear every
   box of the board model (`mechanica/base/board_data.json`) by at least 2 mm and the shell by at least 1 mm.
@@ -60,10 +61,11 @@ shell's rim, so the deck starts at z = 0 and the base is below.
   reports the real figure and what sets it).
 
 ### Drive
-- **PAN-06** The motor hangs from the deck on four M3 screws in slots, and slides at least 1.5 mm outwards from
-  the nominal centre distance for belt tension, without touching the shell (0.14 mm was left at 2.0 mm in the
-  base's check) and at most 0.5 mm inwards, where the board is. All four motor screws are reached with a hex key
-  with the belt on.
+- **PAN-06** The motor hangs from a slide plate under the deck, clamped by four M3 screws in slots, and slides at
+  least 1.5 mm outwards from the nominal centre distance for belt tension, without touching the shell, and at most
+  0.5 mm inwards, where the board is; a tight belt leaves at least 0.2 mm of that inward travel. The plate's four
+  screws are reached with a hex key with the belt on. The motor's own four screws are bench screws, put in before
+  the belt. (Reworded 2026-12-05, owner's word in chat; until then: four motor screws in slots in the deck.)
 - **PAN-07** Both set-ups of A1 fit without reprinting the deck or top plate: only the pulley, the belt and the
   two idlers change. In each, the belt clears every fixed part by at least 1.5 mm over its whole path
   (`mechanica/belts.py` gives the paths).
@@ -129,7 +131,8 @@ shell's rim, so the deck starts at z = 0 and the base is below.
   holes of at most Ø4 for PAN-28 are allowed beside it. The cover's top is at most 2.5 mm above the flange's
   face, so with the 1.5 mm of PAN-29 a yoke's underside is 3.6 mm or more above that face, on a boss through the hole.
 - **PAN-28** The cover takes nothing away: both recesses stay open from above as in PAN-04, and the six rim
-  screws of PAN-01 are still reached with a 2.5 mm hex key with the cover on. A loosened rim screw cannot leave its hole.
+  screws of PAN-01 are reached under the base with the cover on. The cover has no key holes and no guides.
+  (Reworded 2026-12-05, owner's word in chat; until then: key holes in the lid over the rim screws.)
 - **PAN-29** The cover comes off with at most four screws from above, without touching a belt or the sensor. It
   clears every turning part and both belts by at least 1.5 mm and every fixed part by at least 0.4 mm, with the
   sensor carriage at both ends of its travel.
@@ -283,8 +286,9 @@ drive belt to deck and frame (3.65 and 2.75), stiffness (`pan_calc.py`; a wider 
   of 6.5 mm; where the bundle runs between deck and board it has its own diameter and 1.5 mm.
 - **PAN-36 Over the board.** The deck and whatever hangs under it stay 2.0 mm above every box of the board model
   (PAN-03's number), with each bought part at its largest candidate until the owner has measured it.
-- **PAN-37 Tools.** Every screw of the stage is reached by a straight key on its own axis with 1.0 mm free round
-  the key's shank, belts on, in both set-ups.
+- **PAN-37 Tools.** Every screw of the stage that is turned with the belts on is reached by a straight key on its
+  own axis with 1.0 mm free round the key's shank, in both set-ups. The motor's own four screws are not among
+  them (PAN-06). (Reading approved 2026-12-05, owner's word in chat.)
 
 PAN-02, PAN-05, PAN-27 and BASE-01, BASE-02 carry today's outer size and follow the size the owner picks.
 PAN-03, PAN-06, PAN-07, PAN-11 and PAN-22 stay as written; the lines above say how each is measured.
@@ -383,7 +387,8 @@ under the floor, so nothing above the deck has to leave them free.
 ### What it asks of the criteria (for the owner, gate 1)
 
 PAN-02, PAN-05 and PAN-27 follow the size, as the section above said: Ø174, a flange at 53.9 mm, a cover of Ø174
-up to 56.0 mm. These three are **proposed rewordings**, not yet approved:
+up to 56.0 mm. These three rewordings were **approved by the owner on 2026-12-05** (chat, "Akkoord, alle vier",
+with the 0.2 mm inward slack of PAN-06) and stand in the criteria above:
 
 - **PAN-01:** the six screws come from below, on r 80.5, at 53°, 127°, -33°, -147°, -62° and -118°, reached with
   a 2.5 mm key under the base with everything above in place. BASE-13 and BASE-16 change with it.
@@ -415,7 +420,6 @@ A1 (6.25:1 without idlers, 7.5:1 with) stands. A3 becomes two 6807-2RS, A4 68 te
 - **No temperature is calculated** for the drivers under a closed deck; the minimum over the heat sinks is PAN-03's 2 mm, not a cooling figure. → RB-04
 - **The bed is 256 × 256 mm** (the owner's Bambu Lab P1S, chat, 2026-12-04), so no size here is limited by it. TLT-28 still says 180 × 180. → S1-05
 - **The Ethernet recess gets deeper with the diameter** (27.9 mm today, 30.6 or 32.5), and a finger at the latch was never tried. → `tests/hardware/base-fit-test.md`
-- **PAN-01, PAN-06 and PAN-28 are reworded only as a proposal,** and PAN-37 is read as "every screw turned with the belts on": the owner's word is needed before the build. → S1-09
 - **Strength and stiffness are not calculated again** for the 6807 shaft, the deck with a pocket for the slide plate and a 3 mm skin over it, the stop (PAN-13, PAN-20, PAN-21): `pan_calc.py` still holds the stage as built. → S1-09
 - **Opening the base from below** needs slack in the harness between bore and board, and an order of steps; `pan-build.md` describes the stage as built. → S1-09
 - **Assumed in the layout, not measured:** the 6807's ring shoulders (38.7 and 43 mm), the 16T pulley's flange (Ø14), a GT2 belt's length tolerance (0.4 mm), where the motor's leads leave (2.5 mm to the motor plugs' boxes). → `tests/hardware/pan-fit-test.md`

@@ -6,7 +6,8 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ## 2026-12-05 — The layout on Ø174: board turned, rim screws from below, motor on a slide plate
 
-**Decision (Claude, in S1-07; the owner's word is still asked on the rewordings):** the board lies half a turn
+**Decision (Claude, in S1-07; the owner approved the rewordings of PAN-01, PAN-06, PAN-28, PAN-37 and the 0.2 mm
+inward slack in chat on 2026-12-05, "Akkoord, alle vier"):** the board lies half a turn
 from where it lay, so the base is Ø174 × 48.0 mm (interior 39.0) and every shell feature bound to the board turns
 with it. The six rim screws are M3 × 50 from under the floor, through full-height bosses at r 80.5, into inserts
 in the deck. The pan motor hangs on a 3 mm slide plate in a pocket under the deck, clamped by four M3 from above;
@@ -22,7 +23,7 @@ fouls it); 6805 bearings (a bore under 18 mm for 24 wires and the XHP-4 plug). T
 **Reasoning:** the calculation shows every PAN-31..37 line at or over its minimum with this set (105 lines), and
 the flange stays 53.9 mm above the rim, so the tilt stage's interface does not move.
 
-**Reversal trigger:** the owner does not accept the rewording of PAN-01, PAN-06 or PAN-28; the measured motor is
+**Reversal trigger:** the measured motor is
 longer than 40 mm or its leads need more than the 2.0 mm tail; a 270 mm belt cannot be bought; the measured
 6807 shoulder or 16T flange differs from the ASSUMED sizes by more than the 0.5 to 3 mm margins the check prints.
 
