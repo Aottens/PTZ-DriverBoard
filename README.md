@@ -30,4 +30,5 @@ Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
   assembly order in `base-bom-en-montage.md`.
 
 ## How work happens
-Spec → test → build → review, one build per PR; see `CLAUDE.md`.
+Spec → test → build → review, one build per PR; see `CLAUDE.md`. Each task runs in its own session, on the model
+its `BACKLOG.md` row names, from a brief in `docs/briefs/`.

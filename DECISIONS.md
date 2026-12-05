@@ -4,6 +4,28 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-05 — A director and build sessions, with a model per task
+
+**Decision (owner, in chat):** the session the owner talks to only directs. Each task runs in a session of its own,
+from a brief in `docs/briefs/`, on the model its backlog row names: "als iets niet op Fable hoeft, dan niet doen".
+The owner's software harness (a mini-PM and a build chat) gives the idea; none of its skills or scripts are used,
+and the rules are written for this project in `CLAUDE.md`, "The director and its briefs". **Decision (Claude):**
+Opus as the tier between Sonnet and Fable, for specs, datasheet pinouts and calculations; the model sits in the
+Size cell, so no table gets a new column.
+
+**Alternatives considered:** registering this project in the software harness (its delivery is a zip, a smoke run
+and a local merge, and it has one model per project; here it is a PR, a gate 3 checklist and a model per task); a
+`Model` column (touches every row, and two branches with new rows are unmerged); a router that picks the model
+by itself (the research found the gain smaller than the spread between runs, `docs/research/` has no copy: one
+source read in full, the rest search results).
+
+**Reasoning:** in the tilt session four groups ran through one main session, each with a subagent of 150k to 300k
+tokens; the main session filled up, guessed positions without the full geometry and rewrote spec and state after
+every step. Sonnet did well on scripts, checks and renders with fixed numbers; the strongest model was needed
+only where a layout had open choices.
+
+**Reversal trigger:** a Sonnet or Opus session makes a layout choice it should have reported, or briefs cost more
+to write than the sessions save; then move that kind of task up a tier, or drop the brief for S tasks.
 ## 2026-12-04 — The base becomes Ø174
 
 **Decision:** The owner chose, in chat, a base of Ø174 mm from the three sizes in `specs/modules/pan.md` ("Room
