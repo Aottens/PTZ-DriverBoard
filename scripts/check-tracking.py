@@ -2,6 +2,8 @@
 """Check that BACKLOG.md, IDEAS.md and the run files are kept up to date (run by CI, also locally).
 
 - Every BACKLOG row's Status starts with todo, doing, done, gate3 or blocked.
+- An open row (todo, doing) has `<S|M|L> · <model>` in its Size cell.
+- Every brief in docs/briefs/ has the `## ` headings of docs/briefs/TEMPLATE.md.
 - A gate3 status names a checklist path (in backticks) that exists.
 - Every `### IDEA-nn` section in IDEAS.md has an index row, and every row a section.
 - A task status named in an IDEAS index row ("VS1-01 todo") matches its BACKLOG row.
@@ -27,17 +29,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STATUSES = ("todo", "doing", "done", "gate3", "blocked")
 TASK = r"[A-Z][A-Z0-9]*-[0-9A-Za-z.]+"
+MODELS = ("haiku", "sonnet", "opus", "fable", "owner")
 STATUS_MAX_LINES = 8
 errors = []
 
 
 def backlog_rows(text):
-    """{id: (line number, task text, status cell)} of every BACKLOG table row."""
+    """{id: (line number, task text, status cell, size cell)} of every BACKLOG table row."""
     rows = {}
     for n, line in enumerate(text.splitlines(), 1):
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if line.startswith("| ") and cells[0] not in ("Id", "---"):
-            rows[cells[0]] = (n, cells[1], cells[-1])
+            rows[cells[0]] = (n, cells[1], cells[-1], cells[-2])
     return rows
 
 
@@ -53,14 +56,24 @@ def open_points(text):
 
 
 backlog = backlog_rows((ROOT / "BACKLOG.md").read_text())
-status = {task: cell.split(":")[0].split(" ")[0] for task, (_, _, cell) in backlog.items()}
-for task, (n, _, cell) in backlog.items():
+status = {task: cell.split(":")[0].split(" ")[0] for task, (_, _, cell, _) in backlog.items()}
+for task, (n, _, cell, size) in backlog.items():
+    if status[task] in ("todo", "doing") and not re.fullmatch(rf"[SML] · ({'|'.join(MODELS)})", size):
+        errors.append(f"BACKLOG.md:{n}: {task} is open and needs size and model, like `M · sonnet` "
+                      f"({', '.join(MODELS)}; XL is split first): {size}")
     if status[task] not in STATUSES:
         errors.append(f"BACKLOG.md:{n}: {task} status must start with one of {', '.join(STATUSES)}: {cell[:60]}")
     if status[task] == "gate3":
         path = re.match(r"gate3: `([^`]+)`", cell)
         if not path or not (ROOT / path.group(1)).exists():
             errors.append(f"BACKLOG.md:{n}: {task} gate3 needs an existing checklist: gate3: `tests/…`")
+
+briefs = ROOT / "docs/briefs"
+headings = re.findall(r"^## .+$", (briefs / "TEMPLATE.md").read_text(), re.M)
+for brief in sorted(briefs.glob("*.md")):
+    missing = [h for h in headings if h not in brief.read_text().splitlines()]
+    if missing:
+        errors.append(f"{brief.relative_to(ROOT)}: missing {', '.join(missing)} (see docs/briefs/TEMPLATE.md)")
 
 ideas_text = (ROOT / "IDEAS.md").read_text()
 ideas = idea_rows(ideas_text)
@@ -109,7 +122,7 @@ def git(*args):
 def summary(base):
     out = [f"### Tracking changes against `{base}`", ""]
     old = backlog_rows(git("show", f"{base}:BACKLOG.md"))
-    for task, (_, text, cell) in backlog.items():
+    for task, (_, text, cell, _) in backlog.items():
         if task not in old:
             out.append(f"- **New task {task}** ({cell}): {text[:140]}")
         elif old[task][2] != cell:

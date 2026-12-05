@@ -1,6 +1,6 @@
 # PTZ driver board — State
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-05_
 
 This file is the handoff: where we are, what is next, what waits. It is not a log.
 
@@ -25,6 +25,10 @@ and pan stage wait for that choice.
 
 The research phase goes on beside it: findings in `docs/research/README.md`. The rig can still overturn part choices
 (the sensor, the belt ratio). The rig's frame is modelled and reviewed on paper: `specs/modules/rig.md`.
+
+**How work is handed out** (S0-03): ask the director "waar zijn we?" and it proposes the next task as a brief with a
+model; on a yes that task runs in its own session (`CLAUDE.md`, "The director and its briefs"). Two briefs are
+written as a trial and not started: `docs/briefs/S1-07.md` and `docs/briefs/S1-05-tilt-form.md`.
 
 ## Next
 1. While the boards travel: the owner buys the modules and through-hole parts for one head: `hardware/sourcing/owner_bom.md`. The loose parts

@@ -54,6 +54,54 @@ Use the `project-orchestrator` agent in `.claude/agents/` for pre-flight and pos
 - A session that changes files gets its own worktree. Never check out or pull in the owner's checkout
   while another session works there.
 
+## The director and its briefs
+
+The session the owner talks to is the **director**. It directs and builds nothing, so its context stays
+small. Each task runs in a **build session** of its own, on the model its backlog row names. In the loop
+above, "main session" means that build session.
+
+**"Waar zijn we?"** The director reads `STATE.md` and the open rows of `BACKLOG.md` (grep, not whole
+specs), tells the owner where things stand, and proposes the next task as a brief with its model. It
+shows the brief word for word. On the owner's yes it starts the build session
+(`mcp__ccd_session__start_session`: `context: fresh`, own worktree, `model` from the brief, the brief as
+the prompt) and waits. One director chat per task: the next "waar zijn we?" is a new chat.
+
+**The brief** is `docs/briefs/<task-id>.md`, from `docs/briefs/TEMPLATE.md`. The build session commits it
+as its first commit and fills in `## Report` as its last. It names files with line ranges, never "read
+the spec". The check enforces its headings.
+
+**Routing.** If it need not run on Fable, it does not. The model is in the Size cell of the backlog row
+(`L · fable`), checked for every open row; `owner` marks a task only the owner can do.
+
+| Kind of task | Model | Where |
+| --- | --- | --- |
+| Where we are, writing a brief, taking in a report | sonnet | director |
+| Finding and reading, in the repo or on the web | haiku | subagent |
+| Fixed numbers in, result out: geometry scripts (`pan_geom.py`), checks (`check_netlist.py`, tracking), renders, a Fusion build from a `build_*.py`, `make_jlc.py`, firmware with host tests, checklists | sonnet | build session |
+| A module spec with numbered criteria, a datasheet pinout pin by pin, a calculation with its inputs | opus | build session |
+| A layout with open choices: cable route, belt tensioner, camera mount, where parts sit in base or arm, schematic and board placement and routing | fable | build session, which hands fixed-number work to sonnet subagents |
+| Blind review | fable | a fresh subagent or session with only the functional brief, the files and the datasheets |
+
+- A task with an open choice **and** building is two briefs: the Fable session ends with fixed numbers
+  in spec and geometry script, with their checks; the Sonnet session builds from those.
+- Every subagent gets an explicit `model`; without one it inherits its parent's.
+- A cheaper session that meets an open choice stops and reports it. It does not choose.
+
+**The director does not** change a file in the repo, write spec or `STATE.md`, pick a position or a
+size, or read a diff or a full report. Whatever changes a file, takes more than five tool calls, or
+means reading more than about 300 lines goes to a build session, or to a haiku subagent when it is
+reading only. Tracking stays the build session's work, in its own PR (step 5).
+
+**The report** is the `## Report` section of the brief, at most 25 lines: done or partly, branch and
+commits; per criterion id its check and ok or red, with the last lines of output; what is not covered;
+open points, each ending in `→` its backlog row; what the owner must decide. The session's closing
+message starts with the same. The director reads only that section, with
+`git show <branch>:docs/briefs/<task-id>.md`; the owner reviews the diff in the PR.
+
+**Always in a brief for mechanics:** the owner's Fusion documents are never saved, closed or changed (a
+build goes into a new document); in a worktree no `cd … &&` chains and no heredocs, git as separate
+commands.
+
 ## The order gate
 
 A board order costs money and weeks, and cannot be undone. Nothing is ordered until all of these hold,
