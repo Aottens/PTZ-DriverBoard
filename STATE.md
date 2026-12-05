@@ -20,15 +20,14 @@ model and spec; what it asks of the yoke is listed under the spec's open points.
 **The base's size is free again** (owner, 2026-12-04: only the board is fixed). `specs/modules/pan.md`, "Room before form", sets the approved
 minimums PAN-31..37 and two outer sizes, from `mechanica/pan/pan_geom.py` (no Fusion): Ø170.3 × 48 mm with the board turned half a turn,
 or Ø174 × 54.1 mm with the board as it lies, or Ø180.9 on longer belts. **The owner chose Ø174** (`DECISIONS.md`); the height follows from the layout (48.0 mm if the board can turn half a turn, else 54.1); the head grows from 96.9 to 104 or 110 mm. Proposed, not approved; as built, 28 lines
-are under their proposed minimum, so the script exits non-zero until base and stage are laid out again (S1-07). The prints of base
-and pan stage wait for that choice.
+were under their minimum. **Base and stage are laid out again on Ø174 × 48.0 mm** (S1-07, 2026-12-05; `mechanica/pan/pan_layout.py`, checked by `pan_geom.py`: 105 lines ok): the board turned half a turn, two 6807 bearings and a bore of 18 mm, the motor on a slide plate, the rim screws from under the floor; flange 53.9 mm above the rim, 104.0 mm in all. Arithmetic only: the Fusion model is still the one at Ø165, and its rebuild is S1-09. The layout asks the owner to reword PAN-01, PAN-06 and PAN-28 (`specs/modules/pan.md`, "The layout on Ø174").
 
 The research phase goes on beside it: findings in `docs/research/README.md`. The rig can still overturn part choices
 (the sensor, the belt ratio). The rig's frame is modelled and reviewed on paper: `specs/modules/rig.md`.
 
 **How work is handed out** (S0-03): ask the director "waar zijn we?" and it proposes the next task as a brief with a
 model; on a yes that task runs in its own session (`CLAUDE.md`, "The director and its briefs"). Two briefs are
-written as a trial and not started: `docs/briefs/S1-07.md` and `docs/briefs/S1-05-tilt-form.md`.
+written as a trial: `docs/briefs/S1-07.md` (run, with its report) and `docs/briefs/S1-05-tilt-form.md` (not started).
 
 ## Next
 1. While the boards travel: the owner buys the modules and through-hole parts for one head: `hardware/sourcing/owner_bom.md`. The loose parts
@@ -62,5 +61,5 @@ written as a trial and not started: `docs/briefs/S1-07.md` and `docs/briefs/S1-0
 - Which W5500 module to buy: two are named, with what differs.
 - Confirm owned: lab supply to 17 V with a current limit, 1/4" camera bolt, ball-end hex key. Which 14-140 mm: 265 g or 460 g.
 - The repository is public without a licence, so all rights stay reserved until one is added.
-- Base and pan stage (S1-06): PAN-31..37 are approved (gate 1, 2026-12-04) and the diameter is Ø174. Next is the re-layout (S1-07), on the owner's word.
+- Base and pan stage (S1-07): the layout on Ø174 asks for three rewordings before the rebuild (S1-09): the rim screws from below (PAN-01, BASE-13, BASE-16), the motor on a slide plate with its own four screws as bench screws (PAN-06, PAN-37), a cover without key holes (PAN-28).
 - To measure for S1-06: the pan motor across its corners and its length, a driver's heat sink. The printer is a Bambu Lab P1S (bed 256 mm).

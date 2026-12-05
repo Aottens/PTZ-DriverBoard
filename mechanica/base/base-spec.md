@@ -22,9 +22,9 @@ the underside of the floor. The board's north edge is at y = 46.3, its west edge
 
 ## Assumptions (each is a guess until the owner or a print says otherwise)
 
-- **A1 Printer and material:** FDM, 0.4 mm nozzle, 0.2 mm layers, PETG, bed at least 180 × 180 mm. The project
-  names no printer setting; the owner has a Bambu printer (`specs/modules/rig.md`).
-- **A2 Round, Ø165 mm:** kept, though the owner allows another shape (chat, 2026-11-28). The head turns above it,
+- **A1 Printer and material:** FDM, 0.4 mm nozzle, 0.2 mm layers, PETG, bed 256 × 256 mm: the owner's Bambu Lab
+  P1S (chat, 2026-12-04).
+- **A2 Round, Ø174 mm** (owner, 2026-12-04, `DECISIONS.md`; modelled at Ø165), though the owner allows another shape (chat, 2026-11-28). The head turns above it,
   and the 120T pulley, the motor and the board already fill this circle (MEC-08).
 - **A3 Mounting:** a 3/8"-16 and a 1/4"-20 tripod thread side by side, and four rubber feet (owner, chat,
   2026-11-28). Their spacing of 25 mm is an assumption: plates with two screws carry them in a slot.
@@ -58,8 +58,8 @@ the underside of the floor. The board's north edge is at y = 46.3, its west edge
 
 | Id | Requirement | Measurable criterion | How it is checked |
 | --- | --- | --- | --- |
-| BASE-01 | Fits the head's limit | Outer diameter at most 165 mm; inner radius 80 mm outside the two recesses | Fusion bounding box |
-| BASE-02 | Height for the board | Rim is `interior_h` above the floor (35 mm in `board.md`; 36 mm as built, see Results); at least 25 mm from the board's top face to the rim | Parameters; measured in the model |
+| BASE-01 | Fits the head's limit | Outer diameter 174 mm (the owner's choice, 2026-12-04; was at most 165); inner radius 84 mm outside the two recesses | Fusion bounding box; `pan_geom.py` |
+| BASE-02 | Height for the board | Rim is `interior_h` above the floor: 39.0 mm in the layout on Ø174 (`mechanica/pan/pan_layout.py`; 36 mm as built at Ø165), so the base is 48.0 mm tall; at least 25 mm from the board's top face to the rim | Parameters; measured in the model |
 | BASE-03 | Board mounting | Four posts under the board's holes at (±46, 42.3) and (±46, -29.7), at least 5 mm tall, each with an M3 insert; every through-hole pad at least 0.5 mm outside a post | Hole positions from the PCB file against the model; pad distances by script |
 | BASE-04 | Board off the plastic (MEC-06) | Only the four posts touch the board; at least 1.0 mm from the board's edge to any wall; nothing printed under a solder joint closer than 0.5 mm | Interference check with the STEP; pad distances by script |
 | BASE-05 | Ethernet reachable from outside | A recess with a window in line with the jack, the jack's face at most 4 mm behind the outer face of that wall; window = jack face + 1.0 mm all round; recess at least 30 mm wide for fingers | Model; a plug box of 12 × 8.5 × 22 mm placed in the jack without interference |
@@ -134,4 +134,4 @@ Ethernet recess widened to the north; the 3/8" boss thickened at two corners; tw
 - **The GX12 nut bears on two lines** inside the curved wall, and only its lock washer stops the socket turning. → `tests/hardware/base-fit-test.md`
 - **Stock of the parts and the fan's type** were not looked up. → `tests/hardware/base-fit-test.md`
 - **The 12 mm heat sink** is still an assumption; a taller one eats the 1.8 mm under the rim. → RB-04
-- **Ø165 is no longer a limit** (owner, 2026-12-04; only the board is fixed). The room the base needs and two outer sizes are proposed in `specs/modules/pan.md`, "Room before form"; BASE-01 and BASE-02 follow the owner's choice. → S1-06
+- **The shell is laid out again on Ø174 × 48.0 mm, not rebuilt** (S1-07, `specs/modules/pan.md`, "The layout on Ø174"): the board turned half a turn, every board-bound feature turned with it, and the rim screws from under the floor through full-height bosses. That last one changes BASE-13 (inserts in the deck, not the rim) and BASE-16 (six screws from below), which wait for the owner's word; the Results above are the shell as built at Ø165. → S1-09

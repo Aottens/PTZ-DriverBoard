@@ -2,6 +2,7 @@
 
 Status: **approved by the owner on 2026-11-28 (gate 1); modelled the same day; a cover added on 2026-11-29 (PAN-27..30). A blind review of the cover on 2026-11-30 changed A8, PAN-19, PAN-27 and PAN-28, which the owner approved in chat. Results and open points are at the end.**
 **On 2026-12-04 the owner freed the base's size (only the driver board is fixed). The section "Room before form" below proposes minimums PAN-31..37 and three outer sizes. He chose Ø174 the same day (`DECISIONS.md`); and approved PAN-31..37 as criteria in chat (gate 1). Nothing as built is changed; the re-layout is S1-07.**
+**On 2026-12-05 base and stage were laid out again on Ø174 (S1-07): numbers in `mechanica/pan/pan_layout.py`, checked by `mechanica/pan/pan_geom.py`, choices in "The layout on Ø174" below. It asks the owner to reword PAN-01, PAN-06 and PAN-28 and to accept one reading of PAN-37. Not built in Fusion (S1-09).**
 Nothing is printed or built.
 Grows out of MEC-02..08 and TGT-01..05 in `specs/PRD.md`. Stands on the base shell (`mechanica/base/base-spec.md`,
 BASE-13) and reuses the rig's geometry and parts (`specs/modules/rig.md`, `mechanica/rig/build_rig.py`).
@@ -341,12 +342,64 @@ a 68-tooth ring, the carriage's feet, the motor's slide plate, a 2 mm lip. `pan_
 lines as FAIL and exits non-zero until base and stage are laid out again; that is the failing check the rebuild
 starts from (S1-07).
 
+## The layout on Ø174 (S1-07, 2026-12-05)
+
+Arithmetic only, no Fusion. Every number is in `mechanica/pan/pan_layout.py`, the one place `pan_geom.py` checks
+and S1-09's build reads. `python3 mechanica/pan/pan_geom.py` prints 105 lines, all ok, and exits 0; a plan view is
+`mechanica/pan/export/pan-layout-174.svg` (`pan_plan.py`). **Nothing is drawn in Fusion, printed or measured;
+every line is a calculation on boxes, circles and belt bands.**
+
+**What the tilt stage stands on:** the flange's face is **53.9 mm** above the rim and the cover's top 56.0 (both
+as the three sizes said), the flange Ø62 with six M3 inserts on r 25 and a recess of Ø20 × 1.2, the lid's hole Ø66.
+The base is **Ø174 × 48.0 mm** (interior 39.0 on a 9 mm floor). The rim screws are on **r 80.5** and come from
+under the floor, so nothing above the deck has to leave them free.
+
+### The choices, with what else was looked at
+
+| Choice | What was chosen | Alternatives, and why not |
+| --- | --- | --- |
+| The board's lie | **Turned half a turn**, its point (0, 13.25) under the pan axis: the bore's mouth is over the low strip (24.8 mm free), the motor plugs' edge 1.0 mm from the motor slid in, the plug boxes 2.51. Base 48.0 mm | As it lay: 54.1 mm tall. The board cannot move from this spot by more than 0.28 mm: the 11.5 mm under the mouth lies between the MCU module and the driver sockets |
+| What turns with the board | Posts, both recesses, fan seat, vents, supply inlet and antenna hole all turn half a turn with it: USB recess east (y 3.9..33.9), Ethernet recess west (y 3.2..36.7), fan east of the driver row blowing west, GX12 at -173°, SMA at 140°. Twenty-two things share the wall; the least wall between two is 1.62 mm | The fan west: the supply socket and its lead are there. The supply socket north of the Ethernet recess: its body meets the board's corner |
+| The lower bearing | **2.0 mm up in the deck**, under a lip that stands 2.0 mm above the deck as a boss, inside a recess in the pulley's underside. The cap under it then hangs 2.6 mm below the rim, 2.16 over the heat sinks | Left flush: the cap of a 6807 (r 19.5) reaches over two driver sockets with 0.16 mm. A base 1.9 mm taller. A shaft put in from below with the flange as a loose part: softer where the load is |
+| Rim screws under the sole | **From below:** six M3 × 50 through the bosses, which run the shell's whole height, into inserts in the deck's underside; heads 3 mm deep in the floor. Deck, cover and sole have no holes for them, and the base opens with the head assembled, which the harness without a break at the arm's foot needs (TLT-04) | Key holes through the sole and the cover: six holes in the tilt stage, which is not this task's to change, and guides in the cover again. Radial screws: inserts across the deck's layers, heads in the outer wall |
+| Bearings and bore | Two **6807-2RS** (35 × 47 × 7), journal 34.9, **bore 18.0**, three tie screws on r 13.9: every wall in shaft, cap and flange is 1.85 mm or more | 6806: the walls of 0.95 to 1.25 mm that PAN-33 rules out, bore 16 |
+| Sensor take-off | **68 teeth** on shaft and sensor pulley, a closed belt of **232 mm**, centres 48.0 mm | 64 teeth on 220 mm: a 220 mm belt was found only under Gates' own name on 2026-12-05, 232 mm at three sellers. 240 mm (the drive's own belt): the carriage would reach the cover's wall |
+| Sensor carriage's feet | Beside its column, north of the pulley: two screws at (±19.5, 75). Farthest point r 83.5 at full travel: 1.48 mm to a cover wall of a full 2.0 mm, no skin | As built, beyond the board: needs the skin |
+| Motor mount | A **slide plate** of 3 mm under the deck (in a pocket in the deck's underside, 3 mm of deck over it), the motor on it by its own four screws, the plate clamped by four M3 from above through slots in the deck, **outside the belt's loop** in both set-ups | The motor's own screws in slots, as built: the 6.25:1 belt lies over the inner two. A plate on top of the deck: the idlers stand where it would slide. Both set-ups round idlers: 270 and 240 mm belts do not share centres that the board allows (55.2 or more) |
+| Idlers at 7.5:1 | At **(±13.6, -47.1)**, columns between deck and frame plate as built: the 270 mm belt is tight at centres of 55.70 mm, 6.5 teeth in mesh, 3.1 mm between an idler's flange and the 16T's, 4.1 mm to the belt on the 120T | As built (±12.2, -48.6): tight at 55.46, and 1.1 mm between the flanges with the slide in |
+| Belts | Unchanged: 270 mm at 7.5:1, 240 mm at 6.25:1, slide marked at 55.7, 1.5 mm out and 0.5 in | 280 and 250 mm: the widest size, not chosen |
+| Wires | Two bundles of 12 from the mouth: north over the MCU module to the sensor plugs, and west along the low strip, round the driver row's west end and back along the motor plugs. Three arches under the deck | Over the drivers: 4.8 mm. Round the east end: the fan and the header plugs |
+
+### What the check found on the way
+
+- **The exact belt path is 0.27 mm longer than `belts.py`'s textbook formula at 6.25:1:** the 240 mm belt is tight at
+  centres of 55.41 mm, not 55.6. With the slide stopping at 55.2 that leaves 0.21 mm inwards. `pan_geom.py` asks
+  0.2 (Claude's number, for a belt 0.4 mm short, **assumed**).
+- **No idler position frees the motor's two inner face screws** with belts of 270 and 240 mm and centres the board
+  allows (a scan of positions, 2026-12-05): a key on them stands -0.35 mm (7.5:1) and -0.55 mm (6.25:1) into the
+  belt. Hence the slide plate.
+- The arches' feet were 10.8 mm wide as built and would stand 0.2 mm inside a driver socket's box: 9.0 now.
+
+### What it asks of the criteria (for the owner, gate 1)
+
+PAN-02, PAN-05 and PAN-27 follow the size, as the section above said: Ø174, a flange at 53.9 mm, a cover of Ø174
+up to 56.0 mm. These three are **proposed rewordings**, not yet approved:
+
+- **PAN-01:** the six screws come from below, on r 80.5, at 53°, 127°, -33°, -147°, -62° and -118°, reached with
+  a 2.5 mm key under the base with everything above in place. BASE-13 and BASE-16 change with it.
+- **PAN-06:** the motor hangs from a slide plate; the plate's four screws are reached with the belt on. **The
+  motor's own four screws are bench screws,** put in before the belt, and that is the reading of PAN-37 this
+  layout needs: "every screw that is turned with the belts on".
+- **PAN-28:** the cover has no key holes and no guides; the rim screws are not under it.
+
+A1 (6.25:1 without idlers, 7.5:1 with) stands. A3 becomes two 6807-2RS, A4 68 teeth on 232 mm, A2 a motor of 40 mm.
+
 ## Open points
 
 - **The yoke does not exist.** What this stage asks of it: (1) a boss of at most Ø63 through the lid's hole, and outside it an underside 3.6 mm or more above the flange's face, overlapping the Ø66 hole; (2) a spigot of Ø20, at most 1.0 mm high, with the cable bore through it, into the flange's recess; (3) six M3 screws on r 25, at most 6 mm into the flange; (4) every cable through a plug at the yoke's foot, because the cover is a ring round the cables and comes off only with yoke and cables gone; (5) at some pan angle, nothing of the yoke within r 72 to 80 for 60 mm above each of the six key holes. → S1-02
 - **The sensor board is assumed** (23 × 23 mm, chip central, 1.6 mm thick): seat, shims and bar are placeholders until
   the rig has chosen it. → R-T2
-- **Bore of 16 mm, and no cable loop.** Whether 24 wires with their plugs go through, and survive ±170° of twist. → `tests/hardware/pan-fit-test.md`
+- **The cable loop is not modelled.** The layout has a bore of 18 mm and 24.8 mm under its mouth; whether 24 wires with their plugs go through and survive ±170° is for a print. → `tests/hardware/pan-fit-test.md`
 - **The end stop's tooth** holds the motor's stall torque with a factor between 1.9 and 3. Do not drive into it at speed. → `tests/hardware/pan-fit-test.md`
 - **Stiffness towards the motor** is the weak direction of base and stage together, and the legs do not close the south. → `tests/hardware/pan-fit-test.md`
 - **A printed journal for the sensor pulley**, and a belt that is guided by the plate below and the flange above: wear and rubbing are not known. → `tests/hardware/pan-fit-test.md`
@@ -355,11 +408,16 @@ starts from (S1-07).
 - **The rig has not run:** reduction, motor and sensor can still change. → R-T1
 - **The cover's fits are estimates:** the seam to the deck, the flange in its hole, the key through 33 mm of guide, and a finger at the Ethernet latch between the cover's walls (open upwards and outwards by geometry, not tried). → `tests/hardware/pan-fit-test.md`
 - **Stock of the parts** was not looked up. The three belt lengths were found for sale on 2026-11-29. → `tests/hardware/pan-fit-test.md`
-- **`check_pan.py`'s PAN-07 line measures the idlers' bolts** against a belt hull drawn without idlers, and prints 0.00; and the 7.5:1 path round the idlers is not in the model. → S1-07
+- **`check_pan.py`'s PAN-07 line measures the idlers' bolts** against a belt hull drawn without idlers, and prints 0.00; and the 7.5:1 path round the idlers is not in the model (it is in `pan_geom.py` now). → S1-09
 - **The motor is not measured:** across its corners (54 mm assumed in the base, square in PAN-31), its length (38 or 40 mm) and where its leads leave. Ø168.4 against Ø170.3 hangs on the first. → S1-06
 - **The driver's heat sink (12 mm) and the wires (1.5 mm, a bundle of 8.5) are assumed.** The owner measures them when the modules arrive. → S1-06
-- **The board's half turn is a calculation on boxes.** The shell's recesses, fan seat, supply inlet and the wires' route are not laid out for it. → S1-07
+- **The board's half turn is a calculation on boxes,** now with recesses, fan seat, supply inlet and the wires' lanes laid out for it; none of it is drawn. → S1-09
 - **No temperature is calculated** for the drivers under a closed deck; the minimum over the heat sinks is PAN-03's 2 mm, not a cooling figure. → RB-04
-- **The bed is 256 × 256 mm** (the owner's Bambu Lab P1S, chat, 2026-12-04), so no size here is limited by it. `mechanica/base/base-spec.md` (A1) and TLT-28 still say 180 × 180. → S1-07
+- **The bed is 256 × 256 mm** (the owner's Bambu Lab P1S, chat, 2026-12-04), so no size here is limited by it. TLT-28 still says 180 × 180. → S1-05
 - **The Ethernet recess gets deeper with the diameter** (27.9 mm today, 30.6 or 32.5), and a finger at the latch was never tried. → `tests/hardware/base-fit-test.md`
-- **The six rim screws under a round tilt sole.** This stage asks the yoke to leave r 72 to 80 free over each key hole at some pan angle; a sole as wide as the base covers all six at every angle, at any base size (the screws move out with the wall, to r 78.7 or 80.5). Key holes through the sole, or another way to hold the deck. → S1-07
+- **PAN-01, PAN-06 and PAN-28 are reworded only as a proposal,** and PAN-37 is read as "every screw turned with the belts on": the owner's word is needed before the build. → S1-09
+- **Strength and stiffness are not calculated again** for the 6807 shaft, the deck with a pocket for the slide plate and a 3 mm skin over it, the stop (PAN-13, PAN-20, PAN-21): `pan_calc.py` still holds the stage as built. → S1-09
+- **Opening the base from below** needs slack in the harness between bore and board, and an order of steps; `pan-build.md` describes the stage as built. → S1-09
+- **Assumed in the layout, not measured:** the 6807's ring shoulders (38.7 and 43 mm), the 16T pulley's flange (Ø14), a GT2 belt's length tolerance (0.4 mm), where the motor's leads leave (2.5 mm to the motor plugs' boxes). → `tests/hardware/pan-fit-test.md`
+- **A 270 mm GT2 belt of 6 mm was not found again** in a search on 2026-12-05 (found on 2026-11-29); 232, 240 and 250 mm were. → `tests/hardware/pan-fit-test.md`
+- **The tilt stage still reads a bore of 16 mm and key holes over the rim screws** (`specs/modules/tilt.md`, A8, TLT-01): the bore is 18, so a spigot of Ø20 has a wall of 1 mm, and the key holes are gone. → S1-05
