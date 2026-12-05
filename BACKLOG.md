@@ -2,6 +2,8 @@
 
 One sentence per task with a verifiable done criterion; T-shirt size (S ≤ 2 h, M ≤ half day,
 L ≤ day, XL = split it); the owner reviews every PR.
+An open row (`todo`, `doing`) names its model after the size, `L · fable`: haiku, sonnet, opus, fable,
+or `owner` for a task only the owner can do. Routing: `CLAUDE.md`, "The director and its briefs".
 Status (first word of the Status cell, checked by `scripts/check-tracking.py` in CI):
 `todo` · `doing` · `done` · `gate3` · `blocked`, details in brackets or after a colon.
 - A task PR sets its own row to `done (date, #PR)` in the PR itself: **merged = done**.
@@ -16,6 +18,7 @@ Everything after the research phase is a proposal: their `Builds:` lines and ful
 | --- | --- | --- | --- | --- |
 | S0-01 | The harness, tooling config and PRD draft are in this repo and `scripts/check-tracking.py` passes. | CORE-01 | S | done (2026-11-04) |
 | S0-02 | A GitHub repository exists, with `tracking.yml` green on a first PR. | CORE-01 | S | done (2026-11-04, #1) |
+| S0-03 | The director and its briefs are in `CLAUDE.md`, with a brief template, and `scripts/check-tracking.py` fails on an open row without a model and on a brief without the template's headings. | CORE-01 | S | done (2026-12-05, #21) |
 
 ## Research phase — before the hardware is fixed
 
@@ -24,16 +27,16 @@ Questions and first findings: `docs/research/README.md`. Each closes with an ent
 | Id | Task (one sentence, verifiable) | Spec ids | Size | Status |
 | --- | --- | --- | --- | --- |
 | R-01 | The owner approves the targets, and gives the longest lens and sensor size. | CORE-01, TGT-01..05 | S | done (2026-11-04, #1) |
-| R-02 | The motor technology is decided in `DECISIONS.md`, with R-T1 as evidence. | DRV-01 | S | todo |
-| R-03 | The driver is decided, on its datasheet and R-T1. | DRV-02..06 | M | doing: TMC5240 datasheet checked, rig left |
-| R-04 | The MCU is decided, with a pin table for every signal checked against its datasheet, including strapping pins. | CTL-01 | M | todo |
-| R-05 | The sensor and bus are decided on repeatability data and R-T2. | ENC-01..04 | M | todo |
-| R-06 | The board size, heat path and base layout are agreed with a first 3D concept, with a calculation of temperature at the current per axis. | BRD-01, BRD-04, DRV-05, MEC-01..08 | L | todo |
-| R-07 | The supply voltage is decided from the R-01 numbers. | POW-01, POW-04 | S | todo |
-| R-08 | The reduction per axis is decided from R-T1. | TGT-02..05 | S | todo |
-| R-TR | A one-axis test rig is designed with the owner, printed and running on a TMC5240 breakout. | RIG-01..12 | L | doing: frame modelled for Ø165, firmware next |
-| R-T1 | The owner's run on the rig records slowest clean move, fastest quiet move and the stop, on screen and by ear at 1 and 2 m, at 6.25:1 and 7.5:1. | TGT-02..05 | M | todo |
-| R-T2 | On the rig, the owner's run counts sensor read errors over the longest cable next to the motor, I2C against SPI, records read noise at standstill, and how close a preset lands after a restart. | ENC-04, ENC-06 | M | todo |
+| R-02 | The motor technology is decided in `DECISIONS.md`, with R-T1 as evidence. | DRV-01 | S · opus | todo |
+| R-03 | The driver is decided, on its datasheet and R-T1. | DRV-02..06 | M · opus | doing: TMC5240 datasheet checked, rig left |
+| R-04 | The MCU is decided, with a pin table for every signal checked against its datasheet, including strapping pins. | CTL-01 | M · opus | todo |
+| R-05 | The sensor and bus are decided on repeatability data and R-T2. | ENC-01..04 | M · opus | todo |
+| R-06 | The board size, heat path and base layout are agreed with a first 3D concept, with a calculation of temperature at the current per axis. | BRD-01, BRD-04, DRV-05, MEC-01..08 | L · fable | todo |
+| R-07 | The supply voltage is decided from the R-01 numbers. | POW-01, POW-04 | S · opus | todo |
+| R-08 | The reduction per axis is decided from R-T1. | TGT-02..05 | S · opus | todo |
+| R-TR | A one-axis test rig is designed with the owner, printed and running on a TMC5240 breakout. | RIG-01..12 | L · sonnet | doing: frame modelled for Ø165, firmware next |
+| R-T1 | The owner's run on the rig records slowest clean move, fastest quiet move and the stop, on screen and by ear at 1 and 2 m, at 6.25:1 and 7.5:1. | TGT-02..05 | M · owner | todo |
+| R-T2 | On the rig, the owner's run counts sensor read errors over the longest cable next to the motor, I2C against SPI, records read noise at standstill, and how close a preset lands after a restart. | ENC-04, ENC-06 | M · owner | todo |
 
 ## Rev A — one run
 
@@ -47,12 +50,13 @@ Covers S2-01 to S3-03 below. The research questions and slice 1 stay open: the r
 
 | Id | Task (one sentence, verifiable) | Spec ids | Size | Status |
 | --- | --- | --- | --- | --- |
-| S1-01 | The owner approves the PRD with no OPEN line left and the research closed (gate 1). | CORE-01 | S | todo |
-| S1-02 | The first 3D design of the new head holds the agreed board, heat path, bore and sensor positions. | MEC-01..07, BRD-01 | L | todo |
+| S1-01 | The owner approves the PRD with no OPEN line left and the research closed (gate 1). | CORE-01 | S · owner | todo |
+| S1-02 | The first 3D design of the new head holds the agreed board, heat path, bore and sensor positions. | MEC-01..07, BRD-01 | L · fable | todo |
 | S1-03 | The pan stage (deck, pan motor, pulley, hollow shaft on two bearings, sensor take-off, flange) is modelled on the base shell and every PAN criterion has its result. | PAN-01..30, MEC-02..04, MEC-07 | L | gate3: `tests/hardware/pan-fit-test.md` |
-| S1-04 | The tilt stage (yoke, tilt motor, pulley, shaft on two bearings, sensor on the axis, cradle and camera plate) is modelled on the pan flange and every TLT criterion has its result. | TLT-01..36, MEC-02..04 | L | todo (spec approved 2026-12-01, gate 1) |
+| S1-04 | The tilt stage (yoke, tilt motor, pulley, shaft on two bearings, sensor on the axis, cradle and camera plate) is modelled on the pan flange and every TLT criterion has its result. | TLT-01..36, MEC-02..04 | L · fable | todo (spec approved 2026-12-01, gate 1) |
 | S1-06 | The room base and pan stage need round the fixed board is calculated: `mechanica/pan/pan_geom.py` prints every proposed minimum (PAN-31..37) and two outer sizes, and the owner approves the minimums and picks the size and the board's lie (gate 1). | PAN-31..37, BASE-01, BASE-02 | M | done (2026-12-04, #20; the board's lie follows from S1-07) |
-| S1-07 | Base and pan stage are laid out again in `pan_geom.py` on the chosen size until every PAN-31..37 line prints ok, with the 7.5:1 belt path round its idlers and the motor against the board's boxes in the check, and then rebuilt in a new Fusion document. | PAN-01..37, BASE-01..19 | L | todo (after S1-06) |
+| S1-07 | Base and pan stage are laid out again in `pan_geom.py` on the chosen size until every PAN-31..37 line prints ok, with the 7.5:1 belt path round its idlers and the motor against the board's boxes in the check (brief: `docs/briefs/S1-07.md`). | PAN-01..37, BASE-01..19 | L · fable | todo (after S1-06) |
+| S1-09 | Base and pan stage are rebuilt in a new Fusion document from the numbers S1-07 laid out, with `check_pan.py` (its PAN-07 line measured against the belt path round the idlers) and `check_base.py` printing every criterion's result. | PAN-01..37, BASE-01..19 | M · sonnet | todo (after S1-07) |
 
 ## Slice 2 — schematic
 
@@ -92,6 +96,6 @@ Covers S2-01 to S3-03 below. The research questions and slice 1 stay open: the r
 
 | Id | Task (one sentence, verifiable) | Spec ids | Size | Status |
 | --- | --- | --- | --- | --- |
-| S4-01 | The owner's current-limited bring-up run passes per power rail. | POW-01..06, AUX-05 | M | todo |
-| S4-02 | A firmware skeleton builds and its host tests run. | FW-01 | M | todo |
-| S4-03 | One axis moves through a command and stops on the watchdog, on the real board. | DRV-02, FW-02, FW-07 | L | todo |
+| S4-01 | The owner's current-limited bring-up run passes per power rail. | POW-01..06, AUX-05 | M · owner | todo |
+| S4-02 | A firmware skeleton builds and its host tests run. | FW-01 | M · sonnet | todo |
+| S4-03 | One axis moves through a command and stops on the watchdog, on the real board. | DRV-02, FW-02, FW-07 | L · sonnet | todo |
