@@ -18,7 +18,7 @@ Everything after the research phase is a proposal: their `Builds:` lines and ful
 | --- | --- | --- | --- | --- |
 | S0-01 | The harness, tooling config and PRD draft are in this repo and `scripts/check-tracking.py` passes. | CORE-01 | S | done (2026-11-04) |
 | S0-02 | A GitHub repository exists, with `tracking.yml` green on a first PR. | CORE-01 | S | done (2026-11-04, #1) |
-| S0-03 | The director and its briefs are in `CLAUDE.md`, with a brief template, and `scripts/check-tracking.py` fails on an open row without a model and on a brief without the template's headings. | CORE-01 | S | done (2026-12-05) |
+| S0-03 | The director and its briefs are in `CLAUDE.md`, with a brief template, and `scripts/check-tracking.py` fails on an open row without a model and on a brief without the template's headings. | CORE-01 | S | done (2026-12-05, #21) |
 
 ## Research phase — before the hardware is fixed
 
