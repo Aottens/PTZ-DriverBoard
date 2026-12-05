@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds, checks and exports the base through Fusion's local MCP endpoint. Fusion must be running.
 
+  python3 mechanica/base/fusion_base.py new      # opens a new, unsaved Fusion document to build in
   python3 mechanica/base/fusion_base.py build    # wipes the active UNSAVED design, then runs build_base.py
   python3 mechanica/base/fusion_base.py check    # check_base.py: interference, clearances, overhangs
   python3 mechanica/base/fusion_base.py export   # STL per printed part, in print orientation, plus base.f3d
@@ -29,6 +30,9 @@ EXEC = f"""
 """
 BUILD = HEAD + """
     assert not app.activeDocument.isSaved, 'refusing to wipe a saved document: open a new one'
+    mine = d.attributes.itemByName('ptz', 'build') or (d.timeline.count == 0 and root.occurrences.count == 0)
+    assert mine, 'refusing to wipe a document this script did not build: run `fusion_base.py new` first'
+    d.attributes.add('ptz', 'build', '1')
     d.timeline.markerPosition = 0
     d.timeline.deleteAllAfterMarker()
     for i in range(d.userParameters.count - 1, -1, -1):
@@ -38,6 +42,10 @@ BUILD = HEAD + """
         if o.component.name in ('ref_board_boxes', 'ref_pan_motor', 'ref_plugs_and_ports'):
             for b in o.bRepBodies:
                 b.opacity = 0.35
+"""
+NEW = HEAD + """
+    app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
+    print('active:', app.activeDocument.name, 'saved:', app.activeDocument.isSaved)
 """
 CHECK = HEAD + EXEC % ("check_base", "check_base", "check")
 EXPORT = HEAD + f"""
@@ -75,9 +83,9 @@ def to_bed(path, flip):
 
 if __name__ == "__main__":
     step = sys.argv[1] if len(sys.argv) > 1 else ""
-    if step not in ("build", "check", "export"):
+    if step not in ("new", "build", "check", "export"):
         sys.exit(__doc__)
-    run_script({"build": BUILD, "check": CHECK, "export": EXPORT}[step])
+    run_script({"new": NEW, "build": BUILD, "check": CHECK, "export": EXPORT}[step])
     if step == "export":
         for f in sorted(os.listdir(os.path.join(HERE, "export"))):
             if f.endswith(".stl"):

@@ -1,4 +1,4 @@
-# Base shell: fit test and first print (RB-05, gate 3)
+# Base shell: fit test and first print (RB-05, S1-09, gate 3)
 
 For the owner. Copy to `tests/hardware/runs/<date>-base.md` and tick it there. Spec: `mechanica/base/base-spec.md`;
 parts, print settings and assembly order: `mechanica/base/base-bom-en-montage.md`.
@@ -19,12 +19,17 @@ Nothing in the model has been printed: every fit below is an assumption until it
 
 - [ ] 2.1 Printed without support; both windows, the vent slots and the two round holes are clean enough to use.
 - [ ] 2.2 On a tripod, both screws in: press on the rim towards and away from the motor side, and sideways. Note
-      what moves, and where (floor, inserts, wall). The calculation says 0.005 to 0.017° per N·m; this is the check.
+      what moves, and where (floor, inserts, wall). The calculation says 0.006 to 0.019° per N·m; this is the check.
 - [ ] 2.3 An Ethernet cable with its boot goes into the recess, clicks, and comes out again with a finger on the latch.
 - [ ] 2.4 A USB-C cable reaches both sockets of the MCU module through the slot.
 - [ ] 2.5 The GX12 nut can be tightened inside, and the socket does not turn when the plug's collar is screwed on.
 - [ ] 2.6 The board goes straight down onto the posts with its modules on, and the four screws are reached.
 - [ ] 2.7 The fan, if used, slides into its seat and its plug reaches `FAN`.
+- [ ] 2.8 With the stage on it (`pan-fit-test.md`, 4): the base opens from below with the six rim screws, and the
+      shell comes straight off the motor without a wire pulling on a plug.
+- [ ] 2.9 The pan motor, GX12 socket and SMA bulkhead measured against the ASSUMED sizes (motor 42.3 × 40, socket
+      15 mm inside the wall).
+- [ ] 2.10 An M3 × 50 passes each rim boss and its head sits 3 mm deep in the floor. Else: `m3_clear_d`, `m3_head_d`.
 
 ## 3. Before buying
 

@@ -7,7 +7,7 @@ Rev B of the board is ordered at JLC: a cheap two-layer carrier for plug-in driv
 boards of which two assembled, €56.04 in all. Expected early December; nothing is measured yet.
 Rev A, which would have cost almost €400, is under the git tag `rev-a`. There is no firmware yet.
 The test rig for the mechanics is modelled, not printed. The base shell that holds the board and the
-pan stage on it are modelled in Fusion at Ø165 and laid out again on Ø174 in arithmetic; not rebuilt, not printed. The tilt stage has a fifth model, in an approved form with a back lid, not ready to print.
+pan stage on it are modelled in Fusion on Ø174, with four pan criteria not met yet; not printed. The tilt stage has a fifth model, in an approved form with a back lid, not ready to print.
 Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
 
 ## What works today
@@ -24,8 +24,8 @@ Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
   (`tilt_calc.py`), build notes and blind reviews. Open findings: `specs/modules/tilt.md`.
 - `mechanica/pan/`: the pan stage on that shell (deck, motor, hollow shaft on two bearings, sensor take-off, flange),
   built in Fusion by `build_pan.py`, with its checks, STL files, and parts and assembly in `pan-build.md`.
-  `pan_layout.py` holds the layout of base and stage on Ø174 that the next build reads; `pan_geom.py` checks it against PAN-31..37 without Fusion, and `pan_plan.py` draws it (`export/pan-layout-174.svg`).
-- `mechanica/base/`: the base shell for Rev B (Ø165 × 45 mm), built in Fusion by `build_base.py` with its sizes as
+  `pan_layout.py` holds the layout of base and stage on Ø174 that the build scripts read; `pan_geom.py` checks it against PAN-31..37 without Fusion, and `pan_plan.py` draws it (`export/pan-layout-174.svg`).
+- `mechanica/base/`: the base shell for Rev B (Ø174 × 48 mm), built in Fusion by `build_base.py` with its sizes as
   user parameters, its checks (`check_base.py`, `stiffness.py`), STL files with a fit test, and the parts and
   assembly order in `base-bom-en-montage.md`.
 

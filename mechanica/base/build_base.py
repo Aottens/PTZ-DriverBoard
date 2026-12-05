@@ -4,15 +4,24 @@ Run inside Fusion: exec this file with HERE set to its folder, then call build()
 Coordinates as in hardware/check_fit.py: origin on the pan axis, x east, y north, z up from the floor's underside.
 
 Sizes that a test print can move are Fusion user parameters (PARAMS) and stay live in the timeline. Where things
-sit comes from the board (board_data.json) or from the layout constants below, and is baked in when this runs.
+sit comes from mechanica/pan/pan_layout.py (through pan_geom.py, which also turns the board's data) and is baked in when
+this runs.
 print_* components are printed, koop_* are bought parts and ref_* are references, modelled only to check fit.
 """
 import json
 import math
 import os
+import sys
 
 import adsk.core
 import adsk.fusion
+
+for _m in ("pan_geom", "pan_layout", "belts"):   # Fusion keeps modules between runs
+    sys.modules.pop(_m, None)
+sys.path.insert(0, os.path.join(HERE, "..", "pan"))  # noqa: F821 (HERE is set by the caller)
+import pan_geom as G  # noqa: E402
+
+L = G.L
 
 VI = adsk.core.ValueInput
 P3 = adsk.core.Point3D
@@ -21,11 +30,9 @@ NEW, JOIN, CUT = OPS.NewBodyFeatureOperation, OPS.JoinFeatureOperation, OPS.CutF
 
 # name, mm, comment
 PARAMS = [
-    ("base_od", 165.0, "Outer diameter of the base (MEC-08)"),
     ("wall_t", 3.0, "Wall thickness"),
     ("recess_wall_t", 2.5, "Walls of the two recesses: thinner, so a plug reaches its socket"),
-    ("floor_t", 9.0, "Floor thickness, under a grid of ribs (stiffness.py): 9 mm puts the 3/8 insert's hole under the MCU module's pins"),
-    ("interior_h", 36.0, "Floor to rim: 1 mm more than board.md, so a 38 mm pan motor clears the floor"),
+    ("floor_t", 9.0, "Floor thickness, under a grid of ribs (stiffness.py): 9 mm puts the 3/8 insert's hole under the board's pins"),
     ("standoff_h", 8.0, "Board posts: floor to the board's underside"),
     ("standoff_d", 8.0, "Board posts: diameter at the board"),
     ("pcb_t", 1.6, "Board thickness (fixed by the PCB)"),
@@ -45,29 +52,24 @@ PARAMS = [
     ("tripod_roof", 0.8, "Closed roof over a tripod insert's hole, so no screw reaches the board"),
     ("gx12_hole_d", 12.3, "Hole for the GX12 supply socket"),
     ("sma_hole_d", 6.6, "Hole for the SMA bulkhead"),
-    ("motor_relief", 1.4, "Depth of the wall relief at the pan motor's corners"),
+    ("m3_head_d", 6.2, "Counterbore for an M3 socket head"),
 ]
-P = {n: v for n, v, _ in PARAMS}
+LAYOUT_PARAMS = [("base_od", L.BASE_OD, "Outer diameter of the base (pan_layout.py)"), ("interior_h", L.INTERIOR_H, "Floor to rim (pan_layout.py)")]
+P = {n: v for n, v, _ in LAYOUT_PARAMS + PARAMS}
 
-# --- Layout, baked in ---
+# --- Layout the base alone needs; everything else is in pan_layout.py ---
 TRIPOD_Y = 0.0                   # the 3/8 thread is on the pan axis (A4)
 RIB_H, RIB_T, RIB_PITCH = 5.5, 2.4, 10.0   # a grid of floor ribs; their tops stay 0.65 mm below the board's pins
 TRIPOD_PITCH = 25.0              # 3/8 at x = 0, 1/4 at x = -25 (A3)
-BOSS_R_IN = 3.5                  # deck boss centre, inside the inner wall
-BOSS_ANGLES = [56, 124, -30, -150, -65, -115]   # mirror-symmetric about y only: the deck fits one way round
-RECESS = {"east": (-10.0, 23.5), "west": (-15.0, 15.0)}   # inner sides of each recess, from its connector's centre: 30 mm for
-#                                  fingers; the east one is off-centre so a soldering iron reaches the south-east post
-VENT_W, VENT_PITCH_DEG = 3.5, 5.0    # 7 mm pitch at the wall: lands of 3.5 mm
-VENTS = [26.5 + VENT_PITCH_DEG * k for k in range(6)] + [128.5 + VENT_PITCH_DEG * k for k in range(9)]
-VENT_Z = [(4.0, 13.5), (19.5, 13.5)]   # above the floor: start, height; two rows, with a 2 mm tie between them
-GX12_ANGLE, SMA_ANGLE, PORT_Z = 17.0, -42.0, 20.0   # port height above the floor
-FAN = (30.0, 10.0)               # square, thick
-FAN_X = -59.0                    # centre of the fan's thickness
-FAN_LIFT = 4.0
 RAIL_T, RAIL_GRIP, RAIL_H = 1.6, 4.0, 24.0
-MOTOR = (42.3, 38.0, 54.0, -55.7, 2.0, 3.0)   # square, length, across the chamfered corners (assumed), y, travel, depth in the deck
 FIT_TEST_X = 200.0
-FEET = [(62 * math.cos(math.radians(a)), 62 * math.sin(math.radians(a))) for a in (45, 135, -45, -135)]
+FEET = [G.polar(L.FEET_R, a) for a in L.FEET_ANGLES]
+
+
+def turned(D):
+    """board_data.json as the board lies in the layout (G.to_base)."""
+    return dict(D, holes=[G.to_base(*h) for h in D["holes"]], tht_pads=[[p[0], *G.to_base(p[1], p[2]), p[3]] for p in D["tht_pads"]],
+                boxes=[dict(b, xy=list(G.rect(*G.to_base(*b["xy"][:2]), *G.to_base(*b["xy"][2:])))) for b in D["boxes"]], outline=list(G.BOARD_RECT))
 
 
 def cm(v):
@@ -240,23 +242,23 @@ def build_shell(root, D):
 
     # A grid of floor ribs, before everything that is cut into the floor or stands on it. None where the pan motor
     # hangs 1 mm above the floor, or in the fan's seat.
-    uy_ = (box["A201"]["xy"][1] + box["A201"]["xy"][3]) / 2
-    keep_out = [(-22.5, -82.0, 22.5, -31.3), (-70.0, uy_ + RECESS["west"][1], -51.5, uy_ + RECESS["west"][1] + 36.0)]
+    fx0, fy0, fx1, fy1 = G.fan_rect()
+    keep_out = [(-G.A - 1.35, -G.C_OUT - G.A - 2.0, G.A + 1.35, -G.C_IN + G.A + 1.35), (fx0 - 2.5, fy0 - 3.0, fx1 + 6.0, fy1 + 3.0)]
 
     def free(x, y):
         return math.hypot(x, y) < r_in + 0.5 and not any(x0 < x < x1 and y0 < y < y1 for x0, y0, x1, y1 in keep_out)
 
     for along_x in (True, False):
         sk = s.sketch("floor_t")
-        for k in range(-8, 9):
+        for k in range(-9, 10):
             c = k * RIB_PITCH + (TRIPOD_Y if along_x else 0.0)   # one line runs through the 3/8 boss
             run = None
-            for i in range(-340, 341):
+            for i in range(-360, 361):
                 u = i * 0.25
                 ok = free(u, c) if along_x else free(c, u)
                 if ok and run is None:
                     run = u
-                if run is not None and (not ok or i == 340):
+                if run is not None and (not ok or i == 360):
                     if u - run > 3.0:
                         a, b = (run, c - RIB_T / 2), (u - 0.25, c + RIB_T / 2)
                         s.poly(sk, [(a[0], a[1]), (b[0], a[1]), (b[0], b[1]), (a[0], b[1])] if along_x else [(a[1], a[0]), (b[1], a[0]), (b[1], b[0]), (a[1], b[0])])
@@ -265,29 +267,29 @@ def build_shell(root, D):
 
     # Two recesses, so the Ethernet and USB plugs sit inside the circle: a flat wall 1 mm off the board's edge
     jack, usb = box["A202"], box["A201"]
-    jy, uy = (jack["xy"][1] + jack["xy"][3]) / 2, (usb["xy"][1] + usb["xy"][3]) / 2
-    for sign, yc, side in ((1, jy, "east"), (-1, uy, "west")):
-        y0, y1 = yc + RECESS[side][0], yc + RECESS[side][1]
-        face = "board_half_w + pcb_gap"
+    jy = (jack["xy"][1] + jack["xy"][3]) / 2
+    face = "board_half_w + pcb_gap"
+    for sign, side in ((1, "east"), (-1, "west")):
+        y0, y1 = G.recess(side)[:2]
         sk = s.sketch("floor_t")
         s.circle(sk, 0, 0, "base_od - 2 * wall_t")
-        xs = (face, 95.0) if sign > 0 else (-95.0, f"-({face})")
+        xs = (face, 100.0) if sign > 0 else (-100.0, f"-({face})")
         s.rect(sk, xs[0], f"{y0} mm - recess_wall_t", xs[1], f"{y1} mm + recess_wall_t")
         s.extrude(sk, "interior_h", JOIN, lambda x, y: sign * x > val(face) and math.hypot(x, y) < r_in and y0 - 3 < y < y1 + 3)
         sk = s.sketch("floor_t")
-        xs = (f"{face} + recess_wall_t", 95.0) if sign > 0 else (-95.0, f"-({face} + recess_wall_t)")
+        xs = (f"{face} + recess_wall_t", 100.0) if sign > 0 else (-100.0, f"-({face} + recess_wall_t)")
         s.rect(sk, xs[0], y0, xs[1], y1)
         s.extrude(sk, "interior_h", CUT)
 
-    # Windows: the RJ45 jack's face, and a slot over the MCU module's whole width for a USB-C plug's body
-    win = (f"board_half_w + pcb_gap - 1 mm", f"board_half_w + pcb_gap + recess_wall_t + 1 mm")
+    # Windows: the RJ45 jack's face in the west recess, and a slot over the MCU module's whole width for a USB-C plug's body in the east one
+    win = ("board_half_w + pcb_gap - 1 mm", "board_half_w + pcb_gap + recess_wall_t + 1 mm")
     jz0 = 2.54 + 1.6                       # the Ethernet module's top face above the board's
     sk = s.sketch(f"{board_top} + {jz0} mm - window_clr")
-    s.rect(sk, win[0], f"{jy - 8.0} mm - window_clr", win[1], f"{jy + 8.0} mm + window_clr")
+    s.rect(sk, f"-({win[1]})", f"{jy - 8.0} mm - window_clr", f"-({win[0]})", f"{jy + 8.0} mm + window_clr")
     s.extrude(sk, f"{jack['z'][1] - jz0} mm + 2 * window_clr", CUT)
     uz = usb["z"][0] + 1.6 + 1.6           # the centre of a USB-C socket on the module
     sk = s.sketch(f"{board_top} + {uz - 3.5} mm - window_clr")
-    s.rect(sk, f"-({win[1]})", f"{usb['xy'][1]} mm - window_clr", f"-({win[0]})", f"{usb['xy'][3]} mm + window_clr")
+    s.rect(sk, win[0], f"{usb['xy'][1]} mm - window_clr", win[1], f"{usb['xy'][3]} mm + window_clr")
     s.extrude(sk, f"{rim} - ({board_top} + {uz - 3.5} mm - window_clr)", CUT)   # open to the rim: no bridge, and the sockets cannot snag
 
     for x, y in D["holes"]:
@@ -295,51 +297,46 @@ def build_shell(root, D):
     tripod_insert(s, 0.0, TRIPOD_Y, "tripod38_hole_d", "tripod38_depth", "tripod38_boss_d")
     tripod_insert(s, -TRIPOD_PITCH, TRIPOD_Y, "tripod14_hole_d", "tripod14_depth", 0.0)   # ends inside the floor: no boss
 
-    # Deck bosses with their inserts
+    # Deck bosses, full height; a screw goes up through each from under the floor into an insert in the deck (BASE-13)
+    rims = [G.polar(L.RIM_R, a) for a in L.RIM_ANGLES]
     sk = s.sketch("floor_t")
-    for a in BOSS_ANGLES:
-        s.circle(sk, *polar(r_in - BOSS_R_IN, a), "boss_d")
+    for x, y in rims:
+        s.circle(sk, x, y, "boss_d")
     s.extrude(sk, "interior_h", JOIN)
-    sk = s.sketch(rim)
-    for a in BOSS_ANGLES:
-        s.circle(sk, *polar(r_in - BOSS_R_IN, a), "insert_hole_d")
-    s.extrude(sk, "-insert_depth", CUT)
-
-    # Vent slots at both ends of the driver row
-    for z0, h in VENT_Z:
-        sk = s.sketch(f"floor_t + {z0} mm")
-        for a in VENTS:
-            t = math.radians(a)
-            u, v = (math.cos(t), math.sin(t)), (-math.sin(t), math.cos(t))
-            s.poly(sk, [(r * u[0] + w * v[0], r * u[1] + w * v[1]) for r, w in ((r_in - 2, -VENT_W / 2), (r_in + 6, -VENT_W / 2), (r_in + 6, VENT_W / 2), (r_in - 2, VENT_W / 2))])
+    for d_, h in (("m3_clear_d", rim), ("m3_head_d", f"{L.RIM_SCREW[1]} mm")):
+        sk = s.sketch(0.0)
+        for x, y in rims:
+            s.circle(sk, x, y, d_)
         s.extrude(sk, h, CUT)
 
-    # A seat for a 30 mm fan beside the west recess, blowing east along the drivers
-    y0 = uy + RECESS["west"][1] + P["recess_wall_t"]
-    ye = y0 + FAN[0] + 2 * P["fit_clr"]
-    xw, xe = FAN_X - FAN[1] / 2 - P["fit_clr"], FAN_X + FAN[1] / 2 + P["fit_clr"]
-    for h, grips in ((RAIL_H, False), (FAN_LIFT, True)):
+    # Vent slots at both ends of the driver row
+    for z0, h in L.VENT_Z:
+        sk = s.sketch(f"floor_t + {z0} mm")
+        for a in L.VENTS["intake"] + L.VENTS["exhaust"]:
+            t = math.radians(a)
+            u, v = (math.cos(t), math.sin(t)), (-math.sin(t), math.cos(t))
+            s.poly(sk, [(r * u[0] + w * v[0], r * u[1] + w * v[1]) for r, w in ((r_in - 2, -L.VENT_W / 2), (r_in + 6, -L.VENT_W / 2), (r_in + 6, L.VENT_W / 2), (r_in - 2, L.VENT_W / 2))])
+        s.extrude(sk, h, CUT)
+
+    # A seat for the fan east of the driver row, its north side against the east recess's wall, blowing west
+    fy1 = G.recess("east")[2]
+    ys = fy1 - L.FAN[0] - 2 * P["fit_clr"]
+    xw, xe = L.FAN_X - L.FAN[1] / 2 - P["fit_clr"], L.FAN_X + L.FAN[1] / 2 + P["fit_clr"]
+    into_wall = math.sqrt(r_in ** 2 - (ys - RAIL_T) ** 2) + 1.5      # the far pieces run into the wall
+    for h, grips in ((RAIL_H, False), (L.FAN_LIFT, True)):
         sk = s.sketch("floor_t")
-        for ya, yb, x_out in ((y0, y0 + RAIL_GRIP, xw - RAIL_T), (ye - RAIL_GRIP, ye, -69.0)):   # the north pieces run into the wall
-            if grips:
-                s.rect(sk, x_out, ya, xe + RAIL_T, yb)
-            else:
-                s.rect(sk, x_out, ya, xw, yb)
-                s.rect(sk, xe, ya, xe + RAIL_T, yb)
+        rails = []   # baked positions: drawn as plain polygons, dimensions on them over-constrain the sketch
+        for ya, yb, x_out in ((fy1 - RAIL_GRIP, fy1, xe + RAIL_T), (ys, ys + RAIL_GRIP, into_wall)):
+            rails += [(xw - RAIL_T, ya, x_out, yb)] if grips else [(xw - RAIL_T, ya, xw, yb), (xe, ya, x_out, yb)]
         if not grips:
-            s.rect(sk, -69.0, ye, xe + RAIL_T, ye + RAIL_T)
+            rails.append((xw - RAIL_T, ys - RAIL_T, into_wall, ys))
+        for x0, y0_, x1, y1_ in rails:
+            s.poly(sk, [(x0, y0_), (x1, y0_), (x1, y1_), (x0, y1_)])
         s.extrude(sk, h, JOIN)
 
-    # Relief in the wall where the pan motor's corners come, so it can slide out for belt tension
-    sk = s.sketch("floor_t")
-    s.circle(sk, 0, 0, "base_od - 2 * wall_t + 2 * motor_relief")
-    for sx in (1, -1):
-        s.poly(sk, [(sx * 9.0, -85.0), (sx * 24.5, -85.0), (sx * 24.5, -70.0), (sx * 9.0, -70.0)])
-    s.extrude(sk, "interior_h", CUT, lambda x, y: 9.0 < abs(x) < 24.5 and y < -70 and math.hypot(x, y) < r_in + val("motor_relief"))
-
-    s.radial_hole(GX12_ANGLE, f"floor_t + {PORT_Z} mm", "gx12_hole_d", r_in - 2, 8)
-    s.radial_hole(GX12_ANGLE, f"floor_t + {PORT_Z} mm", 16.0, P["base_od"] / 2 - 0.4, 3)   # a flat seat for the socket's flange
-    s.radial_hole(SMA_ANGLE, f"floor_t + {PORT_Z} mm", "sma_hole_d", r_in - 2, 8)
+    s.radial_hole(L.GX12_ANGLE, f"floor_t + {L.PORT_Z} mm", "gx12_hole_d", r_in - 2, 8)
+    s.radial_hole(L.GX12_ANGLE, f"floor_t + {L.PORT_Z} mm", 16.0, P["base_od"] / 2 - 0.4, 3)   # a flat seat for the socket's flange
+    s.radial_hole(L.SMA_ANGLE, f"floor_t + {L.PORT_Z} mm", "sma_hole_d", r_in - 2, 8)
     return s
 
 
@@ -423,10 +420,15 @@ def refs(root, D, step_path):
         tb.booleanOperation(s, cyl((x, y, zt - 6.0), (x, y, zt), 3.0), adsk.fusion.BooleanTypes.UnionBooleanType)
         screws.append((f"M3x6 board {i + 1}", s))
         inserts.append((f"insert board {i + 1}", cyl((x, y, zb - 5.7), (x, y, zb), P["insert_hole_d"], 3.0)))
-    for a in BOSS_ANGLES:
-        x, y = polar(r_in - BOSS_R_IN, a)
-        inserts.append((f"insert deck {a}", cyl((x, y, rim - 5.7), (x, y, rim), P["insert_hole_d"], 3.0)))
     add("koop_M3x6_DIN912", screws)
+    long_screws = []
+    for a in L.RIM_ANGLES:
+        x, y = G.polar(L.RIM_R, a)
+        seat = L.RIM_SCREW[1]
+        s = cyl((x, y, 0.0), (x, y, seat), 5.5)
+        tb.booleanOperation(s, cyl((x, y, seat), (x, y, seat + L.RIM_SCREW[0]), 3.0), adsk.fusion.BooleanTypes.UnionBooleanType)
+        long_screws.append((f"M3x50 rim at {a}", s))
+    add("koop_M3x50_rim", long_screws)
     # drawn at the hole's diameter, not the insert's 4.6 mm: the press fit is meant, and would hide real clashes
     add("koop_insert_M3x5.7", inserts)
     # like the M3 inserts, drawn at the hole's diameter, flush with the underside
@@ -439,29 +441,23 @@ def refs(root, D, step_path):
     jy = (jack["xy"][1] + jack["xy"][3]) / 2
     jz = zt + 2.54 + 1.6 + 6.8
     uz = zt + usb["z"][0] + 1.6 + 1.6
-    ports = [("RJ45 plug 12 x 8.5 x 22", box(jack["xy"][2] - 13, jy - 6, jack["xy"][2] + 9, jy + 6, jz - 4.25, jz + 4.25)),
-             ("RJ45 boot 14 x 14 x 20", box(jack["xy"][2] + 9, jy - 7, jack["xy"][2] + 29, jy + 7, jz - 7, jz + 7)),
-             ("USB-C plug bodies, anywhere in the module's width", box(usb["xy"][0] - 26, usb["xy"][1], usb["xy"][0] - 0.5, usb["xy"][3], uz - 3.25, uz + 3.25))]
-    for name, angle, d, nut_d, inside in (("GX12-2 socket", GX12_ANGLE, 11.8, 17.0, 15.0), ("SMA bulkhead", SMA_ANGLE, 6.2, 9.0, 10.0)):
-        z = fl + PORT_Z
+    jx = jack["xy"][0]   # the jack's face, in the west recess
+    ports = [("RJ45 plug 12 x 8.5 x 22", box(jx - 9, jy - 6, jx + 13, jy + 6, jz - 4.25, jz + 4.25)),
+             ("RJ45 boot 14 x 14 x 20", box(jx - 29, jy - 7, jx - 9, jy + 7, jz - 7, jz + 7)),
+             ("USB-C plug bodies, anywhere in the module's width", box(usb["xy"][2] + 0.5, usb["xy"][1], usb["xy"][2] + 26, usb["xy"][3], uz - 3.25, uz + 3.25))]
+    for name, angle, d, nut_d, inside in (("GX12-2 socket", L.GX12_ANGLE, 11.8, L.GX12_NUT_D, L.GX12_INSIDE), ("SMA bulkhead", L.SMA_ANGLE, 6.2, L.SMA_NUT_D, 10.0)):
+        z = fl + L.PORT_Z
         face = math.sqrt(r_in ** 2 - (nut_d / 2) ** 2)     # where a flat nut seats on the curved wall
         b = cyl((*polar(r_in - inside, angle), z), (*polar(r_in + 10, angle), z), d)
         tb.booleanOperation(b, cyl((*polar(face - 2.5, angle), z), (*polar(face, angle), z), nut_d), adsk.fusion.BooleanTypes.UnionBooleanType)
         ports.append((name, b))
     add("ref_plugs_and_ports", ports)
 
-    uy = (usb["xy"][1] + usb["xy"][3]) / 2
-    y0 = uy + RECESS["west"][1] + P["recess_wall_t"] + P["fit_clr"]
-    add("koop_fan_30x30x10", [("fan", box(FAN_X - FAN[1] / 2, y0, FAN_X + FAN[1] / 2, y0 + FAN[0], fl + FAN_LIFT, fl + FAN_LIFT + FAN[0]))])
+    fx0, fy0, fx1, fy1 = G.fan_rect()
+    add("koop_fan_30x30x10", [("fan", box(fx0, fy0, fx1, fy1, fl + L.FAN_LIFT, fl + L.FAN_LIFT + L.FAN[0]))])
 
-    sq, length, diag, my, travel, sunk = MOTOR
-    motors = []
-    for label, dy in (("nominal", 0.0), ("out, belt tight", -travel), ("in", travel)):
-        m = box(-sq / 2, my + dy - sq / 2, sq / 2, my + dy + sq / 2, rim + sunk - length, rim + sunk)
-        c = P3.create(0, cm(my + dy), cm(rim + sunk - length / 2))
-        k = 1 / math.sqrt(2)
-        tb.booleanOperation(m, tb.createBox(adsk.core.OrientedBoundingBox3D.create(c, adsk.core.Vector3D.create(k, k, 0), adsk.core.Vector3D.create(-k, k, 0), cm(diag), cm(diag), cm(length))), adsk.fusion.BooleanTypes.IntersectionBooleanType)
-        motors.append((f"pan motor {label}", m))
+    face_z = rim + L.MOTOR_FACE
+    motors = [(f"pan motor {label}", box(-G.A, -c - G.A, G.A, -c + G.A, face_z - L.MOTOR_L, face_z)) for label, c in (("nominal", L.BELT_C), ("out, belt tight", G.C_OUT), ("in", G.C_IN))]
     occ = add("ref_pan_motor", motors)
     for i in (1, 2):
         occ.component.bRepBodies.item(i).isLightBulbOn = False
@@ -471,9 +467,13 @@ def refs(root, D, step_path):
     board = root.occurrences.item(before)
     board.component.name = "ref_board_step"
     bb = board.boundingBox
-    # KiCad's STEP has the sheet point (100, 100) at its origin and y up: the board's north-west corner
+    # KiCad's STEP has the sheet point (100, 100) at its origin and y up: the board's north-west corner as it lay in
+    # board_data.json. The layout turns the board half a turn about z.
+    raw = json.load(open(os.path.join(HERE, "board_data.json")))  # noqa: F821
+    ox, oy = G.to_base(raw["outline"][0], raw["outline"][3])
+    k = -1.0 if L.BOARD_TURNED else 1.0
     m = adsk.core.Matrix3D.create()
-    m.translation = adsk.core.Vector3D.create(cm(D["outline"][0]), cm(D["outline"][3]), cm(zb))  # the board's underside is at z = 0 in the STEP; its pins reach 1.85 mm below
+    m.setWithCoordinateSystem(P3.create(cm(ox), cm(oy), cm(zb)), adsk.core.Vector3D.create(k, 0, 0), adsk.core.Vector3D.create(0, k, 0), adsk.core.Vector3D.create(0, 0, 1))   # the underside is at z = 0 in the STEP; pins reach 1.85 mm below
     board.transform = m
     print("STEP bounding box before the move, mm:", [round(v * 10, 2) for v in (bb.minPoint.x, bb.minPoint.y, bb.minPoint.z, bb.maxPoint.x, bb.maxPoint.y, bb.maxPoint.z)])
 
@@ -484,9 +484,9 @@ def build():
     design.designType = adsk.fusion.DesignTypes.ParametricDesignType
     design.fusionUnitsManager.distanceDisplayUnits = adsk.fusion.DistanceUnits.MillimeterDistanceUnits
     root = design.rootComponent
-    for name, v, comment in PARAMS:
+    for name, v, comment in LAYOUT_PARAMS + PARAMS:
         design.userParameters.add(name, VI.createByString(f"{v} mm"), "mm", comment)
-    D = json.load(open(os.path.join(HERE, "board_data.json")))  # noqa: F821 (HERE is set by the caller)
+    D = turned(json.load(open(os.path.join(HERE, "board_data.json"))))  # noqa: F821 (HERE is set by the caller)
     build_shell(root, D)
     build_fit_test(root, D)
     refs(root, D, os.path.join(HERE, "ref", "ptz-driver.step"))  # noqa: F821
