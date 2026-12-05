@@ -59,5 +59,5 @@ written as a trial: `docs/briefs/S1-07.md` (run, with its report) and `docs/brie
 - Which W5500 module to buy: two are named, with what differs.
 - Confirm owned: lab supply to 17 V with a current limit, 1/4" camera bolt, ball-end hex key. Which 14-140 mm: 265 g or 460 g.
 - The repository is public without a licence, so all rights stay reserved until one is added.
-- Base and pan stage (S1-07): nothing is open for the owner; the rebuild (S1-09) is next. Approved on 2026-12-05: the rim screws from below (PAN-01, BASE-13, BASE-16), the motor on a slide plate with its own four screws as bench screws (PAN-06, PAN-37), a cover without key holes (PAN-28).
+- Base and pan stage: the rewording of BASE-03's post positions (now y 43.0 / -29.0, S1-10). Approved on 2026-12-05: the rim screws from below (PAN-01, BASE-13, BASE-16), the motor on a slide plate with its own four screws as bench screws (PAN-06, PAN-37), a cover without key holes (PAN-28).
 - To measure for S1-06: the pan motor across its corners and its length, a driver's heat sink. The printer is a Bambu Lab P1S (bed 256 mm).
