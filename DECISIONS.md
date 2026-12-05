@@ -44,6 +44,227 @@ does not limit it.
 **Reversal trigger:** the layout cannot meet PAN-31..37 inside Ø174, or the owner's motor measures larger than
 42.3 mm square.
 
+## 2026-12-04 — The head's outer form: a straight arm with soft edges (F174S)
+
+**Decision:** The owner chose, from block models of the whole head on the base of 174: form F174S, the straight
+arm flush on the sole of 174 with its back rim rounded, a concave foot at its flanks and a rounded sole edge.
+
+**Alternatives considered:** F174 with sharp edges; F174T with a waist (72 wide at the foot), which Claude
+recommended together with the soft edges, and which left 0.7 mm beside the motor's plate for cables.
+
+**Reasoning:** The owner's words: he likes the tilt arm going straight up. Every room line is ok in this form.
+
+**Reversal trigger:** a group of the sixth pass (cables, sensor, drive, camera mount) cannot be laid out in it.
+
+## 2026-12-04 — A harness, no board at the arm's foot
+
+**Decision:** The owner, in chat: a cable harness for now, the head breakout board is dropped, and no room is
+reserved in the head for a later node (IDEA-02). This reverses the entry below of the same day.
+
+**Alternatives considered:** two side-entry boards in grooves (about 27 euro, 3 mm more arm depth, a schematic,
+a layout, a blind review and an order for six plug pairs); reserving a node's room in the arm.
+
+**Reasoning:** The board's reversal trigger was met: `tilt_geom.py --board` finds no place for it in form E or
+F. The board only served parting the head at the foot, which is rare; the head still comes off with the plugs
+at the motor and the sensor apart (TLT-04 as changed). A node above pan would replace the board anyway.
+
+**Reversal trigger:** the harness's plugs do not pass the 16 mm bore together (TLT-44), or IDEA-02 is planned.
+
+## 2026-12-04 — The head's cables part on a small board, on JST XH and PH
+
+**Decision:** The owner chose, in chat: JST XH for the head's cables, and a small passive board in the tilt arm's
+foot where they part (`specs/modules/headboard.md`), not loose in-line plugs.
+
+**Alternatives considered:** third-party in-line XH housings (no datasheet, sizes differ by maker, six loose
+pairs in a bay); JST SM in-line pairs (28 x 13 x 7 mm each, the fifth review's K1); no break at the foot.
+
+**Reasoning:** JST's XH datasheet lists the series as wire-to-board only. A board has sizes from a datasheet, one
+named place per plug and a hold for the cables from the bore; the driver board's own headers (XH for motors, PH
+for sensors) are reused, so a motor plug cannot enter a sensor port.
+
+**Reversal trigger:** the fit calculation (HB-08) finds no place for it in a head the owner accepts, or its
+priced order (HB-12) is out of proportion to six plug pairs.
+
+## 2026-12-04 — The base is free apart from the board
+
+**Decision:** The owner said, in chat: the pan base's Ø165 was given as fixed but is not; base and pan stage may
+get more room. Only the driver board's size is fixed: the board is ordered and on its way. The base is reworked in
+a session of its own, not in the tilt stage's build.
+
+**Alternatives considered:** keeping the base as built and letting the tilt stage's sole overhang it (a lip of
+1.5 mm reads as a fault; one of about 4 mm as a form).
+
+**Reasoning:** the tilt stage's form was sized on r 82.5 as a given, and the pan stage has margins of its own that
+fail (PAN-03 1.76 of 2.0 mm, PAN-07 0.00 of 0.3 mm). One outer form for the whole head serves the owner's aim, the
+best and best-looking DIY head.
+
+**Reversal trigger:** the board's outline changes in a later revision.
+
+## 2026-12-04 — The tilt stage may outgrow the base
+
+**Decision:** The owner chose, in chat: the tilt stage may be larger than the Ø165 base, its printed bodies may be
+split into more parts, and a maker must be able to build it. Room goes before the outline, but not to the bulk
+of Digital Bird's DB3: the aim is the best and best-looking DIY PTZ head, and looks stay a requirement.
+
+**Alternatives considered:** a sixth pass on details inside form E as built (five passes ended with margins of
+0.2 to 0.6 mm and criteria moved to fit the form); loosening only the head's radius and the face's offset.
+
+**Reasoning:** the findings of the fourth and fifth review share one cause, a form that is full. The owner would
+rather have a larger head that goes together by hand than a tight one that needs five reviews.
+
+**Reversal trigger:** the larger form misses TLT-26's gate or PAN-21 by calculation, or the owner rejects its
+block model.
+
+## 2026-12-03 — The tilt arm opens at its back
+
+**Decision:** The owner chose, in chat, on the fourth blind review: the arm gets an open back with a lid, so the
+parts go in and come out from behind. Form E stays; TLT-43 d gets the lid as its one exception.
+
+**Alternatives considered:** everything in from the arm's lower end (the fourth pass: blind assembly, pulley and
+spacers passing with 0.00 mm, each service a full strip-down); a larger door on the camera's face, whose seam
+runs through the face the disc sits on.
+
+**Reasoning:** the fourth pass kept the form and lost buildability. A lid on the back keeps the face towards the
+camera clean and makes belt, motor, bearings and sensor reachable.
+
+**Reversal trigger:** the calculation shows the open-backed arm misses TLT-26's gate with the lid carrying
+nothing, or the owner rejects the back's block model.
+
+## 2026-12-03 — The closed motor room is kept cool by the hold current
+
+**Decision:** The owner chose, in chat: the tilt motor stays inside the arm's closed cell, and the firmware lowers
+its current at standstill (a knob, default about half). Full current only while moving.
+
+**Alternatives considered:** vents under the sole or a metal path to the outside, which is new design work and
+touches the form (TLT-43).
+
+**Reasoning:** by calculation (ASSUMED 1.5 A, 2.3 Ω, 5 to 10 W/m²K) the room's wall is 65 to 130 K over the air at
+full hold current, too hot for PETG, and 18 to 37 K at 53 %, which still holds the camera's 1.5 N·m at 7.5:1.
+
+**Reversal trigger:** the first print's motor room measures hotter than PETG takes at the current that holds the
+camera, or the camera sags at standstill.
+
+## 2026-12-03 — 10 Hz becomes a target, measured on a print
+
+**Decision:** The owner chose, in chat: the head's rocking frequency of 10 Hz (P8, Claude's estimate) is a target
+to measure on a loaded print. The gate is 8 Hz in the conservative calculation, with roll and yaw at most
+0.08 degrees per N·m in the optimistic one.
+
+**Alternatives considered:** keeping 10 Hz as a gate, which needs a stiffer base or pan stage (counted as done) or
+a second arm.
+
+**Reasoning:** `form_e.py` gives 8.2 to 9.5 Hz for form E and, with the third review's corrected inertia, 9.1 to
+9.8 Hz for the third pass: neither reaches 10. Base and pan stage already take 0.067 of the 0.113 degrees per N·m
+that 10 Hz allows. The spread between the models (the sole's bending, a factor of four) is larger than the miss.
+
+**Reversal trigger:** a loaded print rocks visibly in the picture at the pan and tilt speeds the owner uses.
+
+## 2026-12-03 — The tilt stage gets a form before its parts
+
+**Decision:** The owner set, in chat, what the tilt stage is judged on: functional criteria, buildability, and a
+form that can be defended to the eye together with printability. The fourth pass starts from an outer form of the
+whole head that the owner picks from sketches; the third pass's model is kept as evidence, not as a base.
+
+**Alternatives considered:** fixing the third review's K1 and B1 to B6 on the third model (it would stay a
+collection of parts bolted on per finding).
+
+**Reasoning:** no TLT criterion spoke of form, so three rounds of checks and blind reviews passed anything stiff
+and buildable. The base and pan stage were made from one outer shape (the Ø165 cylinder) with the mechanism inside;
+the tilt stage was made the other way round. Kept from the three passes: axis at 125 mm, solid sole, the yoke in two
+prints, the wiring order and the stiffness figures.
+
+**Reversal trigger:** a chosen form cannot hold the mechanism at the stiffness TLT-26 asks; then the owner chooses
+between form and figure.
+
+## 2026-12-02 — The tilt yoke is two prints: a sole plate and the arm
+
+**Decision:** The owner chose, in chat: the yoke is a flat sole plate and an arm (box and bay block in one
+piece), bolted together from below with about ten M3; the motor goes in before the sole goes on.
+
+**Alternatives considered:** one piece with a screwed lid in the back wall for the motor (the box is then open
+at the motor and yaw fails); one piece with a hole in the sole (the second pass's weak foot); the motor outside
+the box (a new architecture, the motor in the swing's clearance). A 280 mm belt to lift the motor clear of a
+12 mm sole (a new part, stock not looked up): instead the sole is 10 mm under the box.
+
+**Reasoning:** the only option that keeps both the sole solid and the box closed. The plate prints flat, without
+support and with its layers along the bending. The wires can leave while the bottom is open, which answers the
+second review's K1. By `tilt_calc.py`'s screw stiffness the joint adds about 0.001° per N·m.
+
+**Reversal trigger:** the joint creeps or loosens on a loaded print, or lifting the yoke and ten screws to reach
+the motor proves too much on the rig.
+
+## 2026-12-02 — The tilt axis goes to 125 mm; the pan flange is a given
+
+**Decision:** The owner chose, in chat: the tilt axis at up to 125 mm above the flange (was at most 115), all
+parts printed, with the foot as one solid sole under bay block and box. The pan stage counts as done, so its
+flange of Ø62 is not moved. Buildability is checked at every step.
+
+**Alternatives considered:** an aluminium sole plate at 115 to 118 mm (not calculated); a swing radius under
+105 mm; a larger pan flange (ruled out by the owner).
+
+**Reasoning:** `tilt_calc.py --variants` shows the foot's plate, 3.4 mm at 115 mm, as the soft and weak link
+(38 N/mm² across layers; roll about 0.30° per N·m with its bending counted). With a closed sole and a clamp
+plate flange of 5 mm, 125 mm is the lowest axis at which roll, yaw, 10 Hz and the foot's stress all pass with the
+conservative assumptions. The 115 mm was Claude's own figure, not a size of the product.
+
+**Reversal trigger:** a loaded print shows the foot stiffer than calculated (the review's estimate is six times
+lower), so a lower axis would do; or 10 mm of height proves too much on the head.
+
+## 2026-12-02 — The tilt stage's second pass: the motor goes into the box from below; shipped as not ready
+
+**Decision:** The arm is a box closed on four sides and open at its lower end, and the motor enters there before
+the yoke goes onto the pan flange. The clamp's mount is two printed parts. The pass is recorded with its failing
+results (TLT-26, TLT-27, the second review's K1) rather than patched further in the same run.
+
+**Alternatives considered:** a side opening with a screwed lid for the motor (TLT-37 does not count a lid as
+closed); one mount part (the flange's six screws lie under the clamp).
+
+**Reasoning:** only an opening at the end keeps the box's wall whole, which the calculation shows as a torsion
+constant of about 300 000 mm⁴ against 8 400. The price is that motor and belt come out only with the yoke off
+the flange, and that the wires must leave before the box is closed, which the notes did not provide for.
+
+**Reversal trigger:** the owner finds lifting the yoke to change the reduction unacceptable on the rig, or a
+third round cannot lead the wires out: then the box gets an opening and TLT-37's count is revisited.
+
+## 2026-12-02 — The tilt stage's cradle is the owner's aluminium bracket in a clamp; the arm a closed housing
+
+**Decision:** The owner chose, in chat: the part the camera stands on is aluminium he already has, his L-bracket
+(MAMEN C03835) in his SmallRig 2280 clamp, on a printed mount on the tilt shaft's flange; the arm becomes a hollow,
+closed housing as in his earlier `PanTilt-v3`. A thicker machined cradle is for later (IDEA-06). The spec's second
+pass (`specs/modules/tilt.md`) writes this down with Claude's proposals P6 to P8; the owner approved it the same day (gate 1).
+
+**Alternatives considered:** print the first pass and measure first (Claude's preference); an aluminium upright only;
+two arms.
+
+**Reasoning:** the first pass's calculation put 91 % of the yaw compliance in the arm's open section and about half
+of the roll in the printed cradle. The owner pointed at the thin foot and arm himself, and has the bracket, the
+clamp and a mount pattern that fits it. The bracket also gives stepless adjustment and takes the camera screw out
+of the head, which answers the review's B2 to B4 and K13.
+
+**Reversal trigger:** the bracket, once measured, cannot give both height and position along the lens, or the
+calculation from its section shows it is the soft link for a 2.5 kg camera: then the mount gets the missing
+adjustment or IDEA-06 comes forward.
+
+## 2026-12-02 — The tilt stage's first pass: axis at 115 mm, belts of 320 and 300 mm, shipped as not ready
+
+**Decision:** The tilt axis is 115 mm above the flange, not P2's 110. Both set-ups run on closed 6 mm GT2 belts
+that TinyTronics sells: 320 mm at 7.5:1 and 300 mm at 6.25:1, on one motor slot, without idlers. The first model
+(S1-04) is shipped with its findings open instead of patched further: three KRITIEK points in the cable route and
+TLT-26 missed about all three axes by calculation. The second pass is S1-05 and waits for the owner's choice
+between printing and measuring first, an aluminium upright, and two arms.
+
+**Alternatives considered:** keep 110 mm and give up 5 mm of swing; a 296 mm belt (not found for sale); a second
+and third fix round inside S1-04.
+
+**Reasoning:** P2 counted no foot under the swing cylinder: with 105 mm of swing and 3 mm of air, 110 leaves 2 mm
+for the foot, and 115 is TLT-06's own limit. The belts follow the owner's rule to price EU shops first. One round
+of fixes made the screws reachable and did not make the head stiffer (roll 0.187 to 0.207° per N·m); the arm
+cannot be closed at the motor inside TLT-07's 95 mm. That is a defect in the approach, so CLAUDE.md's rule
+applies: ship what is done, move the rest to the next build.
+
+**Reversal trigger:** a loaded print shows the wobble does not show in the picture: then one arm in PETG stays and
+TLT-26's figure is rewritten to what was measured.
+
 ## 2026-12-01 — The tilt stage: one arm, axis at 110 mm, magnet on the shaft
 
 **Decision (owner, in chat):** `specs/modules/tilt.md` is approved as written (gate 1), with Claude's five proposals: one arm with the camera beside it on an L-shaped cradle (P1); the tilt axis 110 mm above the pan flange, ±90° for a camera that swings 105 mm or less and less down for a longer one, on movable hard stops (P2); the sensor's magnet on the tilt shaft's outer end, the zoom and focus cables in a loop outside the shaft (P3); the lens looks west at pan 0, away from the plugs (P4); the camera on one 1/4"-20 screw in a slot with a stop against twisting (P5).

@@ -20,7 +20,10 @@ Talk to the owner in **Dutch**; write specs, code, comments and commits in **Eng
 3. **Build third, by a subagent.** The main session writes spec and failing checks; a subagent makes
    the smallest change that turns them green; the main session reviews the diff before it goes to the
    owner. Firmware and scripts go to a Sonnet subagent (`model: sonnet`). Schematic and layout go to the
-   strongest model available, since board layout depends heavily on the model. A one-run board build
+   strongest model available, since board layout depends heavily on the model. Mechanics follow the
+   same split: geometry and calculation scripts, checks, renders and a Fusion build on frozen numbers
+   go to Sonnet (a stronger model only when it stalls); a layout with open choices and the blind
+   review go to the strongest model. A one-run board build
    is done by one Fable 5.2 session instead, which delegates where it chooses and keeps its checks
    independent of the schematic.
 4. **Review.** One branch and one PR per build on GitHub; the owner reviews and merges (gate 2).
@@ -137,6 +140,21 @@ and then only the owner orders:
   rather than patching it.
 - **Check the board in its housing by code,** with connectors and their mating plugs, and write the
   assembly steps as part of the design: a bolt, tool or plug that cannot reach is a design error.
+
+## Mechanics rules
+
+- **Calculate first, Fusion second.** The module's geometry script (`mechanica/<module>/*_geom.py`) holds
+  the whole layout and runs without Fusion. Design happens there; Fusion builds only what that script
+  passes.
+- **Every clearance is a numbered criterion with a minimum,** never a remainder: room for a hand, a tool,
+  a wire, a plug, a tolerance stack. A margin of zero over its minimum is fine; a clearance without a
+  minimum is a gap in the spec.
+- **Real parts before detail.** A bought part's size is measured by the owner or read from its datasheet
+  before anything is fitted round it; until then it is marked ASSUMED and sized on the largest candidate.
+- **Build per group** (cables, sensor, drive, camera mount), each with its own criteria and checks, and
+  **one blind review before printing,** not one per pass.
+- **Outer form first.** The owner picks the form from block models; the technique goes in after.
+- The owner's saved Fusion documents are never saved, closed or changed; a build goes in a new document.
 
 ## Firmware rules
 
