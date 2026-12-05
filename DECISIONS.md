@@ -4,6 +4,31 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-05 — The layout on Ø174: board turned, rim screws from below, motor on a slide plate
+
+**Decision (Claude, in S1-07; the owner approved the rewordings of PAN-01, PAN-06, PAN-28, PAN-37 and the 0.2 mm
+inward slack in chat on 2026-12-05, "Akkoord, alle vier"):** the board lies half a turn
+from where it lay, so the base is Ø174 × 48.0 mm (interior 39.0) and every shell feature bound to the board turns
+with it. The six rim screws are M3 × 50 from under the floor, through full-height bosses at r 80.5, into inserts
+in the deck. The pan motor hangs on a 3 mm slide plate in a pocket under the deck, clamped by four M3 from above;
+its own four face screws are bench screws. Two 6807-2RS bearings, a cable bore of 18 mm, a 68T/68T sensor
+take-off on a 232 mm belt. All numbers in `mechanica/pan/pan_layout.py`, checked by `pan_geom.py`.
+
+**Alternatives considered:** the board as it lies (base 54.1 mm); rim screws from above (their heads fall under
+the tilt stage's sole on Ø174); the motor's own screws through slots in the deck (no idler position with the 270
+and 240 mm belts frees the inner two: 0.35 and 0.55 mm short); a slide plate on top of the deck (the idler's nut
+fouls it); 6805 bearings (a bore under 18 mm for 24 wires and the XHP-4 plug). The table in
+`specs/modules/pan.md`, "The layout on Ø174", gives each with its number.
+
+**Reasoning:** the calculation shows every PAN-31..37 line at or over its minimum with this set (105 lines), and
+the flange stays 53.9 mm above the rim, so the tilt stage's interface does not move.
+
+**Reversal trigger:** the measured motor is
+longer than 40 mm or its leads need more than the 2.0 mm tail; a 270 mm belt cannot be bought; the measured
+6807 shoulder or 16T flange differs from the ASSUMED sizes by more than the 0.5 to 3 mm margins the check prints.
+
+---
+
 ## 2026-12-05 — A director and build sessions, with a model per task
 
 **Decision (owner, in chat):** the session the owner talks to only directs. Each task runs in a session of its own,

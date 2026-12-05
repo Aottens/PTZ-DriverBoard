@@ -22,9 +22,9 @@ the underside of the floor. The board's north edge is at y = 46.3, its west edge
 
 ## Assumptions (each is a guess until the owner or a print says otherwise)
 
-- **A1 Printer and material:** FDM, 0.4 mm nozzle, 0.2 mm layers, PETG, bed at least 180 × 180 mm. The project
-  names no printer setting; the owner has a Bambu printer (`specs/modules/rig.md`).
-- **A2 Round, Ø165 mm:** kept, though the owner allows another shape (chat, 2026-11-28). The head turns above it,
+- **A1 Printer and material:** FDM, 0.4 mm nozzle, 0.2 mm layers, PETG, bed 256 × 256 mm: the owner's Bambu Lab
+  P1S (chat, 2026-12-04).
+- **A2 Round, Ø174 mm** (owner, 2026-12-04, `DECISIONS.md`; modelled at Ø165), though the owner allows another shape (chat, 2026-11-28). The head turns above it,
   and the 120T pulley, the motor and the board already fill this circle (MEC-08).
 - **A3 Mounting:** a 3/8"-16 and a 1/4"-20 tripod thread side by side, and four rubber feet (owner, chat,
   2026-11-28). Their spacing of 25 mm is an assumption: plates with two screws carry them in a slot.
@@ -58,8 +58,8 @@ the underside of the floor. The board's north edge is at y = 46.3, its west edge
 
 | Id | Requirement | Measurable criterion | How it is checked |
 | --- | --- | --- | --- |
-| BASE-01 | Fits the head's limit | Outer diameter at most 165 mm; inner radius 80 mm outside the two recesses | Fusion bounding box |
-| BASE-02 | Height for the board | Rim is `interior_h` above the floor (35 mm in `board.md`; 36 mm as built, see Results); at least 25 mm from the board's top face to the rim | Parameters; measured in the model |
+| BASE-01 | Fits the head's limit | Outer diameter 174 mm (the owner's choice, 2026-12-04; was at most 165); inner radius 84 mm outside the two recesses | Fusion bounding box; `pan_geom.py` |
+| BASE-02 | Height for the board | Rim is `interior_h` above the floor: 39.0 mm in the layout on Ø174 (`mechanica/pan/pan_layout.py`; 36 mm as built at Ø165), so the base is 48.0 mm tall; at least 25 mm from the board's top face to the rim | Parameters; measured in the model |
 | BASE-03 | Board mounting | Four posts under the board's holes at (±46, 42.3) and (±46, -29.7), at least 5 mm tall, each with an M3 insert; every through-hole pad at least 0.5 mm outside a post | Hole positions from the PCB file against the model; pad distances by script |
 | BASE-04 | Board off the plastic (MEC-06) | Only the four posts touch the board; at least 1.0 mm from the board's edge to any wall; nothing printed under a solder joint closer than 0.5 mm | Interference check with the STEP; pad distances by script |
 | BASE-05 | Ethernet reachable from outside | A recess with a window in line with the jack, the jack's face at most 4 mm behind the outer face of that wall; window = jack face + 1.0 mm all round; recess at least 30 mm wide for fingers | Model; a plug box of 12 × 8.5 × 22 mm placed in the jack without interference |
@@ -70,10 +70,10 @@ the underside of the floor. The board's north edge is at y = 46.3, its west edge
 | BASE-10 | Cables | Nothing from the shell stands above the board inside the board's outline, so cables from the pan shaft come down freely; the supply lead and antenna lead have a free path along the wall | Interference check with the boxes; inspection of the model |
 | BASE-11 | Mounting to the world | A Ruthex RX-3/8-16x12.7 and an RX-1/4x6.4 insert, each set from below with its face flush with the underside (0 to 0.2 mm under it, never proud), so a tripod screw clamps brass against the tripod's plate. Holes as Ruthex draws them: Ø11.9 × 13.7 and Ø8.0 × 7.4. Wall at least 6.0 and 3.3 mm. A closed roof of 0.8 mm over each hole, at least 0.5 mm under the tips of the board's pins; brass at least 2.0 mm from any pin or pad. No nut, pocket or retainer. Flat underside for four stick-on feet | `check_base.py`: roof and brass against the pin tips, wall from the parameters, interference |
 | BASE-12 | Pan motor clears the shell | No interference with a 42.3 × 42.3 × 38 mm motor over ±2 mm of travel | Interference check, both ends of travel |
-| BASE-13 | Deck interface | Flat rim; six M3 inserts in bosses joined to the wall, in a pattern with one mirror axis so the deck fits one way round | Model |
+| BASE-13 | Deck interface | Flat rim; six full-height bosses joined to the wall, each with a through hole for an M3 × 50 from under the floor into an insert in the deck, in a pattern with one mirror axis so the deck fits one way round (reworded 2026-12-05 with PAN-01; until then: inserts in the rim) | Model |
 | BASE-14 | Prints without support | Shell printed floor down: no overhang beyond 45° except bridges of at most 26 mm; no wall under 1.6 mm | Face normals and wall thickness by script; bridges listed |
 | BASE-15 | Loaded parts not along layer lines | Posts and bosses are loaded along z or in compression; a tripod insert carries the head's load into the floor through its knurl over its whole length, and the clamping force stays in the brass; no screw pulls a thin feature sideways across its layers | Review of each fastener's load path |
-| BASE-16 | Built by a person | Every screw reached straight from above with a 2.5 mm hex key; inserts pressed from above; cables plugged before the board goes down; board goes down vertically | Assembly walk-through; blind review by a subagent |
+| BASE-16 | Built by a person | Every screw reached straight with a 2.5 mm hex key, from above except the six rim screws, which go in from under the floor (reworded 2026-12-05 with PAN-01); inserts pressed from above; cables plugged before the board goes down; board goes down vertically | Assembly walk-through; blind review by a subagent |
 | BASE-17 | Adjustable | Wall, floor, clearances, screw and insert sizes are Fusion user parameters; changing one rebuilds the model | A parameter changed and the timeline checked for errors |
 | BASE-18 | Standard parts only | Every bought part has a standard or a concrete type | `base-bom-en-montage.md` |
 | BASE-19 | Stiff enough on a tripod (added after the owner's review) | The floor tips at most 0.06° per N·m on a tripod plate of 50 mm, which puts the wobble of a 2 kg camera above 15 Hz; the wall is at least ten times stiffer than the floor | `stiffness.py`: the exact plate solution, with its assumptions; a loaded print is the real check |
@@ -134,4 +134,4 @@ Ethernet recess widened to the north; the 3/8" boss thickened at two corners; tw
 - **The GX12 nut bears on two lines** inside the curved wall, and only its lock washer stops the socket turning. → `tests/hardware/base-fit-test.md`
 - **Stock of the parts and the fan's type** were not looked up. → `tests/hardware/base-fit-test.md`
 - **The 12 mm heat sink** is still an assumption; a taller one eats the 1.8 mm under the rim. → RB-04
-- **Ø165 is no longer a limit** (owner, 2026-12-04; only the board is fixed). The room the base needs and two outer sizes are proposed in `specs/modules/pan.md`, "Room before form"; BASE-01 and BASE-02 follow the owner's choice. → S1-06
+- **The shell is laid out again on Ø174 × 48.0 mm, not rebuilt** (S1-07, `specs/modules/pan.md`, "The layout on Ø174"): the board turned half a turn, every board-bound feature turned with it, and the rim screws from under the floor through full-height bosses. That last one changes BASE-13 (inserts in the deck, not the rim) and BASE-16 (six screws from below), both reworded on the owner's word of 2026-12-05; the Results above are the shell as built at Ø165. → S1-09
