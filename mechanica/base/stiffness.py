@@ -17,7 +17,7 @@ import math
 
 E = 2000.0      # N/mm2, PETG as printed: an assumption (1600 to 2100 in data sheets)
 NU = 0.38
-A = 80.0        # mm, wall
+A = 84.0        # mm, the wall's inner face: 174 mm outside, 3 mm wall (S1-09)
 B = 25.0        # mm, half the width of a tripod plate: an assumption
 J = 0.095       # kg m2 about the base: a 2 kg camera 0.2 m up and 1.5 kg of head 0.1 m up, an assumption
 
@@ -79,4 +79,4 @@ if __name__ == "__main__":
               f"{math.sqrt(k[0] / J) / (2 * math.pi):4.0f} / {math.sqrt(k[1] / J) / (2 * math.pi):.0f}")
     # the wall as a tube, for comparison: tipping stiffness E pi r^3 t / h
     for t in (2.5, 3.0):
-        print(f"wall {t} mm as a plain tube 36 mm tall: {E * math.pi * 81.0 ** 3 * t / 36.0 / 1000:.0f} N·m/rad (slots and recesses take perhaps half)")
+        print(f"wall {t} mm as a plain tube 39 mm tall: {E * math.pi * 85.5 ** 3 * t / 39.0 / 1000:.0f} N·m/rad (slots and recesses take perhaps half)")

@@ -21,6 +21,9 @@ RUN = f"""
 """
 BUILD = fb.HEAD + """
     assert not app.activeDocument.isSaved, 'refusing to wipe a saved document: open a new one'
+    mine = d.attributes.itemByName('ptz', 'build') or (d.timeline.count == 0 and root.occurrences.count == 0)
+    assert mine, 'refusing to wipe a document this script did not build: run `fusion_base.py new` first'
+    d.attributes.add('ptz', 'build', '1')
     d.timeline.markerPosition = 0
     d.timeline.deleteAllAfterMarker()
     for i in range(d.userParameters.count - 1, -1, -1):
@@ -49,7 +52,7 @@ EXPORT = fb.HEAD + f"""
 """
 # how each part is turned for the bed; the rest print as drawn
 TURN = {"cover": "over", "deck": "over", "frame": "over", "shaft": "over", "sensor_pulley": "over", "cap": "over", "idler_spacer_top_1": "over", "idler_spacer_top_2": "over",
-        "sensor_carriage": "side"}
+        "sensor_carriage": "side", "slide_plate": "over", "pulley_120T": "over", "pulley_100T": "over"}
 
 
 def to_bed(path, how):
