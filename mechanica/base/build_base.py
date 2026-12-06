@@ -240,10 +240,11 @@ def build_shell(root, D):
     s.circle(sk, 0, 0, "base_od - 2 * wall_t")
     s.extrude(sk, "interior_h", CUT)
 
-    # A grid of floor ribs, before everything that is cut into the floor or stands on it. None where the pan motor
-    # hangs 1 mm above the floor, or in the fan's seat.
+    # A grid of floor ribs, before everything that is cut into the floor or stands on it. None under the pan motor
+    # (its tail hangs 2 mm above the floor's top face, PAN-31), in the motor's lead room (pan_geom.lead_room(), S1-12 K2),
+    # or in the fan's seat.
     fx0, fy0, fx1, fy1 = G.fan_rect()
-    keep_out = [(-G.A - 1.35, -G.C_OUT - G.A - 2.0, G.A + 1.35, -G.C_IN + G.A + 1.35), (fx0 - 2.5, fy0 - 3.0, fx1 + 6.0, fy1 + 3.0)]
+    keep_out = [(-G.A - 1.35, -G.C_OUT - G.A - 2.0, G.A + 1.35, -G.C_IN + G.A + 1.35), (fx0 - 2.5, fy0 - 3.0, fx1 + 6.0, fy1 + 3.0), G.lead_room()]
 
     def free(x, y):
         return math.hypot(x, y) < r_in + 0.5 and not any(x0 < x < x1 and y0 < y < y1 for x0, y0, x1, y1 in keep_out)
@@ -458,9 +459,15 @@ def refs(root, D, step_path):
 
     face_z = rim + L.MOTOR_FACE
     motors = [(f"pan motor {label}", box(-G.A, -c - G.A, G.A, -c + G.A, face_z - L.MOTOR_L, face_z)) for label, c in (("nominal", L.BELT_C), ("out, belt tight", G.C_OUT), ("in", G.C_IN))]
-    occ = add("ref_pan_motor", motors)
-    for i in (1, 2):
-        occ.component.bRepBodies.item(i).isLightBulbOn = False
+    # the lead housing (pan_layout.MOTOR_LEADS, S1-12 K2) on one side face at the tail, at each end of the travel
+    side, out, along_, width = L.MOTOR_LEADS
+    s = 1 if side == "east" else -1
+    houses = [(f"lead housing {label}", box(min(s * G.A, s * (G.A + out)), -c - width / 2, max(s * G.A, s * (G.A + out)), -c + width / 2, face_z - L.MOTOR_L, face_z - L.MOTOR_L + along_))
+              for label, c in (("nominal", L.BELT_C), ("out, belt tight", G.C_OUT), ("in", G.C_IN))]
+    occ = add("ref_pan_motor", motors + houses)
+    for b in occ.component.bRepBodies:
+        if not b.name.endswith("nominal"):
+            b.isLightBulbOn = False
 
     before = root.occurrences.count
     app.importManager.importToTarget(app.importManager.createSTEPImportOptions(step_path), root)

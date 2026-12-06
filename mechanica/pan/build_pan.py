@@ -189,6 +189,7 @@ def build_deck(root, D):
         poly(d, hull(circle_pts(ix, iy, L.IDLER_POCKET[0]) + circle_pts(*slot_end, L.DECK_SHAFT_HOLE_D / 2)), L.IDLER_POCKET[1], L.DECK[1] - L.IDLER_POCKET[1], CUT)
     holes(d, L.IDLERS, 3.6, 0, L.IDLER_POCKET[1] - L.IDLER_SKIN)
     holes(d, L.FEET, "insert_hole_d", L.DECK[1], "-insert_depth")                                # the sensor carriage
+    poly(d, box(*L.SENSOR_SLOT), 0, L.DECK[1], CUT)                                              # the sensor's cable goes down here, through the deck (PAN-38, S1-12 K1)
     # underneath: a tab that holds the fan down, and three arches to tie the cables to
     fx0, fy0, fx1, fy1 = G.fan_rect()
     fc = (fy0 + fy1) / 2
