@@ -63,7 +63,7 @@ print("\npan axis (the bore's mouth) over the board: nearest boxes %s; strip bet
       ("; ".join("%s %.2f mm" % (r, d) for d, r in axis), G.BOX["A401"]["xy"][3], G.BOX["A201"]["xy"][1]))
 
 doc = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hardware", "ASSEMBLY.md"), encoding="utf-8").read()
-said = "half a turn" in doc and "fits both ways" in doc
+said = "half a turn" in doc and "fit both ways" in doc
 print("%s ASSEMBLY.md says the board is turned half a turn and that the holes fit both ways" % ("ok  " if said else "FAIL"))
 bad = {k: v for k, v in worst.items() if v > TOL}
 print("\n%s BASE-03: both turns within %.1f mm of the posts" % ("FAIL" if bad else "ok  ", TOL))
