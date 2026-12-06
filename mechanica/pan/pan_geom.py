@@ -206,6 +206,41 @@ def slide_pocket():
     return [(-w, -C_OUT - h - ADJUST, w, -C_IN + h + ADJUST) for w, h in ((A + 0.5, L.SLIDE[1]), (L.SLIDE[0] + P["fit_clr"], L.SLIDE[2]))]
 
 
+def lead_housing():
+    """The motor's lead housing over the slide's travel, in plan (east or west of the motor), and its height above the floor's top face."""
+    side, out, along_, width = L.MOTOR_LEADS
+    s = 1 if side == "east" else -1
+    tail = L.INTERIOR_H + L.MOTOR_FACE - L.MOTOR_L
+    return rect(s * A, -C_OUT - width / 2, s * (A + out), -C_IN + width / 2), (tail, tail + along_)
+
+
+def lead_room():
+    """Where the floor has no ribs for that housing: build_base.py adds this box to its keep_out."""
+    x0, y0, x1, y1 = lead_housing()[0]
+    s = 1 if L.MOTOR_LEADS[0] == "east" else -1
+    return rect(s * A, y0 - L.LEAD_ROOM[1], s * L.LEAD_ROOM[0], y1 + L.LEAD_ROOM[1])
+
+
+def lead_lines():
+    """S1-12, K2: the housing against ribs, bosses, wall and board. The ribs are build_base.py's grid."""
+    h, hz = lead_housing()
+    room = lead_room()
+    pitch, t = BASE["RIB_PITCH"], BASE["RIB_T"]
+    ribs_x = [k * pitch for k in range(-9, 10) if not room[1] < k * pitch < room[3]]            # ribs along x, by their y
+    ribs_y = [k * pitch for k in range(-9, 10) if not min(abs(room[0]), abs(room[2])) < abs(k * pitch) < max(abs(room[0]), abs(room[2])) or k * pitch * h[2] < 0]
+    rib = min([max(h[1] - c - t / 2, c - t / 2 - h[3]) for c in ribs_x if c - t / 2 > h[3] or c + t / 2 < h[1]] +
+              [min(abs(abs(c) - t / 2 - max(abs(h[0]), abs(h[2]))), 1e9) for c in ribs_y if abs(c) - t / 2 >= max(abs(h[0]), abs(h[2]))])
+    boss = min(pt_rect(polar(L.RIM_R, a), h) for a in L.RIM_ANGLES) - P["boss_d"] / 2
+    far = max(math.hypot(x, y) for x in h[::2] for y in h[1::2])
+    near = min((rect_gap(h, b["xy"]), b["ref"]) for b in BOXES + [dict(ref="the board's edge", xy=BOARD_RECT)])
+    note = "ASSUMED from the 17HE15-1504S drawing: %.1f mm out on the %s side, %.0f mm up from the tail" % (L.MOTOR_LEADS[1], L.MOTOR_LEADS[0], L.MOTOR_LEADS[2])
+    return [("PAN-31", "motor's lead housing to the nearest floor rib", rib, MOTOR_WALL, "%s; ribs stand to %.1f, the housing spans %.1f..%.1f above the floor" % (note, BASE["RIB_H"], *hz)),
+            ("PAN-31", "motor's lead housing to the edge of its rib-free room", abs(room[2] if h[2] > 0 else room[0]) - max(abs(h[0]), abs(h[2])), MOTOR_WALL, "room x %.1f..%.1f, y %.1f..%.1f" % (room[0], room[2], room[1], room[3])),
+            ("PAN-31", "motor's lead housing to a rim boss", boss, MOTOR_WALL, ""),
+            ("PAN-31", "motor's lead housing to the wall", R_IN - far, MOTOR_WALL, ""),
+            ("PAN-31", "motor's lead housing to the board, nearest %s" % near[1], near[0], MOTOR_BOX, "in plan")]
+
+
 def motor_lines():
     swept = (-A, -C_OUT - A, A, -C_IN + A)
     top = L.INTERIOR_H + L.MOTOR_FACE - BOARD_TOP              # the motor's face above the board's top face
@@ -344,7 +379,19 @@ def stage_lines():
     leg = min(min(pt_rect(polar(L.LEG_SCREW_R, a), r) for r in slide_pocket() +
                   [arch_rect(pts, t) for _, pts, ties in L.WIRES.values() for t in ties]) for a in L.LEG_SCREWS)
     idler_r = math.hypot(*L.IDLERS[1])
+    slot = L.SENSOR_SLOT
+    slot_far = max(math.hypot(x, y) for x in slot[::2] for y in slot[1::2])
+    slot_under = min((rect_gap(slot, r), n) for r, n in [(b["xy"], b["ref"]) for b in BOXES] + [(BOARD_RECT, "the board's edge")] +
+                     [(arch_rect(pts, t), "an arch") for _, pts, ties in L.WIRES.values() for t in ties])
+    slot_legs = min(pt_rect(polar(r / 2, a), slot) for a0, a1 in L.LEGS for a in range(int(a0), int(a1) + 1) for r in range(int(2 * L.LEG_R[0]), int(2 * L.LEG_R[1]) + 1))
+    slot_on_top = min(L.FOOT[1] - L.SENSOR_TRAVEL - slot[3], min(pt_rect(f, slot) for f in L.FEET) - P["insert_hole_d"] / 2, slot_legs)
+    slot_rim = min(pt_rect(polar(L.RIM_R, a), slot) for a in L.RIM_ANGLES) - P["insert_hole_d"] / 2
     return [
+        # S1-12, K1: the sensor cable's slot through the deck
+        ("PAN-25", "sensor cable's slot: round a PHR-4 housing", min((slot[2] - slot[0] - 9.9) / 2, (slot[3] - slot[1] - 4.5) / 2), ADJUST, "housing 9.9 x 4.5 mm, ASSUMED; slot %.0f x %.0f" % (slot[2] - slot[0], slot[3] - slot[1])),
+        ("PAN-33", "deck between that slot and the carriage's feet, its inserts and the frame's legs", slot_on_top, WALL_MIN, "carriage full in"),
+        ("PAN-33", "deck between that slot and the lower bearing's seat, a rim insert and the rim", min(pt_rect((0.0, 0.0), slot) - (L.BEARING[1] + 0.15) / 2, slot_rim, R_IN - slot_far), WALL_MIN, ""),
+        ("PAN-36", "that slot comes out clear of the board, nearest %s" % slot_under[1], slot_under[0], OVER_BOARD, "in plan: the cable drops beside the board to its sensor plug"),
         # heights
         ("PAN-32", "pulley over the deck", L.PULLEY[0] - L.DECK[1], RUN, ""),
         ("PAN-32", "spacer inside the deck's lip", L.LIP_BORE_R - L.RING_D / 2, RUN, ""),
@@ -439,7 +486,7 @@ if __name__ == "__main__":
         e[0], e[1], math.sqrt(R_OUT ** 2 - ((e[0] + e[1]) / 2) ** 2) - P["board_half_w"] - P["pcb_gap"] - P["recess_wall_t"],
         w[0], w[1], math.sqrt(R_OUT ** 2 - ((w[0] + w[1]) / 2) ** 2) - P["board_half_w"] - P["pcb_gap"] - P["recess_wall_t"]))
     bad = 0
-    for title, lines in (("The motor's room", motor_lines()), ("The drive belt, both set-ups", drive_lines()), ("The base: wall, air, wires, over the board", base_lines()), ("The stage above the deck", stage_lines())):
+    for title, lines in (("The motor's room", motor_lines() + lead_lines()),("The drive belt, both set-ups", drive_lines()), ("The base: wall, air, wires, over the board", base_lines()), ("The stage above the deck", stage_lines())):
         print(title)
         bad += report(lines)
     print(face_screw_note())

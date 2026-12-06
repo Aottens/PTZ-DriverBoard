@@ -4,6 +4,41 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-06 — What the blind review of base and pan on Ø174 leaves as it is
+
+**Decision (Claude, in S1-12, within the open choices of its brief, which the owner approved on 2026-12-06; the owner
+can overturn each):** of the findings in `mechanica/pan/review/base-pan-blind-review.md`, K1 and K2 are fixed in the
+layout (a slot through the deck for the sensor's cable, room east of the motor for its lead housing; the model
+follows in S1-13). These are accepted as they are:
+
+- **B1, PAN-14 (the cable loop):** the cap has no tie point and the loop is not modelled. It stays "not shown" until
+  the first build (`tests/hardware/pan-fit-test.md`, 3.6 and 4.1).
+- **B5, the stop tooth's contact patch** (6 mm², 13.5 N/mm² at stall, 40 at three times stall): kept; the head does
+  not drive into a stop at speed (checklist 4.4).
+- **The idler pocket that opens into the 16T's slot** (S1-11): kept as drawn.
+- **An idler's outer ring 0.4 mm over its spacers' 5 mm shoulders** (PAN-32 asks 1.5 between turning and fixed).
+- **The belt plane at 16 with the 16T's lower flange 0.5 mm over the deck** (ASSUMED flange): kept, set with a gauge.
+- **The south lane's corner at (-49.6, 0)** against the Ethernet recess's wall: harmless.
+
+**Alternatives considered:** a tie boss on the cap now (its place depends on the loop, which nobody has laid; the cap
+is a small reprint); a wider tooth and block (the model
+again, for a figure that passes at stall); a wall between pocket and slot (0.08 mm); moving the idler (the belt
+length fixes it to 0.1 mm); spacers with a 1.5 mm relief (the shoulder would leave the
+inner ring it clamps); moving the lane's corner (A601's heat sink leaves 4.76 mm).
+
+**Reasoning:** the calculation shows the belt presses the east idler along (0.43, -0.27) per unit of belt tension,
+away from the side the pocket opens to (-0.86, -0.51), and the spacer's foot stays 0.23 mm inside the pocket's floor,
+so the missing wall locates nothing that is loaded. A spacer shoulder beside a bearing's inner ring is how such a
+bearing is clamped; the 0.4 mm is the bearing's own step, not a gap that a tolerance closes. A bundle rounds the
+lane's corner on the inside, away from the wall. B1 and B5 are things only a build shows, and both are on the
+checklist before the head runs.
+
+**Reversal trigger:** a loop that cannot be tied at the cap or wears at ±170° (then a boss on the cap, a reprint of
+one part); a tooth that marks after checklist 4.4; an idler spacer that walks into the slot; a 16T whose flange is
+larger than Ø14 or thicker than assumed.
+
+---
+
 ## 2026-12-05 — A deck of 11 mm that prints top face down
 
 **Decision (Claude, in S1-10, within the open choices of its brief, which the owner approved on 2026-12-05):** the
