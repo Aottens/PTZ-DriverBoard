@@ -34,7 +34,7 @@ written as a trial: `docs/briefs/S1-07.md` (run, with its report) and `docs/brie
 3. Rig: the owner prints `pulley_120T`, `fit_seat` and `fit_shaft` and orders the parts in `specs/modules/rig.md`;
    then R-TR, the rig firmware and its checklists.
 4. Pan stage: S1-13 (sonnet) rebuilds deck and shell with the sensor slot and the lead room of S1-12. The owner can print the three fit tests now
-   (`tests/hardware/pan-fit-test.md`, sections 1 and 2) and measures the motor's lead housing (1.4); the rest waits for S1-13. For the owner to say: a criterion for the sensor's cable and for the lead housing, and the stale words in PAN-02, PAN-03, PAN-27, BASE-12.
+   (`tests/hardware/pan-fit-test.md`, sections 1 and 2) and measures the motor's lead housing (1.4); the rest waits for S1-13. The owner's rulings on the review are in the criteria (S1-15): PAN-38 for the sensor's cable, PAN-31 for the lead housing (east until measured), stale words reworded.
 5. Tilt stage: a first pass is modelled on the pan flange (S1-04, `mechanica/tilt/`) and is **not ready to print**: the blind review
    (`mechanica/tilt/review/blind-review.md`) found the cable route does not pass its plugs, and `tilt_calc.py` shows TLT-26 missed about all
    three axes. Results per criterion in `specs/modules/tilt.md`. The owner chose an aluminium cradle (his L-bracket in his SmallRig clamp) and a closed arm; the spec's
@@ -59,5 +59,5 @@ written as a trial: `docs/briefs/S1-07.md` (run, with its report) and `docs/brie
 - Which W5500 module to buy: two are named, with what differs.
 - Confirm owned: lab supply to 17 V with a current limit, 1/4" camera bolt, ball-end hex key. Which 14-140 mm: 265 g or 460 g.
 - The repository is public without a licence, so all rights stay reserved until one is added.
-- Base and pan stage: nothing open. Approved on 2026-12-05: BASE-03's posts at (±46, 43.0) and (±46, -29.0), the rim screws from below (PAN-01, BASE-13, BASE-16), the motor on a slide plate with its own four screws as bench screws (PAN-06, PAN-37), a cover without key holes (PAN-28).
+- Base and pan stage: nothing open. Ruled on 2026-12-06 (S1-15): PAN-38, PAN-31's lead housing east, PAN-14 and the stop patch as accepted, the stale words. Approved on 2026-12-05: BASE-03's posts at (±46, 43.0) and (±46, -29.0), the rim screws from below (PAN-01, BASE-13, BASE-16), the motor on a slide plate with its own four screws as bench screws (PAN-06, PAN-37), a cover without key holes (PAN-28).
 - To measure for S1-06: the pan motor across its corners and its length, a driver's heat sink. The printer is a Bambu Lab P1S (bed 256 mm).

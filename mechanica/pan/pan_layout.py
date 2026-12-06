@@ -108,7 +108,7 @@ FOOT = (23.0, 70.5, 79.2)         # the feet's half width, south and north edge
 BOARD_POCKET = 11.7               # half width of the sensor board's pocket in the seat (a 23 mm board, ASSUMED)
 SEAT_Y = (35.5, 79.2)            # the seat, open to the south for the board
 SEAT_SCREWS = [(-7.0, 75.55), (0.0, 75.55), (7.0, 75.55)]   # in the middle of the column: 1.65 mm beside an insert
-SENSOR_SLOT = (-6.0, 58.5, 6.0, 65.5)   # through the deck, north of the frame: the sensor's cable with its PHR-4 housing (9.9 x 4.5, ASSUMED) goes down to the board's sensor plugs. S1-12, K1
+SENSOR_SLOT = (-6.0, 58.5, 6.0, 65.5)   # through the deck, north of the frame: the sensor's cable with its PHR-4 housing (9.9 x 4.5, ASSUMED) goes down to the board's sensor plugs. S1-12, K1; PAN-38
 
 # --- Plan: cover ---
 COVER_WALL, COVER_INNER = 2.0, 1.6
