@@ -37,12 +37,13 @@ Part, P, NEW, JOIN, CUT, VI, P3, cm = bb.Part, bb.P, bb.NEW, bb.JOIN, bb.CUT, bb
 polar = G.polar
 
 KEY_FIT = 0.3            # per side, between the shaft's three grooves and the tabs in pulley, spacer and stop disc
-STOP_BLOCK_R = L.STOP_R[0] + G.RUN + 0.01   # the block's inner face: PAN-32's running room to the stop disc's rim
+STOP_BLOCK_R = L.STOP_BLOCK_R
 TIE_LEN = 50.0           # M3 x 50 through the shaft
-COVER_SCREW = (20.0, 4.0)   # M3 x 20 into the frame's plate, with 4 mm in the insert, as built
+COVER_SCREW = L.COVER_SCREW
 NUT_M3 = 2.4             # DIN 934
-LEDGE_BORE = L.BEARING[1] - 4.0   # the upper bearing's outer ring has a shoulder of about 43 mm (ASSUMED)
-MOTOR_BOSS_D = 23.0      # NEMA 17's pilot of 22 mm
+LEDGE_BORE = L.LEDGE_BORE_D   # the upper bearing's outer ring has a shoulder of about 43 mm (ASSUMED)
+MOTOR_BOSS_D = L.MOTOR_PILOT_D
+BELT_PLANE = G.BELT_PLANE   # owner ruled 16 on 2026-12-06 (pan_geom.py)
 LOOSE_X = 330.0          # beyond the base's own fit test
 TIE_HEAD_Z = L.CAP[0] + TIE_LEN                     # the tie screws' head seats: their tips end flush with the cap's underside
 COVER_SEAT = L.PLATE[1] - COVER_SCREW[1] + COVER_SCREW[0]
@@ -55,7 +56,7 @@ PARAMS = [
     ("sensor_journal_d", 8.0, "Plain journal of the sensor pulley"),
     ("sensor_journal_fit", 0.15, "Added to the bore that journal runs in: more lets the magnet lean off-centre"),
     ("nut_depth", 2.6, "Depth of the tie screws' nut pockets in the cap"),
-    ("slide_nut_depth", L.SLIDE_Z[1] - L.SLIDE_Z[0] - 1.6, "Nut pockets under the slide plate's ears: 1.6 mm is left over them (PAN-33); the nut stands out below"),
+    ("slide_nut_depth", L.SLIDE_NUT_DEPTH, "Nut pockets under the slide plate's ears: 1.6 mm is left over them (PAN-33); the nut stands out below"),
     ("tie_head_z", TIE_HEAD_Z, "Tie screws' head seats above the rim, from M3 x 50 and the cap"),
 ]
 
@@ -105,6 +106,25 @@ def stadium(x, y0, y1, d, n=10):
            [(x + r * math.cos(math.radians(180 * i / n)), y1 + r * math.sin(math.radians(180 * i / n))) for i in range(n + 1)]
 
 
+def circle_pts(cx, cy, r, n=32):
+    return [(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
+def hull(pts):
+    """Convex hull, counter-clockwise (monotone chain)."""
+    pts = sorted(set((round(x, 6), round(y, 6)) for x, y in pts))
+
+    def half(seq):
+        out = []
+        for p in seq:
+            while len(out) >= 2 and (out[-1][0] - out[-2][0]) * (p[1] - out[-2][1]) - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0]) <= 0:
+                out.pop()
+            out.append(p)
+        return out[:-1]
+
+    return half(pts) + half(pts[::-1])
+
+
 def radial(angle, r0, r1, w, cx=0.0, cy=0.0):
     t = math.radians(angle)
     u, v = (math.cos(t), math.sin(t)), (-math.sin(t), math.cos(t))
@@ -146,46 +166,43 @@ def recess_box(side, x, y0, y1, far=100.0):
 def build_deck(root, D):
     d = Part(root, "print_pan_deck")
     y_out, y_in = -G.C_OUT, -G.C_IN
-    cyl(d, 0, 0, "base_od", 0, L.DECK[1], NEW)
-    cyl(d, 0, 0, 2 * L.LIP_R[1], L.LIP[0], L.LIP[1] - L.LIP[0], JOIN)        # the boss over the lower bearing's outer ring
+    cyl(d, 0, 0, "base_od", 0, L.DECK[1], NEW)                                  # flat on top: it prints top face down (S1-10)
     # open above the two recesses, closed above the USB slot in the east recess's wall (PAN-04)
     polys(d, [recess_box(*r) for r in recesses()], 0, L.DECK[1], CUT)
-    cyl(d, 0, 0, f"{L.BEARING[1]} mm + bearing_fit", 0, L.BEARING_L[1], CUT)  # lower bearing, from below, under the lip
-    cyl(d, 0, 0, 2 * L.LIP_R[0], 0, L.LIP[1], CUT)
-    # the slide plate's pocket (the layout's two rectangles over the travel; its ears get fit_clr per side) and the motor
-    f = P["fit_clr"]
-    for k, (x0, y0, x1, y1) in enumerate(G.slide_pocket()):
-        g = f if k else 0.0
-        poly(d, box(x0 - g, y0, x1 + g, y1), 0, L.SLIDE_Z[1], CUT)
+    cyl(d, 0, 0, f"{L.BEARING[1]} mm + bearing_fit", 0, L.BEARING_L[1], CUT)  # lower bearing, from below; the deck's own top 2 mm is the lip over it
+    cyl(d, 0, 0, 2 * L.LIP_BORE_R, 0, L.LIP[1], CUT)
+    # the slide plate's pocket: pan_geom.slide_pocket() already holds the ears' fit_clr; and the motor
+    for x0, y0, x1, y1 in G.slide_pocket():
+        poly(d, box(x0, y0, x1, y1), 0, L.SLIDE_Z[1], CUT)
     poly(d, box(-G.A - 0.5, y_out - G.A - 0.5, G.A + 0.5, y_in + G.A + 0.5), 0, L.MOTOR_FACE, CUT)
     shapes = [stadium(0.0, y_out, y_in, L.DECK_SHAFT_HOLE_D)] + [stadium(sx, y_out + sy, y_in + sy, P["m3_clear_d"]) for sx, sy in L.SLIDE_SCREWS]
     polys(d, shapes, 0, L.DECK[1], CUT)
     holes(d, [polar(L.RIM_R, a) for a in L.RIM_ANGLES], "insert_hole_d", 0, "insert_depth")      # the rim screws' inserts, from below
     legs = [polar(L.LEG_SCREW_R, a) for a in L.LEG_SCREWS]
     holes(d, legs, "m3_clear_d", 0, L.DECK[1])
-    holes(d, legs, "m3_head_d", 0, 3.2)                                                          # heads flush underneath
-    holes(d, L.IDLERS, L.IDLER_SPACER_D + 0.3, L.DECK[1], -1.0)                                  # seats for the idlers' lower spacers
-    holes(d, L.IDLERS, 3.6, 0, L.DECK[1])                                                        # and room for their bolts' tips
+    holes(d, legs, "m3_head_d", 0, L.LEG_SCREW[1])                                               # heads flush underneath
+    # each idler: a pocket in the deck's top, which its lower spacer's foot sits in; the bolt's hole stops 0.2 mm under the pocket's floor
+    # (a skin, so the floor prints as one bridge; drilled out with 3.6 mm). Where the wall to the 16T's slot would be thinner than 1.6 mm
+    # the pocket opens into the slot: it is cut as the hull of itself and the slot's inner end (the review judges this opening, S1-12)
+    slot_end = (0.0, y_in)
+    for ix, iy in L.IDLERS:
+        poly(d, hull(circle_pts(ix, iy, L.IDLER_POCKET[0]) + circle_pts(*slot_end, L.DECK_SHAFT_HOLE_D / 2)), L.IDLER_POCKET[1], L.DECK[1] - L.IDLER_POCKET[1], CUT)
+    holes(d, L.IDLERS, 3.6, 0, L.IDLER_POCKET[1] - L.IDLER_SKIN)
     holes(d, L.FEET, "insert_hole_d", L.DECK[1], "-insert_depth")                                # the sensor carriage
     # underneath: a tab that holds the fan down, and three arches to tie the cables to
     fx0, fy0, fx1, fy1 = G.fan_rect()
     fc = (fy0 + fy1) / 2
     poly(d, box(L.FAN_X - 3.0, fc - 5.0, L.FAN_X + 3.0, fc + 5.0), 0, -(P["interior_h"] - L.FAN_LIFT - L.FAN[0] - 0.3), JOIN)
-    drop, bar, along_, across = L.TIE
+    drop, bar, _, _, foot = L.TIE
     for n, pts, ties in L.WIRES.values():
-        for tx, ty in ties:
-            # along the lane's segment that the tie lies on
-            horizontal = any(abs(y0 - ty) < 1e-6 and abs(y1 - ty) < 1e-6 and min(x0, x1) - 1e-6 <= tx <= max(x0, x1) + 1e-6 for (x0, y0), (x1, y1) in zip(pts, pts[1:]))
-
-            def place(a0, a1, c0, c1):
-                return box(tx + a0, ty + c0, tx + a1, ty + c1) if horizontal else box(tx + c0, ty + a0, tx + c1, ty + a1)
-
-            h = along_ / 2
-            if G.pt_rect((0.0, 0.0), G.rect(*place(-h, h, -across / 2, across / 2)[0], *place(-h, h, -across / 2, across / 2)[2])) < L.BEARING[1] / 2:
-                print(f"NOT BUILT: the cable arch at ({tx}, {ty}) lies inside the lower bearing's seat of r {L.BEARING[1] / 2}")
-                continue
-            polys(d, [place(-h, h, -across / 2, -across / 2 + 2.4), place(-h, h, across / 2 - 2.4, across / 2)], 0, -drop, JOIN)
-            poly(d, place(-h, h, -across / 2, across / 2), -drop, -bar, JOIN)
+        for tie in ties:
+            x0, y0, x1, y1 = G.arch_rect(pts, tie)          # the footprint the check uses too
+            if y1 - y0 > x1 - x0:   # the wires run along x: a foot at each end across them
+                feet = [box(x0, y0, x1, y0 + foot), box(x0, y1 - foot, x1, y1)]
+            else:
+                feet = [box(x0, y0, x0 + foot, y1), box(x1 - foot, y0, x1, y1)]
+            polys(d, feet, 0, -drop, JOIN)
+            poly(d, box(x0, y0, x1, y1), -drop, -bar, JOIN)
     return d
 
 
@@ -303,7 +320,7 @@ def build_shaft(root, cx=0.0, name="print_pan_shaft"):
 
 def build_small(root):
     cap = Part(root, "print_pan_cap")
-    cyl(cap, 0, 0, L.RING_D + 1.0, L.CAP[0], L.CAP[1] - L.CAP[0], NEW)
+    cyl(cap, 0, 0, L.CAP_D, L.CAP[0], L.CAP[1] - L.CAP[0], NEW)
     cyl(cap, 0, 0, L.RING_D, L.CAP[1], L.BEARING_L[0] - L.CAP[1], JOIN)        # a lip that touches the inner ring only
     cyl(cap, 0, 0, "cable_bore_d", L.CAP[0], L.BEARING_L[0] - L.CAP[0], CUT)
     holes(cap, [polar(L.TIE_R, a) for a in L.TIES], "m3_clear_d", L.CAP[0], L.BEARING_L[0] - L.CAP[0])
@@ -323,10 +340,12 @@ def build_small(root):
 
     for i, (x, y) in enumerate(L.IDLERS):   # each spacer touches the bearing's inner ring only, on a 5 mm step
         lo = Part(root, f"print_pan_idler_spacer_low_{i + 1}")
-        cyl(lo, x, y, L.IDLER_SPACER_D, L.DECK[1] - 1.0, L.IDLER[0] - 0.4 - L.DECK[1] + 1.0, NEW)
+        foot_z, foot_top = L.IDLER_FOOT[1], L.IDLER_FOOT[2]
+        cyl(lo, x, y, L.IDLER_FOOT[0], foot_z, foot_top - foot_z, NEW)              # the foot, which the deck's pocket locates
+        cyl(lo, x, y, L.IDLER_SPACER_D, foot_top, L.IDLER[0] - 0.4 - foot_top, JOIN)
         cyl(lo, x, y, 5.0, L.IDLER[0] - 0.4, 0.4, JOIN)
-        cyl(lo, x, y, "m3_clear_d", L.DECK[1] - 1.0, L.IDLER[0] - L.DECK[1] + 1.0, CUT)
-        poly(lo, hexagon_pts(x, y, nut_r(), 0.0), L.DECK[1] - 1.0, 1.9, CUT)   # a thin nut, DIN 439
+        cyl(lo, x, y, "m3_clear_d", foot_z, L.IDLER[0] - foot_z, CUT)
+        poly(lo, hexagon_pts(x, y, nut_r(), 0.0), foot_z, 1.9, CUT)   # a thin nut, DIN 439, from the foot's underside
         hi = Part(root, f"print_pan_idler_spacer_top_{i + 1}")
         cyl(hi, x, y, 8.0, L.IDLER[1] + 0.4, L.PLATE[0] - L.IDLER[1] - 0.4, NEW)
         cyl(hi, x, y, 5.0, L.IDLER[1], 0.4, JOIN)
@@ -336,8 +355,7 @@ def build_small(root):
 def build_pulley(root, teeth, cx, name):
     p = Part(root, name)
     poly(p, gt2(teeth, cx), L.PULLEY[0], L.PULLEY[1] - L.PULLEY[0], NEW)
-    cyl(p, cx, 0, 2 * L.PULLEY_RECESS[0], L.PULLEY[0], L.PULLEY_RECESS[1] - L.PULLEY[0], CUT)   # over the deck's lip
-    keyed_bore(p, cx, 0, L.PULLEY_RECESS[1], L.PULLEY[1] - L.PULLEY_RECESS[1])
+    keyed_bore(p, cx, 0, L.PULLEY[0], L.PULLEY[1] - L.PULLEY[0])      # a plain disc (S1-10)
     return p
 
 
@@ -447,7 +465,7 @@ def refs(root):
 
     add("koop_pan_6807_2RS", [("lower", tube(0, 0, *L.BEARING_L, L.BEARING[1], L.BEARING[0])), ("upper", tube(0, 0, *L.BEARING_U, L.BEARING[1], L.BEARING[0]))])
     add("koop_pan_F623", [(f"idler {i + 1}", tube(x, y, *L.IDLER, 11.5, 3.0)) for i, (x, y) in enumerate(L.IDLERS)])
-    belt_z = (L.PULLEY[0] + L.PULLEY[1]) / 2
+    belt_z = BELT_PLANE
     add("koop_pan_GT2_16T", [("pulley, flanges 14 mm (estimate), 4.5 mm under the belt plane", tube(0, my, belt_z - 4.5, belt_z + 9.5, 2 * G.belts.PULLEY_FLANGE_R)),
                              ("motor shaft", tube(0, my, L.MOTOR_FACE, L.MOTOR_FACE + 24.0, 5.0))])
     add("koop_pan_magnet_D6x2.5", [("magnet", tube(0, L.SENSOR_Y, L.S_TEETH[1] - 2.5, L.S_TEETH[1], 6.0))])
@@ -462,14 +480,16 @@ def refs(root):
         x, y = sx, my + sy
         screws += [(f"slide washer {i + 1}", tube(x, y, L.DECK[1], L.DECK[1] + 0.5, 7.0, 3.2)),
                    (f"slide head {i + 1}", tube(x, y, L.DECK[1] + 0.5, L.DECK[1] + 3.5, 5.5)),
-                   (f"slide M3x8 {i + 1}", tube(x, y, L.DECK[1] + 0.5 - 8.0, L.DECK[1] + 0.5, 3.0)),
+                   (f"slide M3x{L.SLIDE_SCREW:.0f} {i + 1}", tube(x, y, L.DECK[1] + 0.5 - L.SLIDE_SCREW, L.DECK[1] + 0.5, 3.0)),
                    (f"slide nut {i + 1}", tube(x, y, nut_top - NUT_M3, nut_top, 5.5, 3.0))]
     screws += [(f"tie M3x50 at {a}", tube(*polar(L.TIE_R, a), TIE_HEAD_Z - TIE_LEN, TIE_HEAD_Z, 3.0)) for a in L.TIES]
     screws += [(f"tie head at {a}", tube(*polar(L.TIE_R, a), TIE_HEAD_Z, TIE_HEAD_Z + 3.0, 5.5)) for a in L.TIES]
     screws += [(f"tie nut at {a}", tube(*polar(L.TIE_R, a), L.CAP[0] + P["nut_depth"] - NUT_M3, L.CAP[0] + P["nut_depth"], 5.5, 3.0)) for a in L.TIES]
     screws += [(f"carriage M3x8 {i + 1}", tube(x, y, L.DECK[1] + 4.0, L.DECK[1] + 7.0, 5.5)) for i, (x, y) in enumerate(L.FEET)]
     screws += [(f"sensor M3x12 button head {i + 1}", tube(x, y, L.SEAT[1] + 2.0, L.SEAT[1] + 3.65, 5.7)) for i, (x, y) in enumerate(L.SEAT_SCREWS)]
-    screws += [(f"leg M3x10 at {a}", tube(*polar(L.LEG_SCREW_R, a), 0.2, 3.2, 5.5)) for a in L.LEG_SCREWS]
+    lz = L.LEG_SCREW[1]
+    screws += [(f"leg M3x{L.LEG_SCREW[0]:.0f} head at {a}", tube(*polar(L.LEG_SCREW_R, a), 0.2, lz, 5.5)) for a in L.LEG_SCREWS]
+    screws += [(f"leg M3x{L.LEG_SCREW[0]:.0f} shank at {a}", tube(*polar(L.LEG_SCREW_R, a), lz, lz + L.LEG_SCREW[0] - 0.0, 3.0)) for a in L.LEG_SCREWS]
     add("koop_pan_screws", screws)
     bolt = L.PLATE[1] - 3.2
     add("koop_pan_idler_bolts", [(f"idler M3x25 {i + 1}", tube(x, y, bolt - 25.0, bolt, 3.0)) for i, (x, y) in enumerate(L.IDLERS)] +

@@ -21,7 +21,7 @@ ok = lambda v, lim: "ok  " if v <= lim else "FAIL"
 
 print("PAN-13, the end stop")
 T = 0.42 * 7.5 * 3           # N·m: the 42 Ncm motor stalled, at 7.5:1, times 3
-BLOCK_IN = L.STOP_R[0] + 1.51          # mm: the block's inner face as build_pan.py draws it (PAN-32's 1.5 to the disc)
+BLOCK_IN = L.STOP_BLOCK_R              # mm: the block's inner face as build_pan.py draws it (PAN-32's 1.5 to the disc)
 r = (BLOCK_IN + L.STOP_R[1]) / 2        # mm: where tooth and block meet
 F = T / (r / 1000)
 tw, tt = math.radians(2 * L.STOP_TOOTH) * L.STOP_R[0], L.DISC[1] - L.DISC[0]   # the tooth's root on the disc, and the disc's thickness
@@ -89,5 +89,5 @@ print(f"  {ok(6 * m_deck / sp ** 2, ALONG)} the same if it had to cross the {sp:
 m_plate = M * 1000 / (math.pi * rb)
 print(f"  {ok(6 * m_plate / tp ** 2, ALONG)} top plate at the bearing: {6 * m_plate / tp ** 2:.1f} N/mm2 in bending, along layers (limit {ALONG})")
 print(f"  rim screws: {2 * M / (6 * L.RIM_R / 1000):.0f} N each; yoke screws on r {L.YOKE_R:.0f}: {2 * M / (6 * L.YOKE_R / 1000):.0f} N each; leg screws: {M / (2 * L.LEG_SCREW_R / 1000) / 3:.0f} N each")
-ledge = L.BEARING[1] - 4.0        # LEDGE_BORE in build_pan.py, on the bearing's ASSUMED shoulder
+ledge = L.LEDGE_BORE_D            # as build_pan.py bores it, on the bearing's ASSUMED shoulder
 print(f"  seat of the upper bearing: {Fb / (L.BEARING[1] * L.BEARING[2]):.2f} N/mm2; ledge under it carries {W:.0f} N on {math.pi / 4 * (L.BEARING[1] ** 2 - ledge ** 2):.0f} mm2")

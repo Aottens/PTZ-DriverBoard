@@ -52,7 +52,7 @@ EXPORT = fb.HEAD + f"""
 """
 # how each part is turned for the bed; the rest print as drawn
 TURN = {"cover": "over", "deck": "over", "frame": "over", "shaft": "over", "sensor_pulley": "over", "cap": "over", "idler_spacer_top_1": "over", "idler_spacer_top_2": "over",
-        "sensor_carriage": "side", "slide_plate": "over", "pulley_120T": "over", "pulley_100T": "over"}
+        "sensor_carriage": "north", "slide_plate": "over", "pulley_120T": "over", "pulley_100T": "over"}
 
 
 def to_bed(path, how):
@@ -63,8 +63,8 @@ def to_bed(path, how):
             x, y, z = t[k], t[k + 1], t[k + 2]
             if how == "over":      # half a turn about x
                 t[k + 1], t[k + 2] = -y, -z
-            elif how == "side":    # a quarter turn about y: the part's -x face goes down
-                t[k], t[k + 2] = -z, x
+            elif how == "north":   # a quarter turn about x: the part's north (+y) face goes down (S1-10)
+                t[k + 1], t[k + 2] = z, -y
     lo = [min(t[k + j] for t in tris for k in (3, 6, 9)) for j in range(3)]
     for t in tris:
         for k in (3, 6, 9):
