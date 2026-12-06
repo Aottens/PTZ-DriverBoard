@@ -65,7 +65,7 @@ GAPS = [("print_pan_", "ref_board_boxes", 2.0, "PAN-03", "to every board box"), 
 # criteria answered elsewhere: where
 ELSEWHERE = {"PAN-08": "on paper: pan-build.md", "PAN-09": "model: three grooves and tabs, by inspection", "PAN-12": "by inspection, and pan_calc.py (PAN-21)",
              "PAN-13": "pan_calc.py", "PAN-18": "pan_calc.py", "PAN-20": "pan_calc.py", "PAN-21": "pan_calc.py", "PAN-24": "pan-build.md, bought parts",
-             "PAN-25": "pan-build.md, assembly; no blind review of this layout yet"}
+             "PAN-25": "pan-build.md, assembly; blind review S1-12 (mechanica/pan/review/base-pan-blind-review.md)"}
 
 
 def check():
@@ -293,8 +293,45 @@ def check():
             gap, ref = min((dist(arch, b), b.name) for b in boxes)
             res("PAN-03", gap >= 2.0 - TOL, f"cable arch at {tie}, in the model: {gap:.2f} mm to the nearest board box ({ref}), at least 2.0")
             res("PAN-03", dist(arch, shell) >= 1.0 - TOL, f"cable arch at {tie}, in the model: {dist(arch, shell):.2f} mm to the shell, at least 1.0")
+    # --- S1-12, K2: the motor's lead housing (MOTOR_LEADS) at each end of the travel, against the shell with its ribs and the board ---
+    houses = [b for b in motors if b.name.startswith("lead housing")]
+    want_h = L.MOTOR_LEADS[1] * L.MOTOR_LEADS[2] * L.MOTOR_LEADS[3]
+    res("PAN-31", len(houses) == 3 and all(abs(b.volume * 1000 - want_h) < 0.5 for b in houses),
+        f"motor's lead housing in the model: {len(houses)} bodies (3 wanted: nominal, out, in) of {[round(b.volume * 1000, 1) for b in houses]} mm3, the layout's {want_h:.0f} ({L.MOTOR_LEADS[1]} out, {L.MOTOR_LEADS[2]} long, {L.MOTOR_LEADS[3]} wide, {L.MOTOR_LEADS[0]})")
+    h_wall = min([dist(h, f) for h in houses for f in walls], default=-1.0)
+    h_box = min([dist(h, b) for h in houses for b in boxes], default=-1.0)
+    res("PAN-31", h_wall >= G.MOTOR_WALL - TOL, f"lead housing over its travel to the shell (ribs, rim bosses, wall), apart from the floor's top face: {h_wall:.2f} mm, at least {G.MOTOR_WALL}")
+    res("PAN-31", h_box >= G.MOTOR_BOX - TOL, f"lead housing over its travel to every board box: {h_box:.2f} mm, at least {G.MOTOR_BOX}")
+    rx0, ry0, rx1, ry1 = G.lead_room()
+    fl_rel = par["floor_t"] - rim    # the floor's top face, above the rim (negative)
+    v = inter(shell, box_solid(rx0, ry0, rx1, ry1, fl_rel + 0.01, fl_rel + G.BASE["RIB_H"] + 0.5))
+    res("PAN-31", v < 0.01, f"shell's ribs in the lead room x {rx0:.1f}..{rx1:.1f}, y {ry0:.1f}..{ry1:.1f}: {v:.2f} mm3 (none wanted)")
+
+    # --- S1-12, K1 (PAN-38): the slot for the sensor's cable through the deck ---
+    sx0, sy0, sx1, sy1 = L.SENSOR_SLOT
+    zm = L.DECK[1] / 2
+    slot_box = box_solid(sx0, sy0, sx1, sy1, 0.0, L.DECK[1])
+    left = inter(deck, slot_box)
+    res("PAN-38", left < 0.5, f"deck inside the slot's box {sx1 - sx0:.0f} x {sy1 - sy0:.0f} mm at ({(sx0 + sx1) / 2:.0f}, {(sy0 + sy1) / 2:.0f}), top to bottom: {left:.2f} mm3 left (none wanted)")
+    cx_, cy_ = (sx0 + sx1) / 2, (sy0 + sy1) / 2
+    beside = [inside_at(deck, sx0 - 0.3, cy_, zm), inside_at(deck, sx1 + 0.3, cy_, zm), inside_at(deck, cx_, sy0 - 0.3, zm), inside_at(deck, cx_, sy1 + 0.3, zm)]
+    res("PAN-38", all(beside), f"deck 0.3 mm beyond each side of the slot is solid (W, E, S, N): {beside}")
+    walls_s = [("carriage's feet inserts", [solid(x, y, L.DECK[1] - par["insert_depth"], L.DECK[1], par["insert_hole_d"]) for x, y in L.FEET]),
+               ("frame's leg screws", [solid(*G.polar(L.LEG_SCREW_R, a), 0.0, L.DECK[1], par["m3_clear_d"]) for a in L.LEG_SCREWS]),
+               ("a rim insert", [solid(*G.polar(L.RIM_R, a), 0.0, par["insert_depth"], par["insert_hole_d"]) for a in L.RIM_ANGLES]),
+               ("lower bearing's seat", [solid(0.0, 0.0, 0.0, L.BEARING_L[1], L.BEARING[1] + par["bearing_fit"])])]
+    for text, ss in walls_s:
+        v = min(dist(slot_box, s_) for s_ in ss)
+        res("PAN-38", v >= G.WALL_MIN - TOL, f"in the model, deck between the slot and {text}: {v:.2f} mm, at least {G.WALL_MIN}")
+    v = dist(slot_box, moved(body("print_pan_sensor_carriage"), 0.0, -L.SENSOR_TRAVEL))
+    res("PAN-38", v >= G.WALL_MIN - TOL, f"in the model, slot to the sensor carriage at the end of its travel nearest the slot: {v:.2f} mm, at least {G.WALL_MIN}")
+    res("PAN-38", dist(slot_box, body("print_pan_frame")) >= G.WALL_MIN - TOL, f"in the model, slot to the frame (its legs): {dist(slot_box, body('print_pan_frame')):.2f} mm, at least {G.WALL_MIN}")
+    down = box_solid(sx0, sy0, sx1, sy1, -L.INTERIOR_H, 0.0)   # the slot carried down to the floor
+    v = min(dist(down, b) for b in boxes)
+    res("PAN-38", v >= G.OVER_BOARD - TOL, f"in the model, the slot carried down to the floor to every board box: {v:.2f} mm, at least {G.OVER_BOARD}")
+
     cap_z = body("print_pan_cap").boundingBox.minPoint.z * 10
-    patch = [b for b in boxes if b.boundingBox.minPoint.x * 10 < 5.75 and b.boundingBox.maxPoint.x * 10 > -5.75 and b.boundingBox.minPoint.y * 10 < 5.75 and b.boundingBox.maxPoint.y * 10 > -5.75]
+    patch =[b for b in boxes if b.boundingBox.minPoint.x * 10 < 5.75 and b.boundingBox.maxPoint.x * 10 > -5.75 and b.boundingBox.minPoint.y * 10 < 5.75 and b.boundingBox.maxPoint.y * 10 > -5.75]
     tallest = max([b.boundingBox.maxPoint.z * 10 for b in patch] + [par["floor_t"] + par["standoff_h"] + par["pcb_t"] + G.SMD_H])
     res("PAN-35", cap_z - tallest >= G.EXIT - TOL, f"free under the bore's mouth, measured from the cap's underside to the tallest box in the 11.5 x 11.5 mm under it: {cap_z - tallest:.2f} mm, at least {G.EXIT}")
 
@@ -390,7 +427,7 @@ def check():
     R.setdefault("PAN-23", []).append((None, "parameters in the design: " + ", ".join(sorted(par))))
 
     print("\n=== result per criterion ===")
-    for i in range(1, 38):
+    for i in range(1, 39):
         c = f"PAN-{i:02d}"
         rows = R.get(c, [])
         fails = [t for g, t in rows if g is False]

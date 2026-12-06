@@ -21,7 +21,7 @@ EXPECTED = [("koop_insert", "print_base_shell", "inserts are drawn at the hole's
             ("koop_M3x6", "ref_board_step", "screws pass through the board"),
             ("koop_M3x6", "koop_insert", "screws thread into the inserts"),
             ("ref_board_boxes", "ref_plugs", "a plug in its jack")]
-ELSEWHERE = {"BASE-15": "by review of each screw's load path (base-spec.md)", "BASE-16": "by walk-through (base-bom-en-montage.md); no blind review of this layout yet",
+ELSEWHERE = {"BASE-15": "by review of each screw's load path (base-spec.md)", "BASE-16": "by walk-through (base-bom-en-montage.md); blind review S1-12 (mechanica/pan/review/base-pan-blind-review.md)",
              "BASE-17": "a parameter changed in Fusion and the timeline checked (base-spec.md)", "BASE-18": "base-bom-en-montage.md",
              "BASE-19": "stiffness.py and pan_calc.py"}
 
@@ -157,6 +157,16 @@ def check():
     for _, m in bodies("ref_pan_motor"):
         res("BASE-12", inter(shell, m) < 0.01, f"{m.name} (40 mm): {min(dist(m, f) for f in walls):.2f} mm to the shell apart from the floor's top face")
     face_z = rim + L.MOTOR_FACE
+    # S1-12, K2: the lead housing (MOTOR_LEADS) over the same travel; the shell keeps `lead_room()` free of ribs
+    houses = [b for _, b in bodies("ref_pan_motor") if b.name.startswith("lead housing")]
+    res("BASE-12", len(houses) == 3, f"motor's lead housing in the model: {len(houses)} bodies (3 wanted: nominal, out, in)")
+    for h in houses:
+        res("BASE-12", inter(shell, h) < 0.01, f"{h.name}: {inter(shell, h):.2f} mm3 in the shell, {min(dist(h, f) for f in walls):.2f} mm to it apart from the floor's top face (at least {G.MOTOR_WALL})")
+    h_wall = min([dist(h, f) for h in houses for f in walls], default=-1.0)
+    res("BASE-12", h_wall >= G.MOTOR_WALL - 0.005, f"lead housing over its travel to the nearest floor rib, rim boss and wall: {h_wall:.2f} mm, at least {G.MOTOR_WALL}")
+    rx0, ry0, rx1, ry1 = G.lead_room()
+    v = inter(shell, box(rx0, ry0, rx1, ry1, fl + 0.01, fl + G.BASE["RIB_H"] + 0.5))
+    res("BASE-12", v < 0.01, f"shell's ribs in the lead room x {rx0:.1f}..{rx1:.1f}, y {ry0:.1f}..{ry1:.1f}: {v:.2f} mm3 (none wanted)")
     for dy in (-2.0, 2.0):
         c = L.BELT_C - dy
         m = box(-G.A, -c - G.A, G.A, -c + G.A, face_z - 38.0, face_z)
