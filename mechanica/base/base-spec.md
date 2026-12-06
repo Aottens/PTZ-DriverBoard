@@ -25,7 +25,7 @@ the underside of the floor. The board's north edge is at y = 46.3, its west edge
 
 - **A1 Printer and material:** FDM, 0.4 mm nozzle, 0.2 mm layers, PETG, bed 256 × 256 mm: the owner's Bambu Lab
   P1S (chat, 2026-12-04).
-- **A2 Round, Ø174 mm** (owner, 2026-12-04, `DECISIONS.md`; modelled at Ø165), though the owner allows another shape (chat, 2026-11-28). The head turns above it,
+- **A2 Round, Ø174 mm** (owner, 2026-12-04, `DECISIONS.md`; modelled on Ø174 since S1-09), though the owner allows another shape (chat, 2026-11-28). The head turns above it,
   and the 120T pulley, the motor and the board already fill this circle (MEC-08).
 - **A3 Mounting:** a 3/8"-16 and a 1/4"-20 tripod thread side by side, and four rubber feet (owner, chat,
   2026-11-28). Their spacing of 25 mm is an assumption: plates with two screws carry them in a slot.
@@ -38,8 +38,11 @@ the underside of the floor. The board's north edge is at y = 46.3, its west edge
 - **A6 Heights of modules, plugs and cable bends** are the ones in `check_fit.py`, several of them estimates
   (the 12 mm heat sink above all).
 - **A7 Fan:** a 30 × 30 × 10 mm 5 V fan, if one is fitted at all (AUX-03: at most 0.2 A).
-- **A8 Pan motor:** 42.3 mm square, 38 mm long (17HE15-1504S), hanging from the deck with its face 3 mm inside
-  it, sliding ±2 mm for belt tension, as on the rig.
+- **A8 Pan motor:** 42.3 mm square, sized at 40 mm long as the largest candidate (the 17HE15-1504S drawing of
+  6.7.2022 says 38), hanging from the deck on a slide plate with its face 3 mm inside it, sliding 1.5 mm out and
+  0.5 mm in for belt tension (PAN-06). Its lead housing stands 6.5 mm out of the east side face at the tail, 10 mm
+  long, 16 mm wide (ASSUMED), until the owner has measured his motor (`specs/modules/pan.md`, A2 and PAN-31).
+  (Reworded 2026-12-06, S1-15; until then: 38 mm long, ±2 mm, no lead housing.)
 - **A9 USB:** the two USB-C sockets lie somewhere in the module's 25.4 mm width; their exact spacing was not
   read from a drawing, so the window spans the whole width.
 
@@ -70,7 +73,7 @@ the underside of the floor. The board's north edge is at y = 46.3, its west edge
 | BASE-09 | Driver heat (DRV-05, MEC-06) | Vent slots at both ends of the driver row, at least 500 mm² open on each side; a seat for a 30 mm fan that blows along the row, usable without it | Slot count × area; fan box in the model without interference |
 | BASE-10 | Cables | Nothing from the shell stands above the board inside the board's outline, so cables from the pan shaft come down freely; the supply lead and antenna lead have a free path along the wall | Interference check with the boxes; inspection of the model |
 | BASE-11 | Mounting to the world | A Ruthex RX-3/8-16x12.7 and an RX-1/4x6.4 insert, each set from below with its face flush with the underside (0 to 0.2 mm under it, never proud), so a tripod screw clamps brass against the tripod's plate. Holes as Ruthex draws them: Ø11.9 × 13.7 and Ø8.0 × 7.4. Wall at least 6.0 and 3.3 mm. A closed roof of 0.8 mm over each hole, at least 0.5 mm under the tips of the board's pins; brass at least 2.0 mm from any pin or pad. No nut, pocket or retainer. Flat underside for four stick-on feet | `check_base.py`: roof and brass against the pin tips, wall from the parameters, interference |
-| BASE-12 | Pan motor clears the shell | No interference with a 42.3 × 42.3 × 38 mm motor over ±2 mm of travel | Interference check, both ends of travel |
+| BASE-12 | Pan motor clears the shell | The motor of A8, 42.3 × 42.3 × 40 mm with its lead housing, over PAN-06's travel (1.5 mm out, 0.5 in), keeps PAN-31's room: 1.0 mm to the wall at full thickness, 2.0 mm under its tail, and from the lead housing 1.0 mm to the nearest floor rib, a rim boss and the wall (reworded 2026-12-06, S1-15; until then: a 38 mm motor over ±2 mm) | Interference check, both ends of travel; `pan_geom.py` lines PAN-31 |
 | BASE-13 | Deck interface | Flat rim; six full-height bosses joined to the wall, each with a through hole for an M3 × 50 from under the floor into an insert in the deck, in a pattern with one mirror axis so the deck fits one way round (reworded 2026-12-05 with PAN-01; until then: inserts in the rim) | Model |
 | BASE-14 | Prints without support | Shell printed floor down: no overhang beyond 45° except bridges of at most 26 mm; no wall under 1.6 mm | Face normals and wall thickness by script; bridges listed |
 | BASE-15 | Loaded parts not along layer lines | Posts and bosses are loaded along z or in compression; a tripod insert carries the head's load into the floor through its knurl over its whole length, and the clamping force stays in the brass; no screw pulls a thin feature sideways across its layers | Review of each fastener's load path |
@@ -100,7 +103,7 @@ model or a calculation.** No blind review of this layout yet. "Measured" below m
 | BASE-09 | met by calculation | 630 mm² open at each end (500 asked), 3 mm tie under the rim; the fan sits in its seat without interference, 4.4 mm to the nearest box, a plenum of 14.9 mm behind it. **No temperature is calculated or measured** |
 | BASE-10 | met | Nothing of the shell stands above the board inside its outline |
 | BASE-11 | met in the model | 3/8": roof 0.65 mm under the pin tips, wall 6.05, brass 2.45 under them. 1/4": roof 6.95, brass 8.75 under the pins (in plan it lies under F102). **Pull-out and torque are not calculated** |
-| BASE-12 | met in the model | Motor 42.3 × 40 (ASSUMED) nominal, slid out and in: 1.35 mm to the shell apart from the floor's top face. As written (38 mm, ±2 mm): no overlap |
+| BASE-12 | square met in the model; lead housing in the layout only | Motor 42.3 × 40 (ASSUMED) nominal, slid out and in: 1.35 mm to the shell apart from the floor's top face. The lead housing (S1-12, K2) by `pan_geom.py`: 1.15 mm to the nearest rib, 7.22 to a rim boss, 13.18 to the wall, **but the shell as built still has ribs there** (S1-13) |
 | BASE-13 | met | Rim at 48.0 mm; six through holes with head counterbores on r 80.5 at 53°, 127°, -33°, -147°, -62°, -118°; six bosses reach the rim |
 | BASE-14 | met | 33 downward faces, all flat, longest 18.0 mm (26 allowed). Least wall between two things in the wall 1.62 mm |
 | BASE-15 | met by review | Board screws pull inserts along z in posts that stand on the floor; the rim screws clamp the full-height bosses in compression; a tripod insert sits in the floor |

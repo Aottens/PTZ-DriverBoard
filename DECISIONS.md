@@ -4,6 +4,37 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-06 — The owner's four rulings after the blind review of base and pan
+
+**Decision (the owner, in chat on 2026-12-06: "Ja, alle vier", on the four questions of S1-12's report; written into
+the criteria by S1-15):**
+
+1. **The sensor's cable through the deck has a criterion of its own, PAN-38,** and **PAN-31 names the motor's lead
+   housing** (17HE15-1504S drawing of 6.7.2022: 6.5 mm out of one side face at the tail, 10 mm long; 16 mm wide and
+   a PHR-4 plug in it ASSUMED). The minimums are the ones S1-12's layout lines already held: 1.0 mm round the PHR-4
+   housing, 1.6 mm of deck round the slot, 2.0 mm in plan to the board; 1.0 mm from the lead housing to rib, room
+   edge, boss and wall, 2.0 to the board.
+2. **The lead housing sits on the east side** until the owner has measured his motor (`tests/hardware/pan-fit-test.md`, 1.4).
+3. **PAN-14 stays "not shown" until a build exists (B1), and the stop's contact patch of 6 mm² stays (B5),** as the
+   entry below accepted them; the criteria's results now say so.
+4. **Stale words are put right:** PAN-02 and PAN-27 say Ø174; PAN-03 names the cap, the three cable arches and the fan
+   tab below the rim; PAN-32 excepts a bearing's own spacers against its outer ring; pan A2, base A8 and BASE-12 say a
+   40 mm motor with its lead housing over PAN-06's travel (1.5 out, 0.5 in).
+
+**Alternatives considered:** filing the slot under PAN-25/33/36 as S1-12 did (no criterion would say a cable must get
+down, which is how K1 was missed); the lead housing west (no evidence for either side until the motor is measured;
+east has 14.15 mm to the board, north has 1.0); a tie point on the cap now (see below); PAN-32 without the exception
+(the idlers could not meet it with any spacer that clamps the inner ring).
+
+**Reasoning:** each was found by the blind review and fixed or accepted in S1-12; the criteria have to say what the
+layout already checks, or the next review finds the same gap again. No layout number changes.
+
+**Reversal trigger:** the owner's motor has its leads on the west side, or a different housing (checklist 1.4): then
+`MOTOR_LEADS` and `LEAD_ROOM` move and PAN-31's lines are run again. A sensor board whose plug is larger than a
+PHR-4 (R-T2): then the slot grows by PAN-38. The cable loop or the stop tooth fails on the first build: see the entry below.
+
+---
+
 ## 2026-12-06 — What the blind review of base and pan on Ø174 leaves as it is
 
 **Decision (Claude, in S1-12, within the open choices of its brief, which the owner approved on 2026-12-06; the owner

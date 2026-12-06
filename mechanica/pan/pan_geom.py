@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Base and pan stage on Ø174, checked against their minimums (specs/modules/pan.md, PAN-31..37; S1-07).
+"""Base and pan stage on Ø174, checked against their minimums (specs/modules/pan.md, PAN-31..38; S1-07).
 
   python3 mechanica/pan/pan_geom.py
 
@@ -8,7 +8,8 @@ as ordered); fits and wall sizes are the PARAMS of build_base.py. Prints ok / FA
 FAIL. The stage as built at Ø165 is not measured here any more: its 28 failing lines are in git (bd5a2d4) and in
 pan.md, "What is under a sensible minimum today".
 
-Every minimum below is Claude's number, a knob; the owner approved PAN-31..37 on 2026-12-04 (gate 1).
+Every minimum below is Claude's number, a knob; the owner approved PAN-31..37 on 2026-12-04 (gate 1) and PAN-38
+on 2026-12-06 (S1-15).
 
 ponytail: plan-view chains and height stacks on boxes, circles and belt bands. No 3D interference: check_pan.py in
 Fusion stays the check of a built model (S1-09).
@@ -43,7 +44,7 @@ BASE = consts(os.path.join(HERE, "..", "base", "build_base.py"))
 P = {n: v for n, v, _ in BASE["PARAMS"]}
 BOARD = json.load(open(os.path.join(HERE, "..", "base", "board_data.json")))
 
-# --- the minimums (PAN-31..37): knobs ---
+# --- the minimums (PAN-31..38): knobs ---
 MOTOR_WALL, MOTOR_TAIL, MOTOR_EDGE, MOTOR_BOX = 1.0, 2.0, 1.0, 2.0   # PAN-31: to the wall, under the tail, to the board's edge, to a box on it
 RUN, ADJUST = 1.5, 1.0        # PAN-32: turning or belt against fixed; a part slid to adjust, at the ends of its travel
 WALL_MIN, LEDGE_MIN = 1.6, 2.0   # PAN-33: any printed wall; a ledge or lip under a bearing's ring
@@ -51,6 +52,7 @@ PLUG, PLUG_ROUND = 13.8, 2.0  # PAN-34: a JST XHP-4 housing across its corners, 
 WIRE = 1.5                    # ASSUMED: a wire's diameter; a bundle of n is 1.5 x sqrt(n) x 1.155
 EXIT = 15.0                   # PAN-35: free under the bore's mouth
 OVER_BOARD = 2.0              # PAN-36: deck and whatever hangs under it, over every box
+PHR4, SLOT_ROUND = (9.9, 4.5), 1.0   # PAN-38: the sensor cable's PHR-4 housing (ASSUMED) and the room round it in the deck's slot
 KEY_FREE = 1.0                # PAN-37: round a straight key's shank
 KEY = {2.5: 1.445, 2.0: 1.155}   # a hex key's radius across its corners: 2.5 mm for a cap head, 2 mm for a countersunk one
 SMD_H = 2.0                   # ASSUMED: tallest part on the board that is not a box
@@ -387,11 +389,11 @@ def stage_lines():
     slot_on_top = min(L.FOOT[1] - L.SENSOR_TRAVEL - slot[3], min(pt_rect(f, slot) for f in L.FEET) - P["insert_hole_d"] / 2, slot_legs)
     slot_rim = min(pt_rect(polar(L.RIM_R, a), slot) for a in L.RIM_ANGLES) - P["insert_hole_d"] / 2
     return [
-        # S1-12, K1: the sensor cable's slot through the deck
-        ("PAN-25", "sensor cable's slot: round a PHR-4 housing", min((slot[2] - slot[0] - 9.9) / 2, (slot[3] - slot[1] - 4.5) / 2), ADJUST, "housing 9.9 x 4.5 mm, ASSUMED; slot %.0f x %.0f" % (slot[2] - slot[0], slot[3] - slot[1])),
-        ("PAN-33", "deck between that slot and the carriage's feet, its inserts and the frame's legs", slot_on_top, WALL_MIN, "carriage full in"),
-        ("PAN-33", "deck between that slot and the lower bearing's seat, a rim insert and the rim", min(pt_rect((0.0, 0.0), slot) - (L.BEARING[1] + 0.15) / 2, slot_rim, R_IN - slot_far), WALL_MIN, ""),
-        ("PAN-36", "that slot comes out clear of the board, nearest %s" % slot_under[1], slot_under[0], OVER_BOARD, "in plan: the cable drops beside the board to its sensor plug"),
+        # PAN-38 (S1-12, K1; criterion S1-15): the sensor cable's slot through the deck
+        ("PAN-38", "sensor cable's slot: round a PHR-4 housing", min((slot[2] - slot[0] - PHR4[0]) / 2, (slot[3] - slot[1] - PHR4[1]) / 2), SLOT_ROUND, "housing %.1f x %.1f mm, ASSUMED; slot %.0f x %.0f" % (*PHR4, slot[2] - slot[0], slot[3] - slot[1])),
+        ("PAN-38", "deck between that slot and the carriage's feet, its inserts and the frame's legs", slot_on_top, WALL_MIN, "carriage full in"),
+        ("PAN-38", "deck between that slot and the lower bearing's seat, a rim insert and the rim", min(pt_rect((0.0, 0.0), slot) - (L.BEARING[1] + 0.15) / 2, slot_rim, R_IN - slot_far), WALL_MIN, ""),
+        ("PAN-38", "that slot comes out clear of the board, nearest %s" % slot_under[1], slot_under[0], OVER_BOARD, "in plan: the cable drops beside the board to its sensor plug"),
         # heights
         ("PAN-32", "pulley over the deck", L.PULLEY[0] - L.DECK[1], RUN, ""),
         ("PAN-32", "spacer inside the deck's lip", L.LIP_BORE_R - L.RING_D / 2, RUN, ""),

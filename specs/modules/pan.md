@@ -6,6 +6,7 @@ Status: **approved by the owner on 2026-11-28 (gate 1); modelled the same day; a
 **On 2026-12-05 the Ø174 layout was built in a new Fusion document (S1-09): "The design" and "Results" below are of that model. PAN-03, PAN-22, PAN-33 and PAN-35 are not met.**
 **On 2026-12-05 the layout was corrected for those four (S1-10): "Corrections to the layout" below, numbers in `pan_layout.py`, 130 lines ok in `pan_geom.py`. The model is not rebuilt on it yet (S1-11) and not blind reviewed (S1-12).**
 **On 2026-12-06 the model was rebuilt (S1-11) and blind reviewed (S1-12): `mechanica/pan/review/base-pan-blind-review.md`, two KRITIEK and five BELANGRIJK findings, each fixed in layout or notes, accepted in `DECISIONS.md` or moved. The layout has a slot for the sensor's cable and room for the motor's lead housing that the model does not have yet (S1-13): the deck and the shell are not ready to print.**
+**On 2026-12-06 the owner ruled on the review's open words ("Ja, alle vier", S1-15): PAN-38 is new (the sensor's cable through the deck), PAN-31 names the motor's lead housing, PAN-02, 03, 27 and 32 are reworded, and PAN-13 and PAN-14 keep their accepted results. "The owner's rulings after the blind review" below.**
 Nothing is printed or built.
 Grows out of MEC-02..08 and TGT-01..05 in `specs/PRD.md`. Stands on the base shell (`mechanica/base/base-spec.md`,
 BASE-13) and reuses the rig's geometry and parts (`specs/modules/rig.md`, `mechanica/rig/build_rig.py`).
@@ -26,15 +27,19 @@ shell's rim, so the deck starts at z = 0 and the base is below.
 - The whole pan stage in one design, not the deck plate alone (chat, 2026-11-28).
 - **A hollow shaft with the cables through it, and the pan sensor beside it** on its own small shaft, driven 1:1
   by a second toothed belt (chat, 2026-11-28; the option MEC-03 names).
-- One belt stage for the drive, in a base of at most Ø165 mm (2026-11-04). Pan is limited, no slip ring (MEC-07).
+- One belt stage for the drive (2026-11-04), in a base of Ø174 mm (2026-12-04, when the owner lifted the earlier
+  limit on the base's size). Pan is limited, no slip ring (MEC-07).
 - Pan finds its position at boot from the sensor, with no homing move (2026-11-11, ENC-06).
 
 ## Assumptions (each a guess until the owner, the rig or a print says otherwise)
 
 - **A1 Both reductions fit one deck,** as on the rig: 7.5:1 (16T to 120T, 270 mm belt, two idlers) and 6.25:1
   (16T to 100T, 240 mm belt, no idlers), on centres of 55.7 and 55.6 mm. The rig has not run, so neither is chosen.
-- **A2 Motor:** NEMA 17, 42.3 mm square, up to 38 mm long (17HE15-1504S), shaft Ø5 × 24 mm, face 3 mm inside the
-  deck. The base shell was drawn for exactly this.
+- **A2 Motor:** NEMA 17, 42.3 mm square, sized at 40 mm long as the largest candidate (the 17HE15-1504S drawing of
+  6.7.2022 says 38), shaft Ø5 × 24 mm, face 3 mm inside the deck under its slide plate. Its lead housing stands
+  6.5 mm out of one side face at the tail and is 10 mm long (the same drawing), 16 mm wide (ASSUMED); it goes on
+  the east side until the owner has measured his motor (PAN-31). (Reworded 2026-12-06, S1-15; until then: up to
+  38 mm long, no lead housing.)
 - **A3 Bearings:** two 6806-2RS (30 × 42 × 7 mm), as on the rig, the lower one in the deck itself and the upper in
   a top plate. The rig's 40 mm tower above its top plate is not copied: the head should be low.
 - **A4 Sensor take-off:** a 60T ring on the hollow shaft and a 60T pulley on the sensor shaft, a closed GT2 belt of
@@ -55,9 +60,12 @@ shell's rim, so the deck starts at z = 0 and the base is below.
   deck, at 53°, 127°, -33°, -147°, -62° and -118° on a radius of 80.5 mm. It fits one way round only. Every one of
   the six screws is reached with a 2.5 mm hex key under the base when the pan stage is complete, without taking
   anything else off. (Reworded 2026-12-05, owner's word in chat; until then: from above, r 76.0.)
-- **PAN-02** Nothing of the pan stage is outside Ø165 mm, at any pan angle.
-- **PAN-03** Nothing reaches below z = 0 except the motor, the shaft's lower end and the cables. Those clear every
-  box of the board model (`mechanica/base/board_data.json`) by at least 2 mm and the shell by at least 1 mm.
+- **PAN-02** Nothing of the pan stage is outside Ø174 mm, at any pan angle. (Reworded 2026-12-06, S1-15, with the
+  size the owner chose on 2026-12-04.)
+- **PAN-03** Nothing reaches below z = 0 except the motor, the shaft's lower end with its cap, the three cable
+  arches under the deck, the fan tab of PAN-04 and the cables. Those clear every box of the board model
+  (`mechanica/base/board_data.json`) by at least 2 mm, and the shell by at least 1 mm apart from the fan's seat,
+  where the tab holds the fan. (Reworded 2026-12-06, S1-15; until then the arches and the tab were not named.)
 - **PAN-04** The deck leaves both recesses of the shell open from above, so a finger reaches the Ethernet plug's
   latch; it closes the top of the USB slot in the recess wall; a tab holds the fan down in its seat.
 - **PAN-05** Height: the flange's top face is at most 50 mm above the rim (a guess at what is possible; the model
@@ -130,7 +138,7 @@ shell's rim, so the deck starts at z = 0 and the base is below.
 
 ### Cover (asked for by the owner on 2026-11-29, who approved adding and modelling it in chat)
 - **PAN-27** A printed cover closes the stage from the deck's top face to above its highest fixed part, inside
-  Ø165 mm. From outside only the flange shows, through one hole at most 2.5 mm wider all round than the flange; six key
+  Ø174 mm (reworded 2026-12-06, S1-15). From outside only the flange shows, through one hole at most 2.5 mm wider all round than the flange; six key
   holes of at most Ø4 for PAN-28 are allowed beside it. The cover's top is at most 2.5 mm above the flange's
   face, so with the 1.5 mm of PAN-29 a yoke's underside is 3.6 mm or more above that face, on a boss through the hole.
 - **PAN-28** The cover takes nothing away: both recesses stay open from above as in PAN-04, and the six rim
@@ -184,8 +192,8 @@ deck, the pocket opening).
 | PAN-10 | met | Bearings 26.2 mm apart; `bearing_fit` and `shaft_d`; fit test in three prints |
 | PAN-11 | met | Bore 18.0 mm, nothing inside it, both ends chamfered |
 | PAN-12 | partly | The three M3 × 50 set the bearing load, from above, with the yoke off. The weight goes flange, upper inner ring, balls, outer ring, a ledge of Ø43 to Ø47; through printed plastic, which creeps |
-| PAN-13 | travel met; strength partly | ±170° by geometry (tooth 12°, block 8°). At three times the stall torque (9.45 N·m, 241 N at r 39.2, block face at 37.5): tooth shear 10.0 of 20 N/mm², contact 40.5 of 45, block 4.9 of 10, hub tabs 6.4 of 20. By the beam formula the tooth's root sees 25.8: a factor of 2.3, not 3; the tooth is too stubby for that formula. Untouched by S1-10 and S1-11 |
-| PAN-14 | **not shown** | 24.80 mm free under the bore's mouth (PAN-35); no loop is modelled |
+| PAN-13 | travel met; strength partly | ±170° by geometry (tooth 12°, block 8°). At three times the stall torque (9.45 N·m, 241 N at r 39.2, block face at 37.5): tooth shear 10.0 of 20 N/mm², contact 40.5 of 45, block 4.9 of 10, hub tabs 6.4 of 20. By the beam formula the tooth's root sees 25.8: a factor of 2.3, not 3; the tooth is too stubby for that formula. Untouched by S1-10 and S1-11. The contact patch of 6 mm² (blind review B5) stays as it is: accepted by the owner (`DECISIONS.md` 2026-12-06), checklist 4.4 |
+| PAN-14 | **not shown, accepted until a build** | 24.80 mm free under the bore's mouth (PAN-35); no loop is modelled and the cap has no tie point (blind review B1). The owner ruled on 2026-12-06 that it stays "not shown" until a build exists (`DECISIONS.md`), checklist 3.6 and 4.1 |
 | PAN-15 | met | 68 teeth on shaft and sensor pulley, 232 mm belt |
 | PAN-16 | partly | No steel within 22.3 mm of the magnet; magnet to chip 2.05 mm, shims 0.5 to 3; off-centre 0.22 mm by calculation. **The board's holes are not used and its size is assumed** |
 | PAN-17 | met | Sensor belt 2.10 mm over the plate, 1.85 over the arm, 1.50 under the seat, 17.95 from the drive belt; carriage ±1.0 mm |
@@ -202,13 +210,14 @@ deck, the pocket opening).
 | PAN-28 | met | No key holes or guides in the cover |
 | PAN-29 | met in the model | Four screws from above. 2.06 mm to the flange, 6.39 to a belt, 9.22 or more to other turning parts, 2.53 to the carriage (1.4 asked), 0.55 to a screw head, 0.50 to the deck |
 | PAN-30 | met, one exception | One print, lid down: faces in the air are the four head seats (bridges of 6.2 over a 0.2 mm skin) and the arrow's roof, 6 × 7 mm at 0.4 mm |
-| PAN-31 | met | Motor over its travel: 2.51 mm to every board box, 1.35 to the shell, 2.00 under its tail (motor ASSUMED) |
-| PAN-32 | met | 52 pairs, every one at least 1.5 mm; the tightest, at 1.50: pulley to deck and frame, spacer to the deck's lip, stop disc to the frame, sensor pulley to frame and seat, shaft to sensor pulley. The 16T's flange (Ø14, ASSUMED) to the deck 2.14 mm |
+| PAN-31 | square met in the model; lead housing met in the layout only | Motor over its travel: 2.51 mm to every board box, 1.35 to the shell, 2.00 under its tail (motor ASSUMED). The lead housing, east, in `pan_geom.py` (S1-12): 1.15 mm to the nearest floor rib, 1.05 to the edge of its rib-free room, 7.22 to a rim boss, 13.18 to the wall, 14.15 to the board. **The model has no housing and the shell still has those ribs** (S1-13) |
+| PAN-32 | met | 52 pairs, every one at least 1.5 mm; the tightest, at 1.50: pulley to deck and frame, spacer to the deck's lip, stop disc to the frame, sensor pulley to frame and seat, shaft to sensor pulley. The 16T's flange (Ø14, ASSUMED) to the deck 2.14 mm. An idler's outer ring 0.4 mm over its own spacers: excepted by the wording of 2026-12-06 |
 | PAN-33 | met | Measured on the model: carriage column beside a seat insert 1.64 (north and south), slide plate's ear outside its nut 1.64, past its corner 1.66, plate over a nut 1.58, shaft outside a tie screw 1.84, cap beside a nut 1.84, deck under an idler's pocket 1.74, lower spacer over its nut 1.58 (the layout's 1.6, read to ±0.02), deck between a pocket and a slide slot 4.12. By the layout's numbers all 12 walls at least 1.60 |
 | PAN-34 | met | 2.10 mm round an XHP-4 housing in the bore |
 | PAN-35 | met | 24.80 mm free under the bore's mouth, measured from the cap to the tallest box in the 11.5 mm square under it. The three arches stand in the deck at (0, 36.5), (-33, 0) and (-49.6, -26): 159.8 mm³ each, 160.0 by the layout |
 | PAN-36 | met | No printed part in the 2.0 mm over a board box |
 | PAN-37 | met as worded | The slide screws reached with the belt on; the motor's two inner face screws stand -0.35 and -0.55 mm into the belt and are bench screws |
+| PAN-38 | met in the layout only | `pan_geom.py` (S1-12's numbers, named PAN-38 in S1-15): 1.05 mm round the PHR-4 housing in a 12 × 7 slot at (0, 62), 4.00 mm of deck to the carriage's feet, inserts and the frame's legs, 18.23 to the bearing's seat, a rim insert and the rim, 11.55 in plan to the board's edge. **The model has no slot** (S1-13) |
 
 ## What the blind review changed
 
@@ -289,9 +298,16 @@ drive belt to deck and frame (3.65 and 2.75), stiffness (`pan_calc.py`; a wider 
 - **PAN-31 The motor's room** takes a NEMA 17 of 42.3 × 42.3 mm with square corners, 40 mm long, over its whole
   travel (PAN-06: 1.5 mm out, 0.5 in): at least 1.0 mm to the shell's wall at its full thickness with no relief
   cut into it, 2.0 mm under its tail, 1.0 mm to the board's edge and 2.0 mm to every box on the board.
+  **Its lead housing** (A2: 6.5 mm out of one side face at the tail, 10 mm long, 16 mm wide ASSUMED, a PHR-4 plug
+  in it ASSUMED) sits on the **east** side until the owner has measured his motor (`tests/hardware/pan-fit-test.md`,
+  1.4), and over the same travel keeps 1.0 mm to the nearest floor rib, to the edge of the rib-free room the shell
+  leaves for it, to a rim boss and to the wall, and 2.0 mm to the board and every box on it. (Lead housing added
+  2026-12-06, the owner's ruling after the blind review, K2; S1-15.)
 - **PAN-32 Running room.** A part that turns clears every part that does not by at least 1.5 mm, and so do both
   belts over their whole path in both set-ups, the 7.5:1 path drawn round its idlers (PAN-29 and TLT-11 use the
   same number). A part that is slid to adjust (motor, sensor carriage) keeps 1.0 mm at both ends of its travel.
+  A bearing's own spacers, which clamp its inner ring, are not held to this against its outer ring (an idler's:
+  0.4 mm, as on the rig). (Exception added 2026-12-06, S1-15.)
 - **PAN-33 Walls.** No printed wall under 1.6 mm, beside holes too; shell and cover keep their full wall all
   round, with no relief and no skin; a lip or ledge under a bearing's ring is at least 2.0 mm thick.
 - **PAN-34 The bore** passes a JST XHP-4 housing (12.5 × 5.75 mm, 13.8 across its corners) with 2.0 mm all round
@@ -304,6 +320,13 @@ drive belt to deck and frame (3.65 and 2.75), stiffness (`pan_calc.py`; a wider 
 - **PAN-37 Tools.** Every screw of the stage that is turned with the belts on is reached by a straight key on its
   own axis with 1.0 mm free round the key's shank, in both set-ups. The motor's own four screws are not among
   them (PAN-06). (Reading approved 2026-12-05, owner's word in chat.)
+- **PAN-38 The sensor's cable through the deck.** The sensor's cable goes from the sensor board above the deck to
+  its plug on the board below through a slot of its own in the deck, not through the bore. The slot passes
+  the cable's PHR-4 housing (9.9 × 4.5 mm, ASSUMED until the sensor board is chosen) with 1.0 mm all round; the
+  deck round it keeps PAN-33's 1.6 mm to the carriage's feet and their inserts, the frame's legs, the lower
+  bearing's seat, a rim insert and the rim, with the carriage at the end of its travel nearest the slot; and below, in plan, it
+  comes out 2.0 mm or more clear of the board's edge, every box on the board and the cable arches (PAN-36's
+  number). (Added 2026-12-06, the owner's ruling after the blind review, K1; S1-15.)
 
 PAN-02, PAN-05, PAN-27 and BASE-01, BASE-02 carry today's outer size and follow the size the owner picks.
 PAN-03, PAN-06, PAN-07, PAN-11 and PAN-22 stay as written; the lines above say how each is measured.
@@ -468,10 +491,25 @@ Findings and what was done with each: `mechanica/pan/review/base-pan-blind-revie
   (`MOTOR_LEADS`, a knob), where the floor loses its ribs up to x 28.7 (`LEAD_ROOM`): 1.15 mm to the nearest rib
   over the slide's travel, 7.22 to the rim boss, 14.15 to the board.
 
-No criterion names either: the lines are filed under PAN-25, PAN-33, PAN-36 and PAN-31. In the notes: nuts glued in,
+When S1-12 ran no criterion named either, and its lines were filed under PAN-25, PAN-33, PAN-36 and PAN-31; S1-15
+gave them PAN-38 and PAN-31 (below). In the notes: nuts glued in,
 skins drilled first, the board's lie said in step 15, an earth wire, how the motor comes out. Accepted in
 `DECISIONS.md` (2026-12-06): the cable loop untied until a build (PAN-14 stays not shown), the stop's contact patch,
 the pocket opening, the idler ring over its spacers, the belt plane with its gauge, the lane's corner.
+
+## The owner's rulings after the blind review (S1-15, 2026-12-06)
+
+The owner answered the four questions of S1-12's report in chat on 2026-12-06 ("Ja, alle vier"); `DECISIONS.md`
+has them with what would reverse each. Words only: no number in `pan_layout.py` changed, and the model does not have
+the slot or the lead room yet (S1-13). `python3 mechanica/pan/pan_geom.py`: 139 lines ok, exit 0, the slot's four
+lines now named PAN-38.
+
+| Ruling | Where it stands now |
+| --- | --- |
+| The sensor's cable through the deck gets a criterion; PAN-31 names the motor's lead housing | PAN-38 (new), PAN-31, A2 |
+| The lead housing sits east until the owner has measured his motor (checklist 1.4) | PAN-31, A2; `MOTOR_LEADS` stays a knob |
+| PAN-14 stays "not shown" until a build (B1); the stop's contact patch of 6 mm² stays (B5) | Results of PAN-14 and PAN-13 |
+| Stale words put right | PAN-02 and PAN-27 (Ø174), PAN-03 (arches, cap and fan tab below the rim), PAN-32 (a bearing's own spacers), and in `base-spec.md` A2, A8 and BASE-12 (a 40 mm motor with its lead housing over PAN-06's travel) |
 
 ## Open points
 
@@ -501,9 +539,8 @@ the pocket opening, the idler ring over its spacers, the belt plane with its gau
 - **S1-11: an idler pocket opens into the 16T's slot** where its wall would be 0.08 mm. Drawn as the convex hull of the pocket (r 7.25) and the slot's inner end (r 8.5), cut from z 7.75 to the top: it removes the sliver and the web over it (one floor of 431 mm² round the slot's north end, bridging at most 20 mm); the lower spacer's foot loses its locating wall on that side. Accepted in S1-12 (`DECISIONS.md`): the belt presses the idler away from the opening. → `tests/hardware/pan-fit-test.md`
 - **S1-11: the `view_*.png` renders in `mechanica/pan/export/` and `mechanica/base/export/` are S1-09's** (no script makes them) and show the old deck, pulley and carriage; `base.f3d` and `base_shell.stl` were not exported again, the shell's script being unchanged. → S1-13
 - **S1-10: the lane of the south wires turns at (-49.6, 0), where a 6 mm bundle on its centre line would touch the Ethernet recess's wall** (x -51, y 0.7): the check follows centre lines on boxes, not the shell. Harmless (S1-12): a bundle rounds the corner on the inside. → `tests/hardware/pan-fit-test.md`
-- **S1-10: an idler's outer ring turns 0.4 mm over its spacers' shoulders** (a 5 mm step onto the inner ring), where PAN-32 asks 1.5 between turning and fixed; as built since the rig. Accepted in S1-12 (`DECISIONS.md`); PAN-32's words do not except a bearing's spacer. → `tests/hardware/pan-fit-test.md`
+- **S1-10: an idler's outer ring turns 0.4 mm over its spacers' shoulders** (a 5 mm step onto the inner ring), where PAN-32 asks 1.5 between turning and fixed; as built since the rig. Accepted in S1-12 (`DECISIONS.md`); PAN-32 excepts a bearing's own spacers since S1-15, so whether the ring rubs is for a print. → `tests/hardware/pan-fit-test.md`
 - **S1-12: the sensor slot and the lead room are in the layout, not in the model;** `build_pan.build_deck` must cut `SENSOR_SLOT`, `build_base.py` must add `pan_geom.lead_room()` to its `keep_out`, the motor's reference body gets its housing, and `check_pan.py` and `check_base.py` get the lines. Deck and shell are not printed before that. → S1-13
-- **S1-12: no criterion names the sensor's cable through the deck or the motor's lead housing** (PAN-31 speaks of the square only), and PAN-02, PAN-27 (Ø165), PAN-03 (arches and fan tab below the rim) and BASE-12, A8 (38 mm) carry stale words. The owner rewords them or says so. → S1-13
 - **S1-12: the cable loop has no tie point on the cap** and its slack is not laid out (PAN-14 not shown); accepted until a build. → `tests/hardware/pan-fit-test.md`
 - **S1-12: `hardware/ASSEMBLY.md` describes the board before it was turned,** and the 92 × 72 hole pattern fits both ways. → S1-14
 - **S1-12, small and left:** the sensor gap's smallest value is 1.55 mm and the board is clamped, not screwed (PAN-16, placeholder seat); nothing holds the sensor pulley down when the head hangs; at 6.25:1 the slide has 0.21 mm inwards against 0.20 asked; the frame's ledge prints over support and `fit_seat` does not show that face; ribs 2.5 mm under the board against long solder leads; the preload screws are under the yoke (PAN-12). → `tests/hardware/pan-fit-test.md`
