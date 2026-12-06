@@ -114,8 +114,8 @@ On the bench, with the deck **not** on the shell. Tools: soldering iron with an 
 13. **Turn the flange by hand** from stop to stop: 170° each way from the middle, nothing touching.
 14. **Cover.** Lower it over the stage, the arrow to the north, its two
     cut-outs over the deck's, four M3 × 20 through the lid into the plate. Turn the flange again.
-15. **Onto the base** (the base is closed from below). **The board lies half a turn from what `hardware/ASSEMBLY.md`
-    says:** motor plugs to the south beside the pan motor, sensor plugs north, USB east, Ethernet west. Plug the cables
+15. **Onto the base** (the base is closed from below). **The board lies half a turn, as `hardware/ASSEMBLY.md`
+    says ("Which way the board lies in the base"):** motor plugs to the south beside the pan motor, sensor plugs north, USB east, Ethernet west. Plug the cables
     into the board in the shell (`base-bom-en-montage.md`). Thread the wires from the board up through the bore and tie them to the arches under
     the deck: the north arch at (0, 36.5), the west ones at (-33, 0) and (-49.6, -26). Leave enough slack that the shell can be taken
     straight down off the stage: the motor reaches 37 mm below the rim and the cap 2.6 mm. Lower the stage onto the
