@@ -26,6 +26,7 @@ EXPECTED = [("ref_pan_belt_75", "koop_pan_F623", "the idlers carry the belt's ba
             ("ref_pan_belt_625", "koop_pan_idler", "not fitted at 6.25:1"), ("ref_pan_belt_75", "ref_pan_belt_625", "one or the other"),
             ("ref_pan_belt_sensor", "print_pan_shaft", "the belt lies on its pulley"), ("ref_pan_belt_sensor", "print_pan_sensor_pulley", "the belt lies on its pulley"),
             ("ref_pan_stop_at_limits", "print_pan_stop_disc", "the same tooth, drawn at both ends of travel"),
+            ("koop_pan_idler_bolts", "print_pan_deck", "the 0.2 mm skin under each pocket floor, drilled out after printing"),
             ("koop_pan_cover_screws", "print_pan_cover", "a 0.2 mm skin under each head seat, drilled out after printing"),
             ("koop_insert", "print_base_shell", "inserts are drawn at the hole's size"), ("koop_pan_inserts", "print_pan_deck", "inserts are drawn at the hole's size"),
             ("koop_M3x50", "koop_pan_inserts", "rim screws thread into the deck's inserts"), ("koop_M3x6", "ref_board_step", "screws pass through the board"),
@@ -36,8 +37,9 @@ EXPECTED = [("ref_pan_belt_75", "koop_pan_F623", "the idlers carry the belt's ba
 # how each printed part lies on the bed: which way is down
 BED = {"print_pan_cover": "+z", "print_pan_deck": "+z", "print_pan_frame": "+z", "print_pan_shaft": "+z", "print_pan_sensor_pulley": "+z", "print_pan_cap": "+z",
        "print_pan_idler_spacer_top_1": "+z", "print_pan_idler_spacer_top_2": "+z", "print_pan_slide_plate": "+z",
-       "print_pan_sensor_carriage": "-x", "print_pan_pulley_120T": "+z", "print_pan_pulley_100T": "+z"}
+       "print_pan_sensor_carriage": "+y", "print_pan_pulley_120T": "+z", "print_pan_pulley_100T": "+z"}
 RUN = G.RUN
+TOL = 0.005   # mm: what a measured gap may fall short by (a gap of exactly 1.5 measures 1.4999)
 # pairs whose smallest gap is a criterion: (a, b, at least, criterion, note)
 GAPS = [("print_pan_", "ref_board_boxes", 2.0, "PAN-03", "to every board box"), ("print_pan_", "print_base_shell", 0.0, "PAN-03", "the deck lies on the rim"),
         ("print_pan_pulley_120T", "print_pan_deck", RUN, "PAN-32", "pulley and recess to deck and lip"), ("print_pan_pulley_120T", "print_pan_frame", RUN, "PAN-32", "pulley to stop block and legs"),
@@ -175,7 +177,7 @@ def check():
             res(crit, False, f"gap {pa} to {pb}: no bodies found ({note})")
             continue
         v, na, an, nb, bn = rows[0]
-        res(crit, v >= least - 1e-6, f"gap {pa} to {pb}: {v:.2f} mm, at least {least} ({note}); nearest {na}/{an} to {nb}/{bn}")
+        res(crit, v >= least - TOL, f"gap {pa} to {pb}: {v:.2f} mm, at least {least} ({note}); nearest {na}/{an} to {nb}/{bn}")
 
     # --- PAN-07: both drive belts, each along its real path (round the idlers at 7.5:1), against everything that stands still ---
     for belt, setup in zip(BELTS, L.SETUPS):
@@ -184,7 +186,7 @@ def check():
         others = [(n, b) for n, b in inside if n.startswith(("print_pan_", "koop_pan_")) and not n.startswith(runs_on + gone)]
         rows = sorted((dist(body(belt), b), n, b.name) for n, b in others)
         v, n, bn = rows[0]
-        res("PAN-07", v >= 1.5 - 1e-6, f"{setup}: belt to every part it does not run on: {v:.2f} mm, at least 1.5; nearest {n}/{bn}")
+        res("PAN-07", v >= 1.5 - TOL, f"{setup}: belt to every part it does not run on: {v:.2f} mm, at least 1.5; nearest {n}/{bn}")
         print("     next: " + ", ".join(f"{n}/{bn} {v:.2f}" for v, n, bn in rows[1:5]))
 
     # --- PAN-03 / PAN-31 / PAN-06: the motor and the slide over their travel ---
@@ -269,6 +271,68 @@ def check():
     res("PAN-29", v >= 0.4 - 1e-6, f"cover without its posts to the frame: {v:.2f} mm, at least 0.4")
     res("PAN-29", True, f"cover comes off with {len(L.COVER_POSTS)} screws from above")
 
+    # --- measured on the model, not on the layout's numbers: PAN-03 and PAN-35 (the cable arches, the room under the bore's mouth), PAN-33 (walls) ---
+    def box_solid(x0, y0, x1, y1, z0, z1):
+        c = adsk.core.Point3D.create((x0 + x1) / 20, (y0 + y1) / 20, (rim + (z0 + z1) / 2) / 10)
+        return tb.createBox(adsk.core.OrientedBoundingBox3D.create(c, adsk.core.Vector3D.create(1, 0, 0), adsk.core.Vector3D.create(0, 1, 0), (x1 - x0) / 10, (y1 - y0) / 10, (z1 - z0) / 10))
+
+    def cut_out(b, x0, y0, x1, y1, z0, z1):
+        """The part of body b inside that box, as a temporary body."""
+        t = tb.copy(b)
+        tb.booleanOperation(t, box_solid(x0, y0, x1, y1, z0, z1), adsk.fusion.BooleanTypes.IntersectionBooleanType)
+        return t
+
+    drop, bar, along_, across, foot = L.TIE
+    want = 2 * foot * along_ * drop + across * along_ * bar
+    for n_, pts, ties in L.WIRES.values():
+        for tie in ties:
+            x0, y0, x1, y1 = G.arch_rect(pts, tie)
+            arch = cut_out(deck, x0 - 0.3, y0 - 0.3, x1 + 0.3, y1 + 0.3, -drop - bar - 0.5, -0.01)
+            vol = arch.volume * 1000
+            res("PAN-35", abs(vol - want) < 0.02 * want, f"cable arch at {tie} in the model: {vol:.1f} mm3, the layout's {want:.1f} (feet {foot} x {along_} x {drop}, bar {across} x {along_} x {bar})")
+            gap, ref = min((dist(arch, b), b.name) for b in boxes)
+            res("PAN-03", gap >= 2.0 - TOL, f"cable arch at {tie}, in the model: {gap:.2f} mm to the nearest board box ({ref}), at least 2.0")
+            res("PAN-03", dist(arch, shell) >= 1.0 - TOL, f"cable arch at {tie}, in the model: {dist(arch, shell):.2f} mm to the shell, at least 1.0")
+    cap_z = body("print_pan_cap").boundingBox.minPoint.z * 10
+    patch = [b for b in boxes if b.boundingBox.minPoint.x * 10 < 5.75 and b.boundingBox.maxPoint.x * 10 > -5.75 and b.boundingBox.minPoint.y * 10 < 5.75 and b.boundingBox.maxPoint.y * 10 > -5.75]
+    tallest = max([b.boundingBox.maxPoint.z * 10 for b in patch] + [par["floor_t"] + par["standoff_h"] + par["pcb_t"] + G.SMD_H])
+    res("PAN-35", cap_z - tallest >= G.EXIT - TOL, f"free under the bore's mouth, measured from the cap's underside to the tallest box in the 11.5 x 11.5 mm under it: {cap_z - tallest:.2f} mm, at least {G.EXIT}")
+
+    def runs(b, x, y, z, dx, dy, dz, maxlen=30.0, step=0.02):
+        """The first stretch of solid after a void along a line from (x, y, z): its length. Marches with pointContainment."""
+        t, was, start = 0.0, None, None
+        while t <= maxlen:
+            s = inside_at(b, x + dx * t, y + dy * t, z + dz * t)
+            if s and was is False and start is None:
+                start = t
+            if not s and start is not None:
+                return t - start
+            was, t = s, t + step
+        return maxlen - start if start is not None else 0.0
+
+    my = -L.BELT_C
+    nutx, nuty = L.SLIDE_SCREWS[3]    # a north slide screw on the east
+    tx, ty = G.polar(L.TIE_R, L.TIES[0])
+    ix, iy = L.IDLERS[1]
+    sx, sy = L.SLIDE_SCREWS[3][0], -G.C_OUT + L.SLIDE_SCREWS[3][1]     # the nearer end of that screw's slot
+    d_ = math.hypot(sx - ix, sy - iy)
+    walls_m = [
+        ("carriage column north of a seat insert", runs(body("print_pan_sensor_carriage"), 0.0, L.SEAT_SCREWS[1][1], L.SEAT[0] - 3.0, 0, 1, 0)),
+        ("carriage column south of a seat insert", runs(body("print_pan_sensor_carriage"), 0.0, L.SEAT_SCREWS[1][1], L.SEAT[0] - 3.0, 0, -1, 0)),
+        ("slide plate's ear outside its nut pocket", runs(plate_b := body("print_pan_slide_plate"), nutx, my + nuty, L.SLIDE_Z[0] + 0.7, 1, 0, 0)),
+        ("slide plate's ear past its nut pocket's corner", runs(plate_b, nutx, my + nuty, L.SLIDE_Z[0] + 0.7, 0, 1, 0)),
+        ("slide plate over a nut pocket", runs(plate_b, nutx + 2.4, my + nuty, L.SLIDE_Z[0] + 0.7, 0, 0, 1)),   # beside the screw's hole, inside the hex
+        ("shaft outside a tie screw", runs(body("print_pan_shaft"), tx, ty, 20.0, math.cos(math.radians(L.TIES[0])), math.sin(math.radians(L.TIES[0])), 0)),
+        ("cap between a tie nut's pocket and the bore", runs(body("print_pan_cap"), tx, ty, L.CAP[0] + 1.0, -math.cos(math.radians(L.TIES[0])), -math.sin(math.radians(L.TIES[0])), 0)),
+        ("deck under an idler's pocket", runs(deck, ix + 4.0, iy, 9.5, 0, 0, -1)),
+        ("deck between an idler's pocket and the nearest slide screw's slot", runs(deck, ix, iy, 9.5, (sx - ix) / d_, (sy - iy) / d_, 0)),
+        ("idler's lower spacer over its nut", runs(body("print_pan_idler_spacer_low_2"), ix + 3.0, iy, L.IDLER_FOOT[1] + 0.5, 0, 0, 1)),
+    ]
+    for text, v in walls_m:
+        res("PAN-33", v >= G.WALL_MIN - 0.03, f"in the model, {text}: {v:.2f} mm, at least {G.WALL_MIN}")
+        if v < G.WALL_MIN - 0.03:
+            res("PAN-22", False, f"in the model, {text}: {v:.2f} mm, under 1.6")
+
     # --- walls beside holes (PAN-22, PAN-33), from the layout's numbers as built into the model ---
     half = par["insert_hole_d"] / 2
     nut_r = (5.5 + 2 * par["fit_clr"]) / math.sqrt(3)
@@ -314,6 +378,13 @@ def check():
                 ext = sorted(((fb.maxPoint.x - fb.minPoint.x) * 10, (fb.maxPoint.y - fb.minPoint.y) * 10, (fb.maxPoint.z - fb.minPoint.z) * 10))
                 down.append((round(abs(level - lo) * 10, 1), round(f.area * 100, 1), round(ext[1], 1), round(ext[2], 1)))
         print(f"print {n_}, bed side {BED.get(n_, '-z')}: {len(down)} faces look down: (height above bed, mm2, box) {sorted(set(down))[:10]}")
+        if n_ == "print_pan_frame":   # the one support the build notes allow: under the upper bearing's ledge
+            big = [x for x in down if x[2] > G.BRIDGE_MAX]
+            res("PAN-22", len(big) == 1,
+                f"in the model, print_pan_frame on the bed side +z: {len(big)} face over {G.BRIDGE_MAX} mm, {big}: the ledge under the upper bearing, the support the build notes name")
+        elif n_ in ("print_pan_deck", "print_pan_sensor_carriage", "print_pan_slide_plate", "print_pan_pulley_120T"):
+            span = max((x[2] for x in down), default=0.0)   # the shorter side of a down face's box, so an upper bound on how far it bridges
+            res("PAN-22", span <= G.BRIDGE_MAX, f"in the model, {n_} on the bed side {BED[n_]}: {len(down)} faces look down, none bridging more than {span:.1f} mm (at most {G.BRIDGE_MAX}); heights above the bed {sorted(set(x[0] for x in down))}")
     R.setdefault("PAN-22", []).append((None, "faces that look down are listed above; orientation and support: pan-build.md"))
     R.setdefault("PAN-30", []).append((None, "one print, lid down; faces that look down are listed above"))
     R.setdefault("PAN-23", []).append((None, "parameters in the design: " + ", ".join(sorted(par))))

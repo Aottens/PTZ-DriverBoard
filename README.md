@@ -7,7 +7,7 @@ Rev B of the board is ordered at JLC: a cheap two-layer carrier for plug-in driv
 boards of which two assembled, €56.04 in all. Expected early December; nothing is measured yet.
 Rev A, which would have cost almost €400, is under the git tag `rev-a`. There is no firmware yet.
 The test rig for the mechanics is modelled, not printed. The base shell that holds the board and the
-pan stage on it are modelled in Fusion on Ø174; the layout is corrected for the four pan criteria that model missed, the rebuild and a blind review are next; not printed. The tilt stage has a fifth model, in an approved form with a back lid, not ready to print.
+pan stage on it are modelled in Fusion on Ø174, rebuilt on the corrected layout with every criterion checked in the model; a blind review is next; not printed. The tilt stage has a fifth model, in an approved form with a back lid, not ready to print.
 Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
 
 ## What works today

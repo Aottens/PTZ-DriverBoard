@@ -81,8 +81,10 @@ the underside of the floor. The board's north edge is at y = 46.3, its west edge
 
 ## Results
 
-Checked on 2026-12-05 in a new Fusion document with `check_base.py` (interference, minimum distances, face normals),
-`pan_geom.py` (arithmetic on the layout) and `stiffness.py`. **Nothing is printed or built: every figure is from the
+Checked on 2026-12-06 in a new Fusion document (S1-11: `build_pan.py`, which builds the base first, on the layout S1-10
+corrected) with `check_base.py` (interference, minimum distances, face normals), `pan_geom.py` (arithmetic on the layout)
+and `stiffness.py`. `check_base.py` prints a result for each of BASE-01..19 and none is red; the figures below are the
+same as in S1-09's model, because the shell's script did not change. **Nothing is printed: every figure is from the
 model or a calculation.** No blind review of this layout yet. "Measured" below means measured in the model.
 
 | Id | Result | What was checked, and the figure |
@@ -103,7 +105,7 @@ model or a calculation.** No blind review of this layout yet. "Measured" below m
 | BASE-14 | met | 33 downward faces, all flat, longest 18.0 mm (26 allowed). Least wall between two things in the wall 1.62 mm |
 | BASE-15 | met by review | Board screws pull inserts along z in posts that stand on the floor; the rim screws clamp the full-height bosses in compression; a tripod insert sits in the floor |
 | BASE-16 | met by walk-through | Board screws from above, rim screws from under the floor; order in `base-bom-en-montage.md`. **No blind review of this layout yet** |
-| BASE-17 | met | All 25 base parameters raised 0.1 mm one at a time in Fusion: no timeline errors or warnings, volume changed, value restored. Layout positions come from `pan_layout.py`: change those there and run `fusion_base.py build` |
+| BASE-17 | met (S1-09's run, not repeated) | All 25 base parameters raised 0.1 mm one at a time in Fusion: no timeline errors or warnings, volume changed, value restored; the S1-11 build has 505 timeline items without errors or warnings. Layout positions come from `pan_layout.py`: change those there and run `fusion_base.py build` |
 | BASE-18 | met, stock not checked | `base-bom-en-montage.md`. No shop was opened |
 | BASE-19 | met by calculation | Floor 9 mm with ribs, wall at r 84: 0.006 to 0.009° per N·m, 41 to 51 Hz; where the motor hangs (no ribs) 0.012 to 0.019°, 29 to 36 Hz. The 3 mm wall as a tube: about 300 000 N·m/rad before its slots, against 6 300 to 9 800 for the floor. With the pan stage: `pan.md`, PAN-20. Assumed: E = 2000 N/mm², a rigid tripod plate of 50 mm, a head of 0.095 kg·m² |
 

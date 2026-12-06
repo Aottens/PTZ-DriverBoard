@@ -1,8 +1,9 @@
-# Base shell: fit test and first print (RB-05, S1-09, gate 3)
+# Base shell: fit test and first print (RB-05, S1-09, S1-11, gate 3)
 
 For the owner. Copy to `tests/hardware/runs/<date>-base.md` and tick it there. Spec: `mechanica/base/base-spec.md`;
 parts, print settings and assembly order: `mechanica/base/base-bom-en-montage.md`.
-Nothing in the model has been printed: every fit below is an assumption until it is ticked.
+The model was rebuilt in S1-11 and `check_base.py` is green; the shell did not change. Nothing has been printed:
+every fit below is an assumption until it is ticked. A blind review (S1-12) comes before more than the fit test is printed.
 
 ## 1. The fit test (`mechanica/base/export/fit_test.stl`)
 

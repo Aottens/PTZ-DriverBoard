@@ -149,8 +149,9 @@ under each criterion's id, with what was measured and what was not.
 
 ## The design, in one paragraph
 
-From the rim up: a deck of 9 mm with a lip boss over the lower 6807, the motor under it on a slide plate; on the
-shaft a spacer, the drive pulley and a stop disc, driven by three grooves; a frame (a top plate of 9 mm on two legs)
+From the rim up: a deck of 11 mm, flat on top, whose top 2 mm is the lip over the lower 6807, the motor under it on a
+slide plate; on the shaft a spacer, the drive pulley (a plain toothed disc) and a stop disc, driven by three grooves; a
+frame (a top plate of 9 mm on two legs)
 with the upper 6807; above the frame the shaft's own 68 teeth, which drive a sensor pulley through a 232 mm belt;
 and the flange. The sensor pulley runs on a printed journal in a carriage that also carries the sensor board. Three
 M3 × 50 screws run through the shaft's wall into a cap under the lower bearing. A cover, one cup of Ø174 on four
@@ -160,49 +161,51 @@ and assembly: `mechanica/pan/pan-build.md`.
 
 ## Results
 
-Checked on 2026-12-05 in a new Fusion document with `mechanica/pan/check_pan.py` (interference of every body,
-minimum distances, downward faces; it also prints `pan_geom.py`'s lines) and by `mechanica/pan/pan_calc.py`.
-**Every figure is from the model or a calculation; nothing is printed. No blind review of this layout yet.**
-**The table is of S1-09's model. The four rows marked "not met" are corrected in the layout (S1-10, "Corrections to
-the layout" below) and by calculation only; the model is rebuilt in S1-11, which rewrites this table.**
+Checked on 2026-12-06 in a new Fusion document built by `mechanica/pan/build_pan.py` (base first) from `pan_layout.py` as
+S1-10 corrected it, with `mechanica/pan/check_pan.py` (interference of every body, minimum distances, faces that look
+down; walls and arches measured on the model's own solids, a wall by stepping through it in 0.02 mm steps, so a wall
+reads to ±0.02) and `check_base.py`; the calculations by `mechanica/pan/pan_calc.py`. **Every figure is from the model
+or a calculation; nothing is printed. No blind review of this layout yet (S1-12).** Nothing in the model is red. Three
+things the model shows that the layout does not say are under "Open points" (the belt plane, the 16T's flange over the
+deck, the pocket opening).
 
 | Id | Result | What was checked, and the figure |
 | --- | --- | --- |
-| PAN-01 | met | Six inserts in the deck's underside on r 80.5; the screws come from under the base |
+| PAN-01 | met | Six insert holes in the deck's underside on r 80.5 at 53°, 127°, -33°, -147°, -62°, -118°; the screws come from under the base |
 | PAN-02 | met | Farthest printed point r 87.00 (the deck, the cover) |
-| PAN-03 | **not met in this model; corrected in the layout (S1-10)** | The deck's cable arch at (-49.6, -14) stands **0.50 mm** beside the box of driver A601 (2.0 asked). Elsewhere: motor 2.51 to the board and 1.35 to the shell; the deck lies on the rim |
+| PAN-03 | met | Arches measured on the model's own solids: 2.03 mm to A601 at (-33, 0), 2.35 at (-49.6, -26), 8.21 to A201 at (0, 36.5); 15.5 to 27.9 mm to the shell. Every printed part to every board box 2.03 mm. Motor 2.51 to the board, 1.35 to the shell; the deck lies on the rim |
 | PAN-04 | met | Deck cut away over both recesses, solid over the recess walls; a tab ends 0.30 mm above the fan |
 | PAN-05 | met | Flange face 53.9 mm above the rim, cover top 56.0; base and stage 104.0 mm |
-| PAN-06 | met in the model | Slide plate and motor from 0.5 in to 1.5 mm out: 0.00 mm³ of overlap with the deck; four screws from above, outside both belt loops; inward belt slack at least 0.2 mm |
-| PAN-07 | met in the model | Belt as its true path (round the idlers at 7.5:1), against every part it does not run on: 2.15 mm at both ratios (stop disc); then frame and deck 3.65 (6.25:1: deck 3.65, frame 6.42) |
+| PAN-06 | met in the model | Slide plate and motor from 0.5 in to 1.5 mm out: 0.00 mm³ of overlap with the deck (its pocket now holds the ears' fit); four M3 × 10 from above, outside both belt loops; inward belt slack at least 0.2 mm |
+| PAN-07 | met in the model | Belt as its true path (round the idlers at 7.5:1), against every part it does not run on, at belt plane 16: 1.65 mm to the deck at both ratios, then stop disc 2.15, frame 3.65 (6.25:1: 6.41) |
 | PAN-08 | met on paper | `pan-build.md`, steps 4 to 12 |
 | PAN-09 | met by inspection | Three grooves in the shaft, tabs in spacer, pulley and stop disc |
 | PAN-10 | met | Bearings 26.2 mm apart; `bearing_fit` and `shaft_d`; fit test in three prints |
 | PAN-11 | met | Bore 18.0 mm, nothing inside it, both ends chamfered |
 | PAN-12 | partly | The three M3 × 50 set the bearing load, from above, with the yoke off. The weight goes flange, upper inner ring, balls, outer ring, a ledge of Ø43 to Ø47; through printed plastic, which creeps |
-| PAN-13 | travel met; strength partly | ±170° by geometry (tooth 12°, block 8°). At three times the stall torque (9.45 N·m, 241 N at r 39.3): tooth shear 10.0 of 20 N/mm², contact 40.6 of 45, block 4.9 of 10, hub tabs 6.4 of 20. By the beam formula the tooth's root sees 25.8: a factor of 2.3, not 3; the tooth is too stubby for that formula |
-| PAN-14 | **not shown** | 24.8 mm free under the bore's mouth (PAN-35); no loop is modelled |
+| PAN-13 | travel met; strength partly | ±170° by geometry (tooth 12°, block 8°). At three times the stall torque (9.45 N·m, 241 N at r 39.2, block face at 37.5): tooth shear 10.0 of 20 N/mm², contact 40.5 of 45, block 4.9 of 10, hub tabs 6.4 of 20. By the beam formula the tooth's root sees 25.8: a factor of 2.3, not 3; the tooth is too stubby for that formula. Untouched by S1-10 and S1-11 |
+| PAN-14 | **not shown** | 24.80 mm free under the bore's mouth (PAN-35); no loop is modelled |
 | PAN-15 | met | 68 teeth on shaft and sensor pulley, 232 mm belt |
-| PAN-16 | partly | No steel within 22 mm of the magnet; magnet to chip 2.05 mm, shims 0.5 to 3; off-centre 0.22 mm by calculation. **The board's holes are not used and its size is assumed** |
-| PAN-17 | met | Sensor belt 2.10 mm over the plate, 1.85 over the arm, 1.50 under the seat, 18 from the drive belt; carriage ±1.0 mm |
+| PAN-16 | partly | No steel within 22.3 mm of the magnet; magnet to chip 2.05 mm, shims 0.5 to 3; off-centre 0.22 mm by calculation. **The board's holes are not used and its size is assumed** |
+| PAN-17 | met | Sensor belt 2.10 mm over the plate, 1.85 over the arm, 1.50 under the seat, 17.95 from the drive belt; carriage ±1.0 mm |
 | PAN-18 | met by calculation, on assumed inputs | Journal friction stretches the belt 0.012°; tooth play of 0.05 mm (assumed) 0.13° on reversal. Sum 0.14°, window ±0.48° at 7.5:1 |
 | PAN-19 | met in the model | Six M3 inserts on r 25 in the flange's top, centring recess Ø20 × 1.2 |
-| PAN-20 | met by calculation | Deck (r 51 to 80.5) and top plate (r 23.5 to 43) as rings: 0.003 to 0.007° per N·m. Base and stage: 0.016° (about 31 Hz), towards the motor 0.026° (about 24 Hz). Left out: legs are arcs, notches in the plate, printed bearing seats, and only 3 mm of deck over the slide pocket |
-| PAN-21 | met by calculation | 4.4 N·m and 74 N: each bearing 168 N of an ASSUMED static rating of at least 3650 N; a tie screw 181 N of 2900; deck 2.2 and plate 4.4 N/mm²; rim screws 18 N, yoke screws 59, leg screws 16; a bound for the 3 mm skin over the slide pocket 19.9 of 20 N/mm² (no leg stands there) |
-| PAN-22 | **not met in this model; corrected in the layout (S1-10)** | Walls under 1.6 mm: PAN-33. Supports beyond the build notes' two (frame's ledge, carriage): **the deck has no way up to print**: the 2 mm lip boss leaves about 19 000 mm² of its top face in the air, and the other way it rests on the arches |
-| PAN-23 | met in part | Parameters in the design include `bearing_fit`, `shaft_d`, `cable_bore_d`, `sensor_journal_d`, `sensor_journal_fit`, `insert_hole_d`, `m3_clear_d`; they were not changed one by one in this model. Layout numbers live in `pan_layout.py` and need a rebuild |
+| PAN-20 | met by calculation | Deck of 11 mm (r 51 to 80.5) and top plate (r 23.5 to 43) as rings: 0.003 to 0.006° per N·m. Base and stage: 0.015° (about 32 Hz), towards the motor 0.024° (about 25 Hz). Left out: legs are arcs, notches in the plate, printed bearing seats, and only 5 mm of deck over the slide pocket |
+| PAN-21 | met by calculation | 4.4 N·m and 74 N: each bearing 168 N of an ASSUMED static rating of at least 3650 N; a tie screw 181 N of 2900; deck 1.5 and plate 4.4 N/mm²; rim screws 18 N, yoke screws 59, leg screws 16; a bound for the 5 mm skin over the slide pocket 7.2 of 20 N/mm² (no leg stands there) |
+| PAN-22 | met in the model | Faces that look down, each part as it lies on the bed: **deck, top face down:** 6 faces, none bridging more than 20.1 mm (26 allowed): the two pocket floors 3.25 mm up over a 0.2 mm skin, the three arches' bars 15.0 mm up over 3.2 mm, the carriage's insert holes 6.7 up over 4 mm. **Carriage, north face down:** 5 faces, none bridging more than 4.0 mm, nothing under the arm. **Slide plate, pulleys:** none. **Frame:** the one support of the build notes, under the bearing's ledge (7.0 mm up, 294 mm²). Walls measured in the model (PAN-33) are all 1.6 mm or more. **Not known:** whether the pocket floors come out flat and the level journal bore round: a print |
+| PAN-23 | met in part | Parameters in the design include `bearing_fit`, `shaft_d`, `cable_bore_d`, `sensor_journal_d`, `sensor_journal_fit`, `insert_hole_d`, `m3_clear_d`, `slide_nut_depth`; they were not changed one by one in this model. Layout numbers live in `pan_layout.py` and need a rebuild |
 | PAN-24 | met, stock not checked | `pan-build.md` |
 | PAN-25 | on paper | `pan-build.md`, 16 steps; no blind review of this order |
-| PAN-26 | met | 500 timeline items without errors or warnings; no unexpected interference; fit tests outside the assembly; the stop tooth drawn at ±170° |
+| PAN-26 | met | 505 timeline items without errors or warnings; 0 unexpected interference (the idler bolts' tips in the pockets' 0.2 mm skins are expected, drilled out after printing); fit tests outside the assembly; the stop tooth drawn at ±170° |
 | PAN-27 | met in the model | A cup of Ø174 to 56.0 mm above the rim, 2.1 above the flange's face; one hole of Ø66 round the Ø62 flange |
 | PAN-28 | met | No key holes or guides in the cover |
-| PAN-29 | met in the model | Four screws from above. 2.06 mm to the flange, 6.39 to a belt, 9.22 or more to other turning parts, 2.43 to the carriage (1.4 asked), 0.55 to a screw head, 0.50 to the deck |
+| PAN-29 | met in the model | Four screws from above. 2.06 mm to the flange, 6.39 to a belt, 9.22 or more to other turning parts, 2.53 to the carriage (1.4 asked), 0.55 to a screw head, 0.50 to the deck |
 | PAN-30 | met, one exception | One print, lid down: faces in the air are the four head seats (bridges of 6.2 over a 0.2 mm skin) and the arrow's roof, 6 × 7 mm at 0.4 mm |
 | PAN-31 | met | Motor over its travel: 2.51 mm to every board box, 1.35 to the shell, 2.00 under its tail (motor ASSUMED) |
-| PAN-32 | met | Every pair listed at least 1.5 mm; the tightest, pulley to deck and frame, spacer to deck lip and disc to stop block, 1.50 |
-| PAN-33 | **not met in this model; corrected in the layout (S1-10)** | Three walls: carriage column beside a seat insert **1.00 mm**; the slide plate's ear outside its nut pocket **1.45** and past its corner **1.48** |
+| PAN-32 | met | 52 pairs, every one at least 1.5 mm; the tightest, at 1.50: pulley to deck and frame, spacer to the deck's lip, stop disc to the frame, sensor pulley to frame and seat, shaft to sensor pulley. The 16T's flange (Ø14, ASSUMED) to the deck 2.14 mm |
+| PAN-33 | met | Measured on the model: carriage column beside a seat insert 1.64 (north and south), slide plate's ear outside its nut 1.64, past its corner 1.66, plate over a nut 1.58, shaft outside a tie screw 1.84, cap beside a nut 1.84, deck under an idler's pocket 1.74, lower spacer over its nut 1.58 (the layout's 1.6, read to ±0.02), deck between a pocket and a slide slot 4.12. By the layout's numbers all 12 walls at least 1.60 |
 | PAN-34 | met | 2.10 mm round an XHP-4 housing in the bore |
-| PAN-35 | **not met in this model; corrected in the layout (S1-10)** | 24.8 mm free under the mouth, cap 2.16 to the nearest box; but **the north cable arch at (0, 20) is not built**: its place is inside the lower bearing's seat (r 23.5) and the cap |
+| PAN-35 | met | 24.80 mm free under the bore's mouth, measured from the cap to the tallest box in the 11.5 mm square under it. The three arches stand in the deck at (0, 36.5), (-33, 0) and (-49.6, -26): 159.8 mm³ each, 160.0 by the layout |
 | PAN-36 | met | No printed part in the 2.0 mm over a board box |
 | PAN-37 | met as worded | The slide screws reached with the belt on; the motor's two inner face screws stand -0.35 and -0.55 mm into the belt and are bench screws |
 
@@ -474,9 +477,10 @@ so the build drops its own. The results table above is rewritten from the rebuil
 - **A 270 mm GT2 belt of 6 mm was not found again** in a search on 2026-12-05 (found on 2026-11-29); 232, 240 and 250 mm were. → `tests/hardware/pan-fit-test.md`
 - **The tilt stage still reads a bore of 16 mm and key holes over the rim screws** (`specs/modules/tilt.md`, A8, TLT-01): the bore is 18, so a spigot of Ø20 has a wall of 1 mm, and the key holes are gone. → S1-05
 - **S1-09: the tooth's contact pressure is 40.6 of about 45 N/mm²** at three times the stall torque, and its root by the beam formula has a factor of 2.3 (PAN-13). → `tests/hardware/pan-fit-test.md`
-- **S1-10: the corrected layout is not built.** `build_pan.py`, `check_pan.py`, `pan_calc.py`'s results, `pan-build.md` and the fit checklist follow S1-09's model; the four reds are met by calculation only. → S1-11
-- **S1-10: the idler pockets' floors are bridges with a skin to drill out, and the carriage's journal bore prints lying level:** whether the floors come out flat and the bore round is for a print. → S1-11
-- **S1-10: an idler pocket opens into the 16T's slot** where its wall would be 0.08 mm; the shape of that opening is the build's to draw and the review's to judge. → S1-12
+- **S1-11: the belt plane is 16 in the layout's own words and 17 in `pan_geom.py`.** `pan_layout.py` says "belt plane at 16, the belt's hull 12.65..19.35" (and the S1-10 text "unchanged at 16"), but `pan_geom.BELT_Z` takes the pulley's middle, (12.5 + 21.5) / 2 = 17, now the pulley's bottom moved up 2 mm. The model is built at 16 (no number changed); the figures differ by 1 mm in the belt's gaps: at 16, belt to deck 1.65 and to the stop disc 2.15 (S1-09's figure); at 17 they would be 2.65 and 1.15, and the stop disc would be red (1.5 asked). At 16 the 16T's lower flange (4.5 mm under the belt plane, Ø14, ASSUMED) stands at z 11.5, 0.5 mm over the deck's top face: the model's gap to the deck is 2.14 mm (the flange is inside the Ø17 slot's radius), no red, but the layout and `pan_geom.py` must say the same. The owner or the review picks the plane. → S1-12
+- **S1-11: the idler pockets' floors are bridges with a skin to drill out, and the carriage's journal bore prints lying level:** the model shows both as designed (PAN-22); whether the floors come out flat and the bore round is for a print. → `tests/hardware/pan-fit-test.md`
+- **S1-11: an idler pocket opens into the 16T's slot** where its wall would be 0.08 mm. Drawn as the convex hull of the pocket (r 7.25) and the slot's inner end (r 8.5), cut from z 7.75 to the top: it removes the sliver and the web over it (one floor of 431 mm² round the slot's north end, bridging at most 20 mm); the lower spacer's foot loses its locating wall on that side. The review judges the shape. → S1-12
+- **S1-11: the `view_*.png` renders in `mechanica/pan/export/` and `mechanica/base/export/` are S1-09's** (no script makes them) and show the old deck, pulley and carriage; `base.f3d` and `base_shell.stl` were not exported again, the shell's script being unchanged. → S1-12
 - **S1-10: the lane of the south wires turns at (-49.6, 0), where a 6 mm bundle on its centre line would touch the Ethernet recess's wall** (x -51, y 0.7): the check follows centre lines on boxes, not the shell. → S1-12
 - **S1-10: an idler's outer ring turns 0.4 mm over its spacers' shoulders** (a 5 mm step onto the inner ring), where PAN-32 asks 1.5 between turning and fixed; as built since the rig. → S1-12
 - **No blind review of the Ø174 model** (PAN-25, BASE-16); one is needed before printing. → S1-12

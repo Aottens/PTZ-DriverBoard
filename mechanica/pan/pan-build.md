@@ -1,9 +1,10 @@
 # Pan stage: parts, printing and assembly (PAN-22, PAN-24, PAN-25, PAN-30)
 
-Belongs to `specs/modules/pan.md`. This is the stage on Ø174 (S1-09). Nothing here has been built: lengths, reach
-and order are worked out from the model. Nothing was ordered, no shop's stock was looked up, and **no blind review
-of this layout has been done; one is needed before printing.** The spec's results list what is not met (PAN-03,
-PAN-22, PAN-33, PAN-35) and the open points what cannot be printed well yet.
+Belongs to `specs/modules/pan.md`. This is the stage on Ø174 as S1-10 corrected it, built in Fusion in S1-11
+(`build_pan.py`, checked by `check_pan.py`). Nothing is printed: lengths, reach and order are worked out from the
+model. Nothing was ordered, no shop's stock was looked up, and **no blind review of this layout has been done; one is
+needed before printing (S1-12).** The spec's results say what the model shows and the open points what only a print
+can show: the idler pockets' floors, the carriage's journal bore lying level, the pocket that opens into the 16T's slot.
 
 **ASSUMED sizes**, all to be checked on the real parts: the 6807's ring shoulders (38.7 and 43 mm), the 16T pulley's
 flange (Ø14), a GT2 belt's length tolerance (0.4 mm), the motor (42.3 mm square, 40 mm long, its leads, at least
@@ -25,9 +26,9 @@ flange (Ø14), a GT2 belt's length tolerance (0.4 mm), the motor (42.3 mm square
 | 1 | Sensor board AS5600 or MT6701, about 23 × 23 mm | the rig chooses (R-T2) | On the sensor seat |
 | 29 | Heat-set insert M3, brass, Ø4.6 × 5.7 mm | Ruthex RX-M3x5.7 | 6 deck underside (rim screws), 2 deck top (carriage), 8 legs, 3 carriage, 6 flange, 4 frame plate |
 | 6 | Socket head cap screw M3 × 50 | DIN 912 | Shell to deck, from under the floor |
-| 8 | Socket head cap screw M3 × 10 | DIN 912 | Deck to the frame's legs, from below, heads sunk |
-| 4 | Countersunk socket screw M3 × 6 | ISO 10642 | Motor to the slide plate (**bench screws**) |
-| 4 | Socket head cap screw M3 × 8, with 4 washers M3 and 4 hex nuts M3 | DIN 912, DIN 125, DIN 934 | Slide plate, from above through the deck |
+| 8 | Socket head cap screw M3 × 12 | DIN 912 | Deck to the frame's legs, from below, heads 3.2 mm deep in the deck; 4.2 mm into each insert |
+| 4 | Countersunk socket screw M3 × 6 | ISO 10642 | Motor to the slide plate (**bench screws**), heads flush in the plate's top; 3 mm of thread in the motor |
+| 4 | Socket head cap screw M3 × 10, with 4 washers M3 and 4 hex nuts M3 | DIN 912, DIN 125, DIN 934 | Slide plate, from above through the deck: 5 mm of deck, 1.6 mm of plate, the nut |
 | 3 | Socket head cap screw M3 × 50, with 3 hex nuts M3 | DIN 912, DIN 934 | Through the shaft, into the cap: the bearing preload |
 | 2 | Socket head cap screw M3 × 25, with 2 thin nuts M3 | DIN 912, DIN 439 | Idlers |
 | 2 | Socket head cap screw M3 × 8 | DIN 912 | Sensor carriage's feet |
@@ -43,17 +44,17 @@ STL files in `export/`, each already turned the way it prints.
 | File | On the bed | Why this way | Notes |
 | --- | --- | --- | --- |
 | `fit_seat`, `fit_journal`, `fit_key` | as drawn | | **Print these first** |
-| `deck` | turned over: top face down | | **Not printable well yet:** the lip boss stands 2 mm above the top face, so about 19 000 mm² of that face is in the air at 2 mm; the other way up the deck rests on its cable arches and is no better. Open point in the spec |
-| `slide_plate` | turned over | No face in the air | |
+| `deck` | turned over: top face down (11 mm, flat on top) | Pockets, seats, the lip and the arches open or stand upwards from the bed | No support. **Bridges:** the two idler pockets' floors (3.25 mm up, at most 20 mm across, each over a 0.2 mm skin that closes the bolt's hole: drill it out with 3.6 mm from above before the spacers go in) and the three cable arches (3.2 mm between the feet). The pocket nearest each idler opens into the 16T's slot; the floor there is a bridge as well |
+| `slide_plate` | turned over: top face down | The countersinks lie on the bed, the nut pockets open upwards | No face in the air |
 | `frame` | turned over: top plate down | The legs and the stop block stand up from the plate | **Support under the bearing's ledge:** a ring Ø43 to Ø47, 7 mm up. It carries the head's weight |
 | `shaft` | turned over: flange down, 100 % infill | Teeth, journal and grooves print round. Three steel screws run across the layers | |
-| `pulley_120T`, `pulley_100T` | turned over: top face down, 0.12 mm layers | The recess in the underside opens upwards; no face in the air | Print the one for the chosen reduction |
+| `pulley_120T`, `pulley_100T` | either face down, 0.12 mm layers | A plain toothed disc with its keyed bore | Print the one for the chosen reduction |
 | `stop_disc` | as drawn, disc down | The tooth lies in the layers | |
 | `spacer`, `cap` (cap turned over, lip down) | flat | Rings, pressed only | |
-| `idler_spacer_low_1`, `_2` | as drawn | A bridge over the nut pocket | |
+| `idler_spacer_low_1`, `_2` | as drawn: foot down | A bridge over the nut pocket (1.9 mm deep, from the foot's underside) | The foot (Ø14.2) sits in the deck's pocket |
 | `idler_spacer_top_1`, `_2` | turned over: step up | | |
 | `sensor_pulley` | turned over: magnet pocket down | Journal and teeth upright | Its belt flange is a lip that prints in the air: a slightly rough edge is fine |
-| `sensor_carriage` | on its side | One profile, arm and upright loaded along their layers | **Support under the arm and upright:** the feet are 10.5 mm wider on each side (about 475 mm²) |
+| `sensor_carriage` | on its north face | Feet, column and seat end in one plane at the north face, so they lie on the bed and the arm stands on the column | No support. The journal's bore lies level in the print: check that it comes out round (fit test). The belt pulls the arm across its layers, about 0.1 N/mm² for 20 N |
 | `cover` | turned over: lid down | A cup: wall, posts and the walls round the recesses stand up from the lid | Each screw hole has a 0.2 mm skin under its head's seat: drill the four through with 3.5 mm afterwards. Set elephant-foot compensation (about 0.2 mm) or break the lid's edges with a knife |
 | `sensor_seat`, `sensor_clamp` | as drawn | | Placeholders until the board is chosen |
 
@@ -79,13 +80,14 @@ a 3.5 mm drill, a 5.5 mm spanner or pliers for the nuts.
 3. **Motor on its slide plate** (bench screws). Motor leads towards the board's side as the model has them; plate on
    the motor's face, four M3 × 6 countersunk, tight. They cannot be reached once a belt is on (the two inner ones).
 4. **Motor under the deck.** Four hex nuts into the pockets under the plate's ears, plate with motor into its pocket,
-   four M3 × 8 with washers from above through the deck's slots, loose, the motor pushed towards the centre. Fix the
+   four M3 × 10 with washers from above through the deck's slots, loose, the motor pushed towards the centre. Fix the
    16T pulley on the motor shaft from above, hub up, so its belt plane is 16 mm above the deck's underside
    (8.5 mm above the motor's face to the pulley's lower edge).
 5. **On the deck:** the spacer, the drive pulley with the belt looped round it and round the 16T, and the stop disc,
    hub up, its tooth to the west.
-6. **Frame.** Lower it over them, legs onto the deck, the stop block away from the tooth. Eight M3 × 10 from below.
-7. **Idlers (7.5:1 only).** For each: a thin nut in the low spacer, the spacer into its seat in the deck, two F623
+6. **Frame.** Lower it over them, legs onto the deck, the stop block away from the tooth. Eight M3 × 12 from below.
+7. **Idlers (7.5:1 only).** First drill the 0.2 mm skin out of each pocket's floor with 3.6 mm from above. For each:
+   a thin nut in the low spacer, the spacer's foot into its pocket in the deck's top face, two F623
    flange to flange with the shim ring between their inner rings, the top spacer with its step down. The belt runs
    on the centre side of each idler. M3 × 25 from above through the plate.
 8. **Shaft.** Lay the 232 mm belt round the shaft's teeth. Push the shaft down through the upper bearing, turning it
@@ -105,7 +107,7 @@ a 3.5 mm drill, a 5.5 mm spanner or pliers for the nuts.
     cut-outs over the deck's, four M3 × 20 through the lid into the plate. Turn the flange again.
 15. **Onto the base** (the base is closed from below). Plug the cables into the board in the shell
     (`base-bom-en-montage.md`). Thread the wires from the board up through the bore and tie them to the arches under
-    the deck (the north arch is not in the model: open point). Leave enough slack that the shell can be taken
+    the deck: the north arch at (0, 36.5), the west ones at (-33, 0) and (-49.6, -26). Leave enough slack that the shell can be taken
     straight down off the stage: the motor reaches 37 mm below the rim and the cap 2.6 mm. Lower the stage onto the
     shell, the motor to the south, without a wire under the rim.
 16. **Turn the head over** onto a soft support, the yoke or flange side down, and put in the six M3 × 50 from under

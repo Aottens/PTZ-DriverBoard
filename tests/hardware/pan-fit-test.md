@@ -1,8 +1,9 @@
-# Pan stage: fit test and first build (S1-03, S1-09, gate 3)
+# Pan stage: fit test and first build (S1-03, S1-09, S1-11, gate 3)
 
 For the owner. Copy to `tests/hardware/runs/<date>-pan.md` and tick it there. Spec and results: `specs/modules/pan.md`;
-parts, printing and assembly steps: `mechanica/pan/pan-build.md`. Nothing in the model has been printed.
-**Do not print the whole stage before the layout fixes (BACKLOG S1-10) and a blind review; the fit pieces can go.**
+parts, printing and assembly steps: `mechanica/pan/pan-build.md`. The model is rebuilt on the corrected layout (S1-10,
+S1-11); nothing in it has been printed.
+**Do not print the whole stage before the blind review (BACKLOG S1-12); the fit pieces can go.**
 
 ## 1. Before buying (the layout ASSUMES these)
 
@@ -20,6 +21,11 @@ parts, printing and assembly steps: `mechanica/pan/pan-build.md`. Nothing in the
 - [ ] 2.3 `fit_key` slides onto `fit_journal` in all three positions. Else: `KEY_FIT`.
 - [ ] 2.4 The sensor pulley turns freely in the carriage and does not lean. Else: `sensor_journal_fit`.
 - [ ] 2.5 A belt seats in the printed teeth of the 120T (or 100T) and of the sensor pulley.
+- [ ] 2.6 The deck, top face down, prints without support: the floor of each idler pocket (a bridge of 3.25 mm up, at
+      most 20 mm across, over a 0.2 mm skin) comes out flat, the skin drills out with 3.6 mm, and the idler spacer's foot
+      sits in the pocket. Note how the pocket that opens into the 16T's slot looks.
+- [ ] 2.7 The carriage, north face down, prints without support: the arm stands on the column, and the journal's bore,
+      which lies level in the print, is round enough for the sensor pulley (2.4).
 
 ## 3. The stage on the bench, steps 1 to 14 of `pan-build.md`
 
