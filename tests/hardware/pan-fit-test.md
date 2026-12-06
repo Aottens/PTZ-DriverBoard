@@ -1,9 +1,10 @@
 # Pan stage: fit test and first build (S1-03, S1-09, S1-11, gate 3)
 
 For the owner. Copy to `tests/hardware/runs/<date>-pan.md` and tick it there. Spec and results: `specs/modules/pan.md`;
-parts, printing and assembly steps: `mechanica/pan/pan-build.md`. The model is rebuilt on the corrected layout (S1-10,
-S1-11); nothing in it has been printed.
-**Do not print the whole stage before the blind review (BACKLOG S1-12); the fit pieces can go.**
+parts, printing and assembly steps: `mechanica/pan/pan-build.md`. The model was rebuilt on the blind-reviewed layout
+(S1-13: the deck has the sensor's cable slot, the motor has its lead housing; `check_pan.py` is green) and
+`mechanica/pan/export/` holds its STL, f3d and renders from that build; nothing in it has been printed.
+**Print the fit pieces first (sections 1 and 2) and measure the motor's lead housing (1.4) before the deck and the shell.**
 
 ## 1. Before buying (the layout ASSUMES these)
 

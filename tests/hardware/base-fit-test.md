@@ -2,8 +2,9 @@
 
 For the owner. Copy to `tests/hardware/runs/<date>-base.md` and tick it there. Spec: `mechanica/base/base-spec.md`;
 parts, print settings and assembly order: `mechanica/base/base-bom-en-montage.md`.
-The model was rebuilt in S1-11 and `check_base.py` is green; the shell did not change. Nothing has been printed:
-every fit below is an assumption until it is ticked. A blind review (S1-12) comes before more than the fit test is printed.
+The shell was rebuilt in S1-13 on the blind-reviewed layout (the floor has no ribs in the motor's lead room) and
+`check_base.py` is green; `mechanica/base/export/` holds its STL, f3d and renders from that build. Nothing has been
+printed: every fit below is an assumption until it is ticked.
 
 ## 1. The fit test (`mechanica/base/export/fit_test.stl`)
 
