@@ -133,5 +133,5 @@ Ethernet recess widened to the north; the 3/8" boss thickened at two corners; tw
 - **The GX12 nut bears on two lines** inside the curved wall, and only its lock washer stops the socket turning. → `tests/hardware/base-fit-test.md`
 - **Stock of the parts and the fan's type** were not looked up. → `tests/hardware/base-fit-test.md`
 - **The 12 mm heat sink** is still an assumption; a taller one eats the room under the pan stage's cap (PAN-35). → RB-04
-- **No blind review of the shell on Ø174** (BASE-16). → S1-12
+- **Blind reviewed on Ø174 (S1-12, `mechanica/pan/review/base-pan-blind-review.md`): the floor ribs east of the motor stand where its lead housing goes** (K2). `pan_geom.lead_room()` is the box `build_base.py` must keep free; the shell is not printed before that. → S1-13
 - **The harness between bore and board** needs slack for opening the base from below; how much is not laid out. → `tests/hardware/pan-fit-test.md`

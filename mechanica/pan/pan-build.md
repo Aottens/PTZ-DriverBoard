@@ -15,7 +15,7 @@ flange (Ø14), a GT2 belt's length tolerance (0.4 mm), the motor (42.3 mm square
 | Qty | Part | Standard or type | For |
 | --- | --- | --- | --- |
 | 2 | Deep groove ball bearing 6807-2RS, 35 × 47 × 7 mm | ISO 15, series 68 | The shaft |
-| 4 | Flanged ball bearing F623-ZZ, 3 × 10 × 4 mm, flange 11.5 | as on the rig | Two idlers, each two bearings flange to flange |
+| 4 | Flanged ball bearing F623-ZZ, 3 × 10 × 4 mm, flange 11.5 | as on the rig | Two idlers, each two bearings with their flanges at the outer ends |
 | 2 | Shim ring 3 × 6 × 0.5 mm | DIN 988 | Between each idler's two inner rings |
 | 1 | Timing belt GT2, closed, 6 mm wide, 270 mm (135 teeth) | Gates 2GT profile | Drive at 7.5:1 |
 | 1 | Timing belt GT2, closed, 6 mm wide, 240 mm (120 teeth) | Gates 2GT profile | Drive at 6.25:1, instead of the 270 |
@@ -71,42 +71,52 @@ STL files in `export/`, each already turned the way it prints.
 ## Assembly
 
 On the bench, with the deck **not** on the shell. Tools: soldering iron with an insert tip, 2.5 mm and 2 mm hex keys,
-a 3.5 mm drill, a 5.5 mm spanner or pliers for the nuts.
+3.5 and 3.6 mm drills, cyanoacrylate glue, a 5.5 mm spanner or pliers for the nuts.
 
+0. **Drill the skins first,** before anything is on the deck: the two idler pockets' floors with 3.6 mm from the
+   deck's top face, the cover's four screw holes with 3.5 mm. Blow the chips out.
 1. **Inserts.** Eight into the ends of the frame's legs, two into the deck's top face (north), six into the deck's
    underside (rim), three into the top of the carriage's upright, six into the top of the shaft's flange, four into
    the top of the frame's plate. Every insert goes in from the side its screw comes from.
 2. **Bearings.** One 6807 into the deck from below, one into the frame from above.
-3. **Motor on its slide plate** (bench screws). Motor leads towards the board's side as the model has them; plate on
+3. **Motor on its slide plate** (bench screws). The motor's lead housing to the **east** (it stands 6.5 mm out of the
+   motor's side at its tail; north is the board at 1 mm, south the wall, west has floor ribs); plate on
    the motor's face, four M3 × 6 countersunk, tight. They cannot be reached once a belt is on (the two inner ones).
-4. **Motor under the deck.** Four hex nuts into the pockets under the plate's ears, plate with motor into its pocket,
-   four M3 × 10 with washers from above through the deck's slots, loose, the motor pushed towards the centre. Fix the
+4. **Motor under the deck.** Lay the deck top face down. Glue the four hex nuts into the pockets under the plate's
+   ears with a drop of cyanoacrylate at the pocket's edge (they hang over the base, and a loose nut falls onto the
+   board), plate with motor into its pocket. Turn the deck over the bench's edge: four M3 × 10 with washers from above
+   through the deck's slots, loose, the motor pushed towards the centre. Fix the
    16T pulley on the motor shaft from above, hub up, so its belt plane is 16 mm above the deck's underside
-   (8.5 mm above the motor's face to the pulley's lower edge).
+   (8.5 mm above the motor's face to the pulley's lower edge: its lower flange 0.5 mm above the deck's top face, two
+   sheets of card as a gauge). Run an earth wire from one of the motor's rear screws to a `GND` test point on the
+   board (`hardware/ASSEMBLY.md`): the plate is plastic.
 5. **On the deck:** the spacer, the drive pulley with the belt looped round it and round the 16T, and the stop disc,
    hub up, its tooth to the west.
 6. **Frame.** Lower it over them, legs onto the deck, the stop block away from the tooth. Eight M3 × 12 from below.
-7. **Idlers (7.5:1 only).** First drill the 0.2 mm skin out of each pocket's floor with 3.6 mm from above. For each:
+7. **Idlers (7.5:1 only).** The skins are drilled out (step 0). For each:
    a thin nut in the low spacer, the spacer's foot into its pocket in the deck's top face, two F623
-   flange to flange with the shim ring between their inner rings, the top spacer with its step down. The belt runs
-   on the centre side of each idler. M3 × 25 from above through the plate.
+   flanges outwards (one down, one up) with the shim ring between their inner rings, the top spacer with its step down. The belt runs
+   on the centre side of each idler. M3 × 25 from above through the plate; hold the low spacer with
+   two fingers while the bolt takes up, its foot is round and turns with the nut.
 8. **Shaft.** Lay the 232 mm belt round the shaft's teeth. Push the shaft down through the upper bearing, turning it
    until its three grooves take the tabs of disc, pulley and spacer, and on through the lower bearing while a hand
    supports that bearing from below.
-9. **Cap.** Three nuts into the cap, cap under the lower bearing, three M3 × 50 from the top of the flange. Tighten
+9. **Cap.** Three nuts glued into the cap as in step 4, cap under the lower bearing, three M3 × 50 from the top of the flange. Tighten
    evenly until the shaft has no play and still turns freely.
 10. **Sensor.** Sensor pulley's journal into the carriage's arm. Slide the carriage in from the north, arm into the
     plate's notch, walk the belt onto the sensor pulley. Two M3 × 8 into the deck through the forks in the feet;
     pull the carriage north until the belt is taut, tighten.
-11. **Magnet and board.** Press the magnet into the pulley's top. Seat onto the upright; shims, the board with its
+11. **Magnet and board** (the board's cable goes down through the slot in the deck at (0, 62), north of the frame, to
+    its sensor plug on the board's north edge; plug it in step 15). Press the magnet into the pulley's top. Seat onto the upright; shims, the board with its
     chip down, shims on top until level with the seat; clamp bar; three M3 × 12 button heads.
 12. **Drive belt.** Pull the motor outwards until the belt is taut and tighten the four slide screws from above
     (the two north ones through the notches in the frame's plate). They are outside the belt's loop.
 13. **Turn the flange by hand** from stop to stop: 170° each way from the middle, nothing touching.
-14. **Cover.** Drill the four skins out of its screw holes. Lower it over the stage, the arrow to the north, its two
+14. **Cover.** Lower it over the stage, the arrow to the north, its two
     cut-outs over the deck's, four M3 × 20 through the lid into the plate. Turn the flange again.
-15. **Onto the base** (the base is closed from below). Plug the cables into the board in the shell
-    (`base-bom-en-montage.md`). Thread the wires from the board up through the bore and tie them to the arches under
+15. **Onto the base** (the base is closed from below). **The board lies half a turn from what `hardware/ASSEMBLY.md`
+    says:** motor plugs to the south beside the pan motor, sensor plugs north, USB east, Ethernet west. Plug the cables
+    into the board in the shell (`base-bom-en-montage.md`). Thread the wires from the board up through the bore and tie them to the arches under
     the deck: the north arch at (0, 36.5), the west ones at (-33, 0) and (-49.6, -26). Leave enough slack that the shell can be taken
     straight down off the stage: the motor reaches 37 mm below the rim and the cap 2.6 mm. Lower the stage onto the
     shell, the motor to the south, without a wire under the rim.
@@ -125,3 +135,5 @@ Cover, yoke and belts stay in place.
 A belt, the three preload screws or the sensor need the cover off: unplug at the yoke's foot, yoke off (six screws),
 cover off (four). The slide screws are reached with the belt on. Changing the belt or the reduction: cover off, slide
 the sensor carriage out, take out the shaft (steps 9 and 8 backwards), then the frame.
+**Never take a tie screw or a slide screw right out with the base closed:** its nut is over the board. The motor comes
+out downwards with the base open: yoke and cover off, the 16T's two grub screws loosened from the south, four slide screws.

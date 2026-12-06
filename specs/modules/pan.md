@@ -5,6 +5,7 @@ Status: **approved by the owner on 2026-11-28 (gate 1); modelled the same day; a
 **On 2026-12-05 base and stage were laid out again on Ø174 (S1-07): numbers in `mechanica/pan/pan_layout.py`, checked by `mechanica/pan/pan_geom.py`, choices in "The layout on Ø174" below. It asks the owner to reword PAN-01, PAN-06 and PAN-28 and to accept one reading of PAN-37. Not built in Fusion (S1-09).**
 **On 2026-12-05 the Ø174 layout was built in a new Fusion document (S1-09): "The design" and "Results" below are of that model. PAN-03, PAN-22, PAN-33 and PAN-35 are not met.**
 **On 2026-12-05 the layout was corrected for those four (S1-10): "Corrections to the layout" below, numbers in `pan_layout.py`, 130 lines ok in `pan_geom.py`. The model is not rebuilt on it yet (S1-11) and not blind reviewed (S1-12).**
+**On 2026-12-06 the model was rebuilt (S1-11) and blind reviewed (S1-12): `mechanica/pan/review/base-pan-blind-review.md`, two KRITIEK and five BELANGRIJK findings, each fixed in layout or notes, accepted in `DECISIONS.md` or moved. The layout has a slot for the sensor's cable and room for the motor's lead housing that the model does not have yet (S1-13): the deck and the shell are not ready to print.**
 Nothing is printed or built.
 Grows out of MEC-02..08 and TGT-01..05 in `specs/PRD.md`. Stands on the base shell (`mechanica/base/base-spec.md`,
 BASE-13) and reuses the rig's geometry and parts (`specs/modules/rig.md`, `mechanica/rig/build_rig.py`).
@@ -165,7 +166,7 @@ Checked on 2026-12-06 in a new Fusion document built by `mechanica/pan/build_pan
 S1-10 corrected it, with `mechanica/pan/check_pan.py` (interference of every body, minimum distances, faces that look
 down; walls and arches measured on the model's own solids, a wall by stepping through it in 0.02 mm steps, so a wall
 reads to ±0.02) and `check_base.py`; the calculations by `mechanica/pan/pan_calc.py`. **Every figure is from the model
-or a calculation; nothing is printed. No blind review of this layout yet (S1-12).** Nothing in the model is red. Three
+or a calculation; nothing is printed. Blind reviewed in S1-12; its two layout fixes are not in this model (S1-13).** Nothing in the model is red. Three
 things the model shows that the layout does not say are under "Open points" (the belt plane, the 16T's flange over the
 deck, the pocket opening).
 
@@ -454,6 +455,24 @@ cover's top 56.0 mm above the rim.
 this layout (`LIP_R` and `PULLEY_RECESS` are gone). `pan_geom.slide_pocket()` now includes the ears' `fit_clr`,
 so the build drops its own. The results table above is rewritten from the rebuilt model.
 
+## What the blind review changed (S1-12, 2026-12-06)
+
+Findings and what was done with each: `mechanica/pan/review/base-pan-blind-review.md`. In the layout (`pan_geom.py`:
+139 lines ok, exit 0), not in the model:
+
+- **A slot through the deck for the sensor's cable** (K1): `SENSOR_SLOT`, 12 × 7 mm at (0, 62), north of the frame.
+  The sensor sits above the deck and its plugs on the board below; nothing led the cable down. 1.05 mm round a PHR-4
+  housing (ASSUMED 9.9 × 4.5), 4.00 mm of deck to the carriage's screw holes, 11.55 mm from the nearest turning part.
+- **Room for the motor's lead housing** (K2): the 17HE15-1504S drawing (6.7.2022) has a housing 6.5 mm out of one
+  side face at the tail, 10 mm long. North is the board at 1.0 mm, south the wall at 5.65; it goes **east**
+  (`MOTOR_LEADS`, a knob), where the floor loses its ribs up to x 28.7 (`LEAD_ROOM`): 1.15 mm to the nearest rib
+  over the slide's travel, 7.22 to the rim boss, 14.15 to the board.
+
+No criterion names either: the lines are filed under PAN-25, PAN-33, PAN-36 and PAN-31. In the notes: nuts glued in,
+skins drilled first, the board's lie said in step 15, an earth wire, how the motor comes out. Accepted in
+`DECISIONS.md` (2026-12-06): the cable loop untied until a build (PAN-14 stays not shown), the stop's contact patch,
+the pocket opening, the idler ring over its spacers, the belt plane with its gauge, the lane's corner.
+
 ## Open points
 
 - **The yoke does not exist.** What this stage asks of it: (1) a boss of at most Ø63 through the lid's hole, and outside it an underside 3.6 mm or more above the flange's face, overlapping the Ø66 hole; (2) a spigot of Ø20, at most 1.0 mm high, with the cable bore through it, into the flange's recess; (3) six M3 screws on r 25, at most 6 mm into the flange; (4) every cable through a plug at the yoke's foot, because the cover is a ring round the cables and comes off only with yoke and cables gone; (5) at some pan angle, nothing of the yoke within r 72 to 80 for 60 mm above each of the six key holes. → S1-02
@@ -477,11 +496,15 @@ so the build drops its own. The results table above is rewritten from the rebuil
 - **A 270 mm GT2 belt of 6 mm was not found again** in a search on 2026-12-05 (found on 2026-11-29); 232, 240 and 250 mm were. → `tests/hardware/pan-fit-test.md`
 - **The tilt stage still reads a bore of 16 mm and key holes over the rim screws** (`specs/modules/tilt.md`, A8, TLT-01): the bore is 18, so a spigot of Ø20 has a wall of 1 mm, and the key holes are gone. → S1-05
 - **S1-09: the tooth's contact pressure is 40.6 of about 45 N/mm²** at three times the stall torque, and its root by the beam formula has a factor of 2.3 (PAN-13). → `tests/hardware/pan-fit-test.md`
-- **S1-11: the belt plane is 16 in the layout's own words and 17 in `pan_geom.py`.** `pan_layout.py` says "belt plane at 16, the belt's hull 12.65..19.35" (and the S1-10 text "unchanged at 16"), but `pan_geom.BELT_Z` takes the pulley's middle, (12.5 + 21.5) / 2 = 17, now the pulley's bottom moved up 2 mm. The model is built at 16 (no number changed); the figures differ by 1 mm in the belt's gaps: at 16, belt to deck 1.65 and to the stop disc 2.15 (S1-09's figure); at 17 they would be 2.65 and 1.15, and the stop disc would be red (1.5 asked). At 16 the 16T's lower flange (4.5 mm under the belt plane, Ø14, ASSUMED) stands at z 11.5, 0.5 mm over the deck's top face: the model's gap to the deck is 2.14 mm (the flange is inside the Ø17 slot's radius), no red, but the layout and `pan_geom.py` must say the same. **The owner ruled 16 (chat, 2026-12-06):** `pan_geom.BELT_Z` now takes 16, 130 lines still ok; the 16T's ASSUMED flange over the deck stays for the review. → S1-12
+- **S1-11: the belt plane is 16 in the layout's own words and 17 in `pan_geom.py`.** `pan_layout.py` says "belt plane at 16, the belt's hull 12.65..19.35" (and the S1-10 text "unchanged at 16"), but `pan_geom.BELT_Z` takes the pulley's middle, (12.5 + 21.5) / 2 = 17, now the pulley's bottom moved up 2 mm. The model is built at 16 (no number changed); the figures differ by 1 mm in the belt's gaps: at 16, belt to deck 1.65 and to the stop disc 2.15 (S1-09's figure); at 17 they would be 2.65 and 1.15, and the stop disc would be red (1.5 asked). At 16 the 16T's lower flange (4.5 mm under the belt plane, Ø14, ASSUMED) stands at z 11.5, 0.5 mm over the deck's top face: the model's gap to the deck is 2.14 mm (the flange is inside the Ø17 slot's radius), no red, but the layout and `pan_geom.py` must say the same. **The owner ruled 16 (chat, 2026-12-06):** `pan_geom.BELT_Z` now takes 16, 130 lines still ok; the 16T's ASSUMED flange over the deck is accepted (S1-12, `DECISIONS.md`) and set with a gauge in `pan-build.md` step 4. → `tests/hardware/pan-fit-test.md`
 - **S1-11: the idler pockets' floors are bridges with a skin to drill out, and the carriage's journal bore prints lying level:** the model shows both as designed (PAN-22); whether the floors come out flat and the bore round is for a print. → `tests/hardware/pan-fit-test.md`
-- **S1-11: an idler pocket opens into the 16T's slot** where its wall would be 0.08 mm. Drawn as the convex hull of the pocket (r 7.25) and the slot's inner end (r 8.5), cut from z 7.75 to the top: it removes the sliver and the web over it (one floor of 431 mm² round the slot's north end, bridging at most 20 mm); the lower spacer's foot loses its locating wall on that side. The review judges the shape. → S1-12
-- **S1-11: the `view_*.png` renders in `mechanica/pan/export/` and `mechanica/base/export/` are S1-09's** (no script makes them) and show the old deck, pulley and carriage; `base.f3d` and `base_shell.stl` were not exported again, the shell's script being unchanged. → S1-12
-- **S1-10: the lane of the south wires turns at (-49.6, 0), where a 6 mm bundle on its centre line would touch the Ethernet recess's wall** (x -51, y 0.7): the check follows centre lines on boxes, not the shell. → S1-12
-- **S1-10: an idler's outer ring turns 0.4 mm over its spacers' shoulders** (a 5 mm step onto the inner ring), where PAN-32 asks 1.5 between turning and fixed; as built since the rig. → S1-12
-- **No blind review of the Ø174 model** (PAN-25, BASE-16); one is needed before printing. → S1-12
+- **S1-11: an idler pocket opens into the 16T's slot** where its wall would be 0.08 mm. Drawn as the convex hull of the pocket (r 7.25) and the slot's inner end (r 8.5), cut from z 7.75 to the top: it removes the sliver and the web over it (one floor of 431 mm² round the slot's north end, bridging at most 20 mm); the lower spacer's foot loses its locating wall on that side. Accepted in S1-12 (`DECISIONS.md`): the belt presses the idler away from the opening. → `tests/hardware/pan-fit-test.md`
+- **S1-11: the `view_*.png` renders in `mechanica/pan/export/` and `mechanica/base/export/` are S1-09's** (no script makes them) and show the old deck, pulley and carriage; `base.f3d` and `base_shell.stl` were not exported again, the shell's script being unchanged. → S1-13
+- **S1-10: the lane of the south wires turns at (-49.6, 0), where a 6 mm bundle on its centre line would touch the Ethernet recess's wall** (x -51, y 0.7): the check follows centre lines on boxes, not the shell. Harmless (S1-12): a bundle rounds the corner on the inside. → `tests/hardware/pan-fit-test.md`
+- **S1-10: an idler's outer ring turns 0.4 mm over its spacers' shoulders** (a 5 mm step onto the inner ring), where PAN-32 asks 1.5 between turning and fixed; as built since the rig. Accepted in S1-12 (`DECISIONS.md`); PAN-32's words do not except a bearing's spacer. → `tests/hardware/pan-fit-test.md`
+- **S1-12: the sensor slot and the lead room are in the layout, not in the model;** `build_pan.build_deck` must cut `SENSOR_SLOT`, `build_base.py` must add `pan_geom.lead_room()` to its `keep_out`, the motor's reference body gets its housing, and `check_pan.py` and `check_base.py` get the lines. Deck and shell are not printed before that. → S1-13
+- **S1-12: no criterion names the sensor's cable through the deck or the motor's lead housing** (PAN-31 speaks of the square only), and PAN-02, PAN-27 (Ø165), PAN-03 (arches and fan tab below the rim) and BASE-12, A8 (38 mm) carry stale words. The owner rewords them or says so. → S1-13
+- **S1-12: the cable loop has no tie point on the cap** and its slack is not laid out (PAN-14 not shown); accepted until a build. → `tests/hardware/pan-fit-test.md`
+- **S1-12: `hardware/ASSEMBLY.md` describes the board before it was turned,** and the 92 × 72 hole pattern fits both ways. → S1-14
+- **S1-12, small and left:** the sensor gap's smallest value is 1.55 mm and the board is clamped, not screwed (PAN-16, placeholder seat); nothing holds the sensor pulley down when the head hangs; at 6.25:1 the slide has 0.21 mm inwards against 0.20 asked; the frame's ledge prints over support and `fit_seat` does not show that face; ribs 2.5 mm under the board against long solder leads; the preload screws are under the yoke (PAN-12). → `tests/hardware/pan-fit-test.md`
 

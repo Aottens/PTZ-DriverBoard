@@ -150,3 +150,39 @@ writing.
   other way up, so the fit test does not show that face.
 - **L15 [vermoeden]** Floor ribs stand 2.5 mm under the board; a hand-soldered lead left longer than that rests on one.
 - **L16 [zeker]** PAN-12's "reached from outside": the three preload screws are under the yoke.
+
+## Handled (phase 2, 2026-12-06)
+
+Written after the findings above, which are left as they were. Phase 2 read `specs/modules/pan.md` (results, "The
+layout on Ø174", "Corrections to the layout", open points), `base-spec.md` (results, open points) and `DECISIONS.md`.
+"Layout" is `pan_layout.py` with its lines in `pan_geom.py` (exit 0, 139 lines ok); the Fusion model is **not**
+changed, that is S1-13.
+
+| Finding | What was done | Where |
+| --- | --- | --- |
+| K1 | **Fixed in the layout.** `SENSOR_SLOT`, 12 × 7 mm through the deck at (0, 62), north of the frame: 1.05 mm round a PHR-4 housing (ASSUMED 9.9 × 4.5), 4.00 mm of deck to the carriage's screw holes, 18.23 to the rim, 11.55 from the nearest turning part. The model gets the slot in S1-13. No criterion names this cable; the lines are filed under PAN-25, PAN-33 and PAN-36. | `pan_layout.py`, `pan_geom.stage_lines`, `pan-build.md` step 11, S1-13 |
+| K2 | **Fixed in the layout.** `MOTOR_LEADS`: the housing to the east, 6.5 mm out, 10 long (drawing of 6.7.2022), 16 wide (ASSUMED). `LEAD_ROOM`: no floor ribs east of the motor up to x 28.7. Lines: nearest rib 1.15, room edge 1.05, rim boss 7.22, wall 13.18, board 14.15 mm (PAN-31's 1.0). The shell loses those ribs in S1-13. The side is a knob; the owner measures the motor first (checklist 1.4). | `pan_layout.py`, `pan_geom.lead_lines`, `pan-build.md` step 3, S1-13 |
+| B1 | **Accepted** as a trial on the first build; PAN-14 stays "not shown". | `DECISIONS.md` 2026-12-06, checklist 3.6, 4.1 |
+| B2 | **Fixed in the notes:** the seven nuts are glued in, and Service forbids taking a tie or slide screw right out over a closed base. | `pan-build.md` steps 4, 9, Service |
+| B3 | **Fixed in the notes:** the skins are drilled in a step 0; the lead housing goes east. | `pan-build.md` steps 0, 3, 7, 14 |
+| B4 | **Moved** (`hardware/` is outside this task): S1-14 corrects `hardware/ASSEMBLY.md`. Until then step 15 says which way the board lies. | `BACKLOG.md` S1-14, `pan-build.md` step 15 |
+| B5 | **Accepted.** | `DECISIONS.md` 2026-12-06, checklist 4.4 |
+| L1, L2, L3, L9, L12, L13 | Fixed in the notes (flanges outwards; hold the spacer; nuts with the deck upside down; a gauge for the 16T; an earth wire; how the motor comes out). | `pan-build.md` |
+| L11 | Checklist 1.1 names the 232 mm belt too. | `tests/hardware/pan-fit-test.md` |
+| L8 | Harmless: accepted. | `DECISIONS.md` 2026-12-06 |
+| L6 | Already an open point of the tilt stage. | `pan.md` open points, S1-05 |
+| L7 | Left: criterion words are the owner's (PAN-02, PAN-27, PAN-03, BASE-12, A8); the stale comment in `build_base.py` goes with S1-13. | report of S1-12 |
+| L4, L5, L10, L14, L15, L16 | Left as known; nothing changed. | `pan.md` open points |
+
+Open points S1-09 to S1-11 handed to this review:
+
+| Point | What was done |
+| --- | --- |
+| Belt plane 16, the 16T's ASSUMED flange 0.5 mm over the deck | Accepted; the gauge is in step 4 (L9). |
+| An idler pocket opens into the 16T's slot | Accepted: the belt's force on the east idler points along (0.43, -0.27), away from the opening (-0.86, -0.51), and the foot stays 0.23 mm inside the floor. |
+| The renders are S1-09's; `base.f3d` and `base_shell.stl` not exported again | S1-13 exports and renders after the rebuild. |
+| The south lane's corner at the Ethernet recess | Harmless (L8). |
+| An idler's outer ring 0.4 mm over its spacers' shoulders | Accepted; PAN-32's words do not except a bearing's own spacer, which is the owner's to add. |
+
+Not judged in either phase: `pan_calc.py`, `stiffness.py`, `base-bom-en-montage.md`, the Fusion model itself (no check
+was run in Fusion, no f3d or STEP opened), and the AS5600, MT6701 and SKF datasheets (not readable).
