@@ -596,7 +596,12 @@ before Fusion:**
 - **Camera mount (B13, B14, TLT-23).** TLT-48: the carrier meets a stop at each end of its travel (a screw in its
   clamped face against the clamp's end, TLT-23), the clamp's knob is reached by thumb and two fingers (a slab 20 x
   36 mm over it stays free, TLT-23), the camera's balance can be set along the lens over at least +-25 mm (a knob,
-  ASSUMED until the clamp and bracket are measured), and no nut falls out when the disc is off.
+  ASSUMED until the clamp and bracket are measured), and no nut falls out when the disc is off. The clamp stands on
+  the tilt axis (owner, 2026-12-08), so the slab's room is a recess in the disc's face. The recess leaves at least
+  1.6 mm of printed floor over the shaft's flange and does not cut the flange, at least 5 mm of rim outside the
+  flange, a land of at least 0.2 mm under a countersunk head in its floor, and a factor 3 on that floor in shear
+  round a screw's head under the camera's weight; each disc screw is reached by a straight key (R4) in the written
+  order with the clamp on the disc. These minimums are knobs of Claude's (S1-17), not measurements.
 - Heat (B4) stays with the hold current (S4-03); the checks' own weaknesses (B17) are fixed with the group
   they belong to. One bolt through the shaft, as on the DB3, is not taken over: the magnet needs the axis.
 
@@ -730,40 +735,68 @@ loop under the bridge; re-tensioning takes the lid off and nothing else. Each nu
   block's stiffness with the pocket, the bridge with its raised stem as a part; `build_tilt.py` still draws
   the fifth pass's cam.
 
-**The camera mount group in form F174S (TLT-48, 2026-12-05; the owner's rulings of 2026-12-06),**
-`python3 mechanica/tilt/tilt_geom.py --mount`. **It exits 0 on the head's own parts only; TLT-48 is partly met:**
-two lines are not met (balance along the lens, and the stop, which is not placed yet). Each number a knob of Claude's.
+**The camera mount group in form F174S (TLT-48; the owner's rulings of 2026-12-06 and 2026-12-08; laid out again
+in S1-17, 2026-12-08),** `python3 mechanica/tilt/tilt_geom.py --mount`. **It exits 0 on the head's own parts (27
+lines ok, 0 FAIL); TLT-48 is partly met:** two lines wait on the owner's measurements (balance along the lens: 6;
+the stop: 4 and 5). Each number a knob of Claude's; clamp, knob, bracket and camera are ASSUMED.
 
-- **The clamp stands 32 mm off the tilt axis towards its knob** (`CLAMP_OFF6`), on the disc's face as before
-  (stack 31.0, R5 unchanged at 84.0 / 96.5), so the knob stands past the disc's rim: the clamp overhangs the rim
-  by 10.0, 71 % of its base on the disc. Position U: jaws upright, knob to the camera's back. Position L (A10):
-  the same disc a quarter turn on the flange, knob up. **Rejected by the owner on 2026-12-08** from the block model
-  in `mechanica/tilt/export/mount/`: the clamp does not stand off the axis (`DECISIONS.md`). The lines below
-  are computed for the rejected place; the mount is to be laid out again with the clamp on the axis and a recess in the disc under the knob for the
-  fingers (owner, the same day; not calculated; S1-05).
-- **Knob (ruled):** thumb and two fingers, a slab 20 x 36 over the knob (ASSUMED). Clear of the head's own parts
-  by 8.0 (U) and 10.0 (L) over tilt -90 .. +90, of the bracket by 6.0 and the camera by 3.0 (U). The whole 36 mm
-  ball was rejected: -0.88 against the bracket, -5.00 against the camera.
+- **The clamp stands on the tilt axis** (`CLAMP_OFF6` 0), on the disc's face as before (stack 31.0, R5 unchanged
+  at 84.0 / 96.5, TLT-07). Its whole base lies on the disc (corners r 42.2 of 47); the knob's tip is level with
+  the rim. Position U: jaws upright, knob to the camera's back; the camera's thread is on the tilt axis.
+- **The recess (owner, 2026-12-08; `RECESS6`):** a pocket in the disc's face from the clamp's side face (u 25.0)
+  out through the rim, 38 mm across (the slab's 36 and 1.0 a side), 3.0 deep, flat floor, square walls, inner
+  corners r 1.0 at most. The slab 20 x 36 (ASSUMED) is clear of the disc by +0.00 (depth and start) and of the
+  rest of the head by 8.0; without the recess -3.00. Left: 2.0 of floor over the flange (+0.40 over 1.6), the
+  flange uncut, 6.5 of rim outside it (+1.50 over 5). A step over the whole chord holds too; the pocket takes
+  less of the face.
+- **The disc on the flange (B14: no nut falls):** four countersunk M3 from the camera's side at r 31.6, at 22,
+  158, 202 and 338 degrees from the knob, into four short heat-set inserts (4.0 long, a new part) set from the
+  flange's back. The two beside the clamp's far side are M3 x 8, heads 1.0 under the face; the two in the recess,
+  either side of the knob, are M3 x 6, heads level with the recess's floor (+0.00 to the slab). A straight 2 mm
+  key reaches each with the clamp on the disc: +0.14 over R4's 3 to the clamp's side faces, 4.18 round it to the
+  knob. Thin: the land under a head in the recess 0.3 (+0.10 over 0.2), thread in the insert +0.20, screw tip
+  inside the flange +0.20, insert's wall to the flange's rim +0.30, insert in the 4.5 flange +0.50.
+- **Strength at the recess:** the camera's 2.5 kg, 100 mm before the flange, puts 23.2 N on the most loaded
+  screw (factor 8.6 of 3 on an ASSUMED pull-out of 200 N) and 1.32 N/mm2 in shear on the recess's floor round a
+  head (factor 7.6 of 3). The cone's seat takes 221 N at 10 N/mm2: the four screws are hand-tight, no torque figure.
+- **Position L (A10) is a second print of the disc,** the same but for its stop finger and the cables' tie holes
+  a quarter turn back; it stands on the flange as the first, and the shaft stands a quarter turn further at tilt
+  0 (jaws along the lens, knob and recess up; the sensor's zero an offset in firmware). Chosen by Claude in S1-17
+  (`DECISIONS.md`, for the owner to confirm): with the clamp on the axis the same disc a quarter turn on the
+  flange, as ruling 4 worded it, puts a head room of the clamp's screws -1.40 from a tie's nut pocket (-3.00
+  against a wall of 1.6), and no turn of the three ties clears four rooms. The flange has two head rooms and
+  four inserts.
+- **Order:** inserts into the flange (before the shaft goes into the arm); the clamp on the disc, two 1/4"-20 x
+  3/8" from behind the floor; the disc over the flange; the two M3 x 8 beside the clamp's far side, then the two
+  M3 x 6 in the recess, carrier out of the clamp; cables and tie; stop screws, carrier, knob. An M3 x 8 in the
+  recess would end at the arm's face.
+- **Knob (ruled):** thumb and two fingers, the slab clear of the bracket by 6.0 and of the camera by 3.0 (U).
+  The whole 36 mm ball was rejected: -0.88 against the bracket, -5.00 against the camera.
 - **Stop (ruled):** a screw in the carrier's clamped face meeting the clamp's end, one at each end of the travel,
-  placed after the bracket is measured. A head-side stop would need a tongue 42.9 past the disc's rim.
-- **Balance along the lens: not met with the L-bracket** (the head gives a fixed 32 behind the axis; the upright
-  leg slides in height only). +-25 comes only from the bracket's lower leg, if its camera screw can move, or
-  from a carrier whose dovetail runs along the lens in position L (IDEA-06).
-- **No nut falls (B14): met.** The disc goes on by three M3 x 8 countersunk from the camera's side at r 31 into
-  short heat-set inserts (4.0 long, a new part) set from the flange's back; four inserts serve both positions.
-  Thin: thread in the insert +0.20, screw tip inside the flange +0.20, insert in the 4.5 flange +0.50.
-- The clamp on its two 1/4"-20 from behind the floor; the 3/8" of TLT-38 is not used. Six tie holes in the floor
-  (three per position). The camera cables go from the port up the arm's face to a tie in the disc's rim.
-- Rejected, calculated: the clamp on the axis in either turn (ball -11.0 into the disc), turned about its own
-  centre (-10.9) (all three against the ball), further out along the axis (R5 -11.0), balance by slots in the
-  floor (-3.16 at a tie's hole), hex nuts in pockets (-0.5 of thread), screws from the flange's side (no key reaches).
-- **To measure by the owner** (the mode prints the list): the knob's axis above the clamp's base, its length
-  and Ø; on which side of the 3/8" thread the two 1/4" lie, seen from the knob, and their depth (if on the
-  knob's side this place fails); the bed between the jaws; the bracket's upright leg and any threaded hole near
-  its free end; whether the camera screw moves along the lower leg; the camera's thread to its back.
-- Not covered: the stop finger for position L (a second print of the disc), the cables' loop (56 mm of slack
-  over the range), TLT-25's carrier and TLT-36's clamp, the flange's stiffness with its head rooms, setting an
-  insert in a 4.5 flange (a fit print); `build_tilt.py` and one line of `--drive` still have the four screws.
+  placed after the bracket is measured. A head-side stop would need a tongue 29.4 past the disc's rim.
+- **Balance along the lens: not met with the L-bracket** (the upright leg slides in height only). +-25 comes only
+  from the bracket's lower leg, if its camera screw can move, or from a carrier whose dovetail runs along the
+  lens in position L (IDEA-06 or an Arca rail of 118 mm; a proposal, not designed).
+- The clamp on its two 1/4"-20 from behind the floor; the 3/8" of TLT-38 is not used. Three tie holes in the
+  floor, all under the clamp. The camera cables go from the port up the arm's face to a tie in the disc's rim;
+  nothing of the mount passes outside the rim any more.
+- Rejected, calculated: the clamp 32 off the axis (the owner, from the block model), no recess with the clamp 3.0
+  further out (R5 -3.0), L by a quarter turn on the flange (-3.00), the three screws of the place off the axis
+  (two under the clamp), two screws on the far side only (factor 1.1 of 3), button heads in the recess (1.65 into
+  the slab), balance by slots in the floor (-3.16), hex nuts in pockets (-0.5 of thread), screws from the
+  flange's side (no key reaches).
+- **To measure by the owner** (the mode prints the list with what each can flip): 1 the knob's axis above the
+  clamp's base (7.0 ASSUMED; from 6.9 down the land is short, from 6.6 the recess's floor; higher makes the
+  recess shallower); 2 the knob's length and Ø (over Ø15.4 takes the key's room); 3 on which side of the 3/8"
+  thread the two 1/4" lie and their depth (on the knob's side a head room runs -2.56 into a nut pocket); 4 the
+  bed between the jaws, and whether anything but the knob stands past the knob's side; 5 the bracket's upright
+  leg and any threaded hole near its free end; 6 whether the camera screw moves along the lower leg; 7 the
+  camera's thread to its back.
+- Not covered: that nothing else on the shaft minds the quarter turn of position L (pulley and belt are
+  `--drive`'s, not looked at), the second print's stop finger, the cables' loop (56 mm of slack over the range),
+  TLT-25's carrier and TLT-36's clamp, the flange's stiffness with its head rooms, setting an insert in a 4.5
+  flange and the countersink's land of 0.3 (a fit print); `build_tilt.py`, `build_mount.py` and one line of
+  `--drive` still have an older layout.
 
 ## Results (fifth pass, 2026-12-03)
 
