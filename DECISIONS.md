@@ -4,6 +4,28 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-08 — The tilt stage rides up with the pan flange: the 4.1 mm goes into the head's height
+
+**Decision (Claude, S1-20, inside the brief's open choice):** the tilt stage stands on the pan flange as it is now,
+53.9 mm above the rim (was 49.8 on the base of 165). Nothing in the tilt stage changes: its frame is the flange's
+face, and `tilt_geom.py` reads that height from `pan_layout.FLANGE`. The tilt axis is 4.1 mm higher above the table,
+and the same height above the flange (125.0 as built, 128.5 in F174S). With the base's own 3 mm (45 to 48) the axis
+of the built model is 226.9 mm above the base's underside (was 219.8).
+
+**Alternatives considered:** a tilt stage 4.1 mm lower, so the axis stays where it was above the table. The sole's
+top would drop from 17.0 to 12.9 and take the cable channel's roof under TLT-40's 8 mm and the room under the motor
+with it; TLT-06 and R6 measure the axis from the flange, not from the table, so nothing asks for it.
+
+**Reasoning:** TLT-07 (the camera off the pan axis) and R6 (axis at most 140 above the flange) do not move, and
+the form F174S is the same form 4.1 mm higher on a cover that grew by as much. What it costs is in `form_e.py`: the
+rocking frequency falls with the height, 9.2 to 8.9 Hz conservative in `--back` (gate 8), and in `--design` from
+10.2 to 10.0, just under the 10 Hz target (a target, not a gate: 2026-12-03).
+
+**Reversal trigger:** the owner wants the head lower, or a loaded print rocks under the gate of 8 Hz: then the
+height comes off the pan stage or the sole, as a layout task.
+
+---
+
 ## 2026-12-08 — The form of the clamp on the axis, with its pocket, is approved
 
 **Decision (the owner, 2026-12-08, from the S1-18 pictures in `mechanica/tilt/export/mount/`; to "Vind je de klem

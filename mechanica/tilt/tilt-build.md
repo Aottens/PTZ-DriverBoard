@@ -5,8 +5,8 @@ are worked out from the model (`build_tilt.py`, `tilt_geom.py --form5`), from `c
 `export/check.log`), `check_print.py` (on the exported STL files) and `form_e.py --back`. Nothing was ordered. What
 the model cannot show is marked **unproven: fit test** and is on `tests/hardware/tilt-fit-test.md`.
 
-The tilt axis is 125 mm above the pan flange. The head is 219.8 mm from the underside of the base to the tilt axis,
-264.8 mm to the top of the arm, Ø165 at the sole. The camera's centre is 84.0 / 96.5 mm off the pan axis for a camera
+The tilt axis is 125 mm above the pan flange. The head is 226.9 mm from the underside of the base to the tilt axis,
+271.9 mm to the top of the arm, Ø165 at the sole. The camera's centre is 84.0 / 96.5 mm off the pan axis for a camera
 of 125 / 150 mm.
 
 Directions: the lens looks west at pan 0, the arm stands north of the camera. The arm's **face** is its south side,

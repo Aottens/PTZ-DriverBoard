@@ -7,7 +7,7 @@ arm, in world y. The third pass's names above it stay, because form_e.py and til
 the tilt axis (t) is kept, only its origin moves: world y = Y4_T0 - t. `python3 mechanica/tilt/tilt_geom.py --form4`
 prints the fourth pass's figures and what the form does not hold yet.
 
-Frame: x east, y north, z up from the pan flange's top face (49.8 mm above the shell's rim). The lens looks west
+Frame: x east, y north, z up from the pan flange's top face (pan_layout.FLANGE above the shell's rim). The lens looks west
 (-x); the tilt axis runs along y at x = 0, z = H; the arm stands north of the camera. For the other hand
 (TLT-35) the whole yoke turns half a turn on the flange; the clamp's mount is symmetric in x and serves both.
 
@@ -37,16 +37,21 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pan"))
 import belts  # noqa: E402
+import pan_layout as PAN  # noqa: E402
 
 # --- the pan stage, as modelled (A8) ---
-RIM_TO_FLANGE = 49.8          # the flange's face above the shell's rim
+RIM_TO_FLANGE = PAN.FLANGE[1]  # 53.9: the flange's face above the shell's rim, the pan stage's own number (S1-20; 49.8 on the base of 165)
 PAN_COVER_TOP = 2.1
 PAN_FLANGE_D, PAN_LID_HOLE_D = 62.0, 66.0
 YOKE_R, YOKE_ANGLES = 25.0, [0, 60, 120, 180, 240, 300]
 CENTRE_D, CENTRE_H = 20.0, 1.2
 KEY_HOLES, KEY_R = [56, 124, -30, -150, -65, -115], 76.0   # the pan cover's key holes over the rim screws
 PAN_ANGLES = (-170, 0, 170)   # TLT-33
+BASE_H = 9.0 + PAN.INTERIOR_H  # the base under the rim: build_base.py's floor_t and the layout's interior
+assert RIM_TO_FLANGE == PAN.FLANGE[1], "the tilt stage stands on a flange at %.1f above the rim, the pan stage's is at %.1f (pan_layout.FLANGE)" % (RIM_TO_FLANGE, PAN.FLANGE[1])
+assert abs(PAN.COVER[2] - PAN.FLANGE[1] - PAN_COVER_TOP) < 1e-9 and (PAN_FLANGE_D, PAN_LID_HOLE_D, YOKE_R, YOKE_ANGLES, CENTRE_D, CENTRE_H) == (PAN.FLANGE_D, PAN.COVER_HOLE_D, PAN.YOKE_R, PAN.YOKE, PAN.CENTRE_D, PAN.CENTRE_H), "the flange the sole stands on is not pan_layout's"
 
 # --- the axis ---
 H = 125.0                     # tilt axis above the flange's face (TLT-06, O5: at most 125)
@@ -604,7 +609,7 @@ assert CAM5[0] + CAM5_E + CAM5[1] <= H - PULLEY5_R - CLR4 and 2 * CAM5_E >= SLOT
 
 # --- the sixth pass: room before form (specs/modules/tilt.md, "Sixth pass", R1 .. R6; a proposal, waits for gate 1) ---
 # Outer numbers only. The room is the fifth pass's chain with R1's motor and R3's clearances in it; nothing inside is designed here.
-PAN_BORE_D = 16.0                                # the pan shaft's cable bore (build_pan.py, cable_bore_d)
+PAN_BORE_D = PAN.CABLE_BORE_D                                # the pan shaft's cable bore (build_pan.py, cable_bore_d)
 R1_MOTOR, R1_TAIL = 40.0, 2.0                    # R1: the motor's body, and the room behind its tail
 R2_ROUND = 2.0                                   # R2: round a mated pair in its bay and in every opening on its way
 R3_PASS, R3_BELT = 1.0, 3.0                      # R3: a part passing another during assembly; the belt over a pulley's flange
@@ -1981,4 +1986,4 @@ elif __name__ == "__main__":
     for name, (w, c) in (("+90", loops(True)), ("-90", loops(False))):
         print("loops at %s: 16 wires %.0f mm, camera's cables %.0f mm" % (name, length(w), length(c)))
     print("full +-90 degrees for a swing radius up to %.1f mm; the foot under the camera at most %.1f mm high" % (f["swing_full"], FOOT_TOP))
-    print("head, underside of the base to the tilt axis: %.1f mm" % (45.0 + RIM_TO_FLANGE + H))
+    print("head, underside of the base to the tilt axis: %.1f mm" % (BASE_H + RIM_TO_FLANGE + H))

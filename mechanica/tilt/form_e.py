@@ -249,8 +249,8 @@ def evaluate(XI, T, opt, DT=None, XIh=None):
 
 def rock(c_roll, off, m_cam=2.0, m_head=1.5, head_h=0.1):
     """Rocking frequency about the lens axis: base and pan stage in series, J from the real heights (review B5): the camera on the tilt axis,
-    219.8 mm above the base's underside, and off by `off`; the head's 1.5 kg 0.1 m up as in base/stiffness.py (ASSUMED unchanged)."""
-    h = (45.0 + tg.RIM_TO_FLANGE + tg.H) / 1000
+    BASE_H + RIM_TO_FLANGE + H above the base's underside (226.9 on the base of 174), and off by `off`; the head's 1.5 kg 0.1 m up as in base/stiffness.py (ASSUMED unchanged)."""
+    h = (tg.BASE_H + tg.RIM_TO_FLANGE + tg.H) / 1000
     J = m_cam * (h ** 2 + (off / 1000) ** 2) + m_head * head_h ** 2
     return math.sqrt(1 / ((C_BASE + c_roll) * J)) / (2 * math.pi), J
 

@@ -138,7 +138,7 @@ def tlt_43_b_sole_disc(c):
     tokens = {id_: k for k, bs in (("sole", sole), ("cover", cover)) for id_ in (b.entityToken for b in bs)}
     gaps, missed = [], []
     for a0 in range(0, 360, 15):
-        for a in (a0, a0 + 7, a0 - 7, a0 + 11, a0 - 11):   # a ray that falls in a screw hole of the sole or a key hole of the cover is taken aside
+        for a in (a0, a0 + 7, a0 - 7, a0 + 11, a0 - 11, a0 + 19, a0 - 19, a0 + 27, a0 - 27):   # a ray that falls in a screw hole of the sole or in one of the cover's two recesses over the base's connectors (Ø174: the west one is 33.5 wide) is taken aside
             x, y = 78.0 * math.cos(math.radians(a)) / 10, 78.0 * math.sin(math.radians(a)) / 10
             pts = adsk.core.ObjectCollection.create()
             hits = c.root.findBRepUsingRay(adsk.core.Point3D.create(x, y, (c.za + 200.0) / 10), adsk.core.Vector3D.create(0, 0, -1), adsk.fusion.BRepEntityTypes.BRepFaceEntityType, -1.0, False, pts)
@@ -623,9 +623,13 @@ def check():
     hh = []
     for n, k in knob:
         bb = k.boundingBox
-        grip = tb.createSphere(P3.create((bb.minPoint.x + bb.maxPoint.x) / 2, (bb.minPoint.y + bb.maxPoint.y) / 2, (bb.minPoint.z + bb.maxPoint.z) / 2), 1.8)
+        lo, hi = bb.minPoint.asArray(), bb.maxPoint.asArray()
+        size = [tg.PINCH6[1] / 10, tg.PINCH6[0] / 10, tg.PINCH6[1] / 10]         # the pinch grip (the owner, 2026-12-06; tilt_geom --mount): a slab PINCH6[0] thick along the tilt axis and PINCH6[1] across,
+        ax = 0 if hi[0] - lo[0] >= hi[2] - lo[2] else 2                          # over the knob's length: its long side, x or z at tilt 0
+        size[ax] = hi[ax] - lo[ax]
+        grip = tb.createBox(adsk.core.OrientedBoundingBox3D.create(P3.create(*[(l + h) / 2 for l, h in zip(lo, hi)]), V3.create(1, 0, 0), V3.create(0, 1, 0), *size))
         hh += ["%s %.0f mm3" % ((nn + "/" + b.name)[:50], overlap(grip, b)) for nn, b in hard(still) + turning if "knob" not in b.name and "clamp SmallRig" not in b.name and not nn.startswith(("ref_tilt_swing", "ref_tilt_lens")) and overlap(grip, b) > 0.01]
-    line(bool(knob) and not hh, "TLT-23 fingers round the clamp's knob: a whole ball of 36 mm, bracket and camera in the clamp (the knob's size and side are ASSUMED): %s" % ("free" if not hh else sorted(set(hh))))
+    line(bool(knob) and not hh, "TLT-23 thumb and two fingers on the clamp's knob: a slab %.0f thick along the tilt axis and %.0f across, over the knob's length, bracket and camera in the clamp (the knob's size and side are ASSUMED): %s" % (*tg.PINCH6, "free" if not hh else sorted(set(hh))))
 
     # --- gaps at tilt 0 ---
     for pa, pb, least, what in GAPS:

@@ -55,6 +55,8 @@ V3 = adsk.core.Vector3D
 
 # name, mm, comment: added to the base's and the pan stage's user parameters (TLT-29). The comment's first word marks them as the tilt stage's
 PARAMS = [
+    ("tilt_shaft_d", tg.SHAFT_D, "Tilt: the shaft's journal: slides through a 30 mm bearing bore (6806); the pan stage's shaft_d is its own, for a 6807"),
+    ("tilt_bore_d", tg.BORE_D, "Tilt: the shaft's bore, where the magnet's plug sits in the pulley"),
     ("yoke_spigot_d", 19.8, "Tilt: the sole's spigot in the flange's 20 mm centring recess"),
     ("tilt_flange_d", 72.0, "Tilt: the shaft's flange; the disc's pocket is this + 2 x fit_clr"),
     ("clamp_side_hole_d", 6.6, "Tilt: holes in the disc's floor for the clamp's two 1/4 inch-20 screws"),
@@ -116,17 +118,27 @@ def turned(pt, by=-TURN):
     return (pt[0] * c - pt[1] * s, pt[0] * s + pt[1] * c)
 
 
+GROOVE_R = tg.SHAFT_D / 2 - 2.0                  # 12.95: the grooves' floor, 2 mm deep as the pan shaft's
+
+
+def keyed_bore(part, z, h):
+    """bp.keyed_bore on the tilt shaft's own diameter: a bore that slides on the shaft, with three tabs for its grooves."""
+    cyl(part, 0, 0, "tilt_shaft_d + 0.4 mm", z, h, CUT)
+    polys(part, [radial(a, GROOVE_R + bp.KEY_FIT, P["tilt_shaft_d"] / 2 + 1.0, bp.L.GROOVE_W - 2 * bp.KEY_FIT, 0, 0) for a in tg.GROOVES], z, h, JOIN)
+
+
 def build_axis(root):
-    """Shaft, the two pulleys and the magnet's plug: the pan stage's journal, grooves and keyed bores (TLT-13, TLT-15), on its parameters."""
+    """Shaft, the two pulleys and the magnet's plug: the pan stage's kind of journal, grooves and keyed bores (TLT-13, TLT-15), at the tilt shaft's own diameter and bore
+    (S1-20: the pan shaft grew to 34.9 for a 6807, the tilt shaft stays 29.9 in its 6806)."""
     fy, ry, (p0, p1) = tg.BEARING5_F, tg.BEARING5_R, tg.PULLEY5
     ties = [polar(tg.TIE_R, a) for a in tg.TIES]                               # at the pan stage's angles; each part is turned afterwards
     s = Part(root, "print_tilt_shaft")                                         # stands on its flange when printed
     j0, sh, fl, face = T(KEY_END - 0.5), T(fy[0]), T(DB), T(FL)
-    cyl(s, 0, 0, "shaft_d", j0, sh - j0, NEW)
+    cyl(s, 0, 0, "tilt_shaft_d", j0, sh - j0, NEW)
     cyl(s, 0, 0, tg.RING_D, sh, fl - sh, JOIN)                                 # a shoulder on the front bearing's inner ring, across the shadow gap
     cyl(s, 0, 0, "tilt_flange_d", fl, face - fl, JOIN)
-    bp.shaft_grooves(s, 0, 0, j0, sh - j0)
-    cyl(s, 0, 0, "cable_bore_d", j0, face - j0, CUT)
+    polys(s, [radial(a, GROOVE_R, P["tilt_shaft_d"] / 2 + 2.0, bp.L.GROOVE_W, 0, 0) for a in tg.GROOVES], j0, sh - j0, CUT)
+    cyl(s, 0, 0, "tilt_bore_d", j0, face - j0, CUT)
     holes(s, ties, "m3_clear_d", j0, face - j0)
     r = (5.5 + 2 * P["fit_clr"]) / math.sqrt(3)                                # nyloc nuts M3, captive between the flange and the disc's floor; a flat towards the bore
     polys(s, [[(x + r * math.cos(math.radians(a + 30 + 60 * k)), y + r * math.sin(math.radians(a + 30 + 60 * k))) for k in range(6)] for a, (x, y) in zip(tg.TIES, ties)], face, -4.2, CUT)
@@ -142,14 +154,14 @@ def build_axis(root):
         poly(p, bp.gt2(teeth), T(p1 - 1.0), p1 - p0 - 2.0, JOIN)
         cyl(p, 0, 0, 2 * (teeth / math.pi + 0.75), T(p0 + 1.0), 1.0, JOIN)     # the front flange is a lip of 1 mm over the teeth: the 16T's own flanges guide the belt
         cyl(p, 0, 0, tg.RING_D, T(p0), p0 - ry[1], JOIN)                       # a hub on the rear bearing's inner ring
-        bp.keyed_bore(p, 0, 0, T(KEY_END), KEY_END - ry[1])
-        cyl(p, 0, 0, "cable_bore_d", T(p1), p1 - KEY_END, CUT)                 # the magnet's plug sits here
+        keyed_bore(p, T(KEY_END), KEY_END - ry[1])
+        cyl(p, 0, 0, "tilt_bore_d", T(p1), p1 - KEY_END, CUT)                 # the magnet's plug sits here
         holes(p, ties, "m3_clear_d", T(p1), p1 - ry[1])
         holes(p, ties, 6.0, T(p1), p1 - WEB[1])                                # the ties' heads: 2 mm in the pulley, 1 mm proud, level with the magnet's face
         move(p, m_axis(TURN, dx))
 
     g = Part(root, "print_tilt_magnet_plug")                                   # pressed in the pulley's hub: the magnet on the axis (TLT-18, TLT-19)
-    cyl(g, 0, 0, "cable_bore_d - 0.2 mm", T(p1), p1 - KEY_END - 0.2, NEW)
+    cyl(g, 0, 0, "tilt_bore_d - 0.2 mm", T(p1), p1 - KEY_END - 0.2, NEW)
     cyl(g, 0, 0, 8.0, T(tg.MAGNET5), tg.MAGNET5 - p1, JOIN)                    # a nose of 8 mm round the magnet, 1 mm proud of the pulley
     cyl(g, 0, 0, 17.5, T(p1 + 0.6), 0.6, JOIN)                                 # a collar on the pulley's rear face, inside the ties' heads: the plug cannot go in deeper
     cyl(g, 0, 0, "magnet_pocket_d", T(tg.MAGNET5), 2.6, CUT)
