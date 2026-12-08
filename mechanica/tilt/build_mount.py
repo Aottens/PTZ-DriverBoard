@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Block model of the camera clamp 32 mm off the tilt axis (S1-16; DECISIONS.md, 2026-12-06), for the owner to decide
-that form change. Form F174S on the base and pan stage as they are now; positions U and L. Block only: no mechanism, no
-checks, no STL. The numbers are tilt_geom.py's (--mount); the head's blocks are build_form6.py's.
+"""Block model of the camera mount with the clamp on the tilt axis (S1-18; TLT-48 as S1-17 laid it out): the fingers'
+recess in the disc and its four screws. Form F174S on the base and pan stage as they are now; positions U and L. Block
+only: no mechanism, no checks, no STL. The numbers are tilt_geom.py's (--mount); the head's blocks are build_form6.py's.
 
   python3 mechanica/tilt/build_mount.py build   # a NEW Fusion document with base, pan stage, head and both positions
   python3 mechanica/tilt/build_mount.py views   # five pictures per position into export/mount/, the eyes and scale of export/form7/
@@ -22,6 +22,7 @@ else:
 K, DZ = "F174S", 7.1                          # the owner's form, and export/form7's shift of eye and target in z
 TAG = ("ptz", "tilt_pass", "mount-block")
 OUT = "mount"
+BARE = "34_camera_side"
 CAPTION = {"U": "Position U: jaws upright, knob back.\nORANGE = ASSUMED, not measured.",
            "L": "Position L: knob up, no carrier drawn.\nORANGE = ASSUMED, not measured."}
 
@@ -38,7 +39,7 @@ def build():
     E, tg = F["E"], F["tg"]
     s = tg.CLAMP_OFF6
     tg.RIM_TO_FLANGE = 53.9                    # pan_layout.FLANGE: the base of 174 as it is now
-    tg.DISC_SCREWS = [(tg.DISC_R6 * math.cos(math.radians(a)), tg.DISC_R6 * math.sin(math.radians(a))) for a in tg.DISC_AT6]   # the disc's three screws, position U
+    tg.DISC_SCREWS = []                        # form6 draws a bare disc; the recess and the four screws are cut and added below
     E["base"]()
     F["form6"](forms=(K,))
 
@@ -86,21 +87,37 @@ def build():
     camera = brick(front, back, c[2], c[3], c[4], c[5])
     lens = rod((front, ly, H), (front - ll, ly, H), ld)
 
-    add("mount_U_clamp", [("clamp 68 x 50 x 14, %.0f off the tilt axis" % s, clamp)])
+    # the disc: the fingers' recess (RECESS6) from the clamp's side out through the rim, and the four screws, each head at its depth
+    old = {o.component.name: o for o in root.occurrences}
+    plain = old["form6_%s_disc" % K].bRepBodies.item(0)
+    disc_u = tb.copy(plain)
+    u0, wide, deep = tg.RECESS6
+    cuts = [brick(u0, f["half"] + 5.0, face - 1.0, face + deep, H - wide / 2, H + wide / 2)]
+    screws = []
+    for x, z, under, _ in tg.disc_screws6():
+        head = face + under
+        cuts += [rod((x, face - 1.0, H + z), (x, head + 0.01, H + z), 6.3), tb.createCylinderOrCone(wp(x, head, H + z), 6.3 / 20, wp(x, head + 1.45, H + z), 3.4 / 20)]
+        screws.append(("M3 countersunk, disc", tb.createCylinderOrCone(wp(x, head, H + z), 6.0 / 20, wp(x, head + 1.45, H + z), 3.0 / 20)))
+    for c_ in cuts:
+        tb.booleanOperation(disc_u, c_, adsk.fusion.BooleanTypes.DifferenceBooleanType)
+    gone = plain.volume - disc_u.volume        # cm3
+    assert 2.0 < gone < 3.2, "self-check: the recess and four countersinks take %.2f cm3 of the disc" % gone
+    print("recess and countersinks: %.2f cm3 out of the disc" % gone)
+
+    add("mount_U_disc", [("tilt disc with the recess", disc_u)] + screws)
+    add("mount_U_clamp", [("clamp 68 x 50 x 14, on the tilt axis", clamp)])
     add("mount_U_assumed", [("knob (ASSUMED)", knob), ("thumb and two fingers, %.0f x %.0f (ASSUMED)" % (t, a), slab), ("L-bracket (ASSUMED)", legs[0])])
     add("mount_ASSUMED_camera", [("camera 150 wide (ASSUMED size and place)", camera), ("lens (ASSUMED)", lens)])
 
-    # position L: the same disc a quarter turn on the flange; the camera stays level, no carrier drawn
-    old = {o.component.name: o for o in root.occurrences}
-    disc = [("tilt disc, a quarter turn", quarter(old["form6_%s_disc" % K].bRepBodies.item(0)))]
-    disc += [("M3 countersunk, disc", quarter(b)) for b in old["form6_%s_screws" % K].bRepBodies if b.name.startswith("M3 countersunk, disc")]
+    # position L: the second print of the disc and the shaft a quarter turn further; the camera stays level, no carrier drawn
+    disc = [("tilt disc, second print", quarter(disc_u))] + [(n, quarter(b)) for n, b in screws]
     add("mount_L_disc", disc)
     lc = add("mount_L_clamp", [("clamp, a quarter turn", quarter(clamp))])
     add("mount_L_assumed", [("knob (ASSUMED)", quarter(knob)), ("thumb and two fingers (ASSUMED)", quarter(slab))])
     bb = lc.bRepBodies.item(0).boundingBox
     got = (bb.minPoint.z * 10 - z0 - H, bb.maxPoint.z * 10 - z0 - H)
     assert abs(got[0] - (s - tg.CLAMP[1] / 2)) < 0.01 and abs(got[1] - side) < 0.01, "self-check: position L's clamp at w %.1f .. %.1f" % got
-    assert len(disc) == 4, "self-check: the disc and its three screws"
+    assert len(disc) == 5, "self-check: the disc and its four screws"
 
     # looks: printed parts dark as before, the clamp bare aluminium, everything ASSUMED orange
     dark, metal = E["look"](E["DARK"]), E["look"](("Aluminum - Satin", "Aluminum - Anodized Glossy (Grey)", "Aluminum - Polished"))
@@ -109,7 +126,7 @@ def build():
         n = o.component.name
         for b in o.bRepBodies:
             if n.startswith("mount_"):
-                b.appearance = orange if "ASSUMED" in n.upper() else dark if n == "mount_L_disc" and not b.name.startswith("M3") else metal
+                b.appearance = orange if "ASSUMED" in n.upper() else dark if b.name.startswith("tilt disc") else metal
             b.opacity = 0.35 if b.name.startswith(("camera", "lens", "thumb")) else b.opacity
     show("U")
 
@@ -117,14 +134,10 @@ def build():
 def show(pos):
     F = _form6()
     root = adsk.fusion.Design.cast(adsk.core.Application.get().activeProduct).rootComponent
-    pre = "form6_%s_" % K
-    keep = {pre + n for n in ("body", "lid")} | ({pre + "disc", pre + "screws"} if pos == "U" else {pre + "screws"})
+    keep = {"form6_%s_%s" % (K, n) for n in ("body", "lid", "screws")}
     for o in root.occurrences:
         n = o.component.name
         o.isLightBulbOn = n.startswith(F["E"]["SHOWN"]) or n in keep or n.startswith(("mount_%s_" % pos, "mount_ASSUMED_"))
-        if n == pre + "screws":
-            for b in o.component.bRepBodies:
-                b.isLightBulbOn = pos == "U" or not b.name.startswith("M3 countersunk, disc")
 
 
 def views():
@@ -136,15 +149,18 @@ def views():
     vp = app.activeViewport
     for pos in ("U", "L"):
         show(pos)
-        while root.customGraphicsGroups.count:
-            root.customGraphicsGroups.item(0).deleteMe()
-        text = root.customGraphicsGroups.add().addText(CAPTION[pos], "Arial", 18, adsk.core.Matrix3D.create())
-        text.viewScale = adsk.fusion.CustomGraphicsViewScale.create(1, adsk.core.Point3D.create(0, 0, 0))   # the size in pixels, not in the model
-        text.billBoarding = adsk.fusion.CustomGraphicsBillBoard.create(adsk.core.Point3D.create(0, 0, 0))   # flat to the eye
-        text.color = adsk.fusion.CustomGraphicsSolidColorEffect.create(adsk.core.Color.create(0, 0, 0, 255))
-        text.viewPlacement = adsk.fusion.CustomGraphicsViewPlacement.create(adsk.core.Point3D.create(0, 0, 0), adsk.fusion.ViewCorners.upperLeftViewCorner, adsk.core.Point2D.create(20, 20))
         for name, (eye, target, up, ortho) in F["VIEWS6"].items():
-            root.occurrences.itemByName("mount_ASSUMED_camera:1").isLightBulbOn = name != "back_straight"   # as in export/form7
+            bare = name == BARE                # this one view shows the disc's face: the clamp on the axis and the recess
+            root.occurrences.itemByName("mount_ASSUMED_camera:1").isLightBulbOn = not bare and name != "back_straight"   # back_straight as in export/form7
+            for body in root.occurrences.itemByName("mount_%s_assumed:1" % pos).component.bRepBodies:
+                body.isLightBulbOn = not (bare and body.name.startswith(("L-bracket", "thumb")))
+            while root.customGraphicsGroups.count:
+                root.customGraphicsGroups.item(0).deleteMe()
+            text = root.customGraphicsGroups.add().addText(CAPTION[pos] + ("\nCamera, bracket and thumb space hidden." if bare else ""), "Arial", 18, adsk.core.Matrix3D.create())
+            text.viewScale = adsk.fusion.CustomGraphicsViewScale.create(1, adsk.core.Point3D.create(0, 0, 0))   # the size in pixels, not in the model
+            text.billBoarding = adsk.fusion.CustomGraphicsBillBoard.create(adsk.core.Point3D.create(0, 0, 0))   # flat to the eye
+            text.color = adsk.fusion.CustomGraphicsSolidColorEffect.create(adsk.core.Color.create(0, 0, 0, 255))
+            text.viewPlacement = adsk.fusion.CustomGraphicsViewPlacement.create(adsk.core.Point3D.create(0, 0, 0), adsk.fusion.ViewCorners.upperLeftViewCorner, adsk.core.Point2D.create(20, 20))
             cam = vp.camera
             cam.isSmoothTransition = False
             cam.cameraType = adsk.core.CameraTypes.OrthographicCameraType if ortho else adsk.core.CameraTypes.PerspectiveCameraType

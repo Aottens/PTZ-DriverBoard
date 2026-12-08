@@ -131,8 +131,9 @@ def build_axis(root):
     r = (5.5 + 2 * P["fit_clr"]) / math.sqrt(3)                                # nyloc nuts M3, captive between the flange and the disc's floor; a flat towards the bore
     polys(s, [[(x + r * math.cos(math.radians(a + 30 + 60 * k)), y + r * math.sin(math.radians(a + 30 + 60 * k))) for k in range(6)] for a, (x, y) in zip(tg.TIES, ties)], face, -4.2, CUT)
     holes(s, [turned(p) for p in SIDE], 11.8, face, -4.0)                      # room for the heads of the clamp's two screws, which bear on the disc's floor
-    holes(s, [turned(p) for p in tg.DISC_SCREWS], "m3_clear_d", fl, face - fl)   # the disc's four screws, through the flange into the nuts
-    polys(s, [radial(math.degrees(math.atan2(z, x)) - TURN, math.hypot(x, z) - 2.95, 40.0, 5.9) for x, z in tg.DISC_SCREWS], T(DB - 0.5), 2.0, CUT)   # square nuts M3 DIN 562, slid in from the rim: a slit, closed behind
+    disc4 = [turned((x, z)) for x, z, _, _ in tg.disc_screws6()]
+    holes(s, disc4, "m3_clear_d", fl, face - fl)                               # the disc's four screws, through the flange
+    holes(s, disc4, tg.INSERT6[1], fl, tg.INSERT6[0])                          # short heat-set inserts, set from the flange's back (TLT-48)
     move(s, m_axis(TURN))
 
     for teeth, dx in ((120, 0.0), (100, LOOSE_X)):
@@ -364,7 +365,7 @@ def build_rest(root, design):
                 sector(90 - fa, 90 + fa, g0 + 0.5, g1 - 0.5, DB - 0.01, XI + gd - 0.5))
     cut(disc, ax(0, 0, FL, DB + 0.1, P["tilt_flange_d"] + 2 * clr),
         *[ax(x, z, D1 - 0.1, FL + 0.1, P["clamp_side_hole_d"]) for x, z in SIDE],
-        *[ax(x, z, D1 - 0.1, FL + 0.1, m3) for x, z in tg.DISC_SCREWS], *[ax(x, z, D1 - 0.01, D1 + 1.45, 6.3, m3) for x, z in tg.DISC_SCREWS],   # countersunk: nothing stands on the face beside the clamp
+        *[b for x, z, u, _ in tg.disc_screws6() for b in (ax(x, z, D1 - 0.1, FL + 0.1, m3), ax(x, z, D1 - 0.1, D1 + u + 0.01, 6.3), ax(x, z, D1 + u, D1 + u + 1.45, 6.3, m3))],   # countersunk, each head sunk to its depth (tg.disc_screws6)
         *[ax(x, z, D1 - 0.1, DB + 0.1, 3.5) for x, z in ties_],                 # a tie-wrap through the rim holds the camera's cable on what tilts (TLT-25, TLT-36)
         slab((mid[0], DB, H + mid[1]), ((ties_[1][0] - ties_[0][0]) / chord, 0, (ties_[1][1] - ties_[0][1]) / chord), (0, 1, 0), (chord, 3.0, 3.5)))
 
@@ -428,9 +429,9 @@ def build_rest(root, design):
         x, v = polar(tg.TIE_R, a)
         turning.append((f"tie M3x{tg.TIE5:.0f} DIN 912 at {a}", cap_screw((x, WEB[1], H + v), S, tg.TIE5)))
         turning.append((f"tie nyloc nut M3 at {a}", cut(ax(x, v, FL + 0.2, FL + 4.2, 5.5), ax(x, v, FL, FL + 4.4, 3.1))))
-    for x, v in tg.DISC_SCREWS:
-        turning.append((f"disc M3x10 DIN 7991 at {x:+.0f}, {v:+.0f}", csk((x, D1, H + v), N, 10.0)))
-        turning.append((f"square nut M3 DIN 562 at {x:+.0f}, {v:+.0f}", cut(slab((x, DB - 1.5, H + v), (x / math.hypot(x, v), 0, v / math.hypot(x, v)), (0, 1, 0), (5.5, 1.8, 5.5)), ax(x, v, DB - 3.0, DB, 3.1))))
+    for x, v, under, length in tg.disc_screws6():
+        turning.append((f"disc M3x{length:.0f} DIN 7991 at {x:+.0f}, {v:+.0f}", csk((x, D1 + under, H + v), N, length)))
+        turning.append((f"insert M3 x {tg.INSERT6[0]:.0f} at {x:+.0f}, {v:+.0f}", cut(ax(x, v, DB - tg.INSERT6[0], DB, tg.INSERT6[1] - 0.1), ax(x, v, DB - tg.INSERT6[0] - 1, DB + 1, 3.1))))
     add("koop_tilt_turning_screws", turning)
     cw_, cl_ = tg.CLAMP[1] / 2, tg.CLAMP[0] / 2
     far = D1 - tg.CLAMP[2]                                                      # -15.5: the clamp's face towards the camera
