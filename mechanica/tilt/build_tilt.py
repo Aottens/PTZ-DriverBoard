@@ -1,30 +1,23 @@
-"""Builds the tilt stage's fifth pass (specs/modules/tilt.md, "Fifth pass": form E, the parts enter from the back) on the pan stage's flange in the active Fusion design.
+"""Builds the tilt stage in outer form F174S (specs/modules/tilt.md; owner's choice, S1-21) on the pan stage's flange in the active Fusion design.
 
 Run inside Fusion: exec this file with HERE set to its folder, then call build() (base and pan stage first, mechanica/pan/build_pan.py)
-or build_tilt() (the tilt stage alone, on a pan stage that is there). The layout's numbers live in tilt_geom.py, blocks "the fifth pass"
-and "the fifth pass's details"; what is below hangs on them. Sizes in mm; world x east, y north, z up from the pan flange's face.
+or build_tilt() (the tilt stage alone, on a pan stage that is there). The layout's numbers live in tilt_geom.py: FORMS6["F174S"] and
+its modes --cables, --sensor, --drive, --mount, --harness and --details; the fifth pass's numbers that F174S keeps are moved by DY along y
+and DZ along z, as --details lists. Sizes in mm; x across, y from the pan axis to the back, z up from the pan flange's face.
 
-The form, unchanged: a sole disc of 165 on the flange and one arm on it, its back the base's cylinder, its head a cylinder about the tilt
-axis, one edge break on every outer edge. The arm's back is a lid from the sole's top to the head's crown, hooked under the head and held
-by two screws low. Inside, from the arm's face back: both bearings in one block in the head with a rib between them, the motor under the
-block with its shaft to the back, on a plate that slides on two rails; behind the block the tilt pulley on the shaft's end, the belt, the
-tension cam and the sensor's bridge on two posts. Either side of the motor a bay for the connectors, entered from the back.
+The form: a sole disc of 174 on the flange and one arm on it, its back the base's cylinder of the same size, its head a cylinder about the
+tilt axis, a concave fillet of 15 between arm and sole, one rounding along the whole back edge (10 on the arm's rim, 6 on the sole's).
+The arm's back is a lid inside that rounding, hooked under the head and held by two screws low. Inside, from the arm's face back: both
+bearings in one block in the head with a spacer between their inner rings, the motor under the block with its shaft to the back, on a plate
+that slides on two rails and is pushed down by a jack; behind the block the tilt pulley, the belt and the sensor's bridge on two posts.
 
-How the bodies are made: sole, arm and lid are cut from one solid that Fusion chamfers (so the break is one feature), everything else is
-added and cut as temporary solids and lands as base features. Shaft, pulleys and the magnet's plug are the pan stage's own profiles
-(build_pan.py), drawn along the tilt axis and moved onto it. Fit sizes are read from the design's user parameters when this runs:
+How the bodies are made: sole, arm and lid are cut from one solid that Fusion rounds (and a second one, 3 mm inside it, that gives the
+lid's inside); everything else is added and cut as temporary solids and lands as base features. Shaft and pulleys are the pan stage's own
+profiles (build_pan.py), drawn along the tilt axis and moved onto it. Fit sizes are read from the design's user parameters when this runs:
 change one, then run `fusion_tilt.py tilt` again (TLT-29: the bodies do not follow a parameter by themselves).
 
 print_tilt_* are printed, koop_tilt_* are bought, ref_tilt_* are references. Loose copies stand at x = LOOSE_X.
-
-How each printed part lies, written before the model was built (TLT-28, TLT-42); check_print.py and tilt-build.md hold the result:
-- arm: lying on its face. Every room is a pocket that opens upward, both bearing seats and the rib's bore stand upright, the head's shell
-  over the pulley's room is a standing wall. What hangs is cut on 45 degrees: the rails' thick ends, the blocks of the lid's bosses, the
-  cone behind the front bearing's shoulder. That shoulder and the hook's lip are ledges of 1.5 mm.
-- sole: top face down; the channels are grooves, the skin under them a bridge of 15 mm.
-- lid: standing on its lower edge, a shell of 3 mm on an arc; the hook's tongue on a gusset of 45 degrees.
-- disc: the camera's face down. Shaft: standing on its flange. Pulleys: rear flange down. Plate: the motor's side down, its lug up.
-- everything else flat on its widest face, as BED in check_tilt.py says.
+How each printed part lies is BED in check_tilt.py.
 """
 import math
 import os
@@ -56,37 +49,59 @@ V3 = adsk.core.Vector3D
 # name, mm, comment: added to the base's and the pan stage's user parameters (TLT-29). The comment's first word marks them as the tilt stage's
 PARAMS = [
     ("tilt_shaft_d", tg.SHAFT_D, "Tilt: the shaft's journal: slides through a 30 mm bearing bore (6806); the pan stage's shaft_d is its own, for a 6807"),
-    ("tilt_bore_d", tg.BORE_D, "Tilt: the shaft's bore, where the magnet's plug sits in the pulley"),
+    ("tilt_bore_d", tg.SHAFT_BORE6, "Tilt: the shaft's bore"),
     ("yoke_spigot_d", 19.8, "Tilt: the sole's spigot in the flange's 20 mm centring recess"),
     ("tilt_flange_d", 72.0, "Tilt: the shaft's flange; the disc's pocket is this + 2 x fit_clr"),
     ("clamp_side_hole_d", 6.6, "Tilt: holes in the disc's floor for the clamp's two 1/4 inch-20 screws"),
-    ("magnet_pocket_d", 6.1, "Tilt: pocket in the plug for the 6 mm magnet"),
+    ("magnet_pocket_d", tg.POCKET_D, "Tilt: pocket in the shaft's spigot for the 6 mm magnet"),
     ("stop_fit", 0.2, "Tilt: per side round a stop filler in its groove"),
-    ("hook_fit", 0.4, "Tilt: between the lid's tongue and the lip under the head (fit test)"),
+    ("hook_fit", tg.HOOK6["fit"], "Tilt: between the lid's tongue and the lip under the head (fit test)"),
     ("post_fit", 0.15, "Tilt: per side between the sensor bridge's collars and its two posts: more lets the chip sit off the axis"),
 ]
-F, H, R, XI, HALF = tg.RIM_TO_FLANGE, tg.H, tg.R_BASE, tg.FORM_XI, tg.FORM_HALF
-EDGE = 1.5                                       # the one break on every outer edge of sole, arm and disc
+
+# --- form F174S ---------------------------------------------------------------------------------------------------------------------
+FM = tg.FORMS6["F174S"]
+F, H, R, XI, HALF, TOP, UNDER = tg.RIM_TO_FLANGE, FM["h"], FM["back"], FM["xi"], FM["half"], FM["top"], tg.SOLE_UNDER
+RB, SR, FIL, WALL = FM["rb"], FM["sr"], FM["fil"], tg.wall6(FM)
+DY, DZ = tg.rear6(FM) - tg.PULLEY5[1], H - tg.H          # the rule --details gives for what F174S keeps of the fifth pass
+INNER = HALF - WALL                                      # 44: the rooms' walls and the head's inside
+BEAR_F = tg.BEARING5_F                                   # the front bearing stays at the face
+BEAR_R = tuple(v + DY for v in tg.BEARING5_R)
+PULLEY = tuple(v + DY for v in tg.PULLEY5)
+MAGNET, BOARD, BELT_Y = tg.MAGNET5 + DY, tg.BOARD5 + DY, tg.BELT5_Y + DY
+BRIDGE = tuple(v + DY for v in tg.BRIDGE5)
+FEET = [(x, z + DZ) for x, z in tg.BRIDGE5_FEET]
+MOTOR_Y = (XI + WALL + tg.R1_TAIL, XI + WALL + tg.R1_TAIL + tg.R1_MOTOR)
+PLATE = (MOTOR_Y[1], MOTOR_Y[1] + tg.PLATE5[1] - tg.PLATE5[0])
+BELTS, SLOT = tg.belts6(FM)                              # belt lengths; the motor's axis below the tilt axis
+SETUPS = {name: (tg.SETUPS[name][0], BELTS[name]) for name in tg.SETUPS}
+C75, C625 = tg.centres(*SETUPS["7.5:1"]), tg.centres(*SETUPS["6.25:1"])
+ROOF = tg.bay6(FM)[1]                                    # 76.6: the motor room's roof
+RAIL_OUT = tg.bay6(FM)[2]                                # 25.15
+RAIL_IN = RAIL_OUT - tg.RAIL_MIN                         # 22.15
+FIN_IN = tg.PLATE5_HALF + tg.R3_PASS                     # 31
+FIN_OUT = FIN_IN + tg.FIN5[1]                            # 32.6
+FIN_TOP = 88.0 + DZ
+FLANGE_Z = TOP + tg.FLANGE5[1] - tg.FOOT_TOP             # 29.5
+LID_W = tg.LID6["open"]
+LID_IN = R - tg.LID_T                                    # 84: the lid's inside
+PLATE_Z = [H - sum(SLOT) / 2 + s * tg.PLATE5_SCREW[1] for s in (1, -1)]   # 60.16, 38.16
+FIL_C = (HALF + FIL, TOP + FIL)                          # the concave fillet's centre (|x|, z)
+
+EDGE = 1.5                                       # the break on the arm's face, the sole's lower rim and the disc (the block model's)
 LOOSE_X = 200.0
-UNDER, TOP = tg.SOLE_UNDER, tg.FOOT_TOP
 BOSS_D = 62.8                                    # through the pan cover's hole of 66
 SIX = [polar(tg.YOKE_R, a) for a in tg.YOKE_ANGLES]
 SCREW_X = tg.MOTOR_SCREW_X
-SLOT = tg.SLOT5                                  # the motor's axis below the tilt axis: 81.33 .. 89.43
-C75, C625 = tg.centres(*tg.SETUPS["7.5:1"]), tg.centres(*tg.SETUPS["6.25:1"])
 D1 = XI - tg.DISC_GAP - tg.DISC_T5               # -1.5: the disc's face towards the camera, where the clamp stands
 DB = XI - tg.DISC_GAP                            # 8.0: its back, and the flange's
 FL = DB - tg.SHAFT_FLANGE[1]                     # 3.5: the flange's front, the floor's back
-SIDE = [(-tg.CLAMP_SIDE[1], tg.CLAMP_SIDE[0]), (-tg.CLAMP_SIDE[1], -tg.CLAMP_SIDE[0])]   # the clamp's two 1/4" holes (x, z from the axis): jaws upright, the pair on the lens side. ASSUMED: shows on the test piece
-TURN = 30.0                                      # the pan shaft's pattern of ties and grooves, turned this far about the tilt axis, so the clamp's two screws miss the ties
-WEB = (tg.MAGNET5 - 6.0, tg.MAGNET5 - 3.0)       # 60.7 .. 63.7: the pulley's web under the ties' heads
-KEY_END = WEB[0] - 0.5                           # the pulley's keyed bore ends here; the shaft 0.5 mm before it, so the ties draw the pulley onto the rear bearing's inner ring
-LIP = 0.5                                        # the lip that holds the sensor board in its slot: 1.55 mm behind the ties' heads (TLT-31)
-
-
-def W(z):
-    """A height above the flange's face, as bp's helpers take it: above the shell's rim."""
-    return F + z
+SIDE = [(-tg.CLAMP_SIDE[1], tg.CLAMP_SIDE[0]), (-tg.CLAMP_SIDE[1], -tg.CLAMP_SIDE[0])]   # the clamp's two 1/4" holes (x, z from the axis). ASSUMED: shows on the test piece
+TURN = 30.0                                      # the pan shaft's pattern of ties and grooves, turned this far about the tilt axis
+WEB = (MAGNET - 6.0, MAGNET - 3.0)               # 63.9 .. 66.9: the pulley's web under the ties' heads
+KEY_END = WEB[0] - 0.5                           # the pulley's keyed bore ends here; the shaft 0.5 before it
+SPIGOT_END = KEY_END - 0.5                       # the shaft's journal ends; the spigot runs on to the magnet's face
+LIP = 0.5                                        # the lip that holds the sensor board in its slot
 
 
 def m_axis(turn=0.0, dx=0.0):
@@ -128,44 +143,39 @@ def keyed_bore(part, z, h):
 
 
 def build_axis(root):
-    """Shaft, the two pulleys and the magnet's plug: the pan stage's kind of journal, grooves and keyed bores (TLT-13, TLT-15), at the tilt shaft's own diameter and bore
-    (S1-20: the pan shaft grew to 34.9 for a 6807, the tilt shaft stays 29.9 in its 6806)."""
-    fy, ry, (p0, p1) = tg.BEARING5_F, tg.BEARING5_R, tg.PULLEY5
-    ties = [polar(tg.TIE_R, a) for a in tg.TIES]                               # at the pan stage's angles; each part is turned afterwards
+    """Shaft (with the magnet's spigot, one piece) and the two pulleys (TLT-13, TLT-15, TLT-18, TLT-47)."""
+    p0, p1 = PULLEY
+    ties = [polar(tg.TIE_R6, a) for a in tg.TIES]                              # the pan stage's angles; each part is turned afterwards
     s = Part(root, "print_tilt_shaft")                                         # stands on its flange when printed
-    j0, sh, fl, face = T(KEY_END - 0.5), T(fy[0]), T(DB), T(FL)
+    j0, sh, fl, face = T(SPIGOT_END), T(BEAR_F[0]), T(DB), T(FL)
     cyl(s, 0, 0, "tilt_shaft_d", j0, sh - j0, NEW)
     cyl(s, 0, 0, tg.RING_D, sh, fl - sh, JOIN)                                 # a shoulder on the front bearing's inner ring, across the shadow gap
     cyl(s, 0, 0, "tilt_flange_d", fl, face - fl, JOIN)
     polys(s, [radial(a, GROOVE_R, P["tilt_shaft_d"] / 2 + 2.0, bp.L.GROOVE_W, 0, 0) for a in tg.GROOVES], j0, sh - j0, CUT)
-    cyl(s, 0, 0, "tilt_bore_d", j0, face - j0, CUT)
+    cyl(s, 0, 0, "tilt_bore_d", T(SPIGOT_END - 1.6), face - T(SPIGOT_END - 1.6), CUT)   # to y 61.3
     holes(s, ties, "m3_clear_d", j0, face - j0)
     r = (5.5 + 2 * P["fit_clr"]) / math.sqrt(3)                                # nyloc nuts M3, captive between the flange and the disc's floor; a flat towards the bore
-    polys(s, [[(x + r * math.cos(math.radians(a + 30 + 60 * k)), y + r * math.sin(math.radians(a + 30 + 60 * k))) for k in range(6)] for a, (x, y) in zip(tg.TIES, ties)], face, -4.2, CUT)
-    holes(s, [turned(p) for p in SIDE], 11.8, face, -4.0)                      # room for the heads of the clamp's two screws, which bear on the disc's floor
+    nut_end = FL + tg.NUT3[2] + 1.0                                            # 8.5
+    polys(s, [[(x + r * math.cos(math.radians(a + 30 + 60 * k)), y + r * math.sin(math.radians(a + 30 + 60 * k))) for k in range(6)] for a, (x, y) in zip(tg.TIES, ties)], face, -(nut_end - FL), CUT)
+    holes(s, [turned(p) for p in SIDE], 11.8, face, -4.0)                      # room for the heads of the clamp's two screws
     disc4 = [turned((x, z)) for x, z, _, _ in tg.disc_screws6()]
     holes(s, disc4, "m3_clear_d", fl, face - fl)                               # the disc's four screws, through the flange
     holes(s, disc4, tg.INSERT6[1], fl, tg.INSERT6[0])                          # short heat-set inserts, set from the flange's back (TLT-48)
+    cyl(s, 0, 0, tg.SPIGOT_D, T(MAGNET), MAGNET - SPIGOT_END, JOIN)            # the spigot that carries the magnet (TLT-18, TLT-19)
+    cyl(s, 0, 0, "magnet_pocket_d", T(MAGNET), tg.MAGNET_H, CUT)
     move(s, m_axis(TURN))
 
     for teeth, dx in ((120, 0.0), (100, LOOSE_X)):
         p = Part(root, f"print_tilt_pulley_{teeth}T")                          # prints with its rear flange down
         cyl(p, 0, 0, 2 * (tg.PULLEY5_R if teeth == 120 else teeth / math.pi + 1.8), T(p1), 1.0, NEW)
         poly(p, bp.gt2(teeth), T(p1 - 1.0), p1 - p0 - 2.0, JOIN)
-        cyl(p, 0, 0, 2 * (teeth / math.pi + 0.75), T(p0 + 1.0), 1.0, JOIN)     # the front flange is a lip of 1 mm over the teeth: the 16T's own flanges guide the belt
-        cyl(p, 0, 0, tg.RING_D, T(p0), p0 - ry[1], JOIN)                       # a hub on the rear bearing's inner ring
-        keyed_bore(p, T(KEY_END), KEY_END - ry[1])
-        cyl(p, 0, 0, "tilt_bore_d", T(p1), p1 - KEY_END, CUT)                 # the magnet's plug sits here
-        holes(p, ties, "m3_clear_d", T(p1), p1 - ry[1])
-        holes(p, ties, 6.0, T(p1), p1 - WEB[1])                                # the ties' heads: 2 mm in the pulley, 1 mm proud, level with the magnet's face
+        cyl(p, 0, 0, 2 * (teeth / math.pi + 0.75), T(p0 + 1.0), 1.0, JOIN)     # the front flange is a lip of 1 mm over the teeth
+        cyl(p, 0, 0, tg.RING_D, T(p0), p0 - BEAR_R[1], JOIN)                   # a hub on the rear bearing's inner ring
+        keyed_bore(p, T(KEY_END), KEY_END - BEAR_R[1])
+        cyl(p, 0, 0, tg.HUB_HOLE_D, T(p1), p1 - KEY_END, CUT)                  # round the spigot
+        holes(p, ties, "m3_clear_d", T(p1), p1 - BEAR_R[1])
+        holes(p, ties, 6.0, T(p1), p1 - WEB[1])                                # the ties' heads
         move(p, m_axis(TURN, dx))
-
-    g = Part(root, "print_tilt_magnet_plug")                                   # pressed in the pulley's hub: the magnet on the axis (TLT-18, TLT-19)
-    cyl(g, 0, 0, "tilt_bore_d - 0.2 mm", T(p1), p1 - KEY_END - 0.2, NEW)
-    cyl(g, 0, 0, 8.0, T(tg.MAGNET5), tg.MAGNET5 - p1, JOIN)                    # a nose of 8 mm round the magnet, 1 mm proud of the pulley
-    cyl(g, 0, 0, 17.5, T(p1 + 0.6), 0.6, JOIN)                                 # a collar on the pulley's rear face, inside the ties' heads: the plug cannot go in deeper
-    cyl(g, 0, 0, "magnet_pocket_d", T(tg.MAGNET5), 2.6, CUT)
-    move(g, m_axis(0.0))
 
 
 def build_rest(root, design):
@@ -216,6 +226,9 @@ def build_rest(root, design):
     def cut(a, *others):
         return op(a, DIFF, *others)
 
+    def copy(b):
+        return tb.copy(b)
+
     def both(fn):
         """The same solid on either side: fn(1) and fn(-1)."""
         return [fn(1), fn(-1)]
@@ -235,9 +248,9 @@ def build_rest(root, design):
         """A hole along y that can move from za to zb."""
         return join(brick(x - d / 2, y0, za, x + d / 2, y1, zb), rod((x, y0, za), (x, y1, za), d), rod((x, y0, zb), (x, y1, zb), d))
 
-    def hexkey(c, depth, size=4.1):
-        """A hex socket along y about the point c, `depth` long."""
-        s3 = [slab(c, (math.cos(math.radians(60 * k)), 0, math.sin(math.radians(60 * k))), (0, 1, 0), (size, depth, 12.0)) for k in range(3)]
+    def hexz(x, y, za, zb, af):
+        """A hex prism along z, two flats square to x."""
+        s3 = [slab((x, y, (za + zb) / 2), (math.cos(math.radians(60 * k)), math.sin(math.radians(60 * k)), 0), (0, 0, 1), (af, zb - za, 12.0)) for k in range(3)]
         return op(s3[0], INTER, *s3[1:])
 
     def add(name, bodies, hide=()):
@@ -252,165 +265,269 @@ def build_rest(root, design):
             occ.component.bRepBodies.item(i).isLightBulbOn = False
         return occ
 
-    def loose(b):
+    def loose(b, dz=0.0):
         m = adsk.core.Matrix3D.create()
-        m.translation = V3.create(cm(LOOSE_X), 0, 0)
+        m.translation = V3.create(cm(LOOSE_X), 0, cm(dz))
         tb.transform(b, m)
         return b
 
-    # --- the outer form: sole and arm as one solid, one chamfer feature on every outer edge; then cut into sole, arm and lid ---
-    plan = op(brick(-HALF, XI, TOP - 1.0, HALF, R + 5, H + HALF + 5), INTER, up(0, 0, TOP - 6.0, H + HALF + 10, 2 * R))
-    side = join(brick(-HALF, 0, TOP - 6.0, HALF, R + 5, H), rod((0, 0, H), (0, R + 5, H), 2 * HALF))
-    form = join(up(0, 0, UNDER, TOP, 2 * R), up(0, 0, 0, UNDER, BOSS_D), up(0, 0, -1.0, 0, P["yoke_spigot_d"]), op(plan, INTER, side))
-    occ = add("tmp_tilt_form", [("form", form)])
-    body = occ.component.bRepBodies.item(0)
-    edges = adsk.core.ObjectCollection.create()
-    for e in body.edges:
-        ev = e.evaluator
-        _, a, b = ev.getParameterExtents()
-        _, pt = ev.getPointAtParameter((a + b) / 2)
-        x, y, z = pt.x * 10, pt.y * 10, pt.z * 10 - z0
-        n = [f.evaluator.getNormalAtPoint(pt)[1] for f in e.faces]
-        sharp = len(n) == 2 and abs(n[0].dotProduct(n[1])) < 0.999
-        if sharp and (abs(math.hypot(x, y) - R) < 0.01 or (z > TOP + 0.01 and (abs(abs(x) - HALF) < 0.01 or abs(y - XI) < 0.01 or z > H + 0.01))):
-            edges.add(e)
-    ci = occ.component.features.chamferFeatures.createInput2()
-    ci.chamferEdgeSets.addEqualDistanceChamferEdgeSet(edges, adsk.core.ValueInput.createByReal(cm(EDGE)), False)
-    occ.component.features.chamferFeatures.add(ci)
-    form = tb.copy(occ.component.bRepBodies.item(0))
-    occ.deleteMe()
+    # --- the outer form: sole, arm and the concave fillet between them as one solid, one rounding along the back edge (TLT-43) ---
+    def rounded(h_, back, rb, sr, chamfer, extra=()):
+        """The form with half width h_ and its back on `back`: the outer one, or the one LID_T inside it (the same call, radii less LID_T)."""
+        fil, top = FIL_C[0] - h_, FIL_C[1] - (FIL_C[0] - h_)
+        plan = op(brick(-h_, XI, top - 1.0, h_, back + 5, H + h_ + 5), INTER, up(0, 0, top - 6.0, H + h_ + 10, 2 * back))
+        side = join(brick(-h_, 0, top - 6.0, h_, back + 5, H), rod((0, 0, H), (0, back + 5, H), 2 * h_))
+        form = join(up(0, 0, UNDER, top, 2 * back), op(plan, INTER, side), *extra)
+        for s in (1, -1):                                                   # the concave fillet, one strip a side
+            strip = cut(brick(s * (h_ - 0.1), XI, top - sr, s * FIL_C[0], back + 5, FIL_C[1]), rod((s * FIL_C[0], 0, FIL_C[1]), (s * FIL_C[0], back + 6, FIL_C[1]), 2 * fil))
+            join(form, op(strip, INTER, up(0, 0, top - sr - 1, FIL_C[1] + 1, 2 * back)))
+        toe_d = 0.22 * rb                                                   # a point at the fillet's toe: kept by a rounding of sr, gone at rb
+        az = FIL_C[0] - 0.1
+        for flips in ((0, 0), (1, 1), (0, 1), (1, 0)):                      # which end of each arc Fusion calls the start is not known: try, then look
+            occ = add("tmp_tilt_form", [("form", copy(form))])
+            comp = occ.component
+            body = comp.bRepBodies.item(0)
+            const_rb, const_sr, arcs = adsk.core.ObjectCollection.create(), adsk.core.ObjectCollection.create(), {1: adsk.core.ObjectCollection.create(), -1: adsk.core.ObjectCollection.create()}
+            for e, x, y, z in edges_of(body):
+                if abs(math.hypot(x, y) - back) > 0.01 or z < top - 0.01:
+                    continue
+                if abs(z - top) < 0.01:
+                    const_sr.add(e)
+                elif z < FIL_C[1] and abs(x) > h_ + 0.01:
+                    arcs[1 if x > 0 else -1].add(e)
+                else:
+                    const_rb.add(e)
+            fi = comp.features.filletFeatures.createInput()
+            sets = fi.edgeSetInputs
+            sets.addConstantRadiusEdgeSet(const_rb, VI.createByReal(cm(rb)), False)
+            sets.addConstantRadiusEdgeSet(const_sr, VI.createByReal(cm(sr)), False)
+            for s, flip in zip((1, -1), flips):
+                a, b = (sr, rb) if flip else (rb, sr)
+                sets.addVariableRadiusEdgeSet(arcs[s], VI.createByReal(cm(a)), VI.createByReal(cm(b)), False)
+            try:
+                comp.features.filletFeatures.add(fi)
+            except RuntimeError as err:
+                print("fillet", back, flips, "refused:", err)
+                occ.deleteMe()
+                continue
+            body = comp.bRepBodies.item(0)
+            kept = [body.pointContainment(wp(s * az, math.sqrt((back - toe_d) ** 2 - az ** 2), top - toe_d)) == adsk.fusion.PointContainment.PointInsidePointContainment for s in (1, -1)]
+            if all(kept):
+                break
+            print("fillet", back, flips, "has the wrong radius at the toe:", kept)
+            occ.deleteMe()
+        else:
+            raise RuntimeError("Fusion refuses the varying radius on the back edge (TLT-43): stop and ask the owner, a constant radius is the owner's choice")
+        if chamfer:                                                         # the arm's face and the sole's lower rim
+            edges = adsk.core.ObjectCollection.create()
+            for e, x, y, z in edges_of(comp.bRepBodies.item(0)):
+                if (abs(math.hypot(x, y) - back) < 0.01 and abs(z - UNDER) < 0.01) or (abs(y - XI) < 0.01 and z > top + 0.01):
+                    edges.add(e)
+            ci = comp.features.chamferFeatures.createInput2()
+            ci.chamferEdgeSets.addEqualDistanceChamferEdgeSet(edges, VI.createByReal(cm(EDGE)), False)
+            comp.features.chamferFeatures.add(ci)
+        out = copy(comp.bRepBodies.item(0))
+        occ.deleteMe()
+        return out
 
-    def shell(w, zb):
-        """The back's shell, as thick as the lid, inside a tombstone of half width w from zb up (the block model's, build_form_e.py)."""
-        tomb = join(brick(-w, 0, zb, w, R + 5, H), rod((0, 0, H), (0, R + 5, H), 2 * w))
-        return op(tomb, INTER, cut(up(0, 0, 0, H + HALF + 5, 2 * R + 10), up(0, 0, -1, H + HALF + 6, 2 * (R - tg.LID_T))))
+    def edges_of(body):
+        """(edge, x, y, z) at each sharp edge's middle, z from the flange's face."""
+        for e in body.edges:
+            ev = e.evaluator
+            _, a, b = ev.getParameterExtents()
+            _, pt = ev.getPointAtParameter((a + b) / 2)
+            n = [f.evaluator.getNormalAtPoint(pt)[1] for f in e.faces]
+            if len(n) == 2 and abs(n[0].dotProduct(n[1])) < 0.999:
+                yield e, pt.x * 10, pt.y * 10, pt.z * 10 - z0
 
-    whole = op(tb.copy(form), INTER, brick(-100, -100, TOP, 100, 100, 200))
-    sole = op(form, INTER, brick(-100, -100, -5, 100, 100, TOP))
-    lid = op(tb.copy(whole), INTER, shell(tg.LID_W5 - tg.SEAM5, TOP + tg.SEAM5))
-    arm = cut(whole, shell(tg.LID_W5, TOP))
-    env = tb.copy(arm)                                                          # what is added inside the arm stays inside this
-    inside = lambda b: op(op(b, INTER, tb.copy(env)), INTER, up(0, 0, 0, H + 60, 2 * (R - tg.LID_T - 0.3)))   # and 0.3 mm short of the lid
+    form = rounded(HALF, R, RB, SR, True, (up(0, 0, 0, UNDER, BOSS_D), up(0, 0, -1.0, 0, P["yoke_spigot_d"])))
+    inner = rounded(INNER, LID_IN, RB - tg.LID_T, SR - tg.LID_T, False)
+
+    def tomb(w, zb):
+        return join(brick(-w, 40.0, zb, w, R + 5, H), rod((0, 40.0, H), (0, R + 5, H), 2 * w))
+
+    seam, sock, fseam = tg.LID6["seam"], tg.FOOT6["sock"], tg.FOOT6["seam"]
+    toe = FIL_C[0]                                                              # 62
+    whole = op(copy(form), INTER, brick(-100, -100, TOP, 100, 100, 200))
+    join(whole, op(copy(form), INTER, join(*[brick(s * HALF, XI, TOP - sock, s * toe, 100, TOP) for s in (1, -1)])))   # the fillet's foot, 1.6 deep in the sole
+    sole = cut(op(form, INTER, brick(-100, -100, -5, 100, 100, TOP)), *[brick(s * HALF, XI, TOP - sock, s * (toe + fseam), 100, TOP + 1) for s in (1, -1)])
+    lid = op(copy(whole), INTER, cut(tomb(LID_W - seam, TOP + seam), copy(inner)))
+    form_whole = copy(whole)
+    arm = cut(whole, cut(tomb(LID_W, TOP), copy(inner)))
+    env, outer = copy(arm), copy(form_whole)                                    # what is added inside the arm stays inside this
+    inside = lambda b: op(op(b, INTER, copy(env)), INTER, up(0, 0, 0, H + 60, 2 * (LID_IN - 0.3)))   # and 0.3 mm short of the lid
+    room = lambda b: op(b, INTER, copy(inner))                                  # a room ends at the walls
 
     # --- the arm: its rooms, cut from the back ---
-    (f0, f1), (r0, r1) = tg.BEARING5_F, tg.BEARING5_R
-    roof, inner, wall = tg.ROOF5, tg.INNER5, XI + tg.FORM_T
-    ra, rb = tg.RAIL5
-    (bx0, bx1), (by0, by1), _ = tg.BAY5
-    (m0, m1), (pl0, pl1), ph = tg.MOTOR5_Y, tg.PLATE5, tg.PLATE5_HALF
-    px, pz, pd = tg.PORT5
+    (f0, f1), (r0, r1) = BEAR_F, BEAR_R
+    wall = XI + WALL
+    m0, m1 = MOTOR_Y
+    pl0, pl1 = PLATE
     (g0, g1), gd, fa, ga = tg.STOP4
-    b0, b1 = tg.BRIDGE5
-    camz, camr, pin_d, pin_l = tg.CAM5
-    plate_z = [tg.MOTOR_MID5 + s * tg.PLATE5_SCREW[1] for s in (1, -1)]
-    at = lambda x, z, r: (x / R * r, math.sqrt(R * R - x * x) / R * r, z)      # on the lid's screw at (x, z), r from the pan axis
+    b0, b1 = BRIDGE
+    (px0, px1), (pz0, pz1) = tg.PORT6
+    wl, (wz0, wz1) = tg.WINDOW6
+    seat = tg.MOTOR_SQ / 2 + tg.R3_PASS                                         # the lug's top over the motor's axis
+    yj = r1 - tg.JACK_IN6 - tg.NUT3[1] / 2                                      # the jack's axis
+    pk = tg.SPAN55[0] / 2 + tg.R3_PASS
+    roof_p = H - SLOT[0] + seat + tg.SPAN55[1] + tg.R4_SPARE                    # 82.15
+    nut_z = roof_p + tg.WALL_MIN6 + tg.JACK_FIT6                                # 83.95
+    bore_end = H - 21.0 - tg.WALL_MIN6
+    nut_w = tg.NUT3[0] + 0.6
     cut(arm,
         ax(0, 0, XI - 0.1, f1, 42.0 + fit),                                     # the front bearing, in from the camera's face against the rib
-        ax(0, 0, f1 - 0.01, f1 + 1.5, 39.0, tg.RIB5_BORE), ax(0, 0, f1 + 1.49, r0 + 0.01, tg.RIB5_BORE),   # the rib's bore: a shoulder of 1.5 mm on a cone, so it prints lying
+        ax(0, 0, f1 - 0.01, f1 + 1.5, 39.0, tg.RIB5_BORE), ax(0, 0, f1 + 1.49, r0 + 0.01, tg.RIB5_BORE),   # the rib's bore: a shoulder of 1.5 on a cone
         ax(0, 0, r0, r1 + 0.1, 42.0 + fit),                                     # the rear bearing, in from the back
-        *[ax(20.2 * math.cos(math.radians(a)), 20.2 * math.sin(math.radians(a)), f1 - 0.01, r0 + 0.01, 3.2) for a in (90, 210, 330)],   # a 3 mm pin through each drives the second bearing out by its outer ring
+        *[ax(20.2 * math.cos(math.radians(a)), 20.2 * math.sin(math.radians(a)), f1 - 0.01, r0 + 0.01, 3.2) for a in (90, 210, 330)],   # drive-out holes
         cut(ring(g0, g1, XI - 0.1, XI + gd), sector(270 - (180 - ga), 270 + (180 - ga), 30.0, 50.0, XI - 0.2, XI + 10)),   # the stop's groove, behind the disc
-        brick(-ra, wall, TOP, ra, m1 + 0.01, roof),                             # the motor's room
-        op(brick(-ra, wall, roof - 0.01, ra, tg.KEY_RELIEF5[1], tg.KEY_RELIEF5[0]), INTER, half((0, tg.KEY_RELIEF5[1], roof), (0, 1, 1))),   # its roof lifted where an L-key turns over the north foot screws (TLT-02)
-        *both(lambda s: brick(s * bx0, by0, TOP, s * bx1, by1 + 0.01, roof)),   # a bay either side
-        brick(-inner, m1, TOP, inner, R + 5, roof),                             # behind the rails: the plate's way in, the lanes into the bays
-        brick(-inner, r1, roof - 0.01, inner, R + 5, H), ax(0, 0, r1, R + 5, 2 * inner),   # the pulley's room, behind the bearings' block
-        brick(ra - 0.01, wall + 1.0, roof - 6.0, rb + 0.01, m1 + 0.01, roof),   # the motor's leads: a slot over the east rail, open to the back, so nothing is threaded
-        rod((px, XI - 1, pz), (px, wall + 0.1, pz), pd),                        # the wire port in the face (TLT-43 d)
-        ax(0, camz - H, r1 - pin_l - 0.2, r1 + 0.1, pin_d + 0.3),               # the cam's pin
-        brick(-6.5, pl0, roof - 0.01, 6.5, r1 + 0.1, roof + 1.0))               # the plate's lug at the slot's top
-    ex, ey = tg.RAIL5_END
-    fx, ft = tg.FIN5
-    lx, lz, ly = tg.LID_BLOCK5
-    flx, flz = tg.FLANGE5
-    ha, bead_r, lip_r, tongue_r = tg.HOOK5[:4]
-    tx, tz, tl = tg.TIE_POST5
-    adds = [ax(x, z - H, r1 - 0.1, b0, tg.POST5_D) for x, z in tg.BRIDGE5_FEET]   # the sensor bridge's two posts
-    adds += [rod((tx, wall - 0.1, tz), (tx, wall + tl - 2.0, tz), 5.0), rod((tx, wall + tl - 2.01, tz), (tx, wall + tl, tz), 5.0, 8.0)]   # a post with a head for the camera's cable (TLT-36)
-    adds += [between(90 - ha - 2, 90 + ha + 2, ring(lip_r, inner + 0.05, 77.0, R + 5))]   # the hook's lip: square, so the bead cannot ride up it; a ledge of 1.5 mm when the arm prints
+        brick(-RAIL_IN, wall, TOP, RAIL_IN, m1 + 0.01, ROOF),                   # the motor's room
+        *both(lambda s: room(brick(s * RAIL_OUT, wall, TOP, s * INNER, m1 + 0.01, ROOF))),   # a bay either side
+        room(brick(-INNER, m1, TOP, INNER, R + 5, ROOF)),                       # behind the rails: the plate's way in
+        room(join(brick(-INNER, r1, ROOF - 0.01, INNER, R + 5, H), ax(0, 0, r1, R + 5, 2 * INNER))),   # the pulley's room
+        brick(px0, XI - 1, pz0, px1, wall + 0.1, pz1),                          # the port in the face (TLT-43 d)
+        brick(RAIL_IN - 0.1, wall, wz0, RAIL_OUT + 0.1, wall + wl, wz1),        # the window in the east rail
+        brick(-pk, yj - pk, ROOF - 0.01, pk, r1 + 0.1, roof_p),                 # the jack's pocket over the plate's lug (TLT-46)
+        brick(-nut_w / 2, yj - tg.NUT3[1] / 2, roof_p + tg.WALL_MIN6, nut_w / 2, r1 + 0.1, nut_z + tg.NUT3[2]),   # the nut's slot, open to the back
+        up(0, yj, roof_p - 0.1, bore_end, 3.4))                                 # the bolt's bore
+    ex, ey1 = tg.RAIL_END6[1], tg.RAIL_END6[0]                                  # 29.95, from y 40.6
+    y_flare = pl0 - (FIN_OUT - ex)                                              # 51.85
+    sz0, sz1 = tg.SADDLE6["boss_z"]
+    s0, sw, sd, nd = tg.SADDLE6["slot"]
+    ry, lane_x, sz = tg.STRAIN6[0], (FIN_OUT + INNER) / 2, tg.STRAIN6[1]        # 40, 38.3, 41.5
+    face_y = tg.SADDLE6["face"]
+    bz, by0 = tg.LID6["block"][0], tg.LID6["block"][1] + DY                     # 35.0, 60.2
+    flx = tg.FLANGE5[0]
+    h6 = tg.HOOK6
+    in_top = LID_IN - (RB - tg.LID_T) + math.sqrt((RB - tg.LID_T) ** 2 - (LID_W - tg.LID6["seam"] - (HALF - RB)) ** 2)   # 81.2: the lid's inside at its upper edge
+    lip0, lip1 = in_top + h6["lip_y"][0], in_top + h6["lip_y"][1]               # 78.4, 80.9
+    la = h6["lip"]
+    c0 = FIN_OUT                                                                # clip A on the east fin
+    ch, deep, (nw, nl), cw_, clong = tg.CLIP6["ch"], tg.CLIP6["deep"], tg.CLIP6["nib"], tg.CLIP6["wall"], tg.CLIP6["long"]
+    ay = tg.CLIP6["a_y"]                                                        # 69.9: the floor's rear face
+    az0, az1 = FIN_TOP - clong, FIN_TOP
+    adds = [ax(x, z - H, r1 - 0.1, b0, tg.POST5_D) for x, z in FEET]            # the sensor bridge's two posts
+    adds += [between(90 - la, 90 + la, join(ring(h6["lip_r"], INNER + 0.05, lip0, lip1),       # the hook's lip, on 45 degrees to the wall before it
+                                            cut(ax(0, 0, lip0 - (INNER - h6["lip_r"]), lip0 + 0.01, 2 * INNER + 0.1), ax(0, 0, lip0 - (INNER - h6["lip_r"]), lip0 + 0.01, 2 * INNER, 2 * h6["lip_r"]))))]
     for s in (1, -1):
-        adds += [op(brick(s * rb, ey - (ex - rb), TOP, s * ex, m1, roof), INTER, half((s * rb, ey - (ex - rb), 0), (s, -1, 0))),   # the rail's thick end
-                 brick(s * fx, m1 - 0.01, TOP, s * (fx + ft), R + 5, 88.0),     # the fin: wires outside, belt inside (B6)
-                 brick(s * flx, wall - 0.01, TOP, s * inner, R + 5, flz),       # the joint's flange
-                 op(brick(s * flx, ly - (lz - flz), flz - 0.01, s * inner, R + 5, lz), INTER, half((0, ly - (lz - flz), flz), (0, -1, 1))),   # the block of the lid's boss, over the flange
-                 op(brick(s * lx, wall, TOP, s * flx, R + 5, lz), INTER, half((s * flx, ly - (lz - flz), flz), (-s, -1, 1)))]   # and beside it
+        adds += [op(brick(s * (RAIL_OUT - 0.05), ey1, TOP, s * ex, pl0, ROOF), INTER, half((s * RAIL_OUT, ey1, 0), (s, -1, 0))),   # the rail's thick end
+                 op(brick(s * (ex - 0.05), y_flare, TOP, s * FIN_OUT, pl0, ROOF), INTER, half((s * ex, y_flare, 0), (s, -1, 0))),
+                 brick(s * FIN_IN, pl0 - 0.01, TOP, s * FIN_OUT, R + 5, FIN_TOP),   # the fin: wires outside, belt inside
+                 brick(s * flx, wall - 0.01, TOP, s * INNER, R + 5, FLANGE_Z)]      # the joint's flange
+    adds += [brick(c0 - 0.01, ay - cw_, az0, c0 + ch + cw_, ay, az1),           # clip A: floor, outer wall, two nibs, a gusset before the floor
+             brick(c0 + ch, ay - 0.01, az0, c0 + ch + cw_, ay + deep + nl, az1),
+             brick(c0 - 0.01, ay + deep, az0, c0 + nw, ay + deep + nl, az1),
+             brick(c0 + ch - nw, ay + deep, az0, c0 + ch + 0.01, ay + deep + nl, az1),
+             op(brick(c0 - 0.01, ay - cw_ - (ch + cw_), az0, c0 + ch + cw_, ay - cw_ + 0.01, az1), INTER, half((c0, ay - cw_ - (ch + cw_), 0), (1, -1, 0)))]
     join(arm, *[inside(b) for b in adds])
+    blocks = [op(brick(s * FIN_IN, by0, TOP, s * INNER, R + 5, bz), INTER, half((0, by0, FLANGE_Z), (0, -1, 1))) for s in (1, -1)]   # the lid's screw bosses: their faces are the lid's inside
+    boss = op(brick(s0, face_y, sz0, INNER, ry, sz1), INTER, half((INNER, face_y, 0), (-1, -1, 0)))   # the strain relief's boss (TLT-44)
+    join(arm, *[op(b, INTER, copy(env)) for b in blocks + [boss]])
+    at = lambda x, z, r: (x / R * r, math.sqrt(R * R - x * x) / R * r, z)       # on the lid's screw at (x, z), r from the pan axis
+    lid_screws = [(s * tg.LID6["screw"][0], TOP + tg.LID6["screw"][1]) for s in (1, -1)]
     cut(arm,
         *[up(x, y, TOP - 0.01, TOP + tg.JOINT4_HOLE, ins_d) for x, y in tg.JOINT5],   # the joint's inserts, pressed in from below
         *[up(x, y, TOP - 0.01, TOP + 4.3, 4.2) for x, y in tg.PINS5],
-        *[rod((s * tg.PLATE5_SCREW[0], m1 + 0.01, z), (s * tg.PLATE5_SCREW[0], m1 - 8.0, z), ins_d) for s in (1, -1) for z in plate_z],   # the plate's inserts in the rails' ends
-        *[ax(x, z - H, b0 - ins_l, b0 + 0.01, ins_d) for x, z in tg.BRIDGE5_FEET],
-        *[rod(at(x, z, R - tg.LID_T + 0.01), at(x, z, R - tg.LID_T - tg.LID_INSERT5), ins_d) for x, z in tg.LID_BOSS["B"]],
-        brick(fx - 0.1, 64.5, 75.0, fx + ft + 0.1, R, 81.0))                    # the sensor's wire crosses the east fin here, laid in from the back
+        *[rod((s * tg.PLATE5_SCREW[0], pl0 + 0.01, z), (s * tg.PLATE5_SCREW[0], pl0 - tg.INSERT_STD6[2], z), ins_d) for s in (1, -1) for z in PLATE_Z],
+        *[ax(x, z - H, b0 - ins_l, b0 + 0.01, ins_d) for x, z in FEET],
+        *[rod(at(x, z, LID_IN + 0.01), at(x, z, LID_IN - tg.LID6["hole"]), tg.INSERT6[1]) for x, z in lid_screws],
+        brick(s0 - 0.01, ry - sd, sz0 - 0.1, s0 + sw, ry + 0.01, sz1 + 0.1),     # the cables' slot in the boss
+        rod((lane_x, ry + 0.01, sz), (lane_x, ry - tg.SADDLE6["hole"], sz), tg.INSERT_STD6[1]))
 
     # --- the lid: the back's shell, a tongue with a bead under the head, two countersunk screws low ---
-    hook = join(sector(90 - ha, 90 + ha, tongue_r, lip_r - P["hook_fit"], 74.0, R), sector(90 - ha, 90 + ha, lip_r - P["hook_fit"] - 0.05, bead_r, 74.0, 76.7 - tg.HOOK5_BREAK),
-                between(90 - ha, 90 + ha, cut(ax(0, 0, 76.69 - tg.HOOK5_BREAK, 76.7, 2 * bead_r, 2 * (bead_r - tg.HOOK5_BREAK)), ax(0, 0, 76.0, 76.8, 2 * (lip_r - P["hook_fit"] - 0.05)))),   # the bead's rear corner, broken
-                op(brick(-9.0, 74.0, 150.0, 9.0, R, H + tongue_r + 0.05), INTER, half((0, R - tg.LID_T, 157.0), (0, -1, -1)), ax(0, 0, 70.0, R, 2 * tongue_r + 0.1)))   # and a gusset under it: the lid prints standing
-    join(lid, op(hook, INTER, up(0, 0, 0, H + 60, 2 * (R - 1.0))))
-    cut(lid, *[rod(at(x, z, R - tg.LID_T - 0.1), at(x, z, R + 0.1), m3) for x, z in tg.LID_BOSS["B"]], *[rod(at(x, z, R - 1.45), at(x, z, R + 0.05), m3, 6.4) for x, z in tg.LID_BOSS["B"]])
+    t0r, t1r = h6["tongue_r"][0], h6["lip_r"] - P["hook_fit"]
+    bead0, bead1 = in_top + h6["bead_y"][0], in_top + h6["bead_y"][1]            # 75.9, 78.1
+    br, brk, ta = h6["bead_r"], tg.HOOK5_BREAK, h6["tongue"]
+    hook = join(sector(90 - ta, 90 + ta, t0r, t1r, bead0, LID_IN + 0.5), sector(90 - ta, 90 + ta, t1r - 0.05, br, bead0, bead1 - brk),
+                between(90 - ta, 90 + ta, cut(ax(0, 0, bead1 - brk - 0.01, bead1, 2 * br, 2 * (br - brk)), ax(0, 0, bead1 - brk - 0.1, bead1 + 0.1, 2 * (t1r - 0.05)))),
+                op(brick(-h6["gusset"] / 2, bead0, H + t0r - (LID_IN - bead0), h6["gusset"] / 2, LID_IN + 0.5, H + t0r + 0.05), INTER,
+                   half((0, bead0, H + t0r), (0, -1, -1)), ax(0, 0, bead0, LID_IN + 0.5, 2 * t0r + 0.1)))   # and a gusset under it: the lid prints standing
+    join(lid, op(hook, INTER, outer))
+    cut(lid, *[rod(at(x, z, LID_IN - 0.1), at(x, z, R + 0.1), m3) for x, z in lid_screws], *[rod(at(x, z, R - 1.45), at(x, z, R + 0.05), m3, 6.4) for x, z in lid_screws])
 
     # --- the sole ---
-    cw, ca, cl = tg.CHANNEL5
-    (t0, t1), (lo, hi) = tg.CHANNEL5_RAMP, tg.CHANNEL5_TOP
-    (qx0, qx1), (qy0, qy1) = tg.RISE5
-    flat = tg.POCKET5[0]
-    skin = cut(up(0, 0, -3.0, UNDER + tg.SKIN5, 2 * R + 10), up(0, 0, -4.0, UNDER + tg.SKIN5 + 1, BOSS_D))   # what stays under channel and hole outside the boss (B7)
+    cw, top6, wide6, ang = tg.CH6_W, tg.CH6_TOP, tg.CH6_W_SKIN, tg.CH6_ANGLE
+    rise_x = (RAIL_OUT, min(x for x, _ in tg.JOINT5 if x > 0) - 3.0 - tg.WALL_MIN6)   # 25.15 .. 33.40: a wall to the joint's counterbore
+    rise_y = (13.5, 13.5 + tg.RISE6[1])                                         # 13.5 .. 37.5
+    skin = cut(up(0, 0, -3.0, UNDER + tg.SKIN5, 2 * R + 10), up(0, 0, -4.0, UNDER + tg.SKIN5 + 1, BOSS_D))
+    c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    along, across = (c, sn, 0), (-sn, c, 0)
+    channel = join(slab((c * 31.0 / 2, sn * 31.0 / 2, (top6 - 1.0) / 2), along, across, (31.02, cw, top6 + 1.0)),   # 16 wide to r 31, 24 wide beyond, a skin under it
+                   slab((c * 45.5, sn * 45.5, (top6 - 1.0) / 2), along, across, (29.0, wide6, top6 + 1.0)))
+    op(channel, INTER, brick(-100, -100, -5, rise_x[1], 100, 50))                # it ends in the rise: the wall to the joint's counterbore at (38, 16)
+    join(channel, brick(rise_x[0], rise_y[0], UNDER, rise_x[1], rise_y[1], TOP + 1))
+    seat_j = UNDER + tg.JOINT4_HEAD + DZ                                         # 10.5: the joint's heads, 6 mm of M3 x 16 in the arm
     cut(sole,
-        op(brick(-flat - 3.2, wall, tg.SOLE_BOX_TOP, flat + 3.2, tg.POCKET5[1], TOP + 1), INTER, half((flat, 0, tg.SOLE_BOX_TOP), (1, 0, -1)), half((-flat, 0, tg.SOLE_BOX_TOP), (-1, 0, -1))),   # the pocket under the motor
-        up(0, 0, -2.0, lo, P["cable_bore_d"]), up(0, 0, -1.01, -0.4, P["cable_bore_d"] + 1.2, P["cable_bore_d"]),   # the bore, its mouth broken (TLT-04)
-        *[up(x, y, -2.0, tg.FOOT_HEAD + 0.01, m3) for x, y in SIX], *[up(x, y, tg.FOOT_HEAD, TOP + 1, 6.5) for x, y in SIX],   # six M3 x 12 DIN 912, heads sunk from the top (TLT-02)
-        *[up(x, y, UNDER - 1, TOP + 1, m3) for x, y in tg.JOINT5], *[up(x, y, UNDER - 1, UNDER + tg.JOINT4_HEAD, 6.0) for x, y in tg.JOINT5],   # the joint: M3 x 16 DIN 912 from below
+        cut(channel, skin),
+        up(0, 0, -2.0, top6, P["cable_bore_d"]), up(0, 0, -1.01, -0.4, P["cable_bore_d"] + 1.2, P["cable_bore_d"]),   # the bore, its mouth broken (TLT-04)
+        *[up(x, y, -2.0, tg.FOOT_HEAD + 0.01, m3) for x, y in SIX], *[up(x, y, tg.FOOT_HEAD, TOP + 1, 6.5) for x, y in SIX],   # six M3 x 12 DIN 912 (TLT-02)
+        *[up(x, y, UNDER - 1, TOP + 1, m3) for x, y in tg.JOINT5], *[up(x, y, UNDER - 1, seat_j, 6.0) for x, y in tg.JOINT5],   # the joint: M3 x 16 DIN 912 from below
         *[up(x, y, TOP - 4.3, TOP + 1, 4.2) for x, y in tg.PINS5])
-    for s in (1, -1):                                                           # the cables: a channel from the bore between two flange screws, climbing onto the skin, and up into the bay (TLT-39)
-        c, sn = s * math.cos(math.radians(ca)), math.sin(math.radians(ca))
-        along, across = (c, sn, 0), (-sn, c, 0)
-        k = (hi - lo) / (t1 - t0)
-        high = op(slab((c * (t0 + cl) / 2, sn * (t0 + cl) / 2, (hi - 1.0) / 2), along, across, (cl - t0, cw, hi + 1.0)), INTER, half((c * t0, sn * t0, lo), (-k * c, -k * sn, 1)))
-        cut(sole, cut(join(slab((c * t0 / 2, sn * t0 / 2, (lo - 1.0) / 2), along, across, (t0 + 0.02, cw, lo + 1.0)), high, brick(s * qx0, qy0, UNDER, s * qx1, qy1, TOP + 1)), tb.copy(skin)))
 
     # --- the disc: as wide as the head, the clamp on its face, the shaft's flange in its back, the stop's finger on its back ---
     tr, (ta0, ta1), tie_d = tg.DISC_TIE6
-    u0, wide, deep = tg.RECESS6                       # the fingers' recess in the face, from the clamp's side out through the rim (TLT-23, TLT-48)
-    ties_ = [(tr * math.cos(math.radians(a)), tr * math.sin(math.radians(a))) for a in (ta0, ta1)]
-    mid, chord = [(u + v) / 2 for u, v in zip(*ties_)], math.dist(*ties_)
-    disc = join(ax(0, 0, D1, D1 + EDGE, 2 * HALF - 2 * EDGE, 2 * HALF), ax(0, 0, D1 + EDGE, DB - EDGE, 2 * HALF), ax(0, 0, DB - EDGE, DB, 2 * HALF, 2 * HALF - 2 * EDGE),
-                sector(90 - fa, 90 + fa, g0 + 0.5, g1 - 0.5, DB - 0.01, XI + gd - 0.5))
-    cut(disc, ax(0, 0, FL, DB + 0.1, P["tilt_flange_d"] + 2 * clr),
-        *[ax(x, z, D1 - 0.1, FL + 0.1, P["clamp_side_hole_d"]) for x, z in SIDE],
-        *[b for x, z, u, _ in tg.disc_screws6() for b in (ax(x, z, D1 - 0.1, FL + 0.1, m3), ax(x, z, D1 - 0.1, D1 + u + 0.01, 6.3), ax(x, z, D1 + u, D1 + u + 1.45, 6.3, m3))],   # countersunk, each head sunk to its depth (tg.disc_screws6)
-        brick(u0, D1 - 0.1, H - wide / 2, HALF + 1.0, D1 + deep, H + wide / 2),
-        *[ax(x, z, D1 - 0.1, DB + 0.1, tie_d) for x, z in ties_],               # a tie-wrap through the rim holds the camera's cable on what tilts (TLT-25, TLT-36)
-        slab((mid[0], DB, H + mid[1]), ((ties_[1][0] - ties_[0][0]) / chord, 0, (ties_[1][1] - ties_[0][1]) / chord), (0, 1, 0), (chord, 3.0, 3.5)))
+    u0, wide, rdeep = tg.RECESS6
 
-    # --- the motor's plate, drawn at 7.5:1; the cam on its lug; the sensor's bridge ---
+    def make_disc(turn):
+        """The disc; turn rotates the finger and the cable's tie holes about the tilt axis (-90: position L, TLT-23)."""
+        ties_ = [(tr * math.cos(math.radians(a + turn)), tr * math.sin(math.radians(a + turn))) for a in (ta0, ta1)]
+        mid, chord = [(u + v) / 2 for u, v in zip(*ties_)], math.dist(*ties_)
+        disc = join(ax(0, 0, D1, D1 + EDGE, 2 * HALF - 2 * EDGE, 2 * HALF), ax(0, 0, D1 + EDGE, DB - EDGE, 2 * HALF), ax(0, 0, DB - EDGE, DB, 2 * HALF, 2 * HALF - 2 * EDGE),
+                    sector(90 + turn - fa, 90 + turn + fa, g0 + 0.5, g1 - 0.5, DB - 0.01, XI + gd - 0.5))
+        return cut(disc, ax(0, 0, FL, DB + 0.1, P["tilt_flange_d"] + 2 * clr),
+                   *[ax(x, z, D1 - 0.1, FL + 0.1, P["clamp_side_hole_d"]) for x, z in SIDE],
+                   *[b for x, z, u, _ in tg.disc_screws6() for b in (ax(x, z, D1 - 0.1, FL + 0.1, m3), ax(x, z, D1 - 0.1, D1 + u + 0.01, 6.3), ax(x, z, D1 + u, D1 + u + 1.45, 6.3, m3))],
+                   *[ax(tg.TIE_R6 * math.cos(math.radians(a)), tg.TIE_R6 * math.sin(math.radians(a)), D1 - 0.1, FL + 0.1, 3.6) for a in tg.TIES4],   # the ties' tips
+                   brick(u0, D1 - 0.1, H - wide / 2, HALF + 1.0, D1 + rdeep, H + wide / 2),   # the fingers' recess (TLT-48)
+                   *[ax(x, z, D1 - 0.1, DB + 0.1, tie_d) for x, z in ties_],    # a tie-wrap through the rim holds the camera's cable (TLT-25, TLT-36)
+                   slab((mid[0], DB, H + mid[1]), ((ties_[1][0] - ties_[0][0]) / chord, 0, (ties_[1][1] - ties_[0][1]) / chord), (0, 1, 0), (chord, 3.0, 3.5)))
+
+    disc, disc_l = make_disc(0.0), loose(make_disc(-90.0))
+
+    # --- the motor's plate, drawn at 7.5:1; the sensor's bridge; the saddle; the spacer ---
     zm = H - C75
-    zl, zu, zt = tg.PLATE5_Z
-    plate = join(brick(-ph, pl0, zm + zl, ph, pl1, zm + zu), brick(-19.5, pl0, zm + zl - tg.PLATE5_DIP, 19.5, pl1, zm + zl + 0.01), brick(-6.0, pl0, zm + zu - 0.01, 6.0, pl1, zm + zt),
-                 brick(-6.0, pl1 - 0.01, zm + 12.0, 6.0, pl1 + 6.0, zm + zt))   # the lug the cam bears on, behind the bearings' block
+    zl, zu, _ = tg.PLATE5_Z
+    ph = tg.PLATE5_HALF
+    lug = tg.LUG6[0]
+    plate = join(brick(-ph, pl0, zm + zl, ph, pl1, zm + zu), brick(-19.5, pl0, zm + zl - tg.PLATE5_DIP, 19.5, pl1, zm + zl + 0.01), brick(-lug, pl0, zm + zu - 0.01, lug, pl1, zm + seat))
     cut(plate, rod((0, pl0 - 0.1, zm), (0, pl1 + 0.1, zm), 22.4),               # the motor's boss
-        *[rod((sx, pl0 - 0.1, zm + sz), (sx, pl1 + 0.1, zm + sz), m3) for sx in (-SCREW_X, SCREW_X) for sz in (-SCREW_X, SCREW_X)],
-        *[rod((sx, pl1 - 1.45, zm + sz), (sx, pl1 + 0.01, zm + sz), m3, 6.3) for sx in (-SCREW_X, SCREW_X) for sz in (-SCREW_X, SCREW_X)],   # countersunk in its back: nothing stands under the belt
-        *[slot_z(s * tg.PLATE5_SCREW[0], pl0 - 0.1, pl1 + 0.1, zm + z - (H - SLOT[0]), zm + z - (H - SLOT[1]), m3) for s in (1, -1) for z in plate_z])
-    ez = zm + zt + camr - camz                                                  # the cam where it bears on the lug at 7.5:1
-    ex_ = math.sqrt(max(0.0, tg.CAM5_E ** 2 - ez ** 2))
-    cam = cut(join(ax(ex_, camz + ez - H, r1 + 0.2, r1 + 6.2, 2 * camr), ax(0, camz - H, r1 + 0.2 - pin_l, r1 + 0.21, pin_d)), hexkey((ex_, r1 + 6.2, camz + ez), 10.0))   # a 4 mm key, 5 mm deep, from the back
-    bd = tg.BOARD5
-    bridge = join(brick(-15.5, b0, 76.0, 15.5, b1, 110.0), brick(-13.7, b0, 109.9, 13.7, b1, H + 13.7), brick(-5.0, b0, 64.0, 5.0, b1, 76.1),   # its lower end keeps the cam's pin in its hole
-                  cut(brick(-13.7, bd - LIP, H - 13.7, 11.7, b0 + 0.01, H + 13.7), brick(-11.7, bd, H - 11.7, 12.0, b0 + 0.02, H + 11.7)),   # the board's slot: board and shims slide in from the east
-                  *[ring(tg.POST5_D / 2 + P["post_fit"], 5.5, b0 - 2.5, b0 + 0.01, x, z - H) for x, z in tg.BRIDGE5_FEET])   # a collar round each post locates it (TLT-19)
+        *[rod((sx, pl0 - 0.1, zm + sz_), (sx, pl1 + 0.1, zm + sz_), m3) for sx in (-SCREW_X, SCREW_X) for sz_ in (-SCREW_X, SCREW_X)],
+        *[rod((sx, pl1 - 1.45, zm + sz_), (sx, pl1 + 0.01, zm + sz_), m3, 6.3) for sx in (-SCREW_X, SCREW_X) for sz_ in (-SCREW_X, SCREW_X)],
+        *[slot_z(s * tg.PLATE5_SCREW[0], pl0 - 0.1, pl1 + 0.1, zm + z - (H - SLOT[0]), zm + z - (H - SLOT[1]), m3) for s in (1, -1) for z in PLATE_Z])
+    bd = BOARD
+    stem, stem_lo = tg.BRIDGE_STEM5[0], FEET[0][1] - 3.5                        # |x| 15.5, z 81.5
+    nx, nz = tg.BRIDGE_NOTCH6
+    bridge = join(brick(-stem, b0, stem_lo, stem, b1, 113.5), brick(-13.7, b0, 113.4, 13.7, b1, H + 13.7),
+                  cut(brick(-13.7, bd - LIP, H - 13.7, 11.7, b0 + 0.01, H + 13.7), brick(-11.7, bd, H - 11.7, 12.0, b0 + 0.02, H + 11.7)),   # the board's slot
+                  *[ring(tg.POST5_D / 2 + P["post_fit"], 5.5, b0 - 2.5, b0 + 0.01, x, z - H) for x, z in FEET])
     cut(bridge, ax(0, 0, bd - LIP - 0.1, bd + 0.1, 10.4),                       # the chip looks through here
-        *[ax(x, z - H, b0 - 0.1, b1 + 0.1, m3) for x, z in tg.BRIDGE5_FEET], *[ax(x, z - H, b1 - 1.45, b1 + 0.01, m3, 6.3) for x, z in tg.BRIDGE5_FEET])
+        brick(nx, bd - LIP - 0.1, H + nz, 40.0, b1 + 0.1, H + 20.0),            # the header's notch, open east and up
+        *[ax(x, z - H, b0 - 0.1, b1 + 0.1, m3) for x, z in FEET], *[ax(x, z - H, b1 - 1.45, b1 + 0.01, m3, 6.3) for x, z in FEET])
+    bx = stem                                                                   # clip B on the stem's east edge
+    bz0 = H + tg.CLIP6["b_z"] - clong / 2                                       # 104.5
+    floor = b1 - deep - nl                                                      # 74.25
+    clip_b = cut(brick(bx - 0.01, floor - cw_, bz0, bx + 2 * cw_ + ch, b1, bz0 + clong), brick(bx + cw_, floor, bz0 - 0.1, bx + cw_ + ch, b1 + 0.1, bz0 + clong + 0.1))
+    join(bridge, clip_b, brick(bx + cw_ - 0.01, b1 - nl, bz0, bx + cw_ + nw, b1, bz0 + clong), brick(bx + cw_ + ch - nw, b1 - nl, bz0, bx + cw_ + ch + 0.01, b1, bz0 + clong))
+    blade_x, blade_t = tg.SADDLE6["blade"]
+    thick, east = tg.SADDLE6["thick"], tg.SADDLE6["east"]
+    west = ex + tg.R3_PASS                                                      # 30.95
+    saddle = cut(brick(blade_x, ry, sz0, east, ry + thick, sz1),
+                 op(brick(blade_x - 0.1, ry + nd, sz0 - 0.1, west, ry + thick + 0.1, sz1 + 0.1), INTER, half((blade_x, ry + nd, 0), (1, -1, 0))))
+    cut(saddle, brick(s0, ry - 0.1, sz0 - 0.1, s0 + sw, ry + nd, sz1 + 0.1), rod((lane_x, ry - 0.1, sz), (lane_x, ry + thick + 0.1, sz), m3))
+    join(saddle, brick(blade_x, ry - sd, sz0, blade_x + blade_t, ry + nd, sz1))
+    sp_i, sp_o = tg.SPACER6
+    spacer = ring(sp_i / 2, sp_o / 2, f1, r0)                                    # between the bearings' inner rings: 35.1
+    trims = [(f"spacer {L:.1f}", loose(ring(sp_i / 2, sp_o / 2, f1, f1 + L), -45.0 * i)) for i, L in enumerate((34.9, 35.0, 35.2, 35.3))]
 
     # --- the stop's fillers, the shims, the fit pieces ---
     sf = P["stop_fit"]
     fillers = [("print 8: one for each 15 degrees a stop comes in", loose(sector(90 - 7.3, 90 + 7.3, g0 + sf, g1 - sf, XI + 0.1, XI + gd - sf)))]
     shim = loose(cut(brick(-11.4, b0 - tg.SHIM, H - 11.4, 11.4, b0, H + 11.4), ax(0, 0, b0 - 1, b0 + 1, 12.0)))
-    fit_clamp = loose(cut(brick(-34.0, D1, H - 26.0, 10.0, FL, H + 26.0), *[ax(x, z, D1 - 0.1, FL + 0.1, P["clamp_side_hole_d"]) for x, z in SIDE]))   # the disc's floor under the clamp: thread depth, hole pattern, jaw travel
-    fit_bearing = loose(cut(ax(0, 0, f0, f1 + 3.0, 50.0), ax(0, 0, f0 - 0.1, f1, 42.0 + fit), ax(0, 0, f1 - 0.01, f1 + 1.5, 39.0, tg.RIB5_BORE), ax(0, 0, f1 + 1.49, f1 + 3.1, tg.RIB5_BORE)))   # one bearing seat with its shoulder
-    for name, b in (("print_tilt_sole", sole), ("print_tilt_arm", arm), ("print_tilt_back_lid", lid), ("print_tilt_disc", disc), ("print_tilt_motor_plate", plate), ("print_tilt_cam", cam),
-                    ("print_tilt_sensor_bridge", bridge), ("print_tilt_sensor_shim", shim), ("print_tilt_fit_clamp", fit_clamp), ("print_tilt_fit_bearing", fit_bearing)):
+    fit_clamp = loose(cut(brick(-34.0, D1, H - 26.0, 10.0, FL, H + 26.0), *[ax(x, z, D1 - 0.1, FL + 0.1, P["clamp_side_hole_d"]) for x, z in SIDE]))
+    fit_bearing = loose(cut(ax(0, 0, f0, f1 + 3.0, 50.0), ax(0, 0, f0 - 0.1, f1, 42.0 + fit), ax(0, 0, f1 - 0.01, f1 + 1.5, 39.0, tg.RIB5_BORE), ax(0, 0, f1 + 1.49, f1 + 3.1, tg.RIB5_BORE)))
+    for name, b in (("print_tilt_sole", sole), ("print_tilt_arm", arm), ("print_tilt_back_lid", lid), ("print_tilt_disc", disc), ("print_tilt_disc_L", disc_l), ("print_tilt_motor_plate", plate),
+                    ("print_tilt_sensor_bridge", bridge), ("print_tilt_saddle", saddle), ("print_tilt_spacer", spacer), ("print_tilt_sensor_shim", shim), ("print_tilt_fit_clamp", fit_clamp), ("print_tilt_fit_bearing", fit_bearing)):
         add(name, [(name[len("print_tilt_"):], b)])
+    add("print_tilt_spacer_trim", trims)
     add("print_tilt_stop_filler", fillers)
     for i, pt in enumerate(tg.PINS5):
         add(f"print_tilt_joint_pin_{i + 1}", [("pin", up(*pt, TOP - 4.0, TOP + 4.0, 4.0))])
@@ -419,100 +536,114 @@ def build_rest(root, design):
     def cap_screw(a, way, length, head=3.0, head_d=5.5):
         """A screw from its seat at a along `way` (a unit vector), its head on the other side."""
         tip = [p + w * length for p, w in zip(a, way)]
-        top = [p - w * head for p, w in zip(a, way)]
-        return join(rod(a, tip, 3.0), rod(top, a, head_d))
+        top_ = [p - w * head for p, w in zip(a, way)]
+        return join(rod(a, tip, 3.0), rod(top_, a, head_d))
 
     def csk(a, way, length):
         """A countersunk screw, its head's top at a, pointing along `way`."""
         neck = [p + w * 1.25 for p, w in zip(a, way)]
         return join(rod(neck, [p + w * length for p, w in zip(a, way)], 3.0), rod(a, neck, 5.5, 3.0))
 
-    def insert(a, way):
-        return cut(rod(a, [p + w * 5.7 for p, w in zip(a, way)], ins_d - 0.1), rod([p - w for p, w in zip(a, way)], [p + w * 6 for p, w in zip(a, way)], 3.1))
+    def insert(a, way, long=tg.INSERT_STD6[0], d=ins_d):
+        return cut(rod(a, [p + w * long for p, w in zip(a, way)], d - 0.1), rod([p - w for p, w in zip(a, way)], [p + w * (long + 1) for p, w in zip(a, way)], 3.1))
 
     N, S, U, D = (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)
     add("koop_tilt_6806_2RS", [("bearing 6806 front", ring(15.0, 21.0, f0, f1)), ("bearing 6806 rear", ring(15.0, 21.0, r0, r1))])
-    add("koop_tilt_magnet", [("magnet D6 x 2.5, diametric", ax(0, 0, tg.MAGNET5 - 2.5, tg.MAGNET5, 6.0))])
+    add("koop_tilt_magnet", [("magnet D6 x 2.5, diametric", ax(0, 0, MAGNET - tg.MAGNET_H, MAGNET, tg.MAGNET_D))])
     tf, tw, th, trad = tg.T16
-    ty, y16 = tg.BELT5_Y, pl1 + tg.CLR4
+    y16 = pl1 + tg.CLR4
     add("koop_tilt_GT2_16T", [("pulley GT2 16T, flanges of 14 mm, hub to the back (ASSUMED sizes), at 7.5:1",
                                cut(join(ax(0, -C75, y16, y16 + tf, 2 * trad), ax(0, -C75, y16 + tf, y16 + tf + tw, 9.7), ax(0, -C75, y16 + tf + tw, y16 + 2 * tf + tw, 2 * trad), ax(0, -C75, y16 + 2 * tf + tw, y16 + 2 * tf + tw + th, 13.0)),
                                    ax(0, -C75, y16 - 0.5, y16 + 2 * tf + tw + th + 0.5, 5.0)))])
     turning = []
+    nut_y = (FL + 1.0, FL + 1.0 + tg.NUT3[2])
     for a in tg.TIES4:
-        x, v = polar(tg.TIE_R, a)
-        turning.append((f"tie M3x{tg.TIE5:.0f} DIN 912 at {a}", cap_screw((x, WEB[1], H + v), S, tg.TIE5)))
-        turning.append((f"tie nyloc nut M3 at {a}", cut(ax(x, v, FL + 0.2, FL + 4.2, 5.5), ax(x, v, FL, FL + 4.4, 3.1))))
+        x, v = polar(tg.TIE_R6, a)
+        turning.append((f"tie M3x{tg.TIE6:.0f} DIN 912 at {a}", cap_screw((x, WEB[1], H + v), S, tg.TIE6)))
+        turning.append((f"tie nyloc nut M3 at {a}", cut(ax(x, v, *nut_y, 5.5), ax(x, v, nut_y[0] - 0.2, nut_y[1] + 0.2, 3.1))))
     for x, v, under, length in tg.disc_screws6():
         turning.append((f"disc M3x{length:.0f} DIN 7991 at {x:+.0f}, {v:+.0f}", csk((x, D1 + under, H + v), N, length)))
         turning.append((f"insert M3 x {tg.INSERT6[0]:.0f} at {x:+.0f}, {v:+.0f}", cut(ax(x, v, DB - tg.INSERT6[0], DB, tg.INSERT6[1] - 0.1), ax(x, v, DB - tg.INSERT6[0] - 1, DB + 1, 3.1))))
     add("koop_tilt_turning_screws", turning)
-    cw_, cl_ = tg.CLAMP[1] / 2, tg.CLAMP[0] / 2
+    cwx, clz = tg.CLAMP[1] / 2, tg.CLAMP[0] / 2
     far = D1 - tg.CLAMP[2]                                                      # -15.5: the clamp's face towards the camera
-    add("koop_tilt_turning_clamp", [("clamp SmallRig 2280, 68 x 50 x 14, jaws upright", brick(-cw_, far, H - cl_, cw_, D1, H + cl_)),
-                                    ("knob (assumed size and side)", rod((cw_, (far + D1) / 2, H), (cw_ + tg.CLAMP_KNOB[1], (far + D1) / 2, H), tg.CLAMP_KNOB[0]))])
+    add("koop_tilt_turning_clamp", [("clamp SmallRig 2280, 68 x 50 x 14, jaws upright", brick(-cwx, far, H - clz, cwx, D1, H + clz)),
+                                    ("knob (assumed size and side)", rod((cwx, (far + D1) / 2, H), (cwx + tg.CLAMP_KNOB[1], (far + D1) / 2, H), tg.CLAMP_KNOB[0]))])
     add("koop_tilt_turning_clamp_screws", [(f"clamp 1/4-20 x 3/8 button head at {x:+.1f}, {v:+.1f}", join(ax(x, v, FL - 9.5, FL, 6.2), ax(x, v, FL, FL + 3.4, 11.1))) for x, v in SIDE])
     fixed = []
     for a, (x, y) in zip(tg.YOKE_ANGLES, SIX):
         fixed.append((f"foot M3x12 DIN 912 at {a}", cap_screw((x, y, tg.FOOT_HEAD), D, 12.0)))
     for x, y in tg.JOINT5:
-        fixed.append((f"joint M3x16 DIN 912 at {x:+.1f}, {y:.1f}", cap_screw((x, y, UNDER + tg.JOINT4_HEAD), U, tg.JOINT4_SCREW)))
+        fixed.append((f"joint M3x16 DIN 912 at {x:+.1f}, {y:.1f}", cap_screw((x, y, seat_j), U, tg.JOINT4_SCREW)))
         fixed.append((f"insert joint at {x:+.1f}, {y:.1f}", insert((x, y, TOP + 0.05), U)))
     for s in (1, -1):
-        for z in plate_z:
+        for z in PLATE_Z:
             fixed.append((f"plate M3x10 DIN 912 at {s * tg.PLATE5_SCREW[0]:+.0f}, {z:.1f}", cap_screw((s * tg.PLATE5_SCREW[0], pl1, z), S, 10.0)))
-            fixed.append((f"insert plate at {s * tg.PLATE5_SCREW[0]:+.0f}, {z:.1f}", insert((s * tg.PLATE5_SCREW[0], m1 - 0.05, z), S)))
-    for i, (sx, sz) in enumerate((x, v) for x in (-SCREW_X, SCREW_X) for v in (-SCREW_X, SCREW_X)):
-        fixed.append((f"motor M3x8 DIN 7991 {i + 1}", csk((sx, pl1, zm + sz), S, 8.0)))
-    for x, z in tg.BRIDGE5_FEET:
+            fixed.append((f"insert plate at {s * tg.PLATE5_SCREW[0]:+.0f}, {z:.1f}", insert((s * tg.PLATE5_SCREW[0], pl0 - 0.05, z), S)))
+    for i, (sx, sz_) in enumerate((x, v) for x in (-SCREW_X, SCREW_X) for v in (-SCREW_X, SCREW_X)):
+        fixed.append((f"motor M3x8 DIN 7991 {i + 1}", csk((sx, pl1, zm + sz_), S, 8.0)))
+    for x, z in FEET:
         fixed.append((f"bridge M3x8 DIN 7991 at {x:+.0f}", csk((x, b1, z), S, 8.0)))
         fixed.append((f"insert bridge at {x:+.0f}", insert((x, b0 - 0.05, z), S)))
-    for x, z in tg.LID_BOSS["B"]:
+    for x, z in lid_screws:
         way = (-x / R, -math.sqrt(R * R - x * x) / R, 0)
-        fixed.append((f"lid M3x8 DIN 7991 at {x:+.0f}", csk(at(x, z, R), way, 8.0)))
-        fixed.append((f"insert lid at {x:+.0f}", insert(at(x, z, R - tg.LID_T - 0.05), way)))
+        fixed.append((f"lid M3x{tg.LID6['length']:.0f} DIN 7991 at {x:+.0f}", csk(at(x, z, R), way, tg.LID6["length"])))
+        fixed.append((f"insert lid at {x:+.0f}", insert(at(x, z, LID_IN - 0.05), way, tg.INSERT6[0], tg.INSERT6[1])))
+    fixed.append((f"saddle M3x{tg.SADDLE6['screw']:.0f} DIN 912", cap_screw((lane_x, ry + thick, sz), S, tg.SADDLE6["screw"])))
+    fixed.append(("insert saddle", insert((lane_x, ry - 0.05, sz), S)))
+    kz = zm + seat                                                              # the jack's head stands on the lug (7.5:1)
+    kaf, kh, klen = tg.JACK6
+    fixed.append((f"jack M3x{klen:.0f} hex bolt (head ASSUMED)", join(hexz(0, yj, kz, kz + kh, kaf), up(0, yj, kz + kh, kz + kh + klen, 3.0))))
+    fixed.append(("jack nyloc nut M3", cut(hexz(0, yj, nut_z, nut_z + tg.NUT3[2], tg.NUT3[0]), up(0, yj, nut_z - 1, nut_z + tg.NUT3[2] + 1, 3.1))))
     add("koop_tilt_fixed", fixed)
 
     # --- references ---
     motors, a = [], tg.MOTOR_SQ / 2
-    for label, c in (("7.5:1", C75), ("6.25:1", C625), ("slot upper end", SLOT[0]), ("slot lower end", SLOT[1])):
-        zc = H - c
-        m = op(brick(-a, m0, zc - a, a, m1, zc + a), INTER, slab((0, (m0 + m1) / 2, zc), (1 / math.sqrt(2), 0, 1 / math.sqrt(2)), (0, 1, 0), (tg.MOTOR_DIAG, tg.MOTOR_LEN, tg.MOTOR_DIAG)))
-        cut(m, *[rod((sx, m1 - 4.5, zc + sz), (sx, m1 + 0.1, zc + sz), 3.2) for sx in (-SCREW_X, SCREW_X) for sz in (-SCREW_X, SCREW_X)])   # its four tapped holes
+    for label, c_ in (("7.5:1", C75), ("6.25:1", C625), ("slot upper end", SLOT[0]), ("slot lower end", SLOT[1])):
+        zc = H - c_
+        m = op(brick(-a, m0, zc - a, a, m1, zc + a), INTER, slab((0, (m0 + m1) / 2, zc), (1 / math.sqrt(2), 0, 1 / math.sqrt(2)), (0, 1, 0), (tg.MOTOR_DIAG, m1 - m0, tg.MOTOR_DIAG)))
+        cut(m, *[rod((sx, m1 - 4.5, zc + sz_), (sx, m1 + 0.1, zc + sz_), 3.2) for sx in (-SCREW_X, SCREW_X) for sz_ in (-SCREW_X, SCREW_X)])   # its four tapped holes
         motors.append((f"tilt motor {label}", join(m, rod((0, m1, zc), (0, m1 + 2.0, zc), 22.0), rod((0, m1, zc), (0, m1 + tg.MOTOR_SHAFT, zc), 4.9))))
     add("ref_tilt_motor", motors, hide=(1, 2, 3))
     belts = []
-    for name, c in (("7.5:1", C75), ("6.25:1", C625)):                         # the belt's back, 1.6 thick, round both pulleys, the motor at the end of its tension travel: the widest path
-        teeth, length = tg.SETUPS[name]
-        r1_, r2_, d = teeth / math.pi + 0.8, 16 / math.pi + 0.8, c + tg.TRAVEL
+    for name, c_ in (("7.5:1", C75), ("6.25:1", C625)):                         # the belt's back, 1.6 thick, the motor at the end of its tension travel
+        teeth, length = SETUPS[name]
+        r1_, r2_, d = teeth / math.pi + 0.8, 16 / math.pi + 0.8, c_ + tg.TRAVEL
         sb = (r1_ - r2_) / d
         cb = math.sqrt(1 - sb * sb)
-        spans = [slab((s * cb * (r1_ + r2_ - 1.6) / 2, ty, H - d / 2 - sb * (r1_ + r2_ - 1.6) / 2), (s * sb, 0, cb), (0, 1, 0), (d * cb, 6.0, 1.6)) for s in (1, -1)]
-        belts.append((f"belt {name}: {length} mm on the {teeth}T", join(ring(r1_ - 1.6, r1_, ty - 3.0, ty + 3.0), ring(r2_ - 1.6, r2_, ty - 3.0, ty + 3.0, 0, -d), *spans)))
+        spans = [slab((s * cb * (r1_ + r2_ - 1.6) / 2, BELT_Y, H - d / 2 - sb * (r1_ + r2_ - 1.6) / 2), (s * sb, 0, cb), (0, 1, 0), (d * cb, 6.0, 1.6)) for s in (1, -1)]
+        belts.append((f"belt {name}: {length} mm on the {teeth}T", join(ring(r1_ - 1.6, r1_, BELT_Y - 3.0, BELT_Y + 3.0), ring(r2_ - 1.6, r2_, BELT_Y - 3.0, BELT_Y + 3.0, 0, -d), *spans)))
     add("ref_tilt_belt", belts, hide=(1,))
-    add("ref_tilt_sensor_board", [("board 23 x 23, gap 0.5 mm: all five shims behind it", brick(-11.5, bd, H - 11.5, 11.5, bd + 1.6, H + 11.5)), ("chip", brick(-2.5, bd - tg.CHIP_H, H - 2.0, 2.5, bd, H + 2.0))])
+    hz = H + tg.HDR5_Z
+    add("ref_tilt_sensor_board", [("board 23 x 23, gap 0.5 mm: all five shims behind it", brick(-11.5, bd, H - 11.5, 11.5, bd + 1.6, H + 11.5)), ("chip", brick(-2.5, bd - tg.CHIP_H, H - 2.0, 2.5, bd, H + 2.0)),
+                                  ("header S4B-XH-A, side entry", brick(tg.HDR_MX - 9.2, bd + 1.6, hz - 6.2, tg.HDR_MX, bd + 7.7, hz + 6.2)),
+                                  ("plug XHP-4, mated", brick(tg.HDR_MX, bd + 1.65, hz - 6.15, tg.HDR_MX + 5.1, bd + 7.6, hz + 6.15))])
     near = XI - tg.STACK5                                                       # -21.5: the camera's near side
     add("ref_tilt_swing", [(f"camera's swing, r {tg.SWING_R:.0f}, from the clamp's face to the far side of a camera {tg.CAMERA_W[1]:.0f} wide (TLT-08)", rod((0, far, H), (0, near - tg.CAMERA_W[1], H), 2 * tg.SWING_R))])
     bw, bt, bu, bl = tg.BRACKET
     cw2, cl2, cb2, ct2 = tg.CAMERA
-    by, low = far + tg.BRACKET_SUNK, H - cb2 - bt
-    add("ref_tilt_bracket", [("upright leg 38 x 8 x 100 (ASSUMED size)", brick(-bw / 2, by - bt, low, bw / 2, by, low + bu)), ("leg under the camera 38 x 8 x 150 (ASSUMED size)", brick(-bw / 2, by - bl, low, bw / 2, by - bt, low + bt))])
+    byy, low = far + tg.BRACKET_SUNK, H - cb2 - bt
+    add("ref_tilt_bracket", [("upright leg 38 x 8 x 100 (ASSUMED size)", brick(-bw / 2, byy - bt, low, bw / 2, byy, low + bu)), ("leg under the camera 38 x 8 x 150 (ASSUMED size)", brick(-bw / 2, byy - bl, low, bw / 2, byy - bt, low + bt))])
     add("ref_tilt_camera", [(f"camera {cw2:.0f} wide, {cl2:.0f} long (ASSUMED size), on the bracket", brick(-cl2 / 2, near - cw2, H - cb2, cl2 / 2, near, H + ct2))])
     ld, l0, l1 = tg.LENS
     add("ref_tilt_lens", [(f"lens of {ld:.0f} mm, its side flush with the camera's near side (TLT-24)", rod((-l0, near - ld / 2, H), (-l1, near - ld / 2, H), ld))])
     add("ref_tilt_hdmi_zone", [("free for a plug beside a camera of 125 mm (TLT-35)", brick(-60.0, near - cw2 - 60.0, H - 60.0, 90.0, near - cw2, H + 30.0))])
-    pw, pt_, plen = tg.PLUG
-    c, sn = math.cos(math.radians(ca)), math.sin(math.radians(ca))
-    th_ = math.radians(tg.PLUG_POSE5[0])                                        # the plug with its tail on the flange, leaning over the skin's edge, as tilt_geom reckons it
-    tc, zc_ = tg.PLUG_POSE5[1] + plen / 2 * math.cos(th_) - pt_ / 2 * math.sin(th_), plen / 2 * math.sin(th_) + pt_ / 2 * math.cos(th_)
-    stations = [("1 in the pan bore, upright", slab((0, -1.5, -3.0), (1, 0, 0), (0, 0, 1), (pw, plen, pt_))),
-                ("2 flat in the east channel, on the flange", slab((c * 16.0, sn * 16.0, pt_ / 2 + 0.3), (-sn, c, 0), (c, sn, 0), (pw, plen, pt_))),
-                ("3 climbing over the skin's edge", slab((c * tc, sn * tc, zc_), (c * math.cos(th_), sn * math.cos(th_), math.sin(th_)), (-sn, c, 0), (plen, pw, pt_))),
-                ("4 rising through the sole into the east bay", slab(((qx0 + qx1) / 2, (qy0 + qy1) / 2, 12.5), (1, 0, 0), (0, 1, 0), (pt_, pw, plen)))]
-    add("ref_tilt_plug", stations)
-    px_, py_, pz_ = tg.PAIR
-    add("ref_tilt_pairs", [(f"pair {i + 1} of 6, {px_:.0f} x {py_:.0f} x {pz_:.0f} on edge (ASSUMED size)", brick(x - pz_ / 2, y - px_ / 2, z - py_ / 2, x + pz_ / 2, y + px_ / 2, z + py_ / 2)) for i, (x, y, z) in enumerate(tg.PAIRS5)])
-    add("ref_tilt_wires", [(f"{name}: {dia:.1f} mm", join(*[tb.createSphere(wp(*p), cm(dia / 2)) for p in pts], *[rod(p, q, dia) for p, q in zip(pts, pts[1:])])) for name, dia, pts in tg.WIRE_RUNS5])
+    pw, pt_, plen = 12.3, 5.95, 7.5                                              # XHP-4 (JST eXH.pdf p.4)
+    mid_y = sum(rise_y) / 2
+    add("ref_tilt_plug", [("1 in the pan bore, upright", slab((0, -1.5, -3.0), (1, 0, 0), (0, 0, 1), (pw, plen, pt_))),
+                          ("2 flat in the channel, on the flange", slab((c * 16.0, sn * 16.0, pt_ / 2 + 0.3), (-sn, c, 0), (c, sn, 0), (pw, plen, pt_))),
+                          ("3 rising through the sole into the east bay", slab((sum(rise_x) / 2, mid_y, 12.5), (1, 0, 0), (0, 1, 0), (pt_, pw, plen)))])
+    # the wires that lie still, from the top of the rise: --cables' points, through the strain relief's slot and the two clips of --details.
+    # One body: the cables share one trunk. Over clip A and B the sensor's cable leaves straight up first (the bundle's radius more)
+    slot_x, slot_y = s0 + sw / 2, ry - sd / 2 - 1.0
+    ax_c, bx_c = (c0 + ch / 2, ay + 1.7), (bx + cw_ + ch / 2, floor + 1.7)
+    out = (slot_x, slot_y, 49.5)
+    runs = [(3.9, [(29.3, 21.5, TOP), (slot_x, slot_y, sz0 - 3.0), out]),
+            (3.9, [out, (26.6, 18.5, 49.2)]),                                    # the tilt motor, through the window
+            (3.9, [out, (30.8, XI, 49.5)]),                                      # the camera's cables, out of the port
+            (3.1, [out, (lane_x, 62.0, 55.0), (*ax_c, az0), (*ax_c, az1 + 1.7), (*bx_c, bz0 - 2.0), (*bx_c, bz0 + clong + 2.0), (tg.HDR_MX + 5.1 + 1.6, bd + 4.65, H + tg.HDR5_Z)])]
+    wires = [b for dia, pts in runs for b in [tb.createSphere(wp(*p), cm(dia / 2)) for p in pts[1:-1]] + [rod(p, q, dia) for p, q in zip(pts, pts[1:])] + [tb.createSphere(wp(*pts[0]), cm(dia / 2))]]
+    add("ref_tilt_wires", [("cables: trunk, motor, camera, sensor", join(*wires))])
 
 
 def build_tilt():
