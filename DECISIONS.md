@@ -4,6 +4,20 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-08 — The form of the clamp on the axis, with its pocket, is approved
+
+**Decision (the owner, 2026-12-08, from the S1-18 pictures in `mechanica/tilt/export/mount/`; to "Vind je de klem
+zo goed, zodat S1-18 een PR mag worden?": "Ja, maak PR", relayed by the director session):** the clamp stands on
+the tilt axis with the fingers' pocket in the disc, as S1-17 laid it out.
+
+**Alternatives considered:** the clamp 32 mm off the axis (rejected the same day, below).
+
+**Reasoning:** the form is picked from block models before the technique goes in (`CLAUDE.md`, mechanics rules).
+
+**Reversal trigger:** the owner's measurements of clamp, knob or bracket move the layout (S1-05).
+
+---
+
 ## 2026-12-08 — The camera mount on the tilt axis: a pocket for the fingers, four disc screws, position L as a second print
 
 **Decision (points 1 and 2: Claude, S1-17, inside the brief's open choices. Point 3: the owner, in chat on
