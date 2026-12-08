@@ -761,8 +761,8 @@ the stop: 4 and 5). Each number a knob of Claude's; clamp, knob, bracket and cam
   head (factor 7.6 of 3). The cone's seat takes 221 N at 10 N/mm2: the four screws are hand-tight, no torque figure.
 - **Position L (A10) is a second print of the disc,** the same but for its stop finger and the cables' tie holes
   a quarter turn back; it stands on the flange as the first, and the shaft stands a quarter turn further at tilt
-  0 (jaws along the lens, knob and recess up; the sensor's zero an offset in firmware). Chosen by Claude in S1-17
-  (`DECISIONS.md`, for the owner to confirm): with the clamp on the axis the same disc a quarter turn on the
+  0 (jaws along the lens, knob and recess up; the sensor's zero an offset in firmware). **Ruled by the owner
+  on 2026-12-08** ("Ja, tweede schijf"; `DECISIONS.md`), in place of ruling 4's wording of 2026-12-06: with the clamp on the axis the same disc a quarter turn on the
   flange, as ruling 4 worded it, puts a head room of the clamp's screws -1.40 from a tie's nut pocket (-3.00
   against a wall of 1.6), and no turn of the three ties clears four rooms. The flange has two head rooms and
   four inserts.

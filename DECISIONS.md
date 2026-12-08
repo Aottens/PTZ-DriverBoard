@@ -6,7 +6,9 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ## 2026-12-08 — The camera mount on the tilt axis: a pocket for the fingers, four disc screws, position L as a second print
 
-**Decision (Claude, S1-17, inside the brief's open choices; the third point is for the owner to confirm):**
+**Decision (points 1 and 2: Claude, S1-17, inside the brief's open choices. Point 3: the owner, in chat on
+2026-12-08, to "Mag stand L een tweede geprinte schijf worden?": "Ja, tweede schijf". It replaces the wording of
+ruling 4 of 2026-12-06; position L itself stays):**
 
 1. **The recess is a pocket** in the disc's face from the clamp's side face out through the rim, 38 mm across and
    3.0 deep (`RECESS6`), not a step over the whole chord.
@@ -31,7 +33,7 @@ the stop finger already; letting it stand the same way takes L's rooms and inser
 **Reversal trigger:** the owner's measurement of the knob (its axis under 6.9 above the clamp's base: the land is
 short; the 1/4" threads on the knob's side: a head room meets a nut pocket); a fit print in which the countersink
 in a 2.0 floor does not hold; something on the shaft that minds the quarter turn (pulley and belt were not looked
-at); the owner preferring the worded ruling 4, for which the ties would have to move.
+at: S1-18 checks them before it builds).
 
 ---
 
