@@ -465,7 +465,8 @@ CAM5 = (70.5, 8.0, 5.0, 12.0)                    # the cam: its pin's z in the b
 #   stands under it. Larger does not fit: its sweep must stay under the 120T's flange and between the bridge's posts. A 4 mm hex in the disc's middle, to the back
 FLANGE5 = (33.5, 26.0)                           # the joint's flange along each side wall's foot, from |x| 33.5 up to z 26: JOINT5's inserts and the two pins stand in it
 PINS5 = PINS4                                    # (+-38, 56)
-POCKET5 = (MOTOR_SQ / 2 - 4.12 + 0.5, PLATE5[1] + 0.3)   # the pocket under the motor follows its chamfered corners (54 across): flat to |x| 17.53, then 45 degrees up to the sole's top; back to y 55.6
+MOTOR_DIAG = 54.0                                # the motor across its chamfered corners (ASSUMED until the owner measures his motor)
+POCKET5 = (MOTOR_DIAG / math.sqrt(2) - MOTOR_SQ / 2 + 0.5, PLATE5[1] + 0.3)   # the pocket under the motor follows its chamfered corners: flat to |x| 17.53, then 45 degrees up to the sole's top; back to y 55.6
 LID_BLOCK5, LID_INSERT5 = (FIN5[0], 31.5, 57.0), 6.0     # the lid's two bosses: a block from the fin to the side wall up to z 31.5, from y 57 back, on 45 degrees; insert hole 6.0 deep along the screw
 HOOK5 = (13.0, 41.6, 40.5, 37.4, 8.5 * math.sin(math.radians(15.0)))   # the hook (lid B): half angle of the tongue, the bead's radius, the lip's, the tongue's underside, and how far the tongue's tip,
 #   8.5 mm before the lid's upper edge, drops with the lid leaning 15 degrees about that edge

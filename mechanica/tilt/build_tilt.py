@@ -358,7 +358,8 @@ def build_rest(root, design):
         cut(sole, cut(join(slab((c * t0 / 2, sn * t0 / 2, (lo - 1.0) / 2), along, across, (t0 + 0.02, cw, lo + 1.0)), high, brick(s * qx0, qy0, UNDER, s * qx1, qy1, TOP + 1)), tb.copy(skin)))
 
     # --- the disc: as wide as the head, the clamp on its face, the shaft's flange in its back, the stop's finger on its back ---
-    tr, (ta0, ta1) = tg.DISC_TIE5
+    tr, (ta0, ta1), tie_d = tg.DISC_TIE6
+    u0, wide, deep = tg.RECESS6                       # the fingers' recess in the face, from the clamp's side out through the rim (TLT-23, TLT-48)
     ties_ = [(tr * math.cos(math.radians(a)), tr * math.sin(math.radians(a))) for a in (ta0, ta1)]
     mid, chord = [(u + v) / 2 for u, v in zip(*ties_)], math.dist(*ties_)
     disc = join(ax(0, 0, D1, D1 + EDGE, 2 * HALF - 2 * EDGE, 2 * HALF), ax(0, 0, D1 + EDGE, DB - EDGE, 2 * HALF), ax(0, 0, DB - EDGE, DB, 2 * HALF, 2 * HALF - 2 * EDGE),
@@ -366,7 +367,8 @@ def build_rest(root, design):
     cut(disc, ax(0, 0, FL, DB + 0.1, P["tilt_flange_d"] + 2 * clr),
         *[ax(x, z, D1 - 0.1, FL + 0.1, P["clamp_side_hole_d"]) for x, z in SIDE],
         *[b for x, z, u, _ in tg.disc_screws6() for b in (ax(x, z, D1 - 0.1, FL + 0.1, m3), ax(x, z, D1 - 0.1, D1 + u + 0.01, 6.3), ax(x, z, D1 + u, D1 + u + 1.45, 6.3, m3))],   # countersunk, each head sunk to its depth (tg.disc_screws6)
-        *[ax(x, z, D1 - 0.1, DB + 0.1, 3.5) for x, z in ties_],                 # a tie-wrap through the rim holds the camera's cable on what tilts (TLT-25, TLT-36)
+        brick(u0, D1 - 0.1, H - wide / 2, HALF + 1.0, D1 + deep, H + wide / 2),
+        *[ax(x, z, D1 - 0.1, DB + 0.1, tie_d) for x, z in ties_],               # a tie-wrap through the rim holds the camera's cable on what tilts (TLT-25, TLT-36)
         slab((mid[0], DB, H + mid[1]), ((ties_[1][0] - ties_[0][0]) / chord, 0, (ties_[1][1] - ties_[0][1]) / chord), (0, 1, 0), (chord, 3.0, 3.5)))
 
     # --- the motor's plate, drawn at 7.5:1; the cam on its lug; the sensor's bridge ---
@@ -463,7 +465,7 @@ def build_rest(root, design):
     motors, a = [], tg.MOTOR_SQ / 2
     for label, c in (("7.5:1", C75), ("6.25:1", C625), ("slot upper end", SLOT[0]), ("slot lower end", SLOT[1])):
         zc = H - c
-        m = op(brick(-a, m0, zc - a, a, m1, zc + a), INTER, slab((0, (m0 + m1) / 2, zc), (1 / math.sqrt(2), 0, 1 / math.sqrt(2)), (0, 1, 0), (bp.MOTOR_DIAG, tg.MOTOR_LEN, bp.MOTOR_DIAG)))
+        m = op(brick(-a, m0, zc - a, a, m1, zc + a), INTER, slab((0, (m0 + m1) / 2, zc), (1 / math.sqrt(2), 0, 1 / math.sqrt(2)), (0, 1, 0), (tg.MOTOR_DIAG, tg.MOTOR_LEN, tg.MOTOR_DIAG)))
         cut(m, *[rod((sx, m1 - 4.5, zc + sz), (sx, m1 + 0.1, zc + sz), 3.2) for sx in (-SCREW_X, SCREW_X) for sz in (-SCREW_X, SCREW_X)])   # its four tapped holes
         motors.append((f"tilt motor {label}", join(m, rod((0, m1, zc), (0, m1 + 2.0, zc), 22.0), rod((0, m1, zc), (0, m1 + tg.MOTOR_SHAFT, zc), 4.9))))
     add("ref_tilt_motor", motors, hide=(1, 2, 3))
