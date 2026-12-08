@@ -45,7 +45,7 @@ Prices: none looked up in this pass. No stock was checked.
 | 1 | Diametric magnet Ø6 × 2.5 mm | | In the magnet plug |
 | 1 | Sensor board AS5600 or MT6701, about 23 × 23 mm | the rig chooses | In the sensor bridge |
 | 16 | Heat-set insert M3, brass, Ø4.6 × 5.7 mm | Ruthex RX-M3x5.7 | Arm: joint 8, plate 4, bridge 2, lid 2 |
-| 4 | Square nut M3, thin (1.8 mm) | DIN 562 | In the shaft flange's slits, for the disc |
+| 4 | Heat-set insert M3, short: 4.0 long, hole 4.0, Ø5.0 once set | **ASSUMED: no type picked; buy and measure** | In the shaft flange's back, for the disc (TLT-48) |
 | 3 | Self-locking nut M3 | DIN 985 | In the shaft flange's front, for the ties |
 | 1 | Clamp, 68 × 50 × 14 mm, two 1/4"-20 beside a 3/8"-16 | SmallRig 2280 | **the owner has it** |
 | 2 | Socket button head screw 1/4"-20 UNC × 3/8" | imperial; ASME B18.3 | Clamp onto the disc. **Not looked up at an EU shop** |
@@ -63,7 +63,8 @@ swept bodies (`check_tilt.py`): a rod of Ø4 × 60 mm from each head, the L-key 
 | --- | --- | --- | --- | --- |
 | 6 | M3 × 12, cap head | DIN 912 | The pan flange's six inserts, 5.5 mm; heads on z 6.5 in counterbores of Ø6.5 from the sole's top | Four before the arm: 2.5 mm key from above, disc and clamp on. **Two under the arm** at (±12.5, 21.65), in the floor of the motor's room: lid, plate and motor out; the L-key's long arm (56) in the screw, its short arm turning under the room's roof, which is lifted to z 68.5 over them: 142° free, 60 needed |
 | 8 | M3 × 16, cap head | DIN 912 | 8 inserts in the arm's joint flange; heads 3.4 mm deep in the sole's underside; 10.0 mm of sole, 6.0 in the arm, hole 8.0 deep | 2.5 mm key from below, yoke off the pan |
-| 4 | M3 × 10, countersunk | DIN 7991 | 4 square nuts in the shaft's flange, through 5.0 mm of disc; flush in the disc's face beside the clamp | 2 mm key from the camera's side, clamp on |
+| 2 | M3 × 8, countersunk | DIN 7991 | The two inserts in the shaft's flange on the clamp's far side, 3.5 mm in; heads 1.0 under the disc's face | 2 mm key from the camera's side, clamp on |
+| 2 | M3 × 6, countersunk | DIN 7991 | The two inserts on the knob's side, 3.5 mm in; heads level with the floor of the fingers' recess. **Not an M3 × 8: it would reach the arm's face** | 2 mm key from the camera's side, clamp on |
 | 2 | 1/4"-20 × 3/8", button head | imperial | The clamp, through the disc's 5 mm floor from behind; heads in rooms in the shaft's flange; 4.5 mm in the clamp | 5/32" key, disc in the hand |
 | 3 | M3 × 60, cap head | DIN 912 | 3 self-locking nuts in the flange's front, through pulley and shaft; heads on the pulley's web | 2.5 mm key from the back, lid and bridge off |
 | 4 | M3 × 8, countersunk | DIN 7991 | The motor's face, 4.0 mm in, through 4.0 of plate; flush in the plate's back | 2 mm key, on the bench |
@@ -164,7 +165,7 @@ edge or a countersink's rim reads as a thin wall.
 | `sensor_bridge` | 0.43 to 1.04 | The rims of its two countersinks, 0.35 mm from the plate's sides; 1.8 mm of plate beside each hole. It carries a board |
 | `sensor_bridge` | 0.50 | Intended: the lip before the board |
 | `sensor_shim` | 0.50 | Intended |
-| `shaft` | 0.07 to 1.00 | The pan stage's shaft as it is (slivers along the key grooves, 1 mm between tie holes and bore), 0.5 mm of flange behind each square nut (a cover: the nut pulls forward, on 2 mm) |
+| `shaft` | 0.07 to 1.00 | The pan stage's shaft as it is (slivers along the key grooves, 1 mm between tie holes and bore) |
 | `sole` | 0.16 to 1.59 | The spigot's ring where the two channels cross it and the bore's broken mouth (slivers under 0.6 mm are scraped off), the skin of 0.6 mm under channels and rise holes, and 1.6 mm between a channel's side and the nearest foot screw's hole |
 
 Not under 1.6 mm but thin for what they do, each asserted in `tilt_geom.py`: the roof over a cable channel 6.24 mm
@@ -180,7 +181,7 @@ rails 3.35 with ends of 10.5, the joint's flange 8.5 × 9, the head's wall 3.0.
 | Arm, sole to head | face wall 3 × 90 and two side walls 3 × 73, the back open | `form_e.py --back`: roll 0.071, yaw 0.085 °/N·m with the lid carrying nothing; 9.0 Hz at 150 mm |
 | Head | solid above z 66.3 (68.5 over the L-key's relief), 46 mm deep | two 6806, 38.9 mm centre to centre, each against a rib 31.9 mm long with a 1.5 mm shoulder |
 | Shaft | journal Ø30 with the pan shaft's bore and keys | 7.5 of 10 N/mm² across the layers |
-| Shaft to disc | flange Ø72 × 4.5; four M3 × 10 at (±30, ±12) into square nuts | 160 of 400 N per screw |
+| Shaft to disc | flange Ø72 × 4.5; two M3 × 8 and two M3 × 6 on r 31.6 at 22 / 158 / 202 / 338° into short inserts | `tilt_geom.py --mount`: 23 of 200 N per screw (pull-out ASSUMED) |
 | Disc to clamp | floor 5.0 mm; two 1/4"-20 at x −11.8 | 124 of 400 N per screw; 4.5 mm of thread ASSUMED |
 
 ## Assembly
@@ -191,13 +192,15 @@ tip, a draw bar (M8 threaded rod, two nuts, two washers of Ø40 or two printed c
 Each step is done on a part that is in sight, from the side named.
 
 1. **Inserts**, arm lying on its face: 8 in the joint's flange (from below), 4 in the rails' ends, 2 in the posts'
-   ends and 2 in the lid's blocks (all from the back).
+   ends and 2 in the lid's blocks (all from the back). Shaft lying on its flange's front: the 4 short inserts into the
+   flange's back, flush.
 2. **Sole to arm**, both upside down on the bench: the two pins, then eight M3 × 16.
 3. **Bearings.** Front 6806 into the face, rear 6806 into the back of the block, each against its side of the rib;
    draw them home together with the bar through both. **Unproven: fit test.**
 4. **Disc and shaft.** Clamp onto the disc's face with its two 1/4" screws from behind. Three self-locking nuts into
-   the pockets in the flange's front and four square nuts into its slits, the shaft lying flange up. Shaft into the
-   bearings from the face. Disc onto the flange (its pocket closes the nuts in), four M3 × 10. Lay a stop filler in
+   the pockets in the flange's front, the shaft lying flange up. Shaft into the bearings from the face. Disc onto the
+   flange (its pocket closes the nuts in), the recess to the camera's back; two M3 × 8 beside the clamp's far side, two
+   M3 × 6 in the recess, hand-tight with the key's short arm. Lay a stop filler in
    the groove first if a stop must come in.
 5. **Head onto the pan.** Cables from the pan bore into the two channels, one plug at a time up through the rise
    holes into the bays (TLT-39). Six M3 × 12: four from above; the two under the arm with the L-key standing in the
@@ -287,7 +290,7 @@ leads through the slot over the east rail, the sensor's wire across the notch in
 in the east bay; the west bay holds three pairs with no wire of the head's own.
 
 The camera's cable leaves the east bay through the port in the arm's face and is tied to the post inside. On the
-tilting side two holes of Ø3.5 in the disc's rim (r 40.5, below the clamp on the lens side) take a cable tie.
+tilting side two holes of Ø3.5 in the disc's rim (r 40.5, at -70° and -88° from the camera's back, under the clamp's lower end) take a cable tie.
 
 ## Not solved
 
