@@ -4,6 +4,39 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-08 — The camera mount on the tilt axis: a pocket for the fingers, four disc screws, position L as a second print
+
+**Decision (points 1 and 2: Claude, S1-17, inside the brief's open choices. Point 3: the owner, in chat on
+2026-12-08, to "Mag stand L een tweede geprinte schijf worden?": "Ja, tweede schijf". It replaces the wording of
+ruling 4 of 2026-12-06; position L itself stays):**
+
+1. **The recess is a pocket** in the disc's face from the clamp's side face out through the rim, 38 mm across and
+   3.0 deep (`RECESS6`), not a step over the whole chord.
+2. **The disc goes on by four countersunk M3** at r 31.6, at 22, 158, 202 and 338 degrees from the knob: two M3 x 8
+   beside the clamp's far side, two M3 x 6 in the recess either side of the knob with their heads level with its
+   floor. Four inserts, as before.
+3. **Position L is a second print of the disc that stands on the flange as the first;** the shaft stands a quarter
+   turn further at tilt 0 and the sensor's zero is an offset in firmware. Ruling 4 of 2026-12-06 said "the disc a
+   quarter turn on the flange"; position L itself stays.
+
+**Alternatives considered** (`tilt_geom.py --mount` prints each with its miss): a step over the whole chord (holds,
+takes more of the face); the three screws of the rejected place (two under the clamp); two screws on the far side
+only (factor 1.1 of 3 when the joint opens on the knob's side); button heads in the recess (1.65 into the fingers'
+slab); the same disc a quarter turn on the flange for L (a head room of the clamp's screws -3.00 against the wall
+to a tie's nut pocket; no turn of the three ties clears four rooms).
+
+**Reasoning:** with the clamp on the axis the only places a key reaches beside the clamp lie within 20 degrees of
+the knob's line, so two screws must sit in the recess, where the floor over the flange is 2.0. A countersunk head
+level with that floor keeps the slab free and leaves a land of 0.3 under it. The second print for L was asked by
+the stop finger already; letting it stand the same way takes L's rooms and inserts out of the flange.
+
+**Reversal trigger:** the owner's measurement of the knob (its axis under 6.9 above the clamp's base: the land is
+short; the 1/4" threads on the knob's side: a head room meets a nut pocket); a fit print in which the countersink
+in a 2.0 floor does not hold; something on the shaft that minds the quarter turn (pulley and belt were not looked
+at: S1-18 checks them before it builds).
+
+---
+
 ## 2026-12-08 — The clamp does not stand off the tilt axis
 
 **Decision (the owner, in chat, after the block model of S1-16: "that clamp off centre is not desirable"):** the form

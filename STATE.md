@@ -54,8 +54,9 @@ written as a trial: `docs/briefs/S1-07.md` (run, with its report) and `docs/brie
 - none
 
 ## Owner decisions open
-- Tilt: what carries the camera in position L (the L-bracket does not lie that way with a level camera).
-- To measure for the tilt mount (no calipers at hand now): the list `python3 mechanica/tilt/tilt_geom.py --mount` prints. To buy: short M3 heat-set inserts, 4.0 mm long.
+- Tilt: the camera mount is laid out with the clamp on the tilt axis (S1-17; `specs/modules/tilt.md`, the mount group; `--mount` exits 0, nothing built). Ruled on 2026-12-08: position L is a second print of the disc that stands on the flange as the first, the shaft a quarter turn further at tilt 0, the sensor's zero a firmware offset (`DECISIONS.md`). Next: S1-18 checks pulley and belt against that quarter turn and builds the block model.
+- Tilt: what carries the camera in position L (the L-bracket does not lie that way with a level camera); proposed, not designed: an Arca rail of 118 mm or IDEA-06's cradle.
+- To measure for the tilt mount (no calipers at hand now): the list `python3 mechanica/tilt/tilt_geom.py --mount` prints; the knob's axis above the clamp's base first (under 6.9 mm the layout does not hold). To buy: four short M3 heat-set inserts, 4.0 mm long; two M3 x 6 and two M3 x 8 DIN 7991.
 - Confirm the phase of IDEA-06 (a machined cradle): after a loaded print.
 - The remaining **[OPEN]** lines in `specs/PRD.md`.
 - Which W5500 module to buy: two are named, with what differs.
