@@ -15,7 +15,9 @@ change of ruling 1 of 2026-12-06 is rejected. The clamp is not moved 32 mm off t
 
 **What follows:** the camera mount has no layout that holds. `tilt_geom.py --mount` still computes the rejected place
 (`CLAMP_OFF6` 32). On the axis, by the same inputs, the finger room of ruling 2 reaches 3.0 mm into the disc's face, and
-two of the three disc screws lie under the clamp. A new layout is an open choice for S1-05, not made here.
+two of the three disc screws lie under the clamp. **The owner chose the same day: the fingers get a recess in the
+disc under the knob** (clamp on the axis, camera where it is), not the camera about 3 mm further out (past TLT-07's
+84 / 97). Its shape, depth and strength are not calculated; that and the disc's screws are S1-05's.
 
 **Reversal trigger:** no layout with the clamp on the axis meets the criteria; then the owner chooses what gives.
 

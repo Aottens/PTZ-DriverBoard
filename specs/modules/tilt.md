@@ -739,7 +739,8 @@ two lines are not met (balance along the lens, and the stop, which is not placed
   by 10.0, 71 % of its base on the disc. Position U: jaws upright, knob to the camera's back. Position L (A10):
   the same disc a quarter turn on the flange, knob up. **Rejected by the owner on 2026-12-08** from the block model
   in `mechanica/tilt/export/mount/`: the clamp does not stand off the axis (`DECISIONS.md`). The lines below
-  are computed for the rejected place; the mount is to be laid out again with the clamp on the axis (S1-05).
+  are computed for the rejected place; the mount is to be laid out again with the clamp on the axis and a recess in the disc under the knob for the
+  fingers (owner, the same day; not calculated; S1-05).
 - **Knob (ruled):** thumb and two fingers, a slab 20 x 36 over the knob (ASSUMED). Clear of the head's own parts
   by 8.0 (U) and 10.0 (L) over tilt -90 .. +90, of the bracket by 6.0 and the camera by 3.0 (U). The whole 36 mm
   ball was rejected: -0.88 against the bracket, -5.00 against the camera.
