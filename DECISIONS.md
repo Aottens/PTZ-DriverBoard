@@ -4,6 +4,23 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-08 — The clamp does not stand off the tilt axis
+
+**Decision (the owner, in chat, after the block model of S1-16: "that clamp off centre is not desirable"):** the form
+change of ruling 1 of 2026-12-06 is rejected. The clamp is not moved 32 mm off the tilt axis. Rulings 2 to 4 stand.
+
+**Alternatives considered:** the clamp 32 mm off the axis (`mechanica/tilt/export/mount/`), which was the proposal.
+
+**Reasoning:** the owner's judgement of the form, from the pictures.
+
+**What follows:** the camera mount has no layout that holds. `tilt_geom.py --mount` still computes the rejected place
+(`CLAMP_OFF6` 32). On the axis, by the same inputs, the finger room of ruling 2 reaches 3.0 mm into the disc's face, and
+two of the three disc screws lie under the clamp. A new layout is an open choice for S1-05, not made here.
+
+**Reversal trigger:** no layout with the clamp on the axis meets the criteria; then the owner chooses what gives.
+
+---
+
 ## 2026-12-06 — The tilt stage's camera mount: the owner's four rulings
 
 **Decision (the owner, in chat on 2026-12-06; written into TLT-23 and TLT-48 by S1-16):**
