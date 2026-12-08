@@ -4,6 +4,18 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-08 — A Fable task fixes F174S's missing numbers before it is built
+
+**Decision (owner, chat: "A: eerst Fable"):** the numbers of F174S's back lid, strain relief and back foot corner are
+laid out in `tilt_geom.py`, with checks, by a task of its own (S1-22, Fable). S1-21 (Sonnet) builds after it.
+
+**Alternatives considered:** S1-21 carries the fifth pass's details over and draws lid, saddle and corner itself, for
+the blind review to judge.
+
+**Reasoning:** these are layout choices, one of them form; `CLAUDE.md` gives those to Fable.
+
+**Reversal trigger:** none.
+
 ## 2026-12-08 — The tilt stage rides up with the pan flange: the 4.1 mm goes into the head's height
 
 **Decision (Claude, S1-20, inside the brief's open choice):** the tilt stage stands on the pan flange as it is now,
