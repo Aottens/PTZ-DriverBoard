@@ -16,8 +16,8 @@ TLT-36); the firmware; the choice between the two
 reductions and the two sensors, which the rig makes (R-T1, R-T2).
 
 Coordinates as in the base and the pan stage: origin on the pan axis, x east, y north. Here **z = 0 is the top
-face of the pan flange**: 49.8 mm above the shell's rim, 94.8 mm above the underside of the base (read from the
-Fusion model `PTZ-PanStage-RevB`, 2026-12-01). The pan cover's top is at z = 2.1. Tilt 0° is the lens level;
+face of the pan flange**: 53.9 mm above the shell's rim, 101.9 mm above the underside of the base (`pan_layout.FLANGE` on the base of 174, S1-20; were 49.8 and 94.8);
+the first figures were read from the Fusion model `PTZ-PanStage-RevB`, 2026-12-01. The pan cover's top is at z = 2.1. Tilt 0° is the lens level;
 positive is nose up. Along the lens: u, forward from the lens mount's face. Up from the tilt axis: v.
 
 ## What it does to the size of the head
