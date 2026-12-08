@@ -1595,7 +1595,7 @@ def drive():
         line("nut pocket's wall to the outside, %s" % tag, shoulder_r - (TIE_R6 + af / 2) - WALL_MIN6, "the pocket runs %.1f behind the flange's back (y %.1f), into the shoulder of Ø%.0f (y %.1f .. %.1f): %.2f of wall (the flange itself, Ø72, leaves plenty); with a flat towards the bore the walls need %.1f of ring, the ring between bore and shoulder is (Ø%.0f - Ø%.0f)/2 = %.1f"
              % (nut_y[1] - (FORM_XI - DISC_GAP), FORM_XI - DISC_GAP, RING_D, FORM_XI - DISC_GAP, BEARING5_F[0], shoulder_r - TIE_R6 - af / 2, af + 2 * WALL_MIN6, RING_D, SHAFT_BORE6, (RING_D - SHAFT_BORE6) / 2))
     cl = [("the other nut pockets", 2 * TIE_R6 * math.sin(math.radians(60)), NUT3[1] / 2), ("a head room of the clamp's screws (Ø11.8, build_tilt.py:132)", math.dist((TIE_R6 * math.cos(math.radians(180)), 0.0), (-CLAMP_SIDE[1], CLAMP_SIDE[0])), 11.8 / 2),
-          ("a hole for the disc's screws", min(math.dist((TIE_R6 * math.cos(math.radians(a)), TIE_R6 * math.sin(math.radians(a))), p) for a in TIES4 for p in [(sx * 30.0, sz * 12.0) for sx in (1, -1) for sz in (1, -1)]), 3.4 / 2)]
+          ("an insert for the disc's four screws (--mount)", min(math.dist((TIE_R6 * math.cos(math.radians(a)), TIE_R6 * math.sin(math.radians(a))), (DISC_R6 * math.cos(math.radians(b)), DISC_R6 * math.sin(math.radians(b)))) for a in TIES4 for b in DISC_AT6), INSERT6[2] / 2)]
     line("nut pockets clear of everything else in the flange", min(d - NUT3[1] / 2 - r for _, d, r in cl) - WALL_MIN6, "; ".join("%s: %.2f between centres, %.2f of wall" % (n, d, d - NUT3[1] / 2 - r) for n, d, r in cl) + "; the pockets' corners taken at the across-corners figure of %.1f" % NUT3[1])
     rib = (BEARING5_F[1], BEARING5_R[0] + dy)
     n_ = [round(-0.2 + SPACER_STEP6 * k, 1) for k in range(SPACER_N6)]
@@ -1634,6 +1634,13 @@ def drive():
     print("E. R1 for a motor of %.0f mm with %.0f behind its tail in form %s (review B5):" % (R1_MOTOR, R1_TAIL, CAB_FORM))
     rows = [(n, m, t) for n, m, t in form6(CAB_FORM) if n.startswith("R1 depth")]
     line("R1 depth, the tightest of the three", min(m for _, m, _ in rows), "; ".join("%s %+.2f" % (n.replace("R1 depth, ", ""), m) for n, m, _ in rows) + "; the chain from the arm's face is %.1f with the lid" % (max(d for _, _, d in chain6()) + LID_T))
+    print("F. position L (A10): the shaft a quarter turn further at tilt 0, pulley and belt (TLT-48):")
+    swing = 2 * (STOP4[3] - STOP4[2])                                 # the tilt's travel between the hard stops
+    teeth = [t for t, _ in SETUPS.values()]
+    assert all(t % 4 == 0 for t in teeth), "self-check: a quarter turn is a whole number of teeth"
+    line("quarter turn further: the ties' heads pass nothing they do not pass in position U", swing - 360 / len(TIES4), "pulley, teeth, flanges and magnet's plug are round about the axis and the belt is a closed loop, clamped to neither pulley: its run, wrap and tension do not change (%s of belt move on, the 16T turns %s). "
+         "Only the %d ties' heads (and the keyed bore, inside) are not round: over %.0f degrees of travel, %.0f apart, they already sweep the whole circle behind the pulley. The disc's stop finger is the second print's, a quarter turn back, so the travel stays %.0f"
+         % (" / ".join("%d teeth" % (t // 4) for t in teeth), " / ".join("%.3g turns" % (t / 4 / 16) for t in teeth), len(TIES4), swing, 360 / len(TIES4), swing), "degrees")
     print("RESULT: %d FAIL%s; zero margin: %s" % (len(fails), ": " + "; ".join(fails) if fails else "", "; ".join(zeros) or "none"))
     return 1 if fails else 0
 
@@ -1661,6 +1668,12 @@ KEY2 = 2.0 / math.cos(math.radians(30))            # the 2 mm key of an M3 DIN 7
 MOUNT_LOAD6 = (2.5, 200.0, 3.0)                    # A3's camera (kg); ASSUMED pull-out of a short insert in PETG (N; form_e.py takes 400 for the fifth pass's square nuts); the factor asked
 DISC_TIE6 = (40.5, (-70.0, -88.0), 3.5)            # the camera cables' tie on the disc (TLT-25): two holes through its rim under the clamp's lower end (radius, degrees from +u, diameter). DISC_TIE5's place is under the clamp now
 CABLE_X6 = 1 + math.sqrt(2)                        # four wires in a round bundle: its diameter over a wire's
+
+
+def disc_screws6():
+    """The disc's four screws (x, z from the tilt axis), how far each head's top lies under the disc's face, and its length: the two in the recess (x > 0), the two beside the clamp's far side."""
+    at = [(DISC_R6 * math.cos(math.radians(a)), DISC_R6 * math.sin(math.radians(a))) for a in DISC_AT6]
+    return [(x, z, RECESS6[2], NEAR_SCREW6) if x > 0 else (x, z, DISC_SINK6, DISC_SCREW6[0]) for x, z in at]
 
 
 def _head6(f, p, th, rec=None, quarter=False):
@@ -1881,9 +1894,9 @@ def mount():
                               "disc off again (the stop's fillers, the belt, the other position): carrier out, four screws; nothing loose stays behind in the flange"), 1):
         print("    %d. %s" % (i, step))
     print("  ASSUMED: the knob (Ø%.0f x %.0f, in the middle of a long side, its axis %.1f above the base); the two 1/4 inch threads on the far side of the centre from the knob and their depth; the bracket (%.0f x %.0f, legs %.0f and %.0f, %.0f sunk in the jaws); the camera (%.0f long, back %.0f behind its thread); "
-          "the short insert (%.1f long, hole %.1f, Ø%.1f set) and its pull-out; the pinch's envelope; a cable's Ø; the printed layer of %.1f. Not covered: that nothing else on the shaft minds the quarter turn of position L (the ties repeat every 120 degrees; the magnet's zero is firmware's; the pulley and the belt's run are --drive's and not looked at here); "
+          "the short insert (%.1f long, hole %.1f, Ø%.1f set) and its pull-out; the pinch's envelope; a cable's Ø; the printed layer of %.1f. Not covered: that nothing else on the shaft minds the quarter turn of position L (the ties repeat every 120 degrees; the magnet's zero is firmware's; pulley and belt: --drive, F); "
           "the second print's stop finger; the cables' loop and its slack; TLT-25's carrier for zoom and focus and TLT-36's clamp for the camera's own cables; the flange's stiffness with two head rooms; heat-setting an insert in a flange of %.1f without bending it and the countersink's land of %.1f (a fit print); "
-          "build_tilt.py, build_mount.py and --drive's line on the disc's screws still have an older layout"
+          "build_tilt.py's disc has the four screws but no recess, and its tie holes are the old place"
           % (*CLAMP_KNOB, KNOB_UP6, *BRACKET[:2], *BRACKET[2:], BRACKET_SUNK, CAMERA[1], CAM_BACK6, *INSERT6, LAND6, SHAFT_FLANGE[1], land))
     alt = gap([(s + CLAMP_SIDE[1], sz * CLAMP_SIDE[0]) for sz in (1, -1)], tie_s)[0] - QUARTER6[0] / 2 - pocket
     print("  to measure, calliper on the part (each with the lines it can flip):")

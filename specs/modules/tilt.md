@@ -792,11 +792,12 @@ the stop: 4 and 5). Each number a knob of Claude's; clamp, knob, bracket and cam
   bed between the jaws, and whether anything but the knob stands past the knob's side; 5 the bracket's upright
   leg and any threaded hole near its free end; 6 whether the camera screw moves along the lower leg; 7 the
   camera's thread to its back.
-- Not covered: that nothing else on the shaft minds the quarter turn of position L (pulley and belt are
-  `--drive`'s, not looked at), the second print's stop finger, the cables' loop (56 mm of slack over the range),
+- Position L's quarter turn (S1-18, `--drive` F): pulley and belt allow it (+60 degrees: the ties' heads already
+  sweep the whole circle in position U; 30 / 25 teeth of belt move on).
+- Not covered: the second print's stop finger, the cables' loop (56 mm of slack over the range),
   TLT-25's carrier and TLT-36's clamp, the flange's stiffness with its head rooms, setting an insert in a 4.5
-  flange and the countersink's land of 0.3 (a fit print); `build_tilt.py`, `build_mount.py` and one line of
-  `--drive` still have an older layout.
+  flange and the countersink's land of 0.3 (a fit print); `build_tilt.py`'s disc has the four screws and the
+  flange its inserts, but no recess, and its tie holes are in the old place.
 
 ## Results (fifth pass, 2026-12-03)
 
