@@ -1919,6 +1919,198 @@ def mount():
     return 1 if fails else 0
 
 
+
+# ---- S1-22: the four details form F174S's builder lacked (--details). Every number here is Claude's choice, a knob, inside F174S's outline; y in the form's frame (the fifth pass's y plus dy) ----
+INSERT_OD6 = 4.6                                    # the standard insert's body (Ruthex RX-M3x5.7, fusion_params: hole 4.0, depth 6.7): walls beside a slot are counted from this, walls round its hole from 4.0
+INSERT_STD6 = (5.7, 4.0, 6.7)                       # length, hole, hole depth
+CSK6 = 6.3                                          # a countersunk M3's cut (build_tilt.py: 6.3)
+LID6 = dict(open=43.0, seam=SEAM5, screw=(38.0, 10.0), length=6.0, hole=INSERT6[0] + 0.3, block=(35.0, 57.0), wedge=45.0)
+#   the opening in the arm's back: a tombstone of this half width and top radius about the tilt axis; the lid stands the seam inside it all round, and above the sole's top.
+#   screw: two M3 x 6 DIN 7991 at |x| (on the outer cylinder) and this far above the sole's top, radial to the pan axis, flush in the lid, in a short insert (INSERT6) in a boss whose face
+#   is the lid's inside: the lid lies on its two bosses. block: the boss is a block from the fin's inner face to the side wall, from the sole's top up to this z, from the fifth pass's y (LID_BLOCK5) + dy back, its front on 45 degrees.
+HOOK6 = dict(tongue=13.0, lip=15.0, lip_r=41.0, lip_y=(-2.8, -0.3), tongue_r=(37.9, 40.6), bead_r=42.5, bead_y=(-5.3, -3.1), hold=0.6, fit=0.4, gusset=9.0)
+#   the hook at the crown. lip: a fixed ledge in the head, from lip_r out to the head's wall, over +-lip degrees, square to the axis at its rear and on 45 degrees to the wall at its front; lip_y and bead_y are
+#   measured from the lid's inside at its upper edge. The lid's tongue (over +-tongue degrees, tongue_r) reaches under it and ends in a bead up to bead_r, its rear corner broken HOOK5_BREAK; a gusset of 45 degrees under the tongue, this wide.
+SADDLE6 = dict(slot=(30.4, 4.0, 8.5, 2.5), boss_z=(37.0, 46.0), face=16.3, hole=8.0, thick=8.5, east=41.6, blade=(28.6, 1.6), fit=0.2, screw=16.0)
+#   the strain relief: one slot for all six cables, its west edge x, width, depth in the boss and depth in the saddle (the cable group's two notches of 4.0 x 5.5 end to end), open to the west until the saddle's blade closes it.
+#   The boss on the east side wall between boss_z, its rear face at STRAIN6[0], its front one face on 45 degrees from the wall: y >= face + (wall - x). The saddle is `thick` along y, from the blade to x `east`;
+#   its blade (x, thickness) closes the slot's west side, `fit` beside the boss. One M3 x `screw` DIN 912 into a standard insert in the boss's rear face.
+RAIL_END6 = (40.6, 29.95)                           # the rails' thick end in F174S, both sides, full height: from the rail's outer face at this y on 45 degrees out to this |x|, then on 45 degrees to the fin's outer face at the plate
+FOOT6 = dict(sock=1.6, seam=SEAM5, under=5.0)       # the back corner of the foot: the concave fillet belongs to the arm and stands this deep in a recess in the sole's top; least sole left under the recess
+CLIP6 = dict(ch=3.4, deep=3.4, nib=(0.5, 0.8), wall=WALL_MIN6, long=6.0, a_y=69.9, b_z=-21.0, span=30.0)
+#   two printed C clips for the sensor's cable, mouth to the back, floor on the pulley's side: channel width and depth, a nib each side of the mouth (how far in, how long), walls, length along the cable.
+#   A on the east fin's outer face at its top rear (its channel's floor at a_y); B on the east edge of the bridge's stem, its rear flush with the bridge's, its middle b_z from the axis. span: longest free cable between holds (a knob: the print shows)
+
+
+def details():
+    """S1-22 (TLT-31, TLT-37, TLT-43, TLT-44, TLT-45): the back lid, the strain relief, the foot's back corner and the sensor cable's clips in form F174S, with the fifth pass's details it takes over. Returns the exit code."""
+    f, wd = FORMS6[CAB_FORM], HARNESS_WIRE_D["assumed"]
+    fails, zeros = [], []
+
+    def line(name, m, text, unit="mm"):
+        tag = "    " if m is None else "ok  " if m >= -1e-9 else "FAIL"
+        print("  %s %s: %s%s" % (tag, name, "" if m is None else "%+.2f mm; " % m if unit == "mm" else "%+.2f %s; " % (m, unit), text))
+        if m is not None and m < -1e-9:
+            fails.append(name)
+        elif m is not None and abs(m) < 1e-9:
+            zeros.append(name)
+
+    top, half, rb, h = f["top"], f["half"], f["rb"], f["h"]
+    inner, dy, rear = half - wall6(f), rear6(f) - PULLEY5[1], rear6(f)
+    lid = lambda x: outline6(f, x, LID_T)[1]
+    fin_in, fin_out = PLATE5_HALF + R3_PASS, PLATE5_HALF + R3_PASS + FIN5[1]
+    lane_x, rail, rail_in, flange = (fin_out + inner) / 2, bay6(f)[2], bay6(f)[2] - RAIL_MIN, top + FLANGE5[1] - FOOT_TOP
+    plate = (f["xi"] + wall6(f) + R1_TAIL + R1_MOTOR, f["xi"] + wall6(f) + R1_TAIL + R1_MOTOR + PLATE5[1] - PLATE5[0])
+    fin_top = 88.0 - H + h
+    print("the details of form %s (S1-22): every number is a knob of this task. Frame: x across, y from the pan axis to the back, z from the flange's face; dy %+.1f, dz %+.1f from the fifth pass" % (CAB_FORM, dy, h - H))
+
+    # ---- 1. the back lid ----
+    W, lw = LID6["open"], LID6["open"] - LID6["seam"]
+    sx, sz = LID6["screw"][0], top + LID6["screw"][1]
+    sn, cs = sx / f["back"], math.sqrt(1 - (sx / f["back"]) ** 2)       # the screw's axis, radial to the pan axis
+    r_in = f["back"] - LID_T
+    cyl_x = (half - rb) + rb * (half - rb) / (f["back"] - rb)          # where the rim's rounding leaves the back's cylinder
+    print("1. the back lid (TLT-43 d, TLT-31, TLT-37): opening a tombstone of half width %.1f, top radius %.1f about the tilt axis (z %.1f); the lid %.1f thick, half width %.1f, from z %.1f up, seam %.1f all round, cut from the arm's outer solid so it carries the back's cylinder and the rim's rounding"
+          % (W, W, h, LID_T, lw, top + LID6["seam"], LID6["seam"]))
+    line("R3 the 120T out through the opening", W - PULLEY5_R - R3_PASS, "flanges r %.1f through a top radius of %.1f" % (PULLEY5_R, W))
+    line("R4 the strain relief's key past the opening's edge", W - lane_x - KEY_HEX / 2 - R4_SPARE, "the key along y at x %.1f, %.2f across its corners, %.1f spare; the opening's edge at %.1f" % (lane_x, KEY_HEX, R4_SPARE, W))
+    wedge = math.degrees(math.acos((W - (half - rb)) / rb))
+    line("seam on the rim's rounding, no knife edge", wedge - LID6["wedge"], "the seam at |x| %.1f meets the rounding (r %.0f about |x| %.1f) at %.1f degrees to its surface (least %.0f)" % (W, rb, half - rb, wedge, LID6["wedge"]), "degrees")
+    line("arm's rim beside the lid", half - W - FORM_T, "%.1f of arm between the opening and the flank (least FORM_T %.1f)" % (half - W, FORM_T))
+    line("TLT-31 screws in the lid", 4 - 2, "two M3 x %.0f DIN 7991 at (+-%.1f, z %.1f), flush, radial to the pan axis; the hook holds the top" % (LID6["length"], sx, sz), "screws")
+    hx = sx + CSK6 / 2 * cs
+    line("countersink inside the lid's edge", lw - hx - WALL_MIN6, "the Ø%.1f cut reaches |x| %.2f; the lid's edge %.1f, a wall of %.1f" % (CSK6, hx, lw, WALL_MIN6))
+    line("countersink on the cylinder, not on the rounding", cyl_x - hx, "the rounding starts at |x| %.2f" % cyl_x)
+    line("countersink above the lid's lower edge", sz - CSK6 / 2 - (top + LID6["seam"]) - WALL_MIN6, "lower edge z %.1f" % (top + LID6["seam"]))
+    grip = LID6["length"] - LID_T
+    line("thread in the short insert", grip - ENGAGE_MIN6, "M3 x %.0f less the lid's %.1f: %.1f in an insert of %.1f (ASSUMED, INSERT6), least %.1f" % (LID6["length"], LID_T, grip, INSERT6[0], ENGAGE_MIN6))
+    line("insert hole's depth beyond the screw's tip", LID6["hole"] - grip, "hole Ø%.1f, %.1f deep from the boss's face at r %.1f from the pan axis" % (INSERT6[1], LID6["hole"], r_in))
+    bx = (r_in - LID6["hole"]) * sn - INSERT6[1] / 2 * cs               # the hole's innermost edge
+    by = (r_in - LID6["hole"]) * cs - INSERT6[1] / 2 * sn               # and its foremost
+    bz, b0 = LID6["block"][0], LID6["block"][1] + dy
+    line("boss wall inside the insert hole", bx - fin_in - WALL_MIN6, "the hole's edge at |x| %.2f; the boss is one block with the fin, from |x| %.1f to the side wall" % (bx, fin_in))
+    line("boss wall over the insert hole", bz - (sz + INSERT6[1] / 2) - WALL_MIN6, "the block from z %.1f to %.1f; its front on 45 degrees from y %.1f at the joint's flange (z %.1f) to y %.1f at its top, its rear the lid's inside" % (top, bz, b0, flange, b0 + bz - (flange)))
+    line("boss wall before the insert hole", by - (b0 + bz - (flange)) - WALL_MIN6, "the hole's foremost edge at y %.2f" % by)
+    jy = max(y for _, y in JOINT5)
+    line("lid's insert clear of the rear joint insert", by - (jy + INSERT_STD6[1] / 2) - WALL_MIN6, "the joint's insert at (+-%.0f, y %.0f), Ø%.1f from below to z %.1f; the lid's hole starts at y %.2f, z %.1f" % (sx, jy, INSERT_STD6[1], top + 8.0, by, sz - INSERT6[1] / 2))
+    line("R4 boss under the strain relief's key", STRAIN6[1] - KEY_HEX / 2 - R4_SPARE - bz, "the key at z %.1f" % STRAIN6[1])
+    line("lid to the boss, the lid on", 0.0, "the bosses' faces are the lid's inside (r %.1f): the lid lies on them; every other addition stays 0.3 short of the lid, as build_tilt.py's inside()" % r_in)
+    edge = (f["back"] - rb) + math.sqrt((rb - LID_T) ** 2 - (lw - (half - rb)) ** 2)   # the lid's inside at its upper edge, y: the rounding at the crown is r 10 about r (half - rb) from the tilt axis
+    lip_y, bead_y = [edge + v for v in HOOK6["lip_y"]], [edge + v for v in HOOK6["bead_y"]]
+    print("   the hook: lid's inside at its upper edge (r %.1f from the tilt axis) y %.2f. Lip in the head over +-%.0f degrees: r %.1f to the wall (r %.1f), y %.2f .. %.2f, 45 degrees to the wall before it. Tongue over +-%.0f degrees: r %.1f .. %.1f, bead to r %.1f at y %.2f .. %.2f, gusset %.0f wide under it"
+          % (lw, edge, HOOK6["lip"], HOOK6["lip_r"], inner, *lip_y, HOOK6["tongue"], *HOOK6["tongue_r"], HOOK6["bead_r"], *bead_y, HOOK6["gusset"]))
+    line("R3 the 120T out past the lip", HOOK6["lip_r"] - PULLEY5_R - R3_PASS, "lip r %.1f, flanges r %.1f" % (HOOK6["lip_r"], PULLEY5_R))
+    line("TLT-31 lip and tongue to the turning 120T", min(lip_y[0], bead_y[0]) - rear - CLR4, "the 120T's rear face at y %.1f; lip from y %.2f, bead from %.2f" % (rear, lip_y[0], bead_y[0]))
+    line("lip short of the lid's inside", edge - lip_y[1] - 0.3, "0.3 as every addition")
+    line("hook's hold", HOOK6["bead_r"] - HOOK6["lip_r"] - HOOK5_BREAK - HOOK6["hold"], "bead r %.1f over lip r %.1f, the corner broken %.1f: %.1f square (least %.1f)" % (HOOK6["bead_r"], HOOK6["lip_r"], HOOK5_BREAK, HOOK6["bead_r"] - HOOK6["lip_r"] - HOOK5_BREAK, HOOK6["hold"]))
+    line("tongue under the lip", HOOK6["lip_r"] - HOOK6["tongue_r"][1] - HOOK6["fit"], "fit %.1f (a knob: the fit print)" % HOOK6["fit"])
+    line("bead before the lip", lip_y[0] - bead_y[1] - 0.3, "0.3 along y: the screws draw the lid onto its bosses, not onto the lip")
+    line("bead to the head's wall", inner - HOOK6["bead_r"] - R3_PASS, "wall r %.1f" % inner)
+    swing = math.hypot((f["back"] - rb) + math.sqrt(rb ** 2 - (lw - (half - rb)) ** 2) - bead_y[0], 0.1)
+    line("hooking in (information)", None, "the lid swings about its upper edge; the bead's tip, %.2f from that edge, drops %.1f + %.1f under the lip at %.1f degrees of lean; nothing stands behind the lid"
+         % (swing, HOOK6["bead_r"] - HOOK6["lip_r"], R3_PASS, math.degrees(math.asin((HOOK6["bead_r"] - HOOK6["lip_r"] + R3_PASS) / swing))))
+    line("TLT-37 the lid carries nothing", None, "two screws and a hook: the arm is counted open at the back; its stiffness in this form is not calculated here (see the spec)")
+    line("print", None, "the arm lies on its face: the lip's 45 degrees and the boss's front print without support; the lid stands on its lower edge: the tongue's gusset and the bead print without support")
+
+    # ---- 2. the strain relief ----
+    s0, sw, sd, nd = SADDLE6["slot"]
+    z0, z1 = SADDLE6["boss_z"]
+    ry, head_y = STRAIN6[0], STRAIN6[0] + SADDLE6["thick"]
+    face = lambda x: SADDLE6["face"] + inner - x                        # the boss's front at x
+    te = lambda y: min(RAIL_END6[1], max(rail, rail + y - RAIL_END6[0])) if y < plate[0] - (fin_out - RAIL_END6[1]) else RAIL_END6[1] + y - (plate[0] - (fin_out - RAIL_END6[1]))
+    bx0, bt = SADDLE6["blade"]
+    sad_w = lambda y: bx0 if y <= ry + nd else min(bx0 + y - (ry + nd), RAIL_END6[1] + R3_PASS)   # the saddle's west side at y
+    print("2. the strain relief (TLT-44): boss on the east side wall, x %.1f .. %.1f, z %.1f .. %.1f, rear face y %.1f, front y >= %.1f + (%.1f - x); slot x %.1f .. %.1f, %.1f deep in the boss (y %.1f .. %.1f) and %.1f in the saddle, open to the west;"
+          % (s0, inner, z0, z1, ry, SADDLE6["face"], inner, s0, s0 + sw, sd, ry - sd, ry, nd))
+    print("   saddle y %.1f .. %.1f, z %.1f .. %.1f, x to %.1f, its west side on 45 degrees from the blade to x %.2f; blade x %.1f .. %.1f, y %.1f .. %.1f; M3 x %.0f DIN 912 at (x %.1f, z %.1f), head on y %.1f, standard insert in the boss's rear face"
+          % (ry, head_y, z0, z1, SADDLE6["east"], RAIL_END6[1] + R3_PASS, bx0, bx0 + bt, ry - sd, ry + nd, SADDLE6["screw"], lane_x, STRAIN6[1], head_y))
+    line("the cable group's numbers kept", 0.0 if abs(head_y - (STRAIN6[0] + STRAIN6[2][1] + 3.0)) < 1e-9 and abs(sw * (sd + nd) - 2 * STRAIN6[2][0] * STRAIN6[2][1]) < 1e-9 else -1.0,
+         "screw at x %.1f, z %.1f, head on y %.1f (--cables' R4 line holds); the slot %.1f x %.1f = %.0f mm2 is the two notches of %.1f x %.1f" % (lane_x, STRAIN6[1], head_y, sw, sd + nd, sw * (sd + nd), *STRAIN6[2]))
+    line("wall between the slot and the insert", lane_x - INSERT_OD6 / 2 - (s0 + sw) - WALL_MIN6, "the insert's body Ø%.1f at x %.1f" % (INSERT_OD6, lane_x))
+    line("boss over and under the insert", (z1 - z0 - INSERT_OD6) / 2 - WALL_MIN6, "%.1f high round Ø%.1f at z %.1f" % (z1 - z0, INSERT_OD6, STRAIN6[1]))
+    line("slot's floor in the boss", ry - sd - face(s0) - WALL_MIN6, "the boss's front at the slot's west edge is y %.1f, the slot's floor y %.1f" % (face(s0), ry - sd))
+    tip = head_y - SADDLE6["screw"]
+    line("screw in its insert", ry - tip - INSERT_STD6[0], "tip at y %.1f: the whole insert of %.1f (least thread %.1f)" % (tip, INSERT_STD6[0], ENGAGE_MIN6))
+    line("insert hole beyond the screw's tip", tip - (ry - SADDLE6["hole"]), "hole %.1f deep, to y %.1f; the boss is solid to y %.1f there" % (SADDLE6["hole"], ry - SADDLE6["hole"], face(lane_x)))
+    line("saddle's wall east of its screw", SADDLE6["east"] - lane_x - TIE_HOLE5 / 2 - WALL_MIN6, "hole Ø%.1f" % TIE_HOLE5)
+    line("blade beside the boss", s0 - (bx0 + bt) - SADDLE6["fit"], "fit %.1f; the blade closes the slot from y %.1f to %.1f" % (SADDLE6["fit"], ry - sd, ry + nd))
+    ys = [ry + nd + i * 0.05 for i in range(int((head_y - ry - nd) / 0.05) + 1)]
+    gap = min(math.hypot(sad_w(y) - te(v), y - v) for y in ys for v in ys)   # both outlines sampled every 0.05
+    line("R3 saddle beside the rail's thick end", gap - R3_PASS, "the thick end: |x| %.2f at y %.1f, on 45 degrees to %.2f at y %.2f, on 45 degrees again from y %.2f to the fin's %.1f at the plate; least distance %.2f" % (rail, RAIL_END6[0], RAIL_END6[1], RAIL_END6[0] + RAIL_END6[1] - rail, plate[0] - (fin_out - RAIL_END6[1]), fin_out, gap))
+    py = plate[0] - INSERT_STD6[2]
+    line("thick end round the plate's inserts", min(te(py) - PLATE5_SCREW[0] - INSERT_STD6[1] / 2, PLATE5_SCREW[0] - INSERT_STD6[1] / 2 - (rail_in)) - WALL_MIN6,
+         "the plate's four inserts at |x| %.0f, holes Ø%.1f from y %.1f forward to %.1f; the rail %.2f .. %.2f, its thick end %.2f there" % (PLATE5_SCREW[0], INSERT_STD6[1], plate[0], py, rail_in, rail, te(py)))
+    lane = inner - fin_out
+    line("R3 saddle in through the lane beside the plate", (lane - (z1 - z0)) / 2 - R3_PASS, "turned a quarter: its %.1f across the lane of %.1f between fin and side wall" % (z1 - z0, lane))
+    diag = math.hypot(SADDLE6["east"] - bx0, z1 - z0)
+    line("R3 saddle turned upright in the bay", (inner - rail - diag) / 2 - R3_PASS, "before the thick end and above the boss: its section %.1f x %.1f, %.2f across corners, in the bay's %.2f; then back and down onto the cables" % (SADDLE6["east"] - bx0, z1 - z0, diag, inner - rail))
+    plug_y = f["xi"] + wall6(f) + R1_TAIL + SOCKET6[0] + PHR6[1] / 2
+    line("boss clear of the port to the motor plug's depth", face(PORT6[0][1]) - plug_y, "the port's east edge x %.1f: the boss comes inside it from y %.2f; the plug's rear side at y %.2f" % (PORT6[0][1], face(PORT6[0][1]), plug_y))
+    line("boss clear of the joint's flange and inserts", z0 - (flange) - R3_PASS, "the flange to z %.1f, the joint's inserts to z %.1f" % (flange, top + 8.0))
+    line("how hard the saddle squeezes (information)", None, "24 wires of %.1f and %.1f lie loose in about %.0f mm2 and get %.0f: the print shows; the knob is the slot's depth in the saddle (%.1f)"
+         % (wd["motor"], wd["sensor"], sum(HARNESS_WIRES * 3 * wd[k] ** 2 for k in wd), sw * (sd + nd), nd))
+    line("print", None, "the boss prints with the arm, its front on 45 degrees; the saddle prints on its upper or lower face")
+
+    # ---- 3. the back corner of the foot ----
+    fil, sr = f["fil"], f["sr"]
+    toe = half + fil
+    print("3. the back corner of the foot (TLT-43): one outer solid, (sole + arm + the concave fillet r %.0f between them) inside the cylinder r %.0f; no block is left at the corner" % (fil, f["back"]))
+    print("   one rounding along the whole edge on r %.0f: r %.0f on the arm's rim down to z %.1f, falling evenly along the fillet's arc (%.2f long) to r %.0f at the toe (|x| %.1f, z %.1f), r %.0f on along the sole's upper edge; under the arm the back is one cylinder from the sole's underside to the head"
+          % (f["back"], rb, top + fil, fil * math.pi / 2, sr, toe, top, sr))
+    line("the form's numbers kept", 0.0 if (rb, fil, sr, half, f["back"]) == (10, 15, 6, 47, 87) else -1.0, "rb %.0f, fil %.0f, sr %.0f, half %.0f, back %.0f: F174S as the owner chose it; the outline is not touched" % (rb, fil, sr, half, f["back"]))
+    line("rounding's change along the fillet", 0.25 - (rb - sr) / (fil * math.pi / 2), "%.2f mm of radius per mm of edge (at most 0.25: a knob, so it reads as one edge)" % ((rb - sr) / (fil * math.pi / 2)), "mm/mm")
+    line("no feather at the fillet's toe", FOOT6["sock"] - WALL_MIN6, "the fillet is the arm's: it stands %.1f deep in a recess in the sole's top over %.1f < |x| <= %.1f, from the face to the back, so its toe ends %.1f thick; seam %.1f on the recess's wall at |x| %.1f"
+         % (FOOT6["sock"], half, toe, FOOT6["sock"], FOOT6["seam"], toe + FOOT6["seam"]))
+    line("sole under the recess", top - FOOT6["sock"] - JOINT4_HEAD - FOOT6["under"], "recess floor z %.1f; nothing is cut under it but, at most, a joint screw's counterbore height %.1f: %.1f left (least %.1f)" % (top - FOOT6["sock"], JOINT4_HEAD, top - FOOT6["sock"] - JOINT4_HEAD, FOOT6["under"]))
+    rr = f["sole"] - sr
+    line("recess runs out in the sole's rounded edge", f["sole"] - (rr + math.sqrt(sr ** 2 - (sr - FOOT6["sock"]) ** 2)), "the sole's edge rounding (r %.0f) is below the recess's floor from r %.2f out: the recess opens into it, no wall is left standing at the back" % (sr, rr + math.sqrt(sr ** 2 - (sr - FOOT6["sock"]) ** 2)))
+    line("how to build it (information)", None, "build the one solid, round the edge chain, then split: at z %.1f under the arm (|x| <= %.1f), at z %.1f for %.1f < |x| <= %.1f. If the tool refuses the varying radius the builder stops and reports: a constant radius is the owner's choice" % (top, half, top - FOOT6["sock"], half, toe + FOOT6["seam"]))
+
+    # ---- 4. the clips for the sensor's cable ----
+    cw, cd, (nib, nl), cwall, cl = CLIP6["ch"], CLIP6["deep"], CLIP6["nib"], CLIP6["wall"], CLIP6["long"]
+    cable = CABLE_X6 * wd["sensor"]
+    a_x, a_y, a_z = fin_out + cw / 2, CLIP6["a_y"] + cd / 2, (fin_top - cl, fin_top)
+    a_rear, a_out = CLIP6["a_y"] + cd + nl, fin_out + cw + cwall
+    b_rear = BRIDGE5[1] + dy
+    b_x0 = BRIDGE_STEM5[0]
+    b_x, b_y, b_z = b_x0 + cwall + cw / 2, b_rear - nl - cd / 2, (h + CLIP6["b_z"] - cl / 2, h + CLIP6["b_z"] + cl / 2)
+    print("4. the clips for the sensor's cable (TLT-44, TLT-45): channel %.1f wide, %.1f deep, a nib of %.1f x %.1f each side of the mouth (mouth %.1f), walls %.1f, %.1f long; the cable is %.2f across (four wires of %.2f)" % (cw, cd, nib, nl, cw - 2 * nib, cwall, cl, cable, wd["sensor"]))
+    print("   A on the east fin's outer face: channel x %.1f .. %.1f between the fin and a wall to x %.1f, floor y %.1f .. %.1f, walls to y %.1f, z %.1f .. %.1f; a gusset of 45 degrees before the floor (y %.1f .. %.1f); cable's centre (%.1f, %.2f)"
+          % (fin_out, fin_out + cw, a_out, CLIP6["a_y"] - cwall, CLIP6["a_y"], a_rear, *a_z, CLIP6["a_y"] - cwall - (a_out - fin_out), CLIP6["a_y"] - cwall, a_x, a_y))
+    print("   B on the bridge's stem, east edge: block x %.1f .. %.1f with its own inner wall, channel x %.1f .. %.1f, floor y %.2f .. %.2f, walls to the bridge's rear face y %.2f, z %.1f .. %.1f; cable's centre (%.2f, %.2f). The fins stand to z %.1f with no notch: the cable crosses above the east fin"
+          % (b_x0, b_x + cw / 2 + cwall, b_x - cw / 2, b_x + cw / 2, b_rear - nl - cd - cwall, b_rear - nl - cd, b_rear, *b_z, b_x, b_y, fin_top))
+    line("cable in the channel", min(cw, cd) - cable, "loose in the channel")
+    line("nibs hold the cable, a wire passes the mouth", min(cable - (cw - 2 * nib), cw - 2 * nib - wd["sensor"]), "mouth %.1f: the wires go in one by one" % (cw - 2 * nib))
+    line("TLT-31 clip A to the turning 120T", math.hypot(fin_out, h - a_z[1]) - PULLEY5_R - CLR4, "its nearest corner (x %.1f, z %.1f) is %.2f from the tilt axis; flanges r %.1f" % (fin_out, a_z[1], math.hypot(fin_out, h - a_z[1]), PULLEY5_R))
+    line("R3 the 120T out over clip A", h - math.sqrt(PULLEY5_R ** 2 - fin_out ** 2) - a_z[1] - R3_PASS, "the flange's lowest point at |x| %.1f is z %.2f" % (fin_out, h - math.sqrt(PULLEY5_R ** 2 - fin_out ** 2)))
+    line("belt inside the fin at clip A", fin_in - hull6(f, a_z[1]), "the belt with R3 round it is %.2f wide (half) at z %.1f; the fin's inner face %.1f" % (hull6(f, a_z[1]), a_z[1], fin_in))
+    line("clip A short of the lid", lid(a_out) - 0.3 - a_rear, "its outer rear corner (x %.1f, y %.1f); the lid's inside there y %.2f, 0.3 as every addition" % (a_out, a_rear, lid(a_out)))
+    line("R4 clip A and its gusset over the strain relief's key", a_z[0] - (STRAIN6[1] + KEY_HEX / 2 + R4_SPARE), "the key at z %.1f" % STRAIN6[1])
+    chord = [[u + (v - u) * i / 100 for u, v in zip((b_x, b_y, b_z[0]), (a_x, a_y, a_z[1]))] for i in range(101)]
+    front = min(y for x, y, z in chord if math.hypot(x, h - z) < PULLEY5_R + CLR4) - cable / 2
+    line("TLT-31 clip B and the cable behind the turning 120T", min(b_rear - nl - cd - cwall, front) - rear - CLR4, "rear face y %.1f; B's floor from y %.2f; the cable's front, straight from B to A, is at y %.2f where it leaves the 120T's radius + %.1f" % (rear, b_rear - nl - cd - cwall, front, CLR4))
+    line("clip B short of the lid", lid(b_x + cw / 2 + cwall) - 0.3 - b_rear, "as the bridge's rear face")
+    line("clip B under the board's way in", h - SENSOR_BOARD[1] / 2 - b_z[1] - R3_PASS, "the board slides in from the east at z >= %.2f" % (h - SENSOR_BOARD[1] / 2))
+    line("clip B on the stem", min(b_z[0] - (h + BRIDGE_STEM5[1]), h - H + 110.0 - b_z[1]), "the stem's east edge from z %.1f to %.1f" % (h + BRIDGE_STEM5[1], h - H + 110.0))
+    plug = (SENS_PLUG_END_X + (BEND_X + 1) * wd["sensor"], rear + HDR_YMID5, h + HDR5_Z)
+    spans = (math.dist(plug, (b_x, b_y, b_z[1])), math.dist((b_x, b_y, b_z[0]), (a_x, a_y, a_z[1])))
+    line("free cable between holds", CLIP6["span"] - max(spans), "plug's bend to B %.1f, B to A %.1f (straight; at most %.0f, a knob); below A the cable runs down outside the fin into the bay and the strain relief" % (*spans, CLIP6["span"]))
+    line("print", None, "A prints with the arm (lying on its face: floor down, the gusset carries it); B prints with the bridge on its rear face: the walls stand on the bed, the floor bridges %.1f" % cw)
+
+    # ---- what F174S takes over from the fifth pass ----
+    print("taken over unchanged from the fifth pass, y + %.1f and z + %.1f (x as it is; the builder moves them by this rule and needs no other number):" % (dy, h - H))
+    for t in ("rails: RAIL5 with the cable group's R3 lane, |x| %.2f .. %.2f, from the front wall to the plate (y %.1f); thick end: NOT the fifth pass's (RAIL5_END met the strain relief): RAIL_END6 above, both sides" % (rail_in, rail, plate[0]),
+              "fins: FIN5 with R3, |x| %.1f .. %.1f, from the plate (y %.1f) to 0.3 short of the lid, top z %.1f; the fifth pass's wire notch is not cut (clip A)" % (fin_in, fin_out, plate[0], fin_top),
+              "motor's plate: PLATE5, PLATE5_Z, PLATE5_DIP, PLATE5_SCREW, its slots: y %.1f .. %.1f; the jack in place of the cam is --drive's" % plate,
+              "sensor's bridge: BRIDGE5 (y %.2f .. %.2f), BRIDGE5_FEET, POST5_D, its collars, BRIDGE_PLATE5; the stem's lower edge and the notch are --drive's and --sensor's" % (BRIDGE5[0] + dy, BRIDGE5[1] + dy),
+              "joint: JOINT5's eight screws and PINS5 keep x and y (the sole does not move); FLANGE5 to z %.1f, insert holes from z %.1f up" % (flange, top),
+              "lid: LID_T, SEAM5 and HOOK5_BREAK only; LID_W5, LID_BOSS, LID_BLOCK5, LID_INSERT5 and HOOK5 are replaced by item 1",
+              "not taken over: the cam (CAM5_*), TIE_POST5 (the saddle holds the cables), the sole's pocket (POCKET5), PORT5 / RISE5 / CHANNEL5 (--cables), KEY_RELIEF5 (--drive's R4 lines)"):
+        print("  - " + t)
+    print("RESULT: %d FAIL%s; zero margin: %s" % (len(fails), ": " + "; ".join(fails) if fails else "", "; ".join(zeros) or "none"))
+    return 1 if fails else 0
+
+
 if __name__ == "__main__" and "--form4" in sys.argv:
     print("FOURTH PASS, form E: arm's face %.1f mm from the pan axis, wall %.0f, half width %.0f; disc Ø%.0f x %.0f, %.1f off the face; stack %.1f; motor %.0f mm" % (FORM_XI, FORM_T, FORM_HALF, DISC_D, DISC_T, DISC_GAP, STACK, MOTOR_LEN))
     print("along the tilt axis, world y: front wall %.1f .. %.1f, belt's room %.1f .. %.1f (belt at %.2f), partition %.2f .. %.2f, motor %.2f .. %.2f; the closed cell starts at %.2f" % (*FRONT_WALL, *BELT_ROOM, BELT_Y, *PARTITION, *MOTOR_Y, CELL_FRONT))
@@ -1967,6 +2159,8 @@ elif __name__ == "__main__" and "--drive" in sys.argv:
     sys.exit(drive())
 elif __name__ == "__main__" and "--mount" in sys.argv:
     sys.exit(mount())
+elif __name__ == "__main__" and "--details" in sys.argv:
+    sys.exit(details())
 elif __name__ == "__main__":
     f = figures()
     for name in SETUPS:

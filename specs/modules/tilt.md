@@ -799,6 +799,77 @@ the stop: 4 and 5). Each number a knob of Claude's; clamp, knob, bracket and cam
   flange and the countersink's land of 0.3 (a fit print); `build_tilt.py`'s disc has the four screws and the
   flange its inserts, but no recess, and its tie holes are in the old place.
 
+### The details F174S lacked (S1-22, 2026-12-08)
+
+**Result: the four items have their numbers, `python3 mechanica/tilt/tilt_geom.py --details` exits 0 (54 lines
+ok, 0 FAIL). Nothing is built.** Every number is a knob of Claude's, inside F174S's outline (174 x 174 x 172, rb 10,
+fil 15, sr 6 untouched). The mode prints each number; this section states each item's minimums. Frame as the
+groups: y from the pan axis back, z from the flange's face; the fifth pass's y + 3.2 and z + 3.5.
+
+**1. The back lid (TLT-43 d, TLT-31, TLT-37; `LID6`, `HOOK6`).** The opening in the arm's back is a tombstone:
+half width 43.0, top radius 43.0 about the tilt axis. The lid is cut from the arm's outer solid (so it carries
+the back's cylinder and the rim's rounding), 3.0 thick, half width 42.6, from z 20.9, seam 0.4 all round. The
+block model's seam stood at 45.6, on the rounding's edge; here it is 2.6 further in.
+Two M3 x 6 DIN 7991 at (±38.0, z 30.5), radial to the pan axis, flush, each in a short insert (4.0 long, `INSERT6`,
+ASSUMED) in a boss whose face is the lid's inside: the lid lies on its two bosses. The boss is one block with
+the fin, |x| 31.0 to the side wall, z 20.5 .. 35.0, its front on 45 degrees from y 60.2. At the crown a fixed lip
+in the head (r 41.0 to the wall, ±15 degrees, y 78.4 .. 80.9, 45 degrees to the wall before it) and a tongue on
+the lid (±13 degrees, r 37.9 .. 40.6, bead to r 42.5, gusset 9 wide). Minimums:
+
+| What | Minimum | Margin |
+| --- | --- | --- |
+| 120T out through the opening, and past the lip | R3 1.0 | +2.00, +0.00 |
+| Strain relief's key past the opening's edge | R4 3.0 round the key | +0.26 |
+| Seam's angle to the rounding (no knife edge) | 45 degrees | +8.1 |
+| Arm's rim beside the lid | `FORM_T` 3.0 | +1.00 |
+| Screws in the lid (TLT-31) | at most 4 | 2 |
+| Wall round a countersink, an insert hole | 1.6 | +0.17, +0.41 |
+| Thread in the short insert | 3.0 | +0.00 |
+| Lip and tongue to the turning 120T (TLT-31) | 1.5 | +5.50 |
+| Hook's hold, square | 0.6 (the fifth pass's) | +0.40 |
+| Tongue under the lip, bead before the lip | fit 0.4, 0.3 | +0.00 |
+| Boss under the strain relief's key | R4 3.0 | +2.06 |
+
+**2. The strain relief (TLT-44; `SADDLE6`, `RAIL_END6`).** The cable group's numbers stand (screw at x 38.3,
+z 41.5, head on y 48.5, 44 mm2 for the wires). The two notches are one slot, x 30.4 .. 34.4, 8.5 deep in the boss
+and 2.5 in the saddle, open to the west: the six cables are laid in sideways, none is threaded. Boss on the east
+side wall, z 37.0 .. 46.0, rear face y 40.0, front one face on 45 degrees (y >= 16.3 + (44 - x)). Saddle 8.5
+thick with a blade (x 28.6 .. 30.2) that closes the slot's west side; one M3 x 16 DIN 912 into a standard
+insert. Minimums: walls 1.6 (slot to insert +0.00, slot's floor +0.00, saddle east of its screw +0.00, round the
+insert +0.60); R3 1.0 for the saddle in through the lane beside the plate (+0.20), turned in the bay (+0.52) and
+beside the rail (+0.00); blade's fit 0.2; the boss stays out of the port's projection to the motor plug's depth
+(+0.55). How hard 24 wires are squeezed (51 mm2 loose into 44) is the print's to show; the knob is the slot's
+depth in the saddle.
+**The rail's thick end is new** (both sides): the fifth pass's (`RAIL5_END`, to |x| 32.1 from y 41) met the
+cable group's strain relief, which no group had checked. In F174S it runs from |x| 25.15 at y 40.6 on 45 degrees
+to 29.95, and on 45 degrees to the fin's 32.6 at the plate: 1.6 round the plate's inserts (+0.25).
+
+**3. The back corner of the foot (TLT-43; `FOOT6`).** One outer solid: sole, arm and the fillet r 15 between
+them, inside the cylinder r 87; the block model's block at the corner is gone. One rounding along the whole edge
+on r 87: r 10 on the arm's rim down to z 35.5, falling evenly along the fillet's arc to r 6 at its toe
+(|x| 62, z 20.5), r 6 on along the sole's edge. The fillet is the arm's; so that its toe is no feather it stands
+1.6 deep in a recess in the sole's top over 47 < |x| <= 62 (the seam shows on the sole's top at |x| 62.4, not on
+the flank). Minimums: toe 1.6 thick (+0.00); sole under the recess 5.0 (+10.5); the radius changes at most 0.25
+per mm of edge (0.17). If Fusion refuses a varying radius the builder stops: a constant one is the owner's choice.
+
+**4. The clips for the sensor's cable (TLT-44, TLT-45; `CLIP6`).** Two printed C clips, channel 3.4 x 3.4 for a
+cable of 3.14 (four wires of 1.3, ASSUMED), mouth 2.4 between two nibs, walls 1.6, 6.0 long, mouth to the back.
+A on the east fin's outer face at its top (z 85.5 .. 91.5, cable at x 34.3, y 71.6), B on the east edge of the
+bridge's stem (z 104.5 .. 110.5, cable at x 18.8, y 75.95). The fins stand to z 91.5 without the fifth pass's
+notch. Minimums: 1.5 to the turning 120T (TLT-31: A +7.81, B and the cable +1.59); R3 1.0 for the 120T out
+over A (+12.8) and for the board's way in over B (+5.50); 0.3 short of the lid (A +0.69); free cable between
+holds at most 30 (24.6 and 20.7; a knob).
+
+**Taken over unchanged from the fifth pass, moved y + 3.2 and z + 3.5:** the rails (but for their thick end),
+the fins (without the notch), the motor's plate with its slots and screws, the sensor's bridge with its posts
+and collars, the joint's eight screws and two pins (x and y stay, the sole does not move). Not taken over: the
+cam, `TIE_POST5`, the sole's pocket, `PORT5` / `RISE5` / `CHANNEL5`, `KEY_RELIEF5`, and the lid's hook and
+bosses (item 1). The mode prints the list with F174S's coordinates.
+
+Not covered: the arm's stiffness in F174S with its back open (TLT-37, TLT-26: `form_e.py` does not know this
+form); whether Fusion makes the varying rounding; the hook's swing as a built check (`check_tilt.py`); the
+saddle's squeeze, the clips' grip and the short insert in its boss (a fit print).
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
@@ -1007,6 +1078,8 @@ last change.
 
 ## Open points
 
+- **F174S's arm is open at the back and its stiffness is not calculated** (TLT-37, TLT-26: `form_e.py` knows only form E);
+  the hook, the saddle's squeeze and the clips are not shown by any built check. → S1-05
 - **The camera envelope is a guess** (A2): a swing of 105 mm for the full range, and where a camera's centre
   of mass lies from its tripod thread. A camera outside it shows on the first try. → `tests/hardware/tilt-fit-test.md`
 - **The rig has not run:** reduction, motor and sensor can still change. → R-T1
