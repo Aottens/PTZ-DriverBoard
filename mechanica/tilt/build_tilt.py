@@ -465,7 +465,7 @@ def build_rest(root, design):
     motors, a = [], tg.MOTOR_SQ / 2
     for label, c in (("7.5:1", C75), ("6.25:1", C625), ("slot upper end", SLOT[0]), ("slot lower end", SLOT[1])):
         zc = H - c
-        m = op(brick(-a, m0, zc - a, a, m1, zc + a), INTER, slab((0, (m0 + m1) / 2, zc), (1 / math.sqrt(2), 0, 1 / math.sqrt(2)), (0, 1, 0), (bp.MOTOR_DIAG, tg.MOTOR_LEN, bp.MOTOR_DIAG)))
+        m = op(brick(-a, m0, zc - a, a, m1, zc + a), INTER, slab((0, (m0 + m1) / 2, zc), (1 / math.sqrt(2), 0, 1 / math.sqrt(2)), (0, 1, 0), (tg.MOTOR_DIAG, tg.MOTOR_LEN, tg.MOTOR_DIAG)))
         cut(m, *[rod((sx, m1 - 4.5, zc + sz), (sx, m1 + 0.1, zc + sz), 3.2) for sx in (-SCREW_X, SCREW_X) for sz in (-SCREW_X, SCREW_X)])   # its four tapped holes
         motors.append((f"tilt motor {label}", join(m, rod((0, m1, zc), (0, m1 + 2.0, zc), 22.0), rod((0, m1, zc), (0, m1 + tg.MOTOR_SHAFT, zc), 4.9))))
     add("ref_tilt_motor", motors, hide=(1, 2, 3))
