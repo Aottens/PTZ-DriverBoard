@@ -327,6 +327,22 @@ def tlt_43_e_three_bodies(c):
 FORM_CHECKS = (tlt_43_a_nothing_overhangs, tlt_43_b_sole_disc, tlt_43_c_three_kinds_of_face, tlt_43_d_nothing_shows, tlt_43_e_three_bodies)
 
 
+def tlt_43_f_form_f174s(c):
+    """The built stage is form F174S (the owner, 2026-12-04): the sole's rim and the tilt axis are tilt_geom's FORMS6["F174S"]. Rim: the widest point of print_tilt_sole
+    from the pan axis. Axis: the middle of print_tilt_shaft's bounding box (the shaft's flange is round about it)."""
+    f = tg.FORMS6["F174S"]
+    sole, shaft = named(c, "print_tilt_sole"), named(c, "print_tilt_shaft")
+    if not sole or not shaft:
+        return c.line(False, "TLT-43 F174S no such bodies: print_tilt_sole, print_tilt_shaft")
+    r = max(math.hypot(x, y) for b in sole for x, y, z in samples(b))
+    bb = shaft[0].boundingBox
+    h = (bb.minPoint.z + bb.maxPoint.z) * 5 - c.z0
+    c.line(abs(r - f["sole"]) <= 0.15, "TLT-43 F174S the sole reaches %.2f mm from the pan axis (form F174S: %.1f)" % (r, f["sole"]))
+    c.line(abs(h - f["h"]) <= 0.05, "TLT-43 F174S the tilt axis is %.2f mm above the flange (form F174S: %.1f)" % (h, f["h"]))
+
+
+FORM_CHECKS += (tlt_43_f_form_f174s,)
+
 def check():
     app = adsk.core.Application.get()
     d = adsk.fusion.Design.cast(app.activeProduct)
