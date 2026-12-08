@@ -4,6 +4,34 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-06 — The tilt stage's camera mount: the owner's four rulings
+
+**Decision (the owner, in chat on 2026-12-06; written into TLT-23 and TLT-48 by S1-16):**
+
+1. **The clamp stands 32 mm off the tilt axis towards its knob** (10 mm over the disc's rim, 71 % of its base on the
+   disc). This is a form change: shown as a block model first, and the owner decides after seeing it. It is not built
+   into the stage before that.
+2. **The knob is reached by thumb and two fingers,** through a slab 20 x 36 mm over it (ASSUMED until he measures the
+   knob), instead of a free ball of 36 mm.
+3. **The stop is a screw in the carrier's clamped face** that meets the clamp's end, one at each end of the bracket's
+   travel, placed after the owner has measured the bracket.
+4. **Position L stays** (the disc a quarter turn on the flange, knob up); four inserts serve both positions; its stop
+   finger is a second print of the disc.
+
+Consequence he was told: short M3 heat-set inserts of 4.0 mm are a new part to buy (the disc on three M3 x 8).
+
+**Alternatives considered:** the whole ball of 36 mm (-5.00 mm against the camera, needs 5.0 more stack, which R5
+does not have); the clamp on the tilt axis (the ball 11.0 mm into the disc); a tongue on the head as the stop (42.9 mm
+past the disc's rim, sized on a leg nobody measured); dropping position L.
+
+**Reasoning:** `tilt_geom.py --mount`. The head keeps its form but for the clamp's overhang, and nothing is sized on a
+part that is not measured.
+
+**Reversal trigger:** the owner's measurements of knob and bracket (the list `--mount` prints), or he rejects the block
+model of ruling 1.
+
+---
+
 ## 2026-12-06 — The owner's four rulings after the blind review of base and pan
 
 **Decision (the owner, in chat on 2026-12-06: "Ja, alle vier", on the four questions of S1-12's report; written into

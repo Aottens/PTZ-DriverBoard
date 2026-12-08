@@ -263,8 +263,11 @@ Criteria rewritten for the second pass (each replaces the one of the same number
   result shows the clamp cannot be placed so that both ranges are reachable, and the result says which part
   gives which range.
 - **TLT-23** The camera cannot turn on its screw, by the bracket's own means or an added stop. With the clamp
-  loosened at any tilt angle the bracket cannot slide out of it: a stop at each end of its travel. Clamp knob
-  and camera screw are reached by hand with the head assembled, at a tilt angle the build notes state.
+  loosened at any tilt angle the bracket cannot slide out of it: a stop at each end of its travel, a screw in the
+  carrier's clamped face that meets the clamp's end, placed after the bracket is measured; nothing on the head.
+  Clamp knob and camera screw are reached by hand with the head assembled, at a tilt angle the build notes state.
+  For the knob that is thumb and two fingers: a slab of 20 x 36 mm over the knob stays free (ASSUMED until the
+  knob is measured; owner, 2026-12-06).
 - **TLT-25** For zoom and focus, later: at least four M3 inserts at 20 mm pitch on a printed carrier on the
   clamp's mount, on the lens side, and a route for 16 wires from the arm to it. A model of that loop at -90°
   and +90° shows it neither pulled tight nor in the belt, nor between cradle and arm; it is tied at the arm
@@ -590,9 +593,10 @@ before Fusion:**
   along its slots, no printed pin loaded across its layers, and nothing swings past the sensor's posts.
   TLT-47: the ties that set the axial play end in through nuts with 2 mm of thread to spare either way, against a
   hard stop between the bearings' inner rings. R1 and R4 cover the motor's room and the L-key.
-- **Camera mount (B13, B14, TLT-23).** TLT-48: the bracket meets a stop in the clamp, the clamp's knob can be
-  gripped (a 36 mm ball round it stays free), the camera's balance can be set along the lens over at least
-  +-25 mm (a knob, ASSUMED until the clamp and bracket are measured), and no nut falls out when the disc is off.
+- **Camera mount (B13, B14, TLT-23).** TLT-48: the carrier meets a stop at each end of its travel (a screw in its
+  clamped face against the clamp's end, TLT-23), the clamp's knob is reached by thumb and two fingers (a slab 20 x
+  36 mm over it stays free, TLT-23), the camera's balance can be set along the lens over at least +-25 mm (a knob,
+  ASSUMED until the clamp and bracket are measured), and no nut falls out when the disc is off.
 - Heat (B4) stays with the hold current (S4-03); the checks' own weaknesses (B17) are fixed with the group
   they belong to. One bolt through the shaft, as on the DB3, is not taken over: the magnet needs the axis.
 
@@ -726,20 +730,20 @@ loop under the bridge; re-tensioning takes the lid off and nothing else. Each nu
   block's stiffness with the pocket, the bridge with its raised stem as a part; `build_tilt.py` still draws
   the fifth pass's cam.
 
-**The camera mount group in form F174S (TLT-48, 2026-12-05),** `python3 mechanica/tilt/tilt_geom.py --mount`
-(commit a871d55). **It exits 0 on the head's own parts only; TLT-48 as written is partly met:** four lines
-against the ASSUMED bracket and camera are printed as MISS and wait for the owner. Each number a knob of Claude's.
+**The camera mount group in form F174S (TLT-48, 2026-12-05; the owner's rulings of 2026-12-06),**
+`python3 mechanica/tilt/tilt_geom.py --mount`. **It exits 0 on the head's own parts only; TLT-48 is partly met:**
+two lines are not met (balance along the lens, and the stop, which is not placed yet). Each number a knob of Claude's.
 
 - **The clamp stands 32 mm off the tilt axis towards its knob** (`CLAMP_OFF6`), on the disc's face as before
   (stack 31.0, R5 unchanged at 84.0 / 96.5), so the knob stands past the disc's rim: the clamp overhangs the rim
   by 10.0, 71 % of its base on the disc. Position U: jaws upright, knob to the camera's back. Position L (A10):
-  the same disc a quarter turn on the flange, knob up. **A form change, for the owner to see and decide.**
-- **Knob:** a 36 mm ball clears the head's own parts over tilt -90 .. +90 (U +0.00: it lies on the arm's face
-  plane beyond 38 degrees down; L +4.14). **Not met** against the bracket (-0.88) and the camera (-5.00): the
-  whole ball needs 5.0 more stack, which R5 does not have. Proposed instead: thumb and two fingers, a slab 20 x
-  36 over the knob (ASSUMED), clear of camera by 3.0 and bracket by 6.0.
-- **Stop (TLT-23): not on the head.** A head-side stop would need a tongue 42.9 past the disc's rim. Proposed: a
-  screw in the carrier's clamped face meeting the clamp's end, after the bracket is measured.
+  the same disc a quarter turn on the flange, knob up. **A form change: the owner decides it from the block model
+  in `mechanica/tilt/export/mount/` (S1-16); it is not built into the stage before that.**
+- **Knob (ruled):** thumb and two fingers, a slab 20 x 36 over the knob (ASSUMED). Clear of the head's own parts
+  by 8.0 (U) and 10.0 (L) over tilt -90 .. +90, of the bracket by 6.0 and the camera by 3.0 (U). The whole 36 mm
+  ball was rejected: -0.88 against the bracket, -5.00 against the camera.
+- **Stop (ruled):** a screw in the carrier's clamped face meeting the clamp's end, one at each end of the travel,
+  placed after the bracket is measured. A head-side stop would need a tongue 42.9 past the disc's rim.
 - **Balance along the lens: not met with the L-bracket** (the head gives a fixed 32 behind the axis; the upright
   leg slides in height only). +-25 comes only from the bracket's lower leg, if its camera screw can move, or
   from a carrier whose dovetail runs along the lens in position L (IDEA-06).
@@ -749,8 +753,8 @@ against the ASSUMED bracket and camera are printed as MISS and wait for the owne
 - The clamp on its two 1/4"-20 from behind the floor; the 3/8" of TLT-38 is not used. Six tie holes in the floor
   (three per position). The camera cables go from the port up the arm's face to a tie in the disc's rim.
 - Rejected, calculated: the clamp on the axis in either turn (ball -11.0 into the disc), turned about its own
-  centre (-10.9), further out along the axis (R5 -11.0), balance by slots in the floor (-3.16 at a tie's hole),
-  hex nuts in pockets (-0.5 of thread), screws from the flange's side (no key reaches).
+  centre (-10.9) (all three against the ball), further out along the axis (R5 -11.0), balance by slots in the
+  floor (-3.16 at a tie's hole), hex nuts in pockets (-0.5 of thread), screws from the flange's side (no key reaches).
 - **To measure by the owner** (the mode prints the list): the knob's axis above the clamp's base, its length
   and Ø; on which side of the 3/8" thread the two 1/4" lie, seen from the knob, and their depth (if on the
   knob's side this place fails); the bed between the jaws; the bracket's upright leg and any threaded hole near
