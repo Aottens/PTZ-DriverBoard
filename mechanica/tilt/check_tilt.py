@@ -38,6 +38,7 @@ tg.BEARING5_R = tuple(v + _dy for v in tg.BEARING5_R)
 tg.LID_BOSS = dict(tg.LID_BOSS, B=[(s * tg.LID6["screw"][0], _F["top"] + tg.LID6["screw"][1]) for s in (1, -1)])
 
 LOOSE_FROM_X, LOOSE_X = 140.0, 200.0
+AXIS_MAX = 140.0                                  # TLT-06's limit as the sixth pass's R6 sets it (specs/modules/tilt.md:541)
 TURNING = ("print_tilt_disc", "print_tilt_shaft", "print_tilt_pulley", "print_tilt_magnet_plug", "koop_tilt_turning", "koop_tilt_magnet", "print_tilt_spacer", "ref_tilt_swing",
            "ref_tilt_hdmi_zone", "ref_tilt_bracket", "ref_tilt_camera", "ref_tilt_lens")
 PAN_TURNING = ("print_pan_shaft", "print_pan_cap", "print_pan_spacer", "print_pan_stop_disc", "print_pan_pulley", "ref_pan_stop_at_limits")   # turn with the flange; so do bodies named `tie ...`
@@ -64,12 +65,12 @@ GAPS = [("ref_tilt_swing", "print_tilt_sole", 3.0, "TLT-08"), ("ref_tilt_swing",
         ("print_tilt_shaft", "print_tilt_arm", 0.5, "shaft to the arm's face and the rib's bore"),
         ("ref_tilt_belt", "print_tilt_arm", 1.5, "TLT-11: the block's rear face, the fins, the bridge's posts"), ("ref_tilt_belt", "print_tilt_back_lid", 1.5, "TLT-11, TLT-31"),
         ("ref_tilt_belt", "koop_tilt_fixed", 1.5, "TLT-11: screw heads behind the plate"), ("ref_tilt_belt", "print_tilt_motor_plate", 1.5, "TLT-11: the plate and its lug inside the loop"),
-        ("ref_tilt_belt", "print_tilt_cam", 1.5, "TLT-11: the cam inside the loop, as it stands at 7.5:1"), ("ref_tilt_belt", "print_tilt_sensor_bridge", 1.5, "TLT-11"), ("ref_tilt_belt", "ref_tilt_wires", 1.5, "TLT-11, TLT-42 (B6)"),
-        ("print_tilt_pulley", "print_tilt_arm", 1.5, "TLT-31: pulley to the block's rear face, the head's wall, the hook's lip and the bridge's posts"), ("print_tilt_pulley", "print_tilt_cam", 1.5, "TLT-31"),
+        ("ref_tilt_belt", "print_tilt_sensor_bridge", 1.5, "TLT-11"), ("ref_tilt_belt", "ref_tilt_wires", 1.5, "TLT-11, TLT-42 (B6)"),
+        ("print_tilt_pulley", "print_tilt_arm", 1.5, "TLT-31: pulley to the block's rear face, the head's wall, the hook's lip and the bridge's posts"),
         ("print_tilt_pulley", "print_tilt_back_lid", 1.5, "TLT-31"), ("print_tilt_pulley", "print_tilt_sensor_bridge", 1.5, "TLT-31"), ("print_tilt_pulley", "ref_tilt_wires", 1.5, "TLT-31, TLT-42: the sensor's wire behind the pulley"),
-        ("print_tilt_magnet_plug", "print_tilt_sensor_bridge", 1.5, "TLT-31: the lip before the sensor board"), ("koop_tilt_turning_screws", "print_tilt_sensor_bridge", 1.5, "TLT-31: the ties' heads before the sensor's slot"),
+        ("koop_tilt_turning_screws", "print_tilt_sensor_bridge", 1.5, "TLT-31: the ties' heads before the sensor's slot"),
         ("koop_tilt_GT2_16T", "print_tilt_arm", 1.5, "TLT-31"), ("koop_tilt_GT2_16T", "print_tilt_back_lid", 1.5, "TLT-31: the motor pulley's hub before the lid"),
-        ("koop_tilt_GT2_16T", "print_tilt_motor_plate", 1.5, "TLT-31: the 16T's flange behind the plate"), ("koop_tilt_GT2_16T", "print_tilt_cam", 1.5, "TLT-31"),
+        ("koop_tilt_GT2_16T", "print_tilt_motor_plate", 1.5, "TLT-31: the 16T's flange behind the plate"),
         ("ref_tilt_motor", "print_tilt_back_lid", 1.5, "TLT-31: the motor's shaft tip before the lid"),
         ("ref_tilt_motor", "print_tilt_sole", 0.5, "TLT-40: the motor over the sole's pocket, at 7.5:1 as drawn; at the slot's lower end by tilt_geom"),
         ("koop_tilt_magnet", "koop_tilt_", 5.0, "TLT-19: steel near the magnet"), ("koop_tilt_magnet", "ref_tilt_motor", 5.0, "TLT-19: steel near the magnet"),
@@ -165,6 +166,15 @@ def tlt_43_b_sole_disc(c):
            "TLT-43 b the gap, sole's underside to the pan cover's top at r 78: %s mm over %d of 24 angles (spread at most 0.2)%s" % ("%.2f to %.2f" % (min(gaps), max(gaps)) if gaps else "none", len(gaps), "; no hit at %s degrees" % missed if missed else ""))
 
 
+ROUNDS = (tg.FORMS6["F174S"]["rb"], tg.FORMS6["F174S"]["sr"], tg.FORMS6["F174S"]["fil"])   # 10, 6, 15: the form's own roundings (TLT-43, form F174S)
+
+
+def rounds(f):
+    """A face of the form's rounding: its sample point is within the rounding radius of the back's cylinder (F174S: one rounding along the whole back edge, the concave fillet before it)."""
+    p = f.pointOnFace
+    return math.hypot(p.x, p.y) * 10 >= R_BASE - max(ROUNDS) - 0.5
+
+
 def face_kind(f, za):
     """(kind, size, text): plane, pan cylinder, tilt cylinder, break (chamfer or fillet, size = its width), hole (cylinder of r <= 6 that is not a fillet), or other."""
     g, S = f.geometry, adsk.core.SurfaceTypes
@@ -185,6 +195,8 @@ def face_kind(f, za):
             return ("pan fit", r, "cylinder")     # boss, spigot and bore on the pan flange (TLT-01): under the sole, not form
         if width <= EDGE_MAX:
             return ("break", width, "fillet")
+        if (abs(r - ROUNDS[2]) < 0.05 and abs(g.axis.y) > 0.9999) or (any(abs(r - v) < 0.05 for v in ROUNDS[:2]) and rounds(f)):
+            return ("rounding", r, "cylinder r %.1f" % r)      # F174S: the concave fillet and the roundings of the back's edges
         return ("hole", r, "cylinder") if r <= 6.0 else ("other", r, "cylinder r %.1f" % r)
     if t == S.ConeSurfaceType and width <= EDGE_MAX:
         return ("break", width, "cone")
@@ -192,6 +204,8 @@ def face_kind(f, za):
         return ("break", width, "fillet")
     if width <= EDGE_MAX:                         # a chamfer between two cylinders is a NURBS surface
         return ("break", width, "ruled")
+    if t in (S.TorusSurfaceType, S.NurbsSurfaceType) and rounds(f):
+        return ("rounding", width, "rounding")        # F174S: the varying radius on the back edge, the torus where it meets the head's crown
     return ("other", width, str(t))
 
 
@@ -228,7 +242,7 @@ def shows(c, f):
     return not any(hits.item(i).body.entityToken in c.solid for i in range(hits.count))
 
 
-def tlt_43_c_three_kinds_of_face(c):
+def tlt_43_c_three_kinds_of_face(c):  # F174S has roundings as a fourth kind (S1-24): rb 10, sr 6, fil 15; the breaks stay 1.5
     """c. every outer face of sole and arm is a plane, the pan cylinder r 82.5, the tilt cylinder, or an edge break no wider than 3.0; all breaks one size (see setback) within 0.1.
     Break faces under 5 mm2 are the ends of a break cut off by the joint between sole and arm: counted, not measured.
     Outer = a face that shows (see shows): the rooms inside the arm are in its outer shell too, since they are open below. A thin slanted plane counts as a break, a screw hole
@@ -390,8 +404,8 @@ def check():
     shaft = [b for n, b in tilt if n.startswith("print_tilt_shaft")]
     if shaft:
         bb = shaft[0].boundingBox
-        line(abs((bb.minPoint.z + bb.maxPoint.z) * 5 - za) < 0.05 and abs(bb.minPoint.x + bb.maxPoint.x) * 5 < 0.05 and (bb.minPoint.z + bb.maxPoint.z) * 5 - z0 <= 125.05,
-             "TLT-06 tilt axis %.1f mm above the flange (at most 125), %.2f mm east of the pan axis" % ((bb.minPoint.z + bb.maxPoint.z) * 5 - z0, (bb.minPoint.x + bb.maxPoint.x) * 5))
+        line(abs((bb.minPoint.z + bb.maxPoint.z) * 5 - za) < 0.05 and abs(bb.minPoint.x + bb.maxPoint.x) * 5 < 0.05 and (bb.minPoint.z + bb.maxPoint.z) * 5 - z0 <= AXIS_MAX + 0.05,
+             "TLT-06 tilt axis %.1f mm above the flange (at most %.0f: R6 raised the 125 to 140; F174S stands at 130.0 by the owner's ruling of 2026-12-09), %.2f mm east of the pan axis" % ((bb.minPoint.z + bb.maxPoint.z) * 5 - z0, AXIS_MAX, (bb.minPoint.x + bb.maxPoint.x) * 5))
     cam = [b for n, b in tilt if n.startswith("ref_tilt_camera")]
     com = [w / 2 + tg.STACK5 - tg.FORM_XI for w in tg.CAMERA_W]
     near = max(b.boundingBox.maxPoint.y * 10 for b in cam) if cam else None
@@ -499,9 +513,9 @@ def check():
     h = hits(plug, [t for t in inside if not t[0].startswith("ref_")])
     line(bool(plug) and not h, "TLT-39 a plug %.1f x %.2f x %.1f mm at %d stations from the pan bore to the east bay room (the west channel mirrors it): %s" % (*tg.PLUG, len(plug), say(h)))
     pairs = [t for t in inside if t[0].startswith("ref_tilt_pairs")]
-    line(len(pairs) >= 6, "TLT-04 %d mated pairs of %.0f x %.0f x %.0f mm drawn in the bay's two rooms (at least 6); a clash with the arm shows above" % (len(pairs), *tg.PAIR))
+    line(not pairs and bool(plug), "TLT-04 (a harness since 2026-12-04): %d connector pairs drawn (none: every cable runs unbroken from the board to its unit), the plug passes at %d stations; a clash shows above" % (len(pairs), len(plug)))
     runs = [t for t in inside if t[0].startswith("ref_tilt_wires")]
-    line(len(runs) >= 2, "TLT-42 %d wire runs drawn that lie still (motor, sensor); a clash shows above. How each is laid is in the build notes, not swept here" % len(runs))
+    line(len(runs) >= 1, "TLT-42 %d body of wires drawn that lie still (the cables share one trunk, then the motor, the camera and the sensor); a clash shows above. How each is laid is in the build notes, not swept here" % len(runs))
 
     # TLT-11, TLT-33: each set-up in place, and the motor at both ends of its slot
     def named(comp, text):
@@ -509,6 +523,8 @@ def check():
 
     drive = ("ref_tilt_motor", "ref_tilt_belt", "print_tilt_pulley", "koop_tilt_GT2_16T", "print_tilt_motor_plate")   # the plate is drawn at 7.5:1 and goes with the motor
     around = [(n, b) for n, b in inside if not n.startswith(drive) and not n.startswith("ref_") and not b.name.startswith("motor M3") and not n.startswith("print_tilt_cam")]
+    # the jack is drawn on the plate at 7.5:1: with the motor at 6.25:1 or at the slot's ends the plate, and the bolt on its lug, stand elsewhere, so it is no neighbour of those
+    around_at = lambda state: around if state == "7.5:1" else [t for t in around if not t[1].name.startswith("jack ")]
     back = M3.create()
     back.translation = V3.create(-LOOSE_X / 10, 0, 0)
     p100 = moved([t for t in loose if t[0].startswith("print_tilt_pulley_100T")], back)
@@ -517,7 +533,7 @@ def check():
     stands = [t for t in below if not pan_turns(*t)]
     for name, pulley in (("7.5:1", p120), ("6.25:1", p100)):
         belt, motor = named("ref_tilt_belt", "belt " + name), named("ref_tilt_motor", "tilt motor " + name)
-        h = hits(pulley + belt + motor, around + runs)
+        h = hits(pulley + belt + motor, around_at(name) + runs)
         gaps = sorted((mm.measureMinimumDistance(b, fb).value * 10, fn + "/" + fb.name) for _, b in belt for fn, fb in around if fn.startswith(("print_tilt_arm", "print_tilt_back_lid", "koop_tilt_fixed")))
         ok = bool(pulley and belt and motor) and not h and bool(gaps) and gaps[0][0] >= 1.5 - 1e-6
         line(ok, "TLT-11, TLT-33 set-up %s in place (pulley, belt, motor: %d bodies): %s; belt to the nearest fixed part %s" % (name, len(pulley + belt + motor), say(h), "%.2f mm (%s), at least 1.5" % gaps[0] if gaps else "not measured"))
@@ -528,7 +544,7 @@ def check():
                 line(not h, "TLT-33 set-up %s, tilt %+d, pan %+d degrees, against %d bodies of base and pan stage: %s" % (name, ta, pa, len(stands), say(h)))
     for end in ("slot upper end", "slot lower end"):
         motor = named("ref_tilt_motor", "tilt motor " + end)
-        h = hits(motor, around + runs)
+        h = hits(motor, around_at(end) + runs)
         line(bool(motor) and not h, "TLT-10, TLT-33 motor at the %s: %s" % (end, say(h)))
 
     # TLT-33, TLT-35: pan -170 and +170, and the other hand (the yoke half a turn on the flange), tilt stage against base and pan stage
@@ -601,10 +617,25 @@ def check():
         line(widest >= 60, "TLT-02 %s under the arm, lid, plate and motor out, the belt hanging on the 120T: a 2.5 mm L-key (drawn 3 mm thick) every 2 degrees round; a hex needs 60 free in one stretch; %s" % (b.name, "; ".join(ways)))
     reach("TLT-10", "the plate's four screws, lid off, bridge on, both belts drawn", screws("koop_tilt_fixed", "plate M3"), (0, 1, 0), no_lid + both_belts, "a 2.5 mm key, 4 x 60 mm, from the back")
     # the cam's hex is in its disc's middle and goes round the pin with it: the key at twelve places on that circle (fourth review B9: one position)
-    camz, e, y_hex = tg.CAM5[0], tg.CAM5_E, tg.BEARING5_R[1] + 6.25
-    there = [t for t in no_bridge if not t[0].startswith("print_tilt_cam")] + both_belts
-    bad = ["%d degrees: %s" % (a, hh) for a in range(0, 360, 30) for hh in [blocked([rod((e * math.cos(math.radians(a)), y_hex, camz + e * math.sin(math.radians(a))), (e * math.cos(math.radians(a)), y_hex + 60.0, camz + e * math.sin(math.radians(a))), 4.0)], there)] if hh]
-    line(bool([t for t in inside if t[0].startswith("print_tilt_cam")]) and not bad, "TLT-10 the tension cam: a 4 mm key, 4 x 60 mm, from the back at twelve places round its pin (z %.1f, r %.1f), lid and bridge off, both belts drawn: %s" % (camz, e, "free" if not bad else bad[:6]))
+    # the jack (TLT-46) replaced the cam: a 5.5 open spanner (SPAN55: head 13 x 3, handle 80 x 6) lies on the plate's lug round the bolt's head and turns it from the open back, +-15 degrees (SPAN_SWING6)
+    jack = [b for n, b in inside if n == "koop_tilt_fixed" and b.name.startswith("jack M3x")]
+    there = [t for t in no_lid if not t[1].name.startswith("jack ")] + both_belts   # lid off, the bridge on: the spanner goes under it
+    bad = []
+    if jack:
+        jb = jack[0].boundingBox
+        jy, jz = (jb.minPoint.y + jb.maxPoint.y) * 5, jb.minPoint.z * 10 - z0       # the bolt's axis y and the hex head's underside (the lug's top)
+        sw, st, sl, sh = tg.SPAN55
+        for ang in (-tg.SPAN_SWING6 / 2, 0.0, tg.SPAN_SWING6 / 2):
+            head_ = tb.createBox(adsk.core.OrientedBoundingBox3D.create(P3.create(0, jy / 10, (z0 + jz + st / 2) / 10), V3.create(1, 0, 0), V3.create(0, 1, 0), sw / 10, sw / 10, st / 10))
+            tb.booleanOperation(head_, tb.createBox(adsk.core.OrientedBoundingBox3D.create(P3.create(0, (jy + sl / 2) / 10, (z0 + jz + st / 2) / 10), V3.create(1, 0, 0), V3.create(0, 1, 0), sh / 10, sl / 10, st / 10)), adsk.fusion.BooleanTypes.UnionBooleanType)
+            turn = M3.create()
+            turn.setToRotation(math.radians(ang), V3.create(0, 0, 1), P3.create(0, jy / 10, 0))
+            tb.transform(head_, turn)
+            hh = blocked([head_], there)
+            if hh:
+                bad.append("%+.0f degrees: %s" % (ang, hh))
+    line(bool(jack) and not bad, "TLT-10 the tension jack: a 5.5 open spanner (head %.0f x %.0f, handle %.0f x %.0f, ASSUMED) on the lug round the bolt's head, from the open back, +-%.0f degrees, lid off, bridge on, both belts drawn: %s"
+         % (*tg.SPAN55[:2], *tg.SPAN55[2:], tg.SPAN_SWING6 / 2, "free" if jack and not bad else (bad[:4] or "no such bolt (jack M3x...)")))
     reach("TLT-19", "the sensor's bridge, lid off", screws("koop_tilt_fixed", "bridge M3"), (0, 1, 0), no_lid + both_belts, "a 2 mm key, 4 x 60 mm, from the back")
     reach("TLT-16", "the three ties, lid and bridge off", screws("koop_tilt_turning_screws", "tie M3"), (0, 1, 0), no_bridge + both_belts, "a 2.5 mm key, 4 x 60 mm, from the back")
     reach("TLT-17", "the disc on the shaft's flange, the clamp on the disc", screws("koop_tilt_turning_screws", "disc M3"), (0, -1, 0), base, "a 2 mm key, 4 x 60 mm, from the camera's side")
