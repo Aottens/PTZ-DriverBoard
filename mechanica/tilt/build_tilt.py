@@ -165,7 +165,7 @@ def build_axis(root):
     cyl(s, 0, 0, "magnet_pocket_d", T(MAGNET), tg.MAGNET_H, CUT)
     move(s, m_axis(TURN))
 
-    for teeth, dx in ((120, 0.0), (100, LOOSE_X)):
+    for teeth, dx in ((120, 0.0), (104, LOOSE_X)):
         p = Part(root, f"print_tilt_pulley_{teeth}T")                          # prints with its rear flange down
         cyl(p, 0, 0, 2 * (tg.PULLEY5_R if teeth == 120 else teeth / math.pi + 1.8), T(p1), 1.0, NEW)
         poly(p, bp.gt2(teeth), T(p1 - 1.0), p1 - p0 - 2.0, JOIN)
