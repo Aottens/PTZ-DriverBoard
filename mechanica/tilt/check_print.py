@@ -245,9 +245,17 @@ def check(name, tris, bed, table, spacing=1.5, thin=None):
             fails.append(f"{name} bridge {s:.0f}")
         print(f"  {'ok  ' if s <= BRIDGE_MAX else 'listed' if known else 'FAIL'} bridge {s:.1f} mm span (limit {BRIDGE_MAX:.0f}) at {h:.1f} mm above the bed, {a:.0f} mm2")
     if name == FLOOR[0]:                                              # the channel's floor: a bridge of 16 with no supported face (its Support row says "none")
-        fl = [(sp, h, a) for sp, h, a in bridges if abs(sp - FLOOR[1]) <= FLOOR[2] and a >= FLOOR[3]]
-        none = [h for sp, h, a in fl if any(abs(rh - h) <= 1.0 and how.startswith("none") for rh, how in (table or {}).get(name, []))]
-        print(f"  {'ok  ' if none else 'FAIL'} channel's floor: " + (f"a bridge of {fl[0][0]:.1f} mm at {fl[0][1]:.1f} above the bed, {fl[0][2]:.0f} mm2" + ("" if none else ", but no `none` row for it in the Support table") if fl else f"no flat face over {FLOOR[3]:.0f} mm2 that bridges {FLOOR[1]:.0f} +-{FLOOR[2]} mm"))
+        down, fl = DIRS[bed], []
+        h0 = max(dot(v, down) for t in tris for v in t)
+        for sp, h, a in bridges:                                      # the span read off the x/y box is the channel's, turned: take the face's least width over all directions instead
+            pts = [v for t in tris if dot(unit_normal(t)[0], down) > 0.985 and abs((h0 - sum(dot(v, down) for v in t) / 3) - h) < 0.05 for v in t]
+            if a >= FLOOR[3] and pts:
+                ax = [m for m in range(3) if abs(down[m]) < 0.5]
+                w = min(max(math.cos(r) * v[ax[0]] + math.sin(r) * v[ax[1]] for v in pts) - min(math.cos(r) * v[ax[0]] + math.sin(r) * v[ax[1]] for v in pts) for r in (k * math.pi / 360 for k in range(360)))
+                if abs(w - FLOOR[1]) <= FLOOR[2]:
+                    fl.append((w, h, a))
+        none = [h for w, h, a in fl if any(abs(rh - h) <= 1.0 and how.startswith("none") for rh, how in (table or {}).get(name, []))]
+        print(f"  {'ok  ' if none else 'FAIL'} channel's floor: " + (f"a bridge {fl[0][0]:.1f} mm wide at {fl[0][1]:.1f} above the bed, {fl[0][2]:.0f} mm2" + ("" if none else ", but no `none` row for it in the Support table") if fl else f"no flat face over {FLOOR[3]:.0f} mm2 that is {FLOOR[1]:.0f} +-{FLOOR[2]} mm wide"))
         if not none:
             fails.append(f"{name} floor")
     return fails

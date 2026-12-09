@@ -675,7 +675,7 @@ def build_rest(root, design):
     pw, pt_, plen = 12.3, 5.95, 7.5                                              # XHP-4 (JST eXH.pdf p.4)
     mid_y = sum(rise_y) / 2
     add("ref_tilt_plug", [("1 in the pan bore, upright", slab((0, -1.5, -3.0), (1, 0, 0), (0, 0, 1), (pw, plen, pt_))),
-                          ("2 flat in the channel, on the flange", slab((c * 16.0, sn * 16.0, pt_ / 2 + 0.3), (-sn, c, 0), (c, sn, 0), (pw, plen, pt_))),
+                          ("2 flat in the channel, on the flange", slab((c * 16.0, sn * 16.0, tg.CH6_FLOOR + pt_ / 2 + 0.3), (-sn, c, 0), (c, sn, 0), (pw, plen, pt_))),
                           ("3 rising through the sole into the east bay", slab((sum(rise_x) / 2, mid_y, 12.5), (1, 0, 0), (0, 1, 0), (pt_, pw, plen)))])
     # the wires that lie still, from the top of the rise: --cables' points, through the strain relief's slot and the two clips of --details.
     # S1-25: the runs are tilt_geom.wires6's points as they stand (the motor at 7.5:1's running centres): each cable straight up through the slot and over the boss's top; the sensor's goes on through the clips

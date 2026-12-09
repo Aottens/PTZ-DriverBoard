@@ -1,252 +1,271 @@
 TLT-42 print check. Method: rays from sample points (spacing 1.5 mm, or 1.5 to 3 mm by size) on every face along the inward normal, nearest hit within 6 mm, hits closer than 0.05 mm ignored. Blind spots: only the wall along each face's normal (a wall seen at an angle reads thick, a thin rib not hit by any sample is missed, features under the spacing), walls over 6 mm are not measured, a thin sliver of a fillet can read thin, clusters under 5 mm2 are not listed, the bridge span is the shorter bounding side of the face unless it is held at both ends of an axis (then that axis), facets of curved faces count by their own normal.
 Support table in tilt-build.md: found
-arm: 11270 triangles, box 124.0 x 75.5 x 156.6 mm, bed side -y, 639290 wall samples
-  thinnest wall under 1.6: 0.05 mm, 34 places
-  listed wall 0.05 mm, 2227 samples, x -47.3..47.2, y 73.0..84.9, z 121.1..273.7
-  listed wall 0.05 mm, 658 samples, x -31.2..-31.0, y 77.7..78.0, z 123.4..192.8
-  listed wall 0.05 mm, 658 samples, x 31.0..31.2, y 77.7..78.0, z 123.4..192.8
-  listed wall 0.06 mm, 109 samples, x 52.4..62.0, y 58.0..69.4, z 120.8..121.1
-  listed wall 0.10 mm, 205 samples, x -62.0..-52.4, y 58.0..69.3, z 120.8..121.2
-  listed wall 0.10 mm, 72 samples, x -1.2..1.2, y 16.9..17.8, z 248.8..249.4
-  listed wall 0.10 mm, 74 samples, x -17.2..-15.7, y 16.9..17.8, z 219.9..222.1
-  listed wall 0.10 mm, 75 samples, x 15.7..17.1, y 16.9..17.8, z 219.7..221.9
-  listed wall 0.35 mm, 1 samples, x 22.5..22.5, y 12.6..12.6, z 165.7..165.7
-  listed wall 0.50 mm, 149 samples, x 52.6..62.0, y 56.4..69.2, z 120.8..121.7
-  listed wall 0.50 mm, 294 samples, x -62.0..-52.6, y 56.4..69.1, z 120.8..121.6
-  listed wall 0.51 mm, 2443 samples, x -47.5..47.4, y 72.9..84.6, z 121.3..274.0
-  listed wall 0.51 mm, 789 samples, x 31.0..36.0, y 73.3..78.0, z 122.9..193.0
-  listed wall 0.51 mm, 684 samples, x -31.4..-31.0, y 77.5..78.0, z 122.9..192.8
-  listed wall 0.52 mm, 2091 samples, x 15.1..17.3, y 16.8..51.1, z 219.6..222.3
-  listed wall 0.52 mm, 2086 samples, x -1.3..1.3, y 17.2..51.1, z 248.3..249.7
-  listed wall 0.52 mm, 2088 samples, x -17.3..-15.1, y 16.8..51.1, z 219.7..222.3
+arm: 11488 triangles, box 130.6 x 75.5 x 158.1 mm, bed side -y, 621184 wall samples
+  thinnest wall under 1.6: 0.05 mm, 37 places
+  listed wall 0.05 mm, 2218 samples, x -47.3..47.2, y 73.0..84.9, z 121.1..275.2
+  listed wall 0.05 mm, 658 samples, x -31.2..-31.0, y 77.7..78.0, z 123.4..194.3
+  listed wall 0.05 mm, 658 samples, x 31.0..31.2, y 77.7..78.0, z 123.4..194.3
+  listed wall 0.05 mm, 124 samples, x -65.2..-52.4, y 54.3..69.4, z 120.8..121.2
+  listed wall 0.06 mm, 136 samples, x 52.4..65.2, y 54.3..69.4, z 120.8..121.1
+  listed wall 0.21 mm, 65 samples, x -16.6..-15.7, y 17.2..17.8, z 221.5..223.1
+  listed wall 0.21 mm, 66 samples, x 15.7..16.6, y 17.2..17.8, z 221.5..223.2
+  listed wall 0.27 mm, 73 samples, x -1.3..1.3, y 16.8..17.8, z 250.3..251.1
+  listed wall 0.35 mm, 9 samples, x 22.5..22.5, y 12.5..12.6, z 137.3..140.0
+  listed wall 0.35 mm, 25 samples, x 22.5..22.5, y 12.5..12.6, z 159.9..165.5
+  listed wall 0.50 mm, 2490 samples, x -47.5..47.4, y 72.9..84.6, z 121.3..275.5
+  listed wall 0.50 mm, 168 samples, x -64.7..-52.6, y 54.0..69.2, z 120.8..121.6
+  listed wall 0.50 mm, 153 samples, x 52.6..64.7, y 54.0..69.2, z 120.8..121.6
+  listed wall 0.50 mm, 2034 samples, x 15.1..17.3, y 17.0..51.1, z 221.2..223.7
+  listed wall 0.50 mm, 2038 samples, x -17.3..-15.1, y 16.9..51.1, z 221.2..223.7
+  listed wall 0.51 mm, 2145 samples, x -1.3..1.3, y 17.1..51.1, z 249.9..251.2
+  listed wall 0.51 mm, 684 samples, x -31.4..-31.0, y 77.5..78.0, z 122.9..194.3
+  listed wall 0.51 mm, 789 samples, x 31.0..36.0, y 73.3..78.0, z 122.9..194.5
   listed wall 1.00 mm, 242 samples, x -39.7..-36.2, y 14.0..18.0, z 130.4..131.4
   listed wall 1.00 mm, 242 samples, x -39.7..-36.2, y 33.0..37.0, z 130.4..131.4
   listed wall 1.00 mm, 243 samples, x 36.1..39.9, y 14.0..18.0, z 130.4..131.4
   listed wall 1.00 mm, 243 samples, x 36.1..39.9, y 33.0..37.0, z 130.4..131.4
-  listed wall 1.00 mm, 718 samples, x 31.5..39.7, y 47.0..54.0, z 123.0..177.9
-  listed wall 1.00 mm, 721 samples, x -39.9..-31.5, y 47.0..54.0, z 123.0..177.9
-  listed wall 1.00 mm, 3612 samples, x -47.0..47.8, y 72.5..84.4, z 120.8..274.4
-  listed wall 1.00 mm, 682 samples, x -62.0..-52.4, y 52.6..69.4, z 120.8..122.4
-  listed wall 1.00 mm, 378 samples, x 52.4..62.0, y 52.6..69.4, z 120.8..122.4
-  listed wall 1.00 mm, 738 samples, x -1.4..1.4, y 17.0..51.1, z 248.3..249.8
-  listed wall 1.00 mm, 742 samples, x 14.9..17.5, y 17.0..51.1, z 219.5..222.6
-  listed wall 1.00 mm, 740 samples, x -17.5..-14.9, y 17.0..51.1, z 219.5..222.6
-  listed wall 1.02 mm, 842 samples, x 31.0..31.6, y 77.3..77.9, z 122.7..192.8
-  listed wall 1.02 mm, 843 samples, x -31.6..-31.0, y 77.3..77.9, z 122.7..192.8
-  listed wall 1.49 mm, 3744 samples, x -15.5..-8.5, y 69.7..75.6, z 183.4..190.4
-  listed wall 1.49 mm, 3744 samples, x 8.5..15.5, y 69.7..75.6, z 183.4..190.4
-  FAIL wall 1.54 mm, 186 samples, x -1.4..1.3, y 53.4..56.8, z 207.8..209.4
-  listed supported face, lowest point 0.0 mm above the bed, 589 mm2, x -62.0..62.0, y 9.5..11.0, z 122.4..277.4: None: the face's 1.5 mm chamfer on the bed
-  listed supported face, lowest point 4.0 mm above the bed, 687 mm2, x -41.5..41.5, y 13.5..13.5, z 222.5..271.9: None, **unproven: fit test.** The stop groove's ceiling, 4 mm deep in the face: a ring 5 mm wide (r 36.5 to 41.5), each line a bridge of 5 mm. `check_print.py` reads its bounding box (49 mm) and keeps it as listed
-  listed supported face, lowest point 6.8 mm above the bed, 173 mm2, x 30.4..44.0, y 16.3..29.9, z 138.9..147.9: None, **unproven: fit test** (`fit_bearing`). The front bearing's shoulder: a ledge 1.5 mm wide all round over the seat of Ø42, then a cone to Ø36. Read as a bridge of 35 mm by its bounding box
-  listed supported face, lowest point 7.0 mm above the bed, 293 mm2, x -21.1..21.1, y 16.5..18.0, z 209.4..251.4: None, **unproven: fit test** (`fit_bearing`). The front bearing's shoulder: a ledge 1.5 mm wide all round over the seat of Ø42, then a cone to Ø36. Read as a bridge of 35 mm by its bounding box
-  listed supported face, lowest point 7.8 mm above the bed, 28 mm2, x -39.5..-36.5, y 17.3..18.0, z 122.4..130.4: None, **unproven: fit test** (`fit_bearing`). The front bearing's shoulder: a ledge 1.5 mm wide all round over the seat of Ø42, then a cone to Ø36. Read as a bridge of 35 mm by its bounding box
-  listed supported face, lowest point 7.8 mm above the bed, 28 mm2, x 36.5..39.5, y 17.3..18.0, z 122.4..130.4: None, **unproven: fit test** (`fit_bearing`). The front bearing's shoulder: a ledge 1.5 mm wide all round over the seat of Ø42, then a cone to Ø36. Read as a bridge of 35 mm by its bounding box
-  FAIL supported face, lowest point 15.0 mm above the bed, 87 mm2, x 22.1..25.1, y 24.5..24.5, z 136.4..165.4: not in the Support table
-  listed supported face, lowest point 26.8 mm above the bed, 28 mm2, x -39.5..-36.5, y 36.3..37.0, z 122.4..130.4: None: the second pair of joint insert holes, lying
-  listed supported face, lowest point 26.8 mm above the bed, 28 mm2, x 36.5..39.5, y 36.3..37.0, z 122.4..130.4: None: the second pair of joint insert holes, lying
-  listed supported face, lowest point 31.1 mm above the bed, 381 mm2, x -30.0..-25.1, y 40.6..45.4, z 122.4..178.5: None: the end of the roof's relief for the L-key, at 45°
-  listed supported face, lowest point 31.1 mm above the bed, 381 mm2, x 25.1..30.0, y 40.6..45.4, z 122.4..178.5: None: the end of the roof's relief for the L-key, at 45°
-  listed supported face, lowest point 40.8 mm above the bed, 28 mm2, x -39.5..-36.5, y 50.3..51.0, z 122.4..130.4: None: the third pair of joint insert holes
-  listed supported face, lowest point 40.8 mm above the bed, 28 mm2, x 36.5..39.5, y 50.3..51.0, z 122.4..130.4: None: the third pair of joint insert holes
-  listed supported face, lowest point 42.3 mm above the bed, 210 mm2, x -32.6..-30.0, y 51.8..54.5, z 122.4..178.5: None: the undersides of the lid's two blocks over the joint's flange, at 45°
-  listed supported face, lowest point 42.3 mm above the bed, 210 mm2, x 30.0..32.6, y 51.8..54.5, z 122.4..178.5: None: the undersides of the lid's two blocks over the joint's flange, at 45°
-  FAIL supported face, lowest point 46.7 mm above the bed, 53 mm2, x -1.3..1.3, y 56.2..56.8, z 189.9..207.8: not in the Support table
-  listed supported face, lowest point 47.8 mm above the bed, 16 mm2, x -39.6..-36.4, y 57.3..58.1, z 122.4..126.7: None: the two pin holes, Ø4.2, lying
-  listed supported face, lowest point 47.8 mm above the bed, 16 mm2, x 36.4..39.6, y 57.3..58.1, z 122.4..126.7: None: the two pin holes, Ø4.2, lying
-  FAIL supported face, lowest point 50.7 mm above the bed, 97 mm2, x -44.0..-32.6, y 60.2..65.7, z 122.4..136.9: not in the Support table
-  FAIL supported face, lowest point 50.7 mm above the bed, 97 mm2, x 32.6..44.0, y 60.2..65.7, z 122.4..136.9: not in the Support table
-  FAIL supported face, lowest point 53.8 mm above the bed, 42 mm2, x 32.6..37.6, y 63.3..68.3, z 187.4..193.4: not in the Support table
-  listed supported face, lowest point 54.8 mm above the bed, 28 mm2, x -39.5..-36.5, y 64.3..65.0, z 122.4..130.4: None: the fourth pair of joint insert holes
-  listed supported face, lowest point 54.8 mm above the bed, 28 mm2, x 36.5..39.5, y 64.3..65.0, z 122.4..130.4: None: the fourth pair of joint insert holes
+  listed wall 1.00 mm, 358 samples, x 31.5..39.7, y 47.0..54.0, z 122.9..145.1
+  listed wall 1.00 mm, 721 samples, x -39.9..-31.5, y 47.0..54.0, z 123.0..176.9
+  listed wall 1.00 mm, 3843 samples, x -47.0..47.8, y 72.5..84.4, z 120.8..275.9
+  listed wall 1.00 mm, 307 samples, x 52.4..64.3, y 52.1..69.4, z 120.8..122.4
+  listed wall 1.00 mm, 341 samples, x -64.3..-52.4, y 52.1..69.4, z 120.8..122.4
+  listed wall 1.00 mm, 791 samples, x -17.5..-14.9, y 17.0..51.1, z 221.0..224.0
+  listed wall 1.00 mm, 790 samples, x 14.9..17.5, y 17.0..51.1, z 221.0..224.0
+  listed wall 1.01 mm, 594 samples, x -1.4..1.4, y 17.0..51.1, z 249.9..251.3
+  listed wall 1.02 mm, 842 samples, x 31.0..31.6, y 77.3..77.9, z 122.7..194.3
+  listed wall 1.02 mm, 843 samples, x -31.6..-31.0, y 77.3..77.9, z 122.7..194.3
+  listed wall 1.16 mm, 128 samples, x 31.5..32.0, y 53.4..53.9, z 154.6..177.0
+  listed wall 1.49 mm, 3744 samples, x -15.5..-8.5, y 69.7..75.6, z 184.9..191.9
+  listed wall 1.49 mm, 3744 samples, x 8.5..15.5, y 69.7..75.6, z 184.9..191.9
+  listed wall 1.54 mm, 186 samples, x -1.4..1.3, y 53.4..56.8, z 209.3..210.9
+  listed wall 1.54 mm, 36 samples, x 29.3..29.9, y 30.4..31.0, z 138.2..152.1
+  listed supported face, lowest point 0.0 mm above the bed, 595 mm2, x -62.0..62.0, y 9.5..11.0, z 122.4..278.9: none: the 1.5 mm break round the arm's face lies on the bed (EDGE 1.5): its first layers step out less than the first layer holds. Judge on the print
+  listed supported face, lowest point 3.1 mm above the bed, 11 mm2, x 22.5..25.1, y 12.6..12.6, z 136.4..140.4: support: the roof of the stop's groove in the face (x ±41.5 round the tilt axis, 4.0 deep, ±101° of arc), a bridge of 49 mm over the open arc; the groove is hidden behind the disc and the finger runs on its floor, not its roof; smooth the roof's underside by hand. **Unproven: fit test** (the stop)
+  listed supported face, lowest point 3.1 mm above the bed, 19 mm2, x 22.5..25.1, y 12.6..12.6, z 159.4..166.4: support: the roof of the stop's groove in the face (x ±41.5 round the tilt axis, 4.0 deep, ±101° of arc), a bridge of 49 mm over the open arc; the groove is hidden behind the disc and the finger runs on its floor, not its roof; smooth the roof's underside by hand. **Unproven: fit test** (the stop)
+  listed supported face, lowest point 4.0 mm above the bed, 687 mm2, x -41.5..41.5, y 13.5..13.5, z 224.0..273.4: support: the roof of the stop's groove in the face (x ±41.5 round the tilt axis, 4.0 deep, ±101° of arc), a bridge of 49 mm over the open arc; the groove is hidden behind the disc and the finger runs on its floor, not its roof; smooth the roof's underside by hand. **Unproven: fit test** (the stop)
+  listed supported face, lowest point 6.8 mm above the bed, 332 mm2, x 27.8..44.0, y 16.3..32.5, z 137.9..152.4: none: the boss's front is one plane on 45° (`--details`, 2: x 27.8 to 44.0, y 16.3 to 32.5), stair-stepped but unsupported
+  listed supported face, lowest point 7.0 mm above the bed, 293 mm2, x -21.1..21.1, y 16.5..18.0, z 210.9..252.9: none: the boss's front is one plane on 45° (`--details`, 2: x 27.8 to 44.0, y 16.3 to 32.5), stair-stepped but unsupported
+  listed supported face, lowest point 7.8 mm above the bed, 28 mm2, x -39.5..-36.5, y 17.3..18.0, z 122.4..130.4: none: the boss's front is one plane on 45° (`--details`, 2: x 27.8 to 44.0, y 16.3 to 32.5), stair-stepped but unsupported
+  listed supported face, lowest point 7.8 mm above the bed, 28 mm2, x 36.5..39.5, y 17.3..18.0, z 122.4..130.4: none: the boss's front is one plane on 45° (`--details`, 2: x 27.8 to 44.0, y 16.3 to 32.5), stair-stepped but unsupported
+  listed supported face, lowest point 18.0 mm above the bed, 16 mm2, x 22.1..25.1, y 27.5..27.5, z 140.4..145.6: none (S1-36): the roof of the east rail's window (now 15.0 long, to y 27.5), left in two pieces either side of the lead slot (z 43.70 .. 52.20): each a bridge of 3.0 to 5.2 mm across x 22.1 to 25.1
+  listed supported face, lowest point 18.0 mm above the bed, 16 mm2, x 22.1..25.1, y 27.5..27.5, z 154.1..159.4: none (S1-36): the roof of the east rail's window (now 15.0 long, to y 27.5), left in two pieces either side of the lead slot (z 43.70 .. 52.20): each a bridge of 3.0 to 5.2 mm across x 22.1 to 25.1
+  listed supported face, lowest point 26.8 mm above the bed, 28 mm2, x -39.5..-36.5, y 36.3..37.0, z 122.4..130.4: none: the roof of a joint insert hole, as at 7.8 (y 35)
+  listed supported face, lowest point 26.8 mm above the bed, 28 mm2, x 36.5..39.5, y 36.3..37.0, z 122.4..130.4: none: the roof of a joint insert hole, as at 7.8 (y 35)
+  listed supported face, lowest point 31.1 mm above the bed, 157 mm2, x 25.1..30.0, y 40.6..45.4, z 122.4..145.6: none: the rails' thick ends on 45° (x 25.15 to 29.95, y 40.6 to 45.4, `--details`)
+  listed supported face, lowest point 31.1 mm above the bed, 159 mm2, x 25.1..30.0, y 40.6..45.4, z 154.1..177.5: none: the rails' thick ends on 45° (x 25.15 to 29.95, y 40.6 to 45.4, `--details`)
+  listed supported face, lowest point 31.1 mm above the bed, 374 mm2, x -30.0..-25.1, y 40.6..45.4, z 122.4..177.5: none: the rails' thick ends on 45° (x 25.15 to 29.95, y 40.6 to 45.4, `--details`)
+  listed supported face, lowest point 40.8 mm above the bed, 28 mm2, x -39.5..-36.5, y 50.3..51.0, z 122.4..130.4: none: the roof of a joint insert hole, as at 7.8 (y 49)
+  listed supported face, lowest point 40.8 mm above the bed, 28 mm2, x 36.5..39.5, y 50.3..51.0, z 122.4..130.4: none: the roof of a joint insert hole, as at 7.8 (y 49)
+  listed supported face, lowest point 42.3 mm above the bed, 87 mm2, x 30.0..32.6, y 51.8..54.5, z 122.4..145.6: none: the thick ends' second slope on 45° to the fin (y 51.85 to 54.5)
+  listed supported face, lowest point 42.3 mm above the bed, 88 mm2, x 30.0..32.6, y 51.8..54.5, z 154.1..177.5: none: the thick ends' second slope on 45° to the fin (y 51.85 to 54.5)
+  listed supported face, lowest point 42.3 mm above the bed, 206 mm2, x -32.6..-30.0, y 51.8..54.5, z 122.4..177.5: none: the thick ends' second slope on 45° to the fin (y 51.85 to 54.5)
+  listed supported face, lowest point 45.0 mm above the bed, 14 mm2, x 31.0..32.6, y 54.5..54.5, z 145.6..154.1: none (S1-36): the fin's front end (x 31.0 to 32.6, y 54.5) where the lead slot cuts the flare away under it: 1.6 × 8.5 mm, a bridge of 1.6 mm
+  listed supported face, lowest point 46.7 mm above the bed, 61 mm2, x -1.3..1.3, y 56.2..56.8, z 188.9..209.3: none: the roof of the jack bolt's bore (x ±1.3), a bridge of 2.6 mm
+  listed supported face, lowest point 47.8 mm above the bed, 16 mm2, x -39.6..-36.4, y 57.3..58.1, z 122.4..126.7: none: the roof of the pins' hole near the back joint, a bridge of 4 mm
+  listed supported face, lowest point 47.8 mm above the bed, 16 mm2, x 36.4..39.6, y 57.3..58.1, z 122.4..126.7: none: the roof of the pins' hole near the back joint, a bridge of 4 mm
+  listed supported face, lowest point 50.7 mm above the bed, 97 mm2, x -44.0..-32.6, y 60.2..65.7, z 122.4..136.9: none: the lid's blocks' front on 45° (y 60.2 at z 29.5 to 65.7), `--details` 1
+  listed supported face, lowest point 50.7 mm above the bed, 97 mm2, x 32.6..44.0, y 60.2..65.7, z 122.4..136.9: none: the lid's blocks' front on 45° (y 60.2 at z 29.5 to 65.7), `--details` 1
+  listed supported face, lowest point 53.8 mm above the bed, 42 mm2, x 32.6..37.6, y 63.3..68.3, z 188.9..194.9: none: the gusset of clip A on 45° (y 63.3 to 68.3), carries the floor (`--details` 4)
+  listed supported face, lowest point 54.8 mm above the bed, 28 mm2, x -39.5..-36.5, y 64.3..65.0, z 122.4..130.4: none: the gusset of clip A on 45° (y 63.3 to 68.3), carries the floor (`--details` 4)
+  listed supported face, lowest point 54.8 mm above the bed, 28 mm2, x 36.5..39.5, y 64.3..65.0, z 122.4..130.4: none: the gusset of clip A on 45° (y 63.3 to 68.3), carries the floor (`--details` 4)
   listed bridge 49.4 mm span (limit 30) at 4.0 mm above the bed, 687 mm2
   listed bridge 35.1 mm span (limit 30) at 7.0 mm above the bed, 62 mm2
-  ok   bridge 29.0 mm span (limit 30) at 15.0 mm above the bed, 87 mm2
   ok   bridge 19.7 mm span (limit 30) at 7.0 mm above the bed, 62 mm2
   ok   bridge 19.7 mm span (limit 30) at 7.0 mm above the bed, 62 mm2
-back_lid: 2492 triangles, box 85.2 x 15.3 x 150.2 mm, bed side -z, 397419 wall samples
-  thinnest wall under 1.6: 0.05 mm, 5 places
-  listed wall 0.05 mm, 6998 samples, x -42.6..42.6, y 71.8..81.5, z 123.2..273.0
-  listed wall 0.50 mm, 4647 samples, x -42.6..42.6, y 72.2..81.9, z 123.5..273.0
-  listed wall 0.91 mm, 1 samples, x 4.4..4.4, y 76.0..76.0, z 268.0..268.0
-  listed wall 0.91 mm, 1 samples, x -4.4..-4.4, y 76.0..76.0, z 268.0..268.0
-  listed wall 1.00 mm, 2807 samples, x -42.6..42.6, y 72.5..82.6, z 123.2..273.0
-  FAIL supported face, lowest point 137.4 mm above the bed, 166 mm2, x -8.5..8.5, y 75.9..84.0, z 260.2..268.3: not in the Support table
-  FAIL supported face, lowest point 148.2 mm above the bed, 24 mm2, x -12.5..12.5, y 80.5..82.0, z 271.0..273.0: not in the Support table
-  ok   bridge 2.0 mm span (limit 30) at 145.1 mm above the bed, 8 mm2
-  ok   bridge 2.0 mm span (limit 30) at 145.1 mm above the bed, 8 mm2
+  ok   bridge 3.0 mm span (limit 30) at 18.0 mm above the bed, 16 mm2
+back_lid: 2474 triangles, box 85.2 x 15.3 x 151.7 mm, bed side -z, 397727 wall samples
+  thinnest wall under 1.6: 0.05 mm, 3 places
+  listed wall 0.05 mm, 7052 samples, x -42.6..42.6, y 71.8..81.5, z 123.2..274.5
+  listed wall 0.50 mm, 4873 samples, x -42.6..42.6, y 72.2..81.9, z 123.5..274.5
+  listed wall 1.00 mm, 2879 samples, x -42.6..42.6, y 72.5..82.6, z 123.2..274.5
+  listed supported face, lowest point 138.9 mm above the bed, 166 mm2, x -8.5..8.5, y 75.9..84.0, z 261.7..269.8: none: the tongue's gusset on 45°, the lid stands on its lower edge (`--details` 1: the gusset and the bead print without support)
+  listed supported face, lowest point 149.7 mm above the bed, 24 mm2, x -12.5..12.5, y 80.5..82.0, z 272.5..274.5: none: the bead's slope on 45° at the crown
+  ok   bridge 2.0 mm span (limit 30) at 146.6 mm above the bed, 8 mm2
+  ok   bridge 2.0 mm span (limit 30) at 146.6 mm above the bed, 8 mm2
 disc: 4442 triangles, box 94.0 x 14.5 x 94.0 mm, bed side -y, 170145 wall samples
   thinnest wall under 1.6: 0.41 mm, 10 places
-  FAIL wall 0.41 mm, 1 samples, x 42.9..42.9, y 0.4..0.4, z 249.6..249.6
-  FAIL wall 0.41 mm, 1 samples, x 42.9..42.9, y 0.4..0.4, z 211.2..211.2
-  FAIL wall 0.63 mm, 272 samples, x 27.3..31.4, y 3.5..3.5, z 240.2..244.3
-  FAIL wall 0.79 mm, 176 samples, x 27.2..31.4, y 3.5..3.5, z 216.4..220.6
-  FAIL wall 0.82 mm, 27 samples, x 41.0..42.8, y -1.5..1.5, z 211.0..211.4
-  FAIL wall 0.82 mm, 27 samples, x 41.0..42.8, y -1.5..1.5, z 249.4..249.8
-  FAIL wall 1.00 mm, 496 samples, x 26.7..31.8, y 2.5..3.5, z 216.0..221.1
-  FAIL wall 1.00 mm, 593 samples, x 26.6..31.8, y 2.5..3.5, z 239.7..244.8
-  FAIL wall 1.38 mm, 3 samples, x 41.7..42.7, y -1.0..0.4, z 249.8..250.1
-  FAIL wall 1.38 mm, 3 samples, x 41.7..42.7, y -1.0..0.4, z 210.7..211.0
-  listed supported face, lowest point 0.0 mm above the bed, 266 mm2, x -47.0..41.8, y -1.5..0.0, z 183.4..277.4: None: the rim's chamfer on the bed
-  FAIL supported face, lowest point 1.0 mm above the bed, 16 mm2, x -32.4..-26.1, y -0.5..0.9, z 239.1..245.4: not in the Support table
-  FAIL supported face, lowest point 1.0 mm above the bed, 16 mm2, x -32.4..-26.1, y -0.5..0.9, z 215.4..221.7: not in the Support table
-  FAIL supported face, lowest point 3.0 mm above the bed, 723 mm2, x 25.0..47.0, y 1.5..1.5, z 211.4..249.4: not in the Support table
-  FAIL supported face, lowest point 3.0 mm above the bed, 16 mm2, x 26.1..32.4, y 1.5..3.0, z 239.1..245.4: not in the Support table
-  FAIL supported face, lowest point 3.0 mm above the bed, 16 mm2, x 26.1..32.4, y 1.5..3.0, z 215.4..221.7: not in the Support table
-  FAIL bridge 38.0 mm span (limit 30) at 3.0 mm above the bed, 723 mm2
+  listed wall 0.41 mm, 1 samples, x 42.9..42.9, y 0.4..0.4, z 251.1..251.1
+  listed wall 0.41 mm, 1 samples, x 42.9..42.9, y 0.4..0.4, z 212.7..212.7
+  listed wall 0.63 mm, 272 samples, x 27.3..31.4, y 3.5..3.5, z 241.7..245.8
+  listed wall 0.79 mm, 176 samples, x 27.2..31.4, y 3.5..3.5, z 217.9..222.1
+  listed wall 0.82 mm, 27 samples, x 41.0..42.8, y -1.5..1.5, z 212.5..212.9
+  listed wall 0.82 mm, 27 samples, x 41.0..42.8, y -1.5..1.5, z 250.9..251.3
+  listed wall 1.00 mm, 496 samples, x 26.7..31.8, y 2.5..3.5, z 217.5..222.6
+  listed wall 1.00 mm, 593 samples, x 26.6..31.8, y 2.5..3.5, z 241.2..246.3
+  listed wall 1.38 mm, 3 samples, x 41.7..42.7, y -1.0..0.4, z 251.3..251.6
+  listed wall 1.38 mm, 3 samples, x 41.7..42.7, y -1.0..0.4, z 212.2..212.5
+  listed supported face, lowest point 0.0 mm above the bed, 266 mm2, x -47.0..41.8, y -1.5..0.0, z 184.9..278.9: none: a countersink of 90° (45° from upright) for the M3 × 8 heads, 1.0 under the face
+  listed supported face, lowest point 1.0 mm above the bed, 16 mm2, x -32.4..-26.1, y -0.5..0.9, z 240.6..246.9: none: a countersink of 90° (45° from upright) for the M3 × 8 heads, 1.0 under the face
+  listed supported face, lowest point 1.0 mm above the bed, 16 mm2, x -32.4..-26.1, y -0.5..0.9, z 216.9..223.2: none: a countersink of 90° (45° from upright) for the M3 × 8 heads, 1.0 under the face
+  listed supported face, lowest point 3.0 mm above the bed, 723 mm2, x 25.0..47.0, y 1.5..1.5, z 212.9..250.9: none: a countersink of 90° for the M3 × 6 heads (two) and the knob's side, as at 1.0
+  listed supported face, lowest point 3.0 mm above the bed, 16 mm2, x 26.1..32.4, y 1.5..3.0, z 240.6..246.9: none: a countersink of 90° for the M3 × 6 heads (two) and the knob's side, as at 1.0
+  listed supported face, lowest point 3.0 mm above the bed, 16 mm2, x 26.1..32.4, y 1.5..3.0, z 216.9..223.2: none: a countersink of 90° for the M3 × 6 heads (two) and the knob's side, as at 1.0
+  listed bridge 38.0 mm span (limit 30) at 3.0 mm above the bed, 723 mm2
 disc_L: 4442 triangles, box 94.0 x 14.5 x 94.0 mm, bed side -y, 172400 wall samples
   thinnest wall under 1.6: 0.41 mm, 10 places
-  FAIL wall 0.41 mm, 1 samples, x 242.9..242.9, y 0.4..0.4, z 249.6..249.6
-  FAIL wall 0.41 mm, 1 samples, x 242.9..242.9, y 0.4..0.4, z 211.2..211.2
-  FAIL wall 0.63 mm, 272 samples, x 227.3..231.4, y 3.5..3.5, z 240.2..244.3
-  FAIL wall 0.79 mm, 176 samples, x 227.2..231.4, y 3.5..3.5, z 216.4..220.6
-  FAIL wall 0.82 mm, 27 samples, x 241.0..242.8, y -1.5..1.5, z 211.0..211.4
-  FAIL wall 0.82 mm, 27 samples, x 241.0..242.8, y -1.5..1.5, z 249.4..249.8
-  FAIL wall 1.00 mm, 496 samples, x 226.7..231.8, y 2.5..3.5, z 216.0..221.1
-  FAIL wall 1.00 mm, 593 samples, x 226.6..231.8, y 2.5..3.5, z 239.7..244.8
-  FAIL wall 1.38 mm, 3 samples, x 241.7..242.7, y -1.0..0.4, z 210.7..211.0
-  FAIL wall 1.38 mm, 3 samples, x 241.7..242.7, y -1.0..0.4, z 249.8..250.1
-  FAIL supported face, lowest point 0.0 mm above the bed, 266 mm2, x 153.0..241.8, y -1.5..0.0, z 183.4..277.4: not in the Support table
-  FAIL supported face, lowest point 1.0 mm above the bed, 16 mm2, x 167.6..173.9, y -0.5..0.9, z 239.1..245.4: not in the Support table
-  FAIL supported face, lowest point 1.0 mm above the bed, 16 mm2, x 167.6..173.9, y -0.5..0.9, z 215.4..221.7: not in the Support table
-  FAIL supported face, lowest point 3.0 mm above the bed, 723 mm2, x 225.0..247.0, y 1.5..1.5, z 211.4..249.4: not in the Support table
-  FAIL supported face, lowest point 3.0 mm above the bed, 16 mm2, x 226.1..232.4, y 1.5..3.0, z 239.1..245.4: not in the Support table
-  FAIL supported face, lowest point 3.0 mm above the bed, 16 mm2, x 226.1..232.4, y 1.5..3.0, z 215.4..221.7: not in the Support table
-  FAIL bridge 38.0 mm span (limit 30) at 3.0 mm above the bed, 723 mm2
+  listed wall 0.41 mm, 1 samples, x 242.9..242.9, y 0.4..0.4, z 251.1..251.1
+  listed wall 0.41 mm, 1 samples, x 242.9..242.9, y 0.4..0.4, z 212.7..212.7
+  listed wall 0.63 mm, 272 samples, x 227.3..231.4, y 3.5..3.5, z 241.7..245.8
+  listed wall 0.79 mm, 176 samples, x 227.2..231.4, y 3.5..3.5, z 217.9..222.1
+  listed wall 0.82 mm, 27 samples, x 241.0..242.8, y -1.5..1.5, z 212.5..212.9
+  listed wall 0.82 mm, 27 samples, x 241.0..242.8, y -1.5..1.5, z 250.9..251.3
+  listed wall 1.00 mm, 496 samples, x 226.7..231.8, y 2.5..3.5, z 217.5..222.6
+  listed wall 1.00 mm, 593 samples, x 226.6..231.8, y 2.5..3.5, z 241.2..246.3
+  listed wall 1.38 mm, 3 samples, x 241.7..242.7, y -1.0..0.4, z 212.2..212.5
+  listed wall 1.38 mm, 3 samples, x 241.7..242.7, y -1.0..0.4, z 251.3..251.6
+  listed supported face, lowest point 0.0 mm above the bed, 266 mm2, x 153.0..241.8, y -1.5..0.0, z 184.9..278.9: none: countersink of 90°, as `disc`
+  listed supported face, lowest point 1.0 mm above the bed, 16 mm2, x 167.6..173.9, y -0.5..0.9, z 240.6..246.9: none: countersink of 90°, as `disc`
+  listed supported face, lowest point 1.0 mm above the bed, 16 mm2, x 167.6..173.9, y -0.5..0.9, z 216.9..223.2: none: countersink of 90°, as `disc`
+  listed supported face, lowest point 3.0 mm above the bed, 723 mm2, x 225.0..247.0, y 1.5..1.5, z 212.9..250.9: none: countersink of 90°, as `disc`
+  listed supported face, lowest point 3.0 mm above the bed, 16 mm2, x 226.1..232.4, y 1.5..3.0, z 240.6..246.9: none: countersink of 90°, as `disc`
+  listed supported face, lowest point 3.0 mm above the bed, 16 mm2, x 226.1..232.4, y 1.5..3.0, z 216.9..223.2: none: countersink of 90°, as `disc`
+  listed bridge 38.0 mm span (limit 30) at 3.0 mm above the bed, 723 mm2
 fit_bearing: 1346 triangles, box 50.0 x 10.0 x 50.0 mm, bed side -y, 23945 wall samples
   thinnest wall under 1.6: none (every sample at 6 mm or more, or above 1.6)
-  listed supported face, lowest point 7.0 mm above the bed, 244 mm2, x 178.9..221.1, y 16.5..18.0, z 209.3..251.5: None: the same shoulder as the arm's; this piece is its test
+  listed supported face, lowest point 7.0 mm above the bed, 244 mm2, x 178.9..221.1, y 16.5..18.0, z 210.8..253.0: none, by being the test: the seat's roof as in the arm, a bridge of 42 mm; its print decides the arm's row at 7.0
   listed bridge 42.1 mm span (limit 30) at 7.0 mm above the bed, 202 mm2
 fit_clamp: 332 triangles, box 44.0 x 5.0 x 52.0 mm, bed side +y, 58054 wall samples
   thinnest wall under 1.6: none (every sample at 6 mm or more, or above 1.6)
+fit_collar: 2272 triangles, box 39.0 x 2.5 x 11.0 mm, bed side -y, 9363 wall samples
+  thinnest wall under 1.6: none (every sample at 6 mm or more, or above 1.6)
+fit_post: 692 triangles, box 14.0 x 8.0 x 14.0 mm, bed side -y, 12254 wall samples
+  thinnest wall under 1.6: 1.50 mm, 1 places
+  listed wall 1.50 mm, 5546 samples, x 273.4..286.6, y 0.0..1.5, z 224.9..238.9
+fit_slot: 888 triangles, box 89.3 x 4.6 x 27.4 mm, bed side -y, 59346 wall samples
+  thinnest wall under 1.6: 0.50 mm, 3 places
+  listed wall 0.50 mm, 12773 samples, x 288.5..311.4, y -0.5..0.0, z 180.4..203.4
+  listed wall 0.50 mm, 12883 samples, x 320.5..343.4, y -0.5..0.0, z 180.4..203.4
+  listed wall 0.50 mm, 12943 samples, x 352.4..375.5, y -0.5..0.0, z 180.3..203.5
 joint_pin_1: 628 triangles, box 4.0 x 4.0 x 8.0 mm, bed side -z, 2786 wall samples
   thinnest wall under 1.6: none (every sample at 6 mm or more, or above 1.6)
 joint_pin_2: 628 triangles, box 4.0 x 4.0 x 8.0 mm, bed side -z, 2786 wall samples
   thinnest wall under 1.6: none (every sample at 6 mm or more, or above 1.6)
-motor_plate: 1840 triangles, box 60.0 x 4.0 x 41.4 mm, bed side -y, 65871 wall samples
+motor_plate: 1840 triangles, box 60.0 x 4.0 x 41.3 mm, bed side -y, 64481 wall samples
   thinnest wall under 1.6: 0.62 mm, 8 places
-  listed wall 0.62 mm, 8 samples, x 14.2..16.1, y 58.2..58.5, z 131.0..131.0
-  listed wall 0.66 mm, 9 samples, x -16.1..-14.2, y 58.1..58.5, z 131.0..131.0
-  listed wall 0.97 mm, 36 samples, x -26.3..-25.7, y 54.9..58.1, z 132.7..132.7
-  listed wall 0.97 mm, 36 samples, x 25.7..26.3, y 54.9..58.1, z 132.7..132.7
-  listed wall 1.01 mm, 128 samples, x -27.0..-25.0, y 54.7..58.3, z 131.7..133.0
-  listed wall 1.01 mm, 128 samples, x 25.0..27.0, y 54.7..58.3, z 131.7..133.0
-  listed wall 1.03 mm, 33 samples, x -17.6..-14.2, y 57.5..58.5, z 131.0..132.1
-  listed wall 1.03 mm, 35 samples, x 14.2..17.6, y 57.6..58.5, z 131.0..132.1
-pulley_100T: 5252 triangles, box 67.3 x 10.3 x 67.2 mm, bed side +y, 140805 wall samples
+  listed wall 0.62 mm, 8 samples, x 14.2..16.1, y 58.2..58.5, z 127.1..127.1
+  listed wall 0.66 mm, 9 samples, x -16.1..-14.2, y 58.1..58.5, z 127.1..127.1
+  listed wall 0.76 mm, 108 samples, x -26.6..-25.2, y 54.7..58.3, z 127.8..128.7
+  listed wall 0.76 mm, 108 samples, x 25.2..26.6, y 54.7..58.3, z 127.8..128.7
+  listed wall 1.00 mm, 68 samples, x -27.1..-24.9, y 54.8..58.3, z 127.8..128.9
+  listed wall 1.00 mm, 68 samples, x 24.9..27.1, y 54.7..58.2, z 127.8..128.9
+  listed wall 1.03 mm, 33 samples, x -17.6..-14.2, y 57.5..58.5, z 127.1..128.2
+  listed wall 1.03 mm, 35 samples, x 14.2..17.6, y 57.6..58.5, z 127.1..128.2
+pulley_104T: 5356 triangles, box 69.8 x 10.3 x 69.8 mm, bed side +y, 146736 wall samples
   thinnest wall under 1.6: 0.83 mm, 3 places
-  listed wall 0.83 mm, 4000 samples, x 168.5..231.5, y 61.6..67.4, z 198.9..261.9
-  listed wall 1.00 mm, 14169 samples, x 166.7..233.3, y 60.1..68.9, z 197.1..263.7
-  FAIL wall 1.34 mm, 988 samples, x 183.5..216.3, y 58.8..59.8, z 213.9..246.9
-  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x 185.1..191.1, y 66.9..66.9, z 227.4..233.4: None: as the 120T
-  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x 202.9..208.9, y 66.9..66.9, z 217.1..223.1: None: as the 120T
-  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x 202.9..208.9, y 66.9..66.9, z 237.7..243.7: None: as the 120T
-  listed supported face, lowest point 7.8 mm above the bed, 273 mm2, x 167.4..232.6, y 61.1..61.1, z 197.8..263.0: None, **unproven: fit test**: as the 120T
-  listed bridge 65.2 mm span (limit 30) at 7.8 mm above the bed, 273 mm2
+  listed wall 0.83 mm, 4160 samples, x 167.2..232.8, y 61.6..67.4, z 199.1..264.7
+  listed wall 1.00 mm, 14646 samples, x 165.4..234.6, y 60.1..68.9, z 197.4..266.5
+  listed wall 1.34 mm, 972 samples, x 183.5..216.3, y 58.8..59.8, z 215.4..248.4
+  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x 185.1..191.1, y 66.9..66.9, z 228.9..234.9: none: the roof of the room for a tie's head (Ø6), a bridge of 6 mm
+  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x 202.9..208.9, y 66.9..66.9, z 218.6..224.6: none: the roof of the room for a tie's head (Ø6), a bridge of 6 mm
+  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x 202.9..208.9, y 66.9..66.9, z 239.2..245.2: none: the roof of the room for a tie's head (Ø6), a bridge of 6 mm
+  listed supported face, lowest point 7.8 mm above the bed, 284 mm2, x 166.2..233.8, y 61.1..61.1, z 198.1..265.7: none: the front lip's underside, a ring 1.3 mm beyond the teeth (r 34.9 to 33.6), at 0.12 mm layers; the face against the belt's edge is the lip's rim, not this one
+  listed bridge 67.7 mm span (limit 30) at 7.8 mm above the bed, 284 mm2
   ok   bridge 6.0 mm span (limit 30) at 2.0 mm above the bed, 19 mm2
   ok   bridge 6.0 mm span (limit 30) at 2.0 mm above the bed, 19 mm2
   ok   bridge 6.0 mm span (limit 30) at 2.0 mm above the bed, 19 mm2
 pulley_120T: 5764 triangles, box 80.0 x 10.3 x 80.0 mm, bed side +y, 175922 wall samples
   thinnest wall under 1.6: 0.83 mm, 3 places
-  listed wall 0.83 mm, 4800 samples, x -37.9..37.9, y 61.6..67.4, z 192.5..268.3
-  listed wall 1.00 mm, 17006 samples, x -39.6..39.6, y 60.1..68.9, z 190.8..270.0
-  FAIL wall 1.33 mm, 924 samples, x -16.5..16.3, y 58.8..59.8, z 213.9..246.9
-  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x 2.9..8.9, y 66.9..66.9, z 217.1..223.1: None: the ends of the tie heads' counterbores, bridges of 6 mm
-  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x -14.9..-8.9, y 66.9..66.9, z 227.4..233.4: None: the ends of the tie heads' counterbores, bridges of 6 mm
-  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x 2.9..8.9, y 66.9..66.9, z 237.7..243.7: None: the ends of the tie heads' counterbores, bridges of 6 mm
-  listed supported face, lowest point 7.8 mm above the bed, 328 mm2, x -38.9..38.9, y 61.1..61.1, z 191.5..269.3: None, **unproven: fit test.** The front lip's underside over the teeth, a ledge of 1 mm all round; read as a bridge by its bounding box
+  listed wall 0.83 mm, 4800 samples, x -37.9..37.9, y 61.6..67.4, z 194.0..269.8
+  listed wall 1.00 mm, 17006 samples, x -39.6..39.6, y 60.1..68.9, z 192.3..271.5
+  listed wall 1.33 mm, 924 samples, x -16.5..16.3, y 58.8..59.8, z 215.4..248.4
+  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x 2.9..8.9, y 66.9..66.9, z 218.6..224.6: none: the roof of the room for a tie's head (Ø6), a bridge of 6 mm
+  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x -14.9..-8.9, y 66.9..66.9, z 228.9..234.9: none: the roof of the room for a tie's head (Ø6), a bridge of 6 mm
+  listed supported face, lowest point 2.0 mm above the bed, 19 mm2, x 2.9..8.9, y 66.9..66.9, z 239.2..245.2: none: the roof of the room for a tie's head (Ø6), a bridge of 6 mm
+  listed supported face, lowest point 7.8 mm above the bed, 328 mm2, x -38.9..38.9, y 61.1..61.1, z 193.0..270.8: none: the front lip's underside, a ring 1.3 mm beyond the teeth, as the 104T's
   listed bridge 77.9 mm span (limit 30) at 7.8 mm above the bed, 328 mm2
   ok   bridge 6.0 mm span (limit 30) at 2.0 mm above the bed, 19 mm2
   ok   bridge 6.0 mm span (limit 30) at 2.0 mm above the bed, 19 mm2
   ok   bridge 6.0 mm span (limit 30) at 2.0 mm above the bed, 19 mm2
-saddle: 336 triangles, box 13.0 x 17.0 x 9.0 mm, bed side -z, 5198 wall samples
+saddle: 370 triangles, box 13.0 x 8.5 x 9.0 mm, bed side -z, 5212 wall samples
   thinnest wall under 1.6: 1.28 mm, 1 places
-  FAIL wall 1.28 mm, 21 samples, x 29.4..29.7, y 43.3..43.6, z 139.3..147.5
-  FAIL supported face, lowest point 5.7 mm above the bed, 23 mm2, x 37.1..39.5, y 40.0..48.5, z 144.6..145.1: not in the Support table
-sensor_bridge: 1464 triangles, box 39.6 x 7.0 x 62.7 mm, bed side +y, 47786 wall samples
-  thinnest wall under 1.6: 0.40 mm, 9 places
-  FAIL wall 0.40 mm, 2 samples, x -15.5..-11.9, y 78.4..78.4, z 183.4..186.9
-  listed wall 0.42 mm, 3 samples, x 11.7..15.5, y 78.4..78.4, z 183.4..186.9
-  listed wall 0.50 mm, 6407 samples, x -11.6..11.4, y 71.4..71.9, z 218.7..242.1
-  listed wall 0.50 mm, 44 samples, x -15.5..-10.5, y 77.9..78.4, z 183.4..188.4
-  listed wall 0.52 mm, 44 samples, x 10.2..15.5, y 77.9..78.4, z 183.4..188.4
-  listed wall 0.80 mm, 120 samples, x 17.1..20.5, y 77.7..78.4, z 206.8..212.0
-  listed wall 1.00 mm, 170 samples, x -15.5..-9.8, y 76.1..78.4, z 183.4..189.1
-  listed wall 1.01 mm, 162 samples, x 10.0..15.5, y 76.1..78.4, z 183.4..189.0
-  FAIL wall 1.22 mm, 1 samples, x 1.1..1.1, y 71.8..71.8, z 235.5..235.5
-  listed supported face, lowest point 2.4 mm above the bed, 23 mm2, x -17.5..-7.8, y 76.1..76.1, z 181.4..191.1: None: where the posts' collars stand 2 mm out past the plate's sides
-  listed supported face, lowest point 2.4 mm above the bed, 23 mm2, x 7.8..17.5, y 76.1..76.1, z 181.4..191.1: None: where the posts' collars stand 2 mm out past the plate's sides
-  FAIL supported face, lowest point 4.2 mm above the bed, 20 mm2, x 17.1..20.5, y 74.2..74.2, z 206.4..212.4: not in the Support table
-  listed supported face, lowest point 6.5 mm above the bed, 349 mm2, x -11.7..11.7, y 71.9..71.9, z 218.7..242.1: None, **unproven: fit test.** The lip of 0.5 mm before the board, a bridge of 23.4 mm open at one end. The board lies against it: it sets the sensor's gap
-  ok   bridge 23.4 mm span (limit 30) at 6.5 mm above the bed, 349 mm2
+  listed wall 1.28 mm, 21 samples, x 29.4..29.7, y 43.3..43.6, z 139.3..147.5
+  listed supported face, lowest point 5.6 mm above the bed, 23 mm2, x 37.1..39.6, y 40.0..48.5, z 144.5..145.1: none: the roof of the screw's hole (Ø3.4), a bridge of 3.4 mm
+sensor_bridge: 1496 triangles, box 39.6 x 7.0 x 62.7 mm, bed side +y, 51276 wall samples
+  thinnest wall under 1.6: 0.40 mm, 8 places
+  listed wall 0.40 mm, 2 samples, x -15.5..-11.9, y 78.4..78.4, z 184.9..188.4
+  listed wall 0.42 mm, 3 samples, x 11.7..15.5, y 78.4..78.4, z 184.9..188.4
+  listed wall 0.50 mm, 9725 samples, x -11.5..11.4, y 71.4..71.9, z 220.4..243.4
+  listed wall 0.51 mm, 43 samples, x -15.5..-10.5, y 77.8..78.4, z 184.9..189.9
+  listed wall 0.52 mm, 44 samples, x 10.2..15.5, y 77.9..78.4, z 184.9..189.9
+  listed wall 0.80 mm, 120 samples, x 17.1..20.5, y 77.7..78.4, z 208.3..213.5
+  listed wall 1.00 mm, 234 samples, x -15.5..-9.7, y 76.1..78.4, z 184.9..190.7
+  listed wall 1.01 mm, 227 samples, x 9.7..15.5, y 76.1..78.4, z 184.9..190.7
+  listed supported face, lowest point 2.4 mm above the bed, 23 mm2, x -17.5..-7.8, y 76.1..76.1, z 182.9..192.6: none: the roof of a post's collar room, a bridge of 9.7 mm
+  listed supported face, lowest point 2.4 mm above the bed, 23 mm2, x 7.8..17.5, y 76.1..76.1, z 182.9..192.6: none: the roof of a post's collar room, a bridge of 9.7 mm
+  listed supported face, lowest point 4.2 mm above the bed, 20 mm2, x 17.1..20.5, y 74.2..74.2, z 207.9..213.9: none: the floor of clip B, a bridge of 3.4 mm between its walls
+  listed supported face, lowest point 6.5 mm above the bed, 449 mm2, x -11.6..11.6, y 71.9..71.9, z 220.4..243.4: none: the roof of the board's slot, a bridge of 23 mm; the 0.5 mm lip before the board is the last layers
+  ok   bridge 23.1 mm span (limit 30) at 6.5 mm above the bed, 449 mm2
   ok   bridge 9.7 mm span (limit 30) at 2.4 mm above the bed, 23 mm2
   ok   bridge 9.7 mm span (limit 30) at 2.4 mm above the bed, 23 mm2
   ok   bridge 3.4 mm span (limit 30) at 4.2 mm above the bed, 20 mm2
-sensor_shim: 324 triangles, box 22.8 x 0.5 x 22.8 mm, bed side +y, 13896 wall samples
-  thinnest wall under 1.6: 0.50 mm, 1 places
-  listed wall 0.50 mm, 11694 samples, x 188.7..211.3, y 75.6..76.1, z 219.1..241.7
+sensor_shim: 116 triangles, box 22.8 x 0.5 x 22.8 mm, bed side +y, 7276 wall samples
+  thinnest wall under 1.6: 0.50 mm, 2 places
+  listed wall 0.50 mm, 5168 samples, x 188.6..211.0, y 75.6..76.1, z 220.6..243.2
+  listed wall 1.10 mm, 384 samples, x 188.6..189.7, y 75.6..76.0, z 226.7..237.1
 shaft: 5374 triangles, box 72.0 x 66.4 x 72.0 mm, bed side -y, 254393 wall samples
-  thinnest wall under 1.6: 0.07 mm, 19 places
-  listed wall 0.07 mm, 536 samples, x -9.7..-5.0, y 10.0..62.4, z 216.3..219.0
-  listed wall 0.07 mm, 536 samples, x -9.7..-5.0, y 10.0..62.4, z 241.8..244.5
-  listed wall 0.07 mm, 268 samples, x 14.6..14.7, y 10.0..62.4, z 227.7..227.8
-  listed wall 0.07 mm, 268 samples, x 14.6..14.7, y 10.0..62.4, z 233.0..233.1
-  listed wall 0.50 mm, 76 samples, x -31.2..-27.4, y 3.5..4.0, z 216.7..220.5
-  listed wall 0.50 mm, 81 samples, x -31.2..-27.4, y 3.5..4.0, z 240.3..244.2
-  listed wall 0.50 mm, 84 samples, x 27.4..31.2, y 3.5..4.0, z 240.3..244.1
-  listed wall 0.50 mm, 182 samples, x 27.4..31.3, y 3.5..4.0, z 216.6..220.5
-  listed wall 0.50 mm, 2324 samples, x -17.5..-4.9, y 7.5..62.4, z 239.1..250.0
-  listed wall 0.50 mm, 2410 samples, x -17.5..-4.9, y 7.5..62.4, z 210.7..221.7
-  listed wall 0.57 mm, 265 samples, x 14.5..14.7, y 10.0..62.4, z 227.6..227.8
-  listed wall 0.57 mm, 265 samples, x 14.5..14.7, y 10.0..62.4, z 233.0..233.2
-  FAIL wall 1.13 mm, 582 samples, x -9.9..-4.8, y 10.0..62.4, z 216.2..219.3
-  FAIL wall 1.13 mm, 582 samples, x -9.9..-4.8, y 10.0..62.4, z 241.5..244.6
-  FAIL wall 1.13 mm, 291 samples, x 14.3..14.7, y 10.0..62.4, z 227.5..227.8
-  FAIL wall 1.13 mm, 291 samples, x 14.3..14.7, y 10.0..62.4, z 233.0..233.3
-  FAIL wall 1.40 mm, 3500 samples, x 6.2..9.8, y 8.2..62.5, z 215.5..219.0
-  FAIL wall 1.40 mm, 3500 samples, x 6.1..9.3, y 8.2..62.5, z 241.8..245.5
-  FAIL wall 1.40 mm, 3500 samples, x -16.5..-13.5, y 8.2..62.5, z 228.5..231.7
-  listed supported face, lowest point 4.0 mm above the bed, 109 mm2, x -17.7..-5.9, y 7.5..7.5, z 238.3..250.1: None: the ceilings of the four square-nut slits (bridges of 7.9 mm) and of the rooms for the clamp screws' heads (11.8 mm)
-  listed supported face, lowest point 4.0 mm above the bed, 109 mm2, x -17.7..-5.9, y 7.5..7.5, z 210.7..222.5: None: the ceilings of the four square-nut slits (bridges of 7.9 mm) and of the rooms for the clamp screws' heads (11.8 mm)
-  listed supported face, lowest point 5.0 mm above the bed, 23 mm2, x -14.9..-8.8, y 8.5..8.5, z 226.9..233.9: None: the ceilings of the four square-nut slits (bridges of 7.9 mm) and of the rooms for the clamp screws' heads (11.8 mm)
-  listed supported face, lowest point 5.0 mm above the bed, 23 mm2, x 2.9..9.0, y 8.5..8.5, z 216.6..223.7: None: the ceilings of the four square-nut slits (bridges of 7.9 mm) and of the rooms for the clamp screws' heads (11.8 mm)
-  listed supported face, lowest point 5.0 mm above the bed, 23 mm2, x 2.9..9.0, y 8.5..8.5, z 237.1..244.2: None: the ceilings of the four square-nut slits (bridges of 7.9 mm) and of the rooms for the clamp screws' heads (11.8 mm)
-  FAIL supported face, lowest point 57.8 mm above the bed, 50 mm2, x -4.0..4.0, y 61.3..61.3, z 226.4..234.4: not in the Support table
+  thinnest wall under 1.6: 0.07 mm, 16 places
+  listed wall 0.07 mm, 536 samples, x -9.7..-5.0, y 10.0..62.4, z 217.8..220.5
+  listed wall 0.07 mm, 536 samples, x -9.7..-5.0, y 10.0..62.4, z 243.3..246.0
+  listed wall 0.07 mm, 536 samples, x 14.6..14.7, y 10.0..62.4, z 229.2..234.6
+  listed wall 0.50 mm, 76 samples, x -31.2..-27.4, y 3.5..4.0, z 218.2..222.0
+  listed wall 0.50 mm, 81 samples, x -31.2..-27.4, y 3.5..4.0, z 241.8..245.7
+  listed wall 0.50 mm, 84 samples, x 27.4..31.2, y 3.5..4.0, z 241.8..245.6
+  listed wall 0.50 mm, 182 samples, x 27.4..31.3, y 3.5..4.0, z 218.1..222.0
+  listed wall 0.50 mm, 2324 samples, x -17.5..-4.9, y 7.5..62.4, z 240.6..251.5
+  listed wall 0.50 mm, 2410 samples, x -17.5..-4.9, y 7.5..62.4, z 212.2..223.2
+  listed wall 0.57 mm, 530 samples, x 14.5..14.7, y 10.0..62.4, z 229.1..234.7
+  listed wall 1.13 mm, 582 samples, x -9.9..-4.8, y 10.0..62.4, z 217.7..220.8
+  listed wall 1.13 mm, 582 samples, x -9.9..-4.8, y 10.0..62.4, z 243.0..246.1
+  listed wall 1.13 mm, 582 samples, x 14.3..14.7, y 10.0..62.4, z 229.0..234.8
+  listed wall 1.40 mm, 3500 samples, x 6.2..9.8, y 8.2..62.5, z 217.0..220.5
+  listed wall 1.40 mm, 3500 samples, x 6.1..9.3, y 8.2..62.5, z 243.3..247.0
+  listed wall 1.40 mm, 3500 samples, x -16.5..-13.5, y 8.2..62.5, z 230.0..233.2
+  listed supported face, lowest point 4.0 mm above the bed, 109 mm2, x -17.7..-5.9, y 7.5..7.5, z 239.8..251.6: none: the roof of a room for a clamp screw's head (Ø11.8), a bridge of 11.8 mm
+  listed supported face, lowest point 4.0 mm above the bed, 109 mm2, x -17.7..-5.9, y 7.5..7.5, z 212.2..224.0: none: the roof of a room for a clamp screw's head (Ø11.8), a bridge of 11.8 mm
+  listed supported face, lowest point 5.0 mm above the bed, 23 mm2, x -14.9..-8.8, y 8.5..8.5, z 228.4..235.4: none: the roof of a room for a clamp screw's head (Ø11.8), a bridge of 11.8 mm
+  listed supported face, lowest point 5.0 mm above the bed, 23 mm2, x 2.9..9.0, y 8.5..8.5, z 218.1..225.2: none: the roof of a room for a clamp screw's head (Ø11.8), a bridge of 11.8 mm
+  listed supported face, lowest point 5.0 mm above the bed, 23 mm2, x 2.9..9.0, y 8.5..8.5, z 238.6..245.7: none: the roof of a room for a clamp screw's head (Ø11.8), a bridge of 11.8 mm
+  listed supported face, lowest point 57.8 mm above the bed, 50 mm2, x -4.0..4.0, y 61.3..61.3, z 227.9..235.9: none: the roof of the bore's end (Ø8), a bridge of 8 mm
   ok   bridge 11.8 mm span (limit 30) at 4.0 mm above the bed, 109 mm2
   ok   bridge 11.8 mm span (limit 30) at 4.0 mm above the bed, 109 mm2
   ok   bridge 8.0 mm span (limit 30) at 57.8 mm above the bed, 50 mm2
   ok   bridge 6.1 mm span (limit 30) at 5.0 mm above the bed, 23 mm2
   ok   bridge 6.1 mm span (limit 30) at 5.0 mm above the bed, 23 mm2
-sole: 8398 triangles, box 174.0 x 174.0 x 21.5 mm, bed side +z, 505110 wall samples
-  thinnest wall under 1.6: 0.06 mm, 13 places
-  FAIL wall 0.06 mm, 108 samples, x -62.5..-62.4, y 51.2..57.5, z 120.8..122.4
-  FAIL wall 0.07 mm, 109 samples, x 62.4..62.6, y 51.2..57.5, z 120.8..122.4
-  FAIL wall 0.11 mm, 66 samples, x -9.9..8.9, y -9.9..9.9, z 101.1..101.7
-  listed wall 0.50 mm, 131 samples, x 62.4..62.7, y 50.8..56.9, z 120.8..122.4
-  listed wall 0.51 mm, 130 samples, x -62.7..-62.4, y 50.8..56.9, z 120.8..122.4
-  listed wall 0.54 mm, 251 samples, x -9.9..8.5, y -9.9..9.9, z 101.0..101.7
-  listed wall 0.60 mm, 4100 samples, x 21.0..33.4, y 5.4..37.5, z 102.2..106.1
-  listed wall 1.00 mm, 49 samples, x 62.4..62.4, y 49.8..53.4, z 121.9..122.4
-  listed wall 1.01 mm, 63 samples, x -62.8..-62.4, y 49.8..55.2, z 121.5..122.4
-  listed wall 1.25 mm, 216 samples, x 13.1..16.0, y 17.1..19.5, z 108.4..114.3
-  listed wall 1.25 mm, 216 samples, x 21.5..24.4, y 2.1..4.6, z 108.4..114.3
-  listed wall 1.52 mm, 19 samples, x 29.9..29.9, y 8.0..8.0, z 102.0..105.5
-  listed wall 1.52 mm, 19 samples, x 21.9..21.9, y 21.9..21.9, z 102.0..105.5
-  listed supported face, lowest point 0.0 mm above the bed, 3353 mm2, x -84.8..84.8, y -84.9..73.2, z 120.6..122.4: None: the rim's chamfer on the bed, and the 45° sides of the pocket under the motor
-  listed supported face, lowest point 4.3 mm above the bed, 14 mm2, x -40.1..-35.9, y 53.9..58.1, z 118.1..118.1: None: the ends of the two pin holes, Ø4.2
-  listed supported face, lowest point 4.3 mm above the bed, 14 mm2, x 35.9..40.1, y 53.9..58.1, z 118.1..118.1: None: the ends of the two pin holes, Ø4.2
-  FAIL supported face, lowest point 14.0 mm above the bed, 24 mm2, x 21.8..28.2, y -3.2..3.2, z 108.4..108.4: not in the Support table
-  FAIL supported face, lowest point 14.0 mm above the bed, 24 mm2, x -28.2..-21.8, y -3.2..3.2, z 108.4..108.4: not in the Support table
-  FAIL supported face, lowest point 14.0 mm above the bed, 24 mm2, x -15.8..-9.2, y -24.9..-18.4, z 108.4..108.4: not in the Support table
-  FAIL supported face, lowest point 14.0 mm above the bed, 24 mm2, x -15.8..-9.2, y 18.4..24.9, z 108.4..108.4: not in the Support table
-  FAIL supported face, lowest point 14.0 mm above the bed, 24 mm2, x 9.2..15.8, y -24.9..-18.4, z 108.4..108.4: not in the Support table
-  FAIL supported face, lowest point 14.0 mm above the bed, 24 mm2, x 9.2..15.8, y 18.4..24.9, z 108.4..108.4: not in the Support table
-  FAIL supported face, lowest point 16.3 mm above the bed, 237 mm2, x 20.8..33.4, y 5.1..37.5, z 106.1..106.1: not in the Support table
-  listed bridge 136.0 mm span (limit 30) at 0.1 mm above the bed, 385 mm2
-  ok   bridge 15.4 mm span (limit 30) at 1.6 mm above the bed, 879 mm2
-  ok   bridge 15.4 mm span (limit 30) at 1.6 mm above the bed, 879 mm2
+sole: 8402 triangles, box 174.0 x 174.0 x 21.5 mm, bed side +z, 499734 wall samples
+  thinnest wall under 1.6: 0.07 mm, 14 places
+  listed wall 0.07 mm, 15 samples, x 2.1..3.7, y 8.3..9.2, z 101.9..102.2
+  listed wall 0.07 mm, 15 samples, x 8.3..9.9, y -2.3..-1.2, z 101.9..102.2
+  listed wall 0.21 mm, 5 samples, x 22.2..22.3, y 22.2..22.2, z 103.5..104.9
+  listed wall 0.60 mm, 6 samples, x 2.1..3.3, y 8.7..9.7, z 101.9..102.5
+  listed wall 0.60 mm, 6 samples, x 8.6..9.9, y -2.8..-1.7, z 101.9..102.5
+  listed wall 0.60 mm, 4093 samples, x 21.0..33.4, y 5.4..37.5, z 103.7..106.1
+  listed wall 0.69 mm, 1 samples, x 62.4..62.4, y 51.2..51.2, z 122.4..122.4
+  listed wall 1.00 mm, 1 samples, x -62.4..-62.4, y 51.2..51.2, z 122.4..122.4
+  listed wall 1.01 mm, 729 samples, x -9.9..11.6, y -9.9..11.1, z 101.1..103.5
+  listed wall 1.06 mm, 1 samples, x -62.4..-62.4, y 50.7..50.7, z 122.4..122.4
+  listed wall 1.09 mm, 236 samples, x 21.5..30.4, y 2.1..8.0, z 103.5..114.3
+  listed wall 1.25 mm, 217 samples, x 13.1..16.0, y 17.0..19.5, z 108.5..114.3
+  listed wall 1.28 mm, 17 samples, x 21.9..22.0, y 21.9..22.4, z 103.5..105.5
+  listed wall 1.37 mm, 2 samples, x 62.4..62.4, y 50.7..51.2, z 122.3..122.4
+  listed supported face, lowest point 0.0 mm above the bed, 3351 mm2, x -84.8..84.8, y -84.9..73.2, z 120.6..122.4: none: the rim's rounding of r 6 lies on the bed (the top face down): the first 1.8 mm of its height are over 45°, a first layer of 0.2 mm steps out by about 1.5. **Judge on the print**; a brim or a flat of 0.4 under the rounding would be the layout's
+  listed supported face, lowest point 4.3 mm above the bed, 14 mm2, x -40.1..-35.9, y 53.9..58.1, z 118.1..118.1: none: the roof of a pin's hole (Ø4.2), a bridge of 4 mm
+  listed supported face, lowest point 4.3 mm above the bed, 14 mm2, x 35.9..40.1, y 53.9..58.1, z 118.1..118.1: none: the roof of a pin's hole (Ø4.2), a bridge of 4 mm
+  listed supported face, lowest point 14.0 mm above the bed, 24 mm2, x 21.8..28.2, y -3.2..3.2, z 108.4..108.4: none: the roof of a foot screw's counterbore (Ø6.5), a bridge of 6.5 mm
+  listed supported face, lowest point 14.0 mm above the bed, 24 mm2, x -28.2..-21.8, y -3.2..3.2, z 108.4..108.4: none: the roof of a foot screw's counterbore (Ø6.5), a bridge of 6.5 mm
+  listed supported face, lowest point 14.0 mm above the bed, 24 mm2, x -15.8..-9.2, y -24.9..-18.4, z 108.4..108.4: none: the roof of a foot screw's counterbore (Ø6.5), a bridge of 6.5 mm
+  listed supported face, lowest point 14.0 mm above the bed, 24 mm2, x -15.8..-9.2, y 18.4..24.9, z 108.4..108.4: none: the roof of a foot screw's counterbore (Ø6.5), a bridge of 6.5 mm
+  listed supported face, lowest point 14.0 mm above the bed, 24 mm2, x 9.2..15.8, y -24.9..-18.4, z 108.4..108.4: none: the roof of a foot screw's counterbore (Ø6.5), a bridge of 6.5 mm
+  listed supported face, lowest point 14.0 mm above the bed, 24 mm2, x 9.2..15.8, y 18.4..24.9, z 108.4..108.4: none: the roof of a foot screw's counterbore (Ø6.5), a bridge of 6.5 mm
+  listed supported face, lowest point 16.3 mm above the bed, 237 mm2, x 20.8..33.4, y 5.1..37.5, z 106.1..106.1: none: the roof of the rise through the sole, a bridge of 12.6 mm
+  listed supported face, lowest point 18.3 mm above the bed, 7 mm2, x 7.9..10.9, y -4.0..-1.0, z 101.9..104.1: none (S1-36, TLT-04): the channel's floor (`CH6_FLOOR` 1.6, `MOUTH6`), a bridge of 16 mm wall to wall, 23 mm long; the sole prints top down. Its edge at 8.0 from the pan axis is rounded 1.2 (`MOUTH_R6`) on the side that prints last. **Unproven: fit test**, how the bridge and the round print
+  listed supported face, lowest point 18.3 mm above the bed, 7 mm2, x 1.0..4.0, y 7.9..10.9, z 101.9..104.1: none (S1-36, TLT-04): the channel's floor (`CH6_FLOOR` 1.6, `MOUTH6`), a bridge of 16 mm wall to wall, 23 mm long; the sole prints top down. Its edge at 8.0 from the pan axis is rounded 1.2 (`MOUTH_R6`) on the side that prints last. **Unproven: fit test**, how the bridge and the round print
+  listed supported face, lowest point 18.9 mm above the bed, 363 mm2, x 3.3..30.3, y -2.7..22.1, z 103.2..103.5: none (S1-36, TLT-04): the channel's floor (`CH6_FLOOR` 1.6, `MOUTH6`), a bridge of 16 mm wall to wall, 23 mm long; the sole prints top down. Its edge at 8.0 from the pan axis is rounded 1.2 (`MOUTH_R6`) on the side that prints last. **Unproven: fit test**, how the bridge and the round print
+  listed bridge 134.3 mm span (limit 30) at 0.1 mm above the bed, 386 mm2
+  ok   bridge 24.5 mm span (limit 30) at 18.9 mm above the bed, 353 mm2
+  ok   bridge 18.5 mm span (limit 30) at 1.6 mm above the bed, 889 mm2
+  ok   bridge 18.5 mm span (limit 30) at 1.6 mm above the bed, 889 mm2
   ok   bridge 12.6 mm span (limit 30) at 16.3 mm above the bed, 237 mm2
-  ok   bridge 6.5 mm span (limit 30) at 14.0 mm above the bed, 24 mm2
+  ok   channel's floor: a bridge 16.0 mm wide at 18.9 above the bed, 353 mm2
 spacer: 1104 triangles, box 34.5 x 35.1 x 34.5 mm, bed side -y, 107456 wall samples
   thinnest wall under 1.6: none (every sample at 6 mm or more, or above 1.6)
 spacer_trim: 4416 triangles, box 34.5 x 35.3 x 169.5 mm, bed side -y, 429824 wall samples
@@ -254,4 +273,4 @@ spacer_trim: 4416 triangles, box 34.5 x 35.3 x 169.5 mm, bed side -y, 429824 wal
 stop_filler: 112 triangles, box 10.5 x 3.7 x 4.9 mm, bed side +y, 1414 wall samples
   thinnest wall under 1.6: none (every sample at 6 mm or more, or above 1.6)
 
-FAIL: arm wall 1.54, arm support h15.0, arm support h46.7, arm support h50.7, arm support h50.7, arm support h53.8, back_lid support h137.4, back_lid support h148.2, disc wall 0.41, disc wall 0.41, disc wall 0.63, disc wall 0.79, disc wall 0.82, disc wall 0.82, disc wall 1.00, disc wall 1.00, disc wall 1.38, disc wall 1.38, disc support h1.0, disc support h1.0, disc support h3.0, disc support h3.0, disc support h3.0, disc bridge 38, disc_L wall 0.41, disc_L wall 0.41, disc_L wall 0.63, disc_L wall 0.79, disc_L wall 0.82, disc_L wall 0.82, disc_L wall 1.00, disc_L wall 1.00, disc_L wall 1.38, disc_L wall 1.38, disc_L support h0.0, disc_L support h1.0, disc_L support h1.0, disc_L support h3.0, disc_L support h3.0, disc_L support h3.0, disc_L bridge 38, pulley_100T wall 1.34, pulley_120T wall 1.33, saddle wall 1.28, saddle support h5.7, sensor_bridge wall 0.40, sensor_bridge wall 1.22, sensor_bridge support h4.2, shaft wall 1.13, shaft wall 1.13, shaft wall 1.13, shaft wall 1.13, shaft wall 1.40, shaft wall 1.40, shaft wall 1.40, shaft support h57.8, sole wall 0.06, sole wall 0.07, sole wall 0.11, sole support h14.0, sole support h14.0, sole support h14.0, sole support h14.0, sole support h14.0, sole support h14.0, sole support h16.3
+all ok: nothing but what the notes list

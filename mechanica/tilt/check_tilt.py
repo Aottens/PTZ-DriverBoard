@@ -668,9 +668,11 @@ def check():
     slides("TLT-11", "the other reduction: the 120T straight back off the shaft, lid, bridge and the three ties off (the belt comes with it, over the 16T's flange by tilt_geom)", part("print_tilt_pulley_120T", "print_tilt_magnet_plug", "koop_tilt_magnet"),
            [t for t in no_bridge if not t[0].startswith(("print_tilt_pulley", "print_tilt_magnet_plug", "koop_tilt_magnet")) and "/tie M3" not in t[0]])   # the turning bodies here are copies: their names are in t[0]
     # at the slot's top, where the belt is lifted off, the plate's lug meets the bridge's lower end on its way back (found by this sweep): the plate is let down to where it runs first
-    slides("TLT-10", "motor out: plate, motor and 16T straight back, let down to where it runs at 7.5:1 (%.1f mm below the axis); lid off, the bridge and the 120T in place, the cam turned back and the belt lifted off (neither drawn)" % tg.centres(*tg.SETUPS["7.5:1"]),
-           part("print_tilt_motor_plate", "koop_tilt_GT2_16T") + screws("koop_tilt_fixed", "motor M3") + named("ref_tilt_motor", "tilt motor 7.5:1"),
-           [t for t in no_lid if not t[0].startswith(("print_tilt_motor_plate", "koop_tilt_GT2_16T", "print_tilt_cam")) and not t[1].name.startswith(("plate M3", "motor M3"))])
+    mid_up = M3.create()                                                       # S1-36: the lead slot is at the middle of the travel, so the motor comes out and goes in there: the plate drawn at 7.5:1 is raised to it
+    mid_up.translation = V3.create(0, 0, (tg.centres(*tg.SETUPS["7.5:1"]) - sum(tg.belts6(tg.FORMS6["F174S"])[1]) / 2) / 10)
+    slides("TLT-10", "motor out: plate, motor and 16T straight back, at the middle of the travel where the lead slot is (%.1f mm below the axis, the lead bushing through the slot); lid off, the bridge and the 120T in place, the cam turned back and the belt lifted off (neither drawn)" % (sum(tg.belts6(tg.FORMS6["F174S"])[1]) / 2),
+           moved(part("print_tilt_motor_plate", "koop_tilt_GT2_16T") + screws("koop_tilt_fixed", "motor M3") + named("ref_tilt_motor", "tilt motor 7.5:1"), mid_up),
+           [t for t in no_lid if not t[0].startswith(("print_tilt_motor_plate", "koop_tilt_GT2_16T", "print_tilt_cam")) and not t[1].name.startswith(("plate M3", "motor M3", "jack "))])   # the jack's bolt stands on the lug at 7.5:1 only
     slides("R3, TLT-10", "the motor with its lead bushing in at the middle of its travel: out of its place straight to the back, the bushing through the lead slot (z %.2f .. %.2f)" % (
         (tg.FORMS6["F174S"]["h"] - sum(tg.belts6(tg.FORMS6["F174S"])[1]) / 2) - tg.LEAD_SLOT6 / 2, (tg.FORMS6["F174S"]["h"] - sum(tg.belts6(tg.FORMS6["F174S"])[1]) / 2) + tg.LEAD_SLOT6 / 2),
         named("ref_tilt_motor", "tilt motor slot middle"), arm_only, dist=60.0, step=2.5)
