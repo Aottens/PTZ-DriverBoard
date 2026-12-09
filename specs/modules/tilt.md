@@ -1195,36 +1195,41 @@ under the channel,** so no cable lies on the pan flange's top in either hand, an
 - Not covered: the build (`build_tilt.py` still cuts the channel down to the flange), `check_print.py` on it, and
   how the round prints on the bridge's first layers: a fit print.
 
-### The sensor board as chosen: the white module (S1-35, 2026-12-09)
+### The sensor board as chosen: the white module, its cable soldered on (S1-35, 2026-12-09)
 
 **The owner chose the white 23 × 23 module he has** (chat, 2026-12-09: "Volgens mij heb ik het witte bordje zelfs
 in huis! Dus die."), TinyTronics 004634, and sent the shop's two photographs and its table (23 × 23, holes Ø3.7).
 They show, chip's side up: one row of four pads on one edge, **DIR, SCL, SDA, GPO**; one row of three on the
-opposite edge, **VCC, OUT, GND**; the AS5600 in the centre; a hole in each corner; R1 (0 Ω), R2, R3 (10 kΩ), R4, C1
-and C2 round the chip. No pad's place is dimensioned: the rows are taken 2.5 mm in from their edges and centred
-on them, the holes 3.0 in (ASSUMED, `SENSOR_PADS6`, `SENSOR_HOLE6`), for the owner to measure.
+opposite edge, **VCC, OUT, GND**; the AS5600 in the centre; a hole in each corner; R1 to R4, C1 and C2 round the
+chip. No pad's place is dimensioned: the rows are taken 2.5 mm in from their edges and centred on them, the holes
+3.0 in (ASSUMED, `SENSOR_PADS6`, `SENSOR_HOLE6`), for the owner to measure.
 
-Laid out on it (Claude's choices, knobs in `tilt_geom.py`; `--sensor` exits 0, "B3 the header sits on pads the
-chosen board has" +1.84):
+**How this board is wired, as its users write** (read 2026-12-09; no schematic of it was found): VCC and GND on one
+edge, SCL and SDA on the other, DIR tied to GND (it is joined to nothing on the board and must not float), OUT and
+GPO left free. GPO is reported joined to GND through a resistor on the white board (R4, about 1 kΩ, by two users of
+the SimpleFOC forum and tk233's notes; one user names R1), so nothing is fed through that pad. The board runs on
+3.3 V as delivered, which is what the driver board's sensor port gives. Pages: tk233.gitbook.io
+`/notes/electrical/as5600-modification`; community.simplefoc.com `/t/as5600-angle-sensor-support/42?page=3`;
+github.com/RobTillaart/AS5600; shillehtek.com's manual of its 23 × 23 AS5600 module.
 
-- **The row of four lies east, DIR at the top,** the chip towards the magnet. The side-entry S4B-XH-A stands on the
-  rear with its four pins in that row, its mouth east, 4.9 mm past the board's edge (x 16.4; its pins 1.8 from its
-  back end, ASSUMED: `HDR_PIN6`), centred on the axis in height (`HDR5_Z` 0.0; it was 6.2 above it).
-- **One plug, two links.** The cable's XHP-4 brings GND, SCL, SDA, VCC onto DIR, SCL, SDA, GPO. GND on the DIR pad
-  ties DIR low (clockwise counts up) and VCC on the GPO pad feeds the board, each over a link of thin wire
-  (30 AWG, Ø0.5 over its insulation) on the chip's side along the board's upper and lower edge to the GND and VCC
-  pads, glued down. GPO is the chip's PGO pin, which its datasheet gives an internal pull-up; **the owner checks
-  with a meter, before soldering, that the GPO pad is not joined to GND and what DIR is joined to** (fit test).
-  Not chosen: a second header and plug on the west edge, which still needs DIR tied on the board.
-- **The header's tails are cut to 0.5 mm on the chip's side.** They come through at r 9.0 to 9.8, where the tie
-  heads turn (r 9.1 to 14.6, 2.05 before the board at the smallest gap): with 1.5 between moving and fixed, 0.55 is
-  left for tails, links and any part of the board beyond r 9.1 (+0.05).
-- **The bridge plate's notch** is x ≥ 6.2, z ≥ −7.2 from the axis, open east and up (`BRIDGE_NOTCH6`; it was 1.3
-  and −1.0): 81 % of the board stays backed. **Clip B** keeps its place (`CLIP6`): the plug's bend to it is 20.2 mm
-  (30 allowed), the board's way in passes 5.50 over it.
-- Margins: header and plug under the lid +0.55 (it was +1.69: the plug ends at x 21.5, further out under the round
-  back); the wires' bend under the lid +1.03, counted on the wires, not on the header's top as before; the plug's
-  way in +15.6; fingers +11.6.
+**The owner chose to solder the cable to the board** (chat, 2026-12-09: "Draden direct solderen"), over a header
+with R4 taken off. Laid out (Claude's choices, knobs in `tilt_geom.py`; `--sensor` exits 0, "B3 the wires land on
+pads the chosen board has" +1.84):
+
+- **The row of four lies east, DIR at the top,** the chip towards the magnet. The cable's four wires are soldered
+  to VCC, GND, SCL and SDA from the rear, and a short link joins DIR to GND, on the rear too. No header, no plug at
+  the board, no notch in the bridge plate: the plate stays whole. The cable unplugs at the driver board (PHR-4);
+  the bridge comes off with the board on its cable, and to change the board its four wires are soldered over.
+- **The shims behind the board are slotted** for |z| ≤ 5.5 from x −10.3 to their east edge (`WIRE_CH6`): joints and
+  wires lie there, between the board's rear and the plate (+0.30 round the joints, a joint taken as r 1.0 and 0.6
+  high, ASSUMED). The wires of the west row cross the east row's joints: 0.6 + 1.3 of the 2.5 behind the board,
+  +0.10 left with one shim before the board, which is the most that may go there (`SHIMS_FRONT6`). A strip of 6.0
+  above and below the slot backs the board (55 %).
+- **Nothing is added on the chip's side.** The pads lie at r 9.0 to 9.8, where the tie heads turn (r 9.1 to 14.6,
+  2.05 before the board at the smallest gap): the wires end in the board and what solder comes through is filed to
+  0.3 mm at most (+0.25 of the 0.55 that is left).
+- The four wires leave the slot east at the board's edge (x 11.5) and turn down to **clip B**, which keeps its place
+  (`CLIP6`): 18.1 mm free to it (30 allowed); under the lid +6.00.
 
 What else was read on 2026-12-09, kept for the record:
 
@@ -1458,9 +1463,10 @@ last change.
 ## Open points
 
 - **The white sensor board's pads are placed from photographs** (S1-35): the rows 2.5 in from their edges and centred,
-  the holes 3.0 in, the S4B-XH-A's pins 1.8 from its back end, all ASSUMED; what GPO and DIR are joined to on the
-  board is not known. The owner measures and checks before the bridge is printed. → `tests/hardware/tilt-fit-test.md`
-- **The header's new place, the notch and the two links are in `tilt_geom.py` only** (S1-35). → S1-36
+  the holes 3.0 in, a joint r 1.0 and 0.6 high, all ASSUMED; what GPO and DIR are joined to on the board is read
+  from users' reports, not from a schematic. The owner measures and checks. → `tests/hardware/tilt-fit-test.md`
+- **The slotted shim and the whole bridge plate are in `tilt_geom.py` only** (S1-35); `build_tilt.py:517` and `:635`
+  still read `BRIDGE_NOTCH6` and `HDR5_Z`, which are gone, and will stop there. → S1-36
 - **The channel's floor, its rounded edge and the two gussets are in `tilt_geom.py` only** (S1-33: `CH6_FLOOR`,
   `MOUTH6`, `MOUTH_R6`): `build_tilt.py` cuts the channel down to the flange, and `check_print.py` has not seen the
   floor as a bridge. → S1-36

@@ -4,23 +4,26 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
-## 2026-12-09 — The tilt sensor is the white AS5600 module, one plug on its row of four
+## 2026-12-09 — The tilt sensor is the white AS5600 module, its cable soldered to it
 
 **Decision:** the owner chose the white 23 × 23 AS5600 module he has (TinyTronics 004634, €3.00, magnet included;
-chat: "Volgens mij heb ik het witte bordje zelfs in huis! Dus die."). Its pads, from the shop's photographs: DIR,
-SCL, SDA, GPO on one edge, VCC, OUT, GND on the opposite one. Claude's layout (S1-35): a side-entry S4B-XH-A on the
-rear in the row of four, east, with GND, SCL, SDA, VCC on it and two wire links on the chip's side (DIR to GND, GPO
-to VCC); the header's tails cut to 0.5 mm (`tilt_geom.py` `SENSOR_PADS6`, `HDR5_Z`, `HDR_PIN6`, `TAIL_MAX6`).
+chat: "Volgens mij heb ik het witte bordje zelfs in huis! Dus die.") and, after asking how these boards are wired,
+to solder the cable to it ("Draden direct solderen"). Pads, from the shop's photographs: DIR, SCL, SDA, GPO on one
+edge, VCC, OUT, GND on the opposite one. The four wires go on VCC, GND, SCL, SDA from the rear, a link joins DIR to
+GND, OUT and GPO stay free; the shims behind the board are slotted for joints and wires and the bridge plate stays
+whole (`tilt_geom.py` `SENSOR_PADS6`, `WIRE_CH6`, `SHIMS_FRONT6`, `TAIL_MAX6`).
 
-**Alternatives considered:** the Adafruit 6357, documented by its EagleCAD file but with two JST SH sockets on the
-chip's side that stand 0.9 mm into the turning tie heads (the magnet 2.4 mm further back, or the sockets taken
-off); a header and plug on each edge of the white module.
+**Alternatives considered:** a side-entry header in the row of four with VCC brought in on the GPO pad (Claude's
+first layout, in this PR's history): users of this board report GPO joined to GND through a resistor, so R4 would
+have to come off, and the header's tails had 0.05 mm under the turning tie heads. The Adafruit 6357, documented by
+its EagleCAD file but with two JST SH sockets that stand 0.9 mm into those tie heads.
 
-**Why:** the board is in the house and its chip's side is nearly bare, so nothing else in the head moves. One plug
-keeps the cable as it was (PHR-4 to XHP-4); landing GND on DIR ties DIR low with the same wire.
+**Why:** it is how this board is wired everywhere, nothing is taken off a new board, and the tightest margin of the
+sensor group goes. The price: no plug at the sensor; the cable unplugs at the driver board and a new board means
+four joints.
 
-**Reversal trigger:** the owner's meter shows GPO joined to GND on the board, or the rows are not where the
-photographs suggest: then the links or the header's place follow the board. `--sensor`'s B3 line holds the pads.
+**Reversal trigger:** the owner's measures put the rows elsewhere, or a wire over a joint is higher than 1.9 mm
+behind the board: then the slot or the shims follow. A wish for a plug at the sensor brings the header back, with R4.
 
 ---
 
