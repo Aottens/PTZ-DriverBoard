@@ -1,13 +1,13 @@
 document: Untitled | timeline: 655 items, errors or warnings: []
-loose, outside the assembly: ['print_tilt_disc_L', 'print_tilt_fit_bearing', 'print_tilt_fit_clamp', 'print_tilt_pulley_100T', 'print_tilt_sensor_shim', 'print_tilt_spacer_trim', 'print_tilt_stop_filler']
+loose, outside the assembly: ['print_tilt_disc_L', 'print_tilt_fit_bearing', 'print_tilt_fit_clamp', 'print_tilt_pulley_104T', 'print_tilt_sensor_shim', 'print_tilt_spacer_trim', 'print_tilt_stop_filler']
 fit tests inside the assembly (must be none): []
 ok   TLT-06 tilt axis 130.0 mm above the flange (at most 140: R6 raised the 125 to 140; F174S stands at 130.0 by the owner's ruling of 2026-12-09), 0.00 mm east of the pan axis
 ok   TLT-07 camera's near side at y -21.500000000000004 in the model (tilt_geom: -21.5); its centre 84.0 / 96.5 mm off the pan axis for 125 / 150 mm wide (at most 84 / 97), bracket as ASSUMED
 ok   TLT-08 disc, clamp and knob reach 47.4 mm from the tilt axis (koop_tilt_turning_clamp), at most 104
 ok   TLT-11 7.5:1: 6.03 teeth in mesh without idlers (at least 6), by tilt_geom
-ok   TLT-11 6.25:1: 6.35 teeth in mesh without idlers (at least 6), by tilt_geom
+ok   TLT-11 6.5:1: 6.33 teeth in mesh without idlers (at least 6), by tilt_geom
 ok   TLT-10 (K2) 7.5:1: the belt of 320 mm goes over the 16T's flange with the motor at the slot's top, by tilt_geom: it needs 311.4 mm there
-ok   TLT-10 (K2) 6.25:1: the belt of 290 mm goes over the 16T's flange with the motor at the slot's top, by tilt_geom: it needs 286.9 mm there
+ok   TLT-10 (K2) 6.5:1: the belt of 300 mm goes over the 16T's flange with the motor at the slot's top, by tilt_geom: it needs 291.7 mm there
 note TLT-37 the arm is open at its back; whether it is stiff enough with the lid carrying nothing is form_e.py --back's line TLT-41, a calculation on JOINT5 as built here, not a test of this model. Its openings: the arm's back (84 wide from the sole's top to the head's crown): the lid, hooked under the head, two M3 low; it carries nothing in the calculation; wire port in the arm's face (Ø10 at x 33.5, z 30): a printed grommet round the camera's cable; open; two rise holes through the sole into the bays (14 x 10 each): nothing: they lie under the bays, inside the arm; front bearing's seat in the arm's face (Ø42): the bearing itself, behind the disc; hole for the motor's leads over the east rail (6 x 6): nothing: inside the arm
 ok   TLT-43 a the widest non-tilting printed point is 87.00 mm from the pan axis (print_tilt_back_lid/back_lid), at most 87.05; 8 bodies
 ok   TLT-43 b the sole's rim: 1 cylinder faces about the pan axis, diameters [174.0] (2 x R_BASE +- 0.3), 36 of 36 ten-degree sectors covered
@@ -24,14 +24,15 @@ ok   TLT-43 F174S the tilt axis is 130.00 mm above the flange (form F174S: 130.0
 expected koop_tilt_GT2_16T <> ref_tilt_belt: 1 (the belt lies on its pulley)
 expected koop_tilt_turning_clamp <> koop_tilt_turning_clamp_screws: 2 (the clamp's screws in its own threads)
 expected koop_tilt_turning_clamp <> ref_tilt_bracket: 1 (the bracket's dovetail in the clamp's jaws)
-FAIL TLT-33 CLASH at tilt 0: print_tilt_arm <> ref_tilt_wires: 1 pairs, 40.0 mm3; the largest (40.0, 'arm', 'cables: trunk, motor, camera')
+FAIL TLT-33 CLASH at tilt 0: print_tilt_arm <> ref_tilt_wires: 1 pairs, 0.1 mm3; the largest (0.1, 'arm', 'cables: trunk, motor, camera')
 expected print_tilt_pulley_120T <> ref_tilt_belt: 1 (the belt lies on its pulley)
+FAIL TLT-33 CLASH at tilt 0: print_tilt_saddle <> ref_tilt_wires: 1 pairs, 0.1 mm3; the largest (0.1, 'saddle', 'cables: trunk, motor, camera')
 expected ref_tilt_bracket <> ref_tilt_swing: 2 (references drawn through each other)
 expected ref_tilt_camera <> ref_tilt_lens: 1 (references drawn through each other)
 expected ref_tilt_camera <> ref_tilt_swing: 1 (references drawn through each other)
 expected ref_tilt_hdmi_zone <> ref_tilt_swing: 1 (references drawn through each other)
 expected ref_tilt_lens <> ref_tilt_swing: 1 (references drawn through each other)
-FAIL TLT-33 tilt 0: 1 unexpected interferences among 395 bodies
+FAIL TLT-33 tilt 0: 2 unexpected interferences among 395 bodies
 ok   TLT-33 tilt -90 degrees: no interference
 ok   TLT-33 tilt -45 degrees: no interference
 ok   TLT-33 tilt +45 degrees: no interference
@@ -45,11 +46,11 @@ ok   TLT-33 set-up 7.5:1, tilt -90, pan -170 degrees, against 283 bodies of base
 ok   TLT-33 set-up 7.5:1, tilt -90, pan +170 degrees, against 283 bodies of base and pan stage: no interference
 ok   TLT-33 set-up 7.5:1, tilt +90, pan -170 degrees, against 283 bodies of base and pan stage: no interference
 ok   TLT-33 set-up 7.5:1, tilt +90, pan +170 degrees, against 283 bodies of base and pan stage: no interference
-ok   TLT-11, TLT-33 set-up 6.25:1 in place (pulley, belt, motor: 3 bodies): no interference; belt to the nearest fixed part 2.33 mm (print_tilt_arm/arm), at least 1.5
-ok   TLT-33 set-up 6.25:1, tilt -90, pan -170 degrees, against 283 bodies of base and pan stage: no interference
-ok   TLT-33 set-up 6.25:1, tilt -90, pan +170 degrees, against 283 bodies of base and pan stage: no interference
-ok   TLT-33 set-up 6.25:1, tilt +90, pan -170 degrees, against 283 bodies of base and pan stage: no interference
-ok   TLT-33 set-up 6.25:1, tilt +90, pan +170 degrees, against 283 bodies of base and pan stage: no interference
+ok   TLT-11, TLT-33 set-up 6.5:1 in place (pulley, belt, motor: 3 bodies): no interference; belt to the nearest fixed part 2.90 mm (print_tilt_arm/arm), at least 1.5
+ok   TLT-33 set-up 6.5:1, tilt -90, pan -170 degrees, against 283 bodies of base and pan stage: no interference
+ok   TLT-33 set-up 6.5:1, tilt -90, pan +170 degrees, against 283 bodies of base and pan stage: no interference
+ok   TLT-33 set-up 6.5:1, tilt +90, pan -170 degrees, against 283 bodies of base and pan stage: no interference
+ok   TLT-33 set-up 6.5:1, tilt +90, pan +170 degrees, against 283 bodies of base and pan stage: no interference
 ok   TLT-10, TLT-33 motor at the slot upper end: no interference
 ok   TLT-10, TLT-33 motor at the slot lower end: no interference
 ok   TLT-33 pan -170 degrees, tilt 0, against 283 bodies of base and pan stage: no interference
@@ -116,7 +117,7 @@ ok   TLT-28 print print_tilt_fit_clamp: box 5 x 44 x 52 mm, bed side +y: 0 faces
 ok   TLT-28 print print_tilt_joint_pin_1: box 4 x 4 x 8 mm, bed side -z: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_joint_pin_2: box 4 x 4 x 8 mm, bed side -z: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_motor_plate: box 4 x 41 x 60 mm, bed side -y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
-ok   TLT-28 print print_tilt_pulley_100T: box 10 x 67 x 67 mm, bed side +y: 4 faces look down, 333 mm2 in all; the largest: (height above bed, mm2, box) [(7.8, 275.5, 65.2, 65.2), (2.0, 19.2, 6.0, 6.0)]
+ok   TLT-28 print print_tilt_pulley_104T: box 10 x 70 x 70 mm, bed side +y: 4 faces look down, 344 mm2 in all; the largest: (height above bed, mm2, box) [(7.8, 286.5, 67.7, 67.7), (2.0, 19.2, 6.0, 6.0)]
 ok   TLT-28 print print_tilt_pulley_120T: box 10 x 80 x 80 mm, bed side +y: 4 faces look down, 388 mm2 in all; the largest: (height above bed, mm2, box) [(7.8, 330.4, 77.9, 77.9), (2.0, 19.2, 6.0, 6.0)]
 ok   TLT-28 print print_tilt_saddle: box 8 x 9 x 13 mm, bed side -z: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_sensor_bridge: box 7 x 40 x 63 mm, bed side +y: 4 faces look down, 415 mm2 in all; the largest: (height above bed, mm2, box) [(6.5, 348.9, 23.4, 23.4), (2.4, 22.9, 9.7, 9.7), (4.2, 20.4, 3.4, 6.0)]
@@ -130,4 +131,3 @@ ok   TLT-28 print print_tilt_spacer_trim: box 34 x 35 x 35 mm, bed side -y: 0 fa
 ok   TLT-28 print print_tilt_spacer_trim: box 34 x 35 x 35 mm, bed side -y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_stop_filler: box 4 x 5 x 10 mm, bed side +y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 check done
-
