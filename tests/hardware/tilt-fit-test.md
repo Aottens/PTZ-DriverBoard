@@ -81,6 +81,11 @@ built, S1-30: a ring left out over the cable channel).
 - [ ] The board with its wires slides into the bridge from the east, the wires in the shims' slot, with at most
       one shim before the board; the wires are not pinched between board and plate.
 - [ ] Sensor bridge: the 0.5 mm lip before the board is flat within 0.2 mm (it sets the gap); clip B's nibs are whole.
+- [ ] The sensor board: the chip's centre is ___ mm from the board's centre across and ___ along (0.15 at most,
+      `tilt_calc.py`; measure from two edges to the chip's sides with the calliper).
+- [ ] Sensor bridge's fits (S1-34, `POST_STEPS6`): of the collar coupons at 0.0, 0.05 and 0.10 a side, the tightest
+      that goes over the printed post by hand is ___; of the board slot coupons, the tightest the board slides into
+      is ___. Both should be 0.05; a looser one costs the sensor its margin (0.01 mm by the calculation).
 - [ ] Sole on arm, eight screws: no step at the joint larger than 0.2 mm round the outside; the fillet's foot sits
       in the sole's recess with an even seam (model: 0.4 mm).
 
@@ -157,6 +162,9 @@ built, S1-30: a ring left out over the cable channel).
       tilt changes by less than 0.2°).
 - [ ] The sensor reads the magnet at a field strength inside its datasheet's range (gap 0.5 mm by the model). If
       not: move a shim.
+- [ ] The sensor's angle against a reference (a phone's inclinometer on the disc) from -90° to +90° in steps of 15°:
+      the largest difference after taking out the mean is ___° (±0.48 at most, TLT-20). More: the firmware's table
+      (DECISIONS.md, 2026-12-09) and note it here.
 - [ ] The sensor's cable holds in clip A and clip B and stays clear of the 120T and the belt over ±90°, also when
       the head is shaken.
 

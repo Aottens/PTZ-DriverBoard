@@ -4,6 +4,28 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-09 — The tilt sensor's board sits on fits of 0.05 a side, the magnet stays on the tilt shaft
+
+**Decision:** S1-34 found the magnet 0.34 mm off the chip (root sum of squares of eight causes, `tilt_calc.py`)
+against the AS5600's 0.25 (datasheet v1-06 p. 33). Asked whether the sensor should go on the motor's back, the owner
+accepted that it stays on the tilt shaft (MEC-02: absolute at boot needs the output axis) and said "check, doe wat
+nodig is". The bridge's collars on their posts and the board in the bridge's slot get 0.05 a side, all four sides
+(`tilt_geom.py` `POST_FIT6`, `BOARD_FIT6`; they were 0.15, and 0.2 with 0.5 east): 0.24 by the same sum. The fit
+test prints both in steps of 0.0, 0.05 and 0.10 (`POST_STEPS6`) and keeps the snug one.
+
+**Alternatives considered:** the board located by two pins in its corner holes on the bearings' block (about 0.27,
+the holes' places unknown); the offset accepted and taken out by a table measured on the head in firmware; the
+magnet on the motor's back (loses the position after a restart behind 7.5:1, needs a homing move: ENC-06).
+
+**Why:** the board's side was 0.31 of the 0.34, on three fits in series; tightening two of them is the smallest
+change and keeps the layout. The margin is 0.01 mm on five ASSUMED inputs.
+
+**Reversal trigger:** the fit test's angle check (step 11) shows more than ±0.48° against a reference, or the chip
+lies more than 0.15 off the board's centre: then the firmware table (the knob), and if that is not enough, the
+pins.
+
+---
+
 ## 2026-12-09 — The tilt sensor is the white AS5600 module, its cable soldered to it
 
 **Decision:** the owner chose the white 23 × 23 AS5600 module he has (TinyTronics 004634, €3.00, magnet included;

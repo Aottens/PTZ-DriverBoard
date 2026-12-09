@@ -1260,13 +1260,15 @@ What else was read on 2026-12-09, kept for the record:
 
 - **TLT-09 met by calculation.** 3 x 0.45 x 7.5 = 10.12 N·m, 260 N at r 39 on a finger 15.0 x 4.0, 3.25 from its
   root: 5.6 N/mm² across layers (10), shear 4.3, on the filler 18.5 and the fillers on the groove's end 14.1 (45).
-- **TLT-19, TLT-20 not met.** What puts the magnet off the chip's centre: journal 0.075 and lean 0.048 (0.15 play,
-  ASSUMED), magnet in pocket 0.05, pocket off axis 0.10 (ASSUMED), posts off the seats 0.10 (ASSUMED), collars on
-  posts 0.15 (`post_fit`), board in its slot 0.20 (ASSUMED), chip on board 0.15 (ASSUMED): 0.34 root sum of squares,
-  0.87 all at once, against the AS5600's 0.25 (datasheet v1-06 p. 33, "the maximum allowed displacement of the
-  rotational axis of the reference magnet from the center of the package"). The board's side is 0.31 of it. The
-  datasheet gives no angle error against displacement, so the window of ±0.48° is not calculated; a fixed offset's
-  error repeats with the angle. How to close it is the owner's choice.
+- **TLT-19, TLT-20 met by calculation, by 0.01 mm.** What puts the magnet off the chip's centre: journal 0.075 and
+  lean 0.048 (0.15 play, ASSUMED), magnet in pocket 0.05, pocket off axis 0.10 (ASSUMED), posts off the seats 0.10
+  (ASSUMED), collars on posts 0.05 (`POST_FIT6`), board in its slot 0.05 (`BOARD_FIT6`), chip on board 0.15
+  (ASSUMED): 0.24 root sum of squares, 0.62 all at once, against the AS5600's 0.25 (datasheet v1-06 p. 33, "the
+  maximum allowed displacement of the rotational axis of the reference magnet from the center of the package"). With
+  the fits first laid out (collars 0.15, slot 0.2 and 0.5 east) it was 0.34: the owner's ruling, `DECISIONS.md`
+  2026-12-09. The datasheet gives no angle error against displacement, so the window of ±0.48° is checked on the
+  head (fit test, step 11); a fixed offset's error repeats with the angle, and a table measured on the head in
+  firmware is the knob that takes it out.
 
 ## Results (fifth pass, 2026-12-03)
 

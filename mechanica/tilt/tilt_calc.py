@@ -43,9 +43,9 @@ CONTACT = 45.0               # N/mm2: PETG yields at about this in compression (
 # --- F174S's sensor stack (TLT-19, TLT-20): every input that is not tilt_geom.py's ---
 JOURNAL_PLAY = 0.15          # mm diametral: the printed journal in a 6806's bore (pan_calc.py's 0.15, ASSUMED)
 SPIGOT_RUNOUT = 0.10         # mm: the magnet's pocket off the journal's axis, one print (ASSUMED printer error; the fit print shows it)
-POST_FIT = 0.15              # mm a side: build_tilt.py PARAMS "post_fit", the bridge's collars on its two posts
+POST_FIT = tg.POST_FIT6      # mm a side: the bridge's collars on its two posts (S1-34: 0.05, was build_tilt.py's post_fit 0.15)
 POST_PLACE = 0.10            # mm: the posts off the bearing seat's axis, one print with the bearings' block (ASSUMED)
-BOARD_FIT = 0.20             # mm a side: the board in the bridge's slot (build_tilt.py:518 has 0.2 on three sides and 0.5 east, from the header S1-35 took away: S1-36 builds 0.2)
+BOARD_FIT = tg.BOARD_FIT6    # mm a side: the board in the bridge's slot (S1-34: 0.05; build_tilt.py:518 had 0.2, and 0.5 east from the header S1-35 took away: S1-36 builds BOARD_FIT6)
 CHIP_ON_BOARD = 0.15         # mm: the chip's centre off the board's centre: module cut and chip placement (ASSUMED; the owner measures, tilt-fit-test.md)
 AS5600_R = 0.25              # mm: AS5600 datasheet v1-06 p. 33: "The maximum allowed displacement of the rotational axis of the reference magnet from the center of the package is 0.25 mm" (a Ø6 magnet)
 
@@ -98,8 +98,8 @@ def f174s():
              ("the magnet in its pocket", (tg.POCKET_D - tg.MAGNET_D) / 2, "Ø%.1f in Ø%.1f" % (tg.MAGNET_D, tg.POCKET_D)),
              ("the pocket off the journal's axis", SPIGOT_RUNOUT, "one print, ASSUMED"),
              ("the posts off the bearing seats' axis", POST_PLACE, "one print with the block, ASSUMED"),
-             ("the bridge's collars on the posts", POST_FIT, "build_tilt.py post_fit, a side"),
-             ("the board in the bridge's slot", BOARD_FIT, "a side, ASSUMED as build_tilt.py's three sides"),
+             ("the bridge's collars on the posts", POST_FIT, "a side, POST_FIT6 (S1-34; was 0.15)"),
+             ("the board in the bridge's slot", BOARD_FIT, "a side, BOARD_FIT6 (S1-34; was 0.2 and 0.5 east)"),
              ("the chip on the board", CHIP_ON_BOARD, "cut and placement, ASSUMED until measured")]
     for n, v, why in stack:
         print("    %.3f  %s: %s" % (v, n, why))

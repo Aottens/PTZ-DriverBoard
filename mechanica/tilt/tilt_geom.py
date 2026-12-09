@@ -1082,6 +1082,9 @@ BRIDGE_PLATE5 = (13.7, 13.7)                       # the bridge as build_tilt.py
 SHAFT_BORE6 = 8.0                                  # the tilt shaft's bore: no cable goes through it any more; a hole for the draw bar and the punch only (a knob)
 SHAFT_G, TWIST_MAX6 = 700.0, 0.10                  # ASSUMED printed PETG: G = E / 2 (1 + nu) = 2000 / 2.8 = about 700 N/mm2 along the layers, less across them; and the twist a knob (degrees) between the camera mount and the magnet
 SENSOR_BOARD = (23.0, 23.0, 1.6)                   # the white AS5600 module (TinyTronics 004634, the owner's choice, 2026-12-09): 23 x 23 on the shop's page; thickness ASSUMED; the chip in its centre (the shop's photograph)
+POST_FIT6, BOARD_FIT6 = 0.05, 0.05                 # S1-34 (TLT-20; the owner, 2026-12-09: "doe wat nodig is"): per side, the bridge's collars on their two posts and the board in the bridge's slot, all four sides.
+#                                                    build_tilt.py's post_fit was 0.15, the slot 0.2 and 0.5 east: 0.34 mm off the chip against the AS5600's 0.25. Printed in steps on the fit test (POST_STEPS6), the snug one kept
+POST_STEPS6 = (0.0, 0.05, 0.10)                    # the fit test's collar and slot fits, per side
 SENSOR_HOLE6 = (3.7, 3.0)                          # its four corner holes: Ø3.7 on the shop's page; their centres this far in from the edges, ASSUMED from the photograph
 SENSOR_PADS6 = dict(row=("DIR", "SCL", "SDA", "GPO"), far=("VCC", "OUT", "GND"), solder=("VCC", "GND", "SCL", "SDA"), link=("DIR", "GND"))   # S1-35 (sixth review B3), from the shop's photographs: one row of four on one edge, the chip's side up and that edge away from you: DIR on the left;
 SENSOR_PADS6["in"] = 2.5                           # a row of three on the opposite edge. The row of four lies east, DIR at the top. ASSUMED until measured: the rows' centre lines this far in from their edges, 2.54 pitch, centred on the edge
