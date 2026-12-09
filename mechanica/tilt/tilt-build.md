@@ -2,7 +2,7 @@
 
 **The model is form F174S** (`build_tilt.py`, S1-21, brought to S1-23's numbers in S1-24): sole Ø174, head 174 wide x
 174 deep x 173.5 high, **tilt axis 130.0 mm above the pan flange** (owner, 2026-12-09), head half width 47, a rounding
-of 10 on the arm's rim and 6 on the sole's, a concave fillet of 15. **Belts: 320 mm at 7.5:1, 290 mm at 6.25:1.**
+of 10 on the arm's rim and 6 on the sole's, a concave fillet of 15. **Belts: 320 mm at 7.5:1, 300 mm at 6.5:1 (104T; S1-27), both stocked sizes.**
 Numbers come from `tilt_geom.py --details --drive --sensor --mount --harness --cables`. A motor of 40 mm; the jack (M3 x 25
 hex bolt and nyloc nut) tensions the belt, no cam; ties M3 x 65; the magnet in a spigot on the shaft, no plug; a spacer between
 the bearings (35.1, and four trim lengths); cables on a saddle (M3 x 16) behind a boss, and two printed clips, no plug pairs
@@ -47,7 +47,7 @@ Prices: none looked up in this pass. No stock was checked.
 | --- | --- | --- | --- |
 | 2 | Deep groove ball bearing 6806-2RS, 30 × 42 × 7 mm | ISO 15, as on the pan stage | The tilt shaft |
 | 1 | Timing belt GT2, closed, 6 mm wide, 320 mm (160 teeth) | Gates 2GT | Drive at 7.5:1 |
-| 1 | Timing belt GT2, closed, 6 mm wide, 290 mm (145 teeth) | 2GT-290 (MISUMI lists 290-2GT; **no seller with price found yet**: TinyTronics has 280, 300, 320) | Drive at 6.25:1, instead of the 320 |
+| 1 | Timing belt GT2, closed, 6 mm wide, 300 mm (150 teeth) | Gates 2GT (TinyTronics stocks 280, 300, 320; looked up 2026-12-09) | Drive at 6.5:1 on the printed 104T, instead of the 320 |
 | 1 | Timing pulley GT2, 16 teeth, 5 mm bore, at most 14 mm across its flanges (Ø14), hub at most 6 mm | as on the rig | On the motor, hub outward |
 | 1 | Stepper motor NEMA 17, body 38 mm, 0.42 N·m, flying leads, shaft at most 24 mm | | Tilt |
 | 1 | Diametric magnet Ø6 × 2.5 mm | | In the magnet plug |
@@ -227,9 +227,9 @@ Each step is done on a part that is in sight, from the side named.
    1.5 mm behind the plate. Plate in from the back onto the rails, four M3 × 10 loose, pushed to the **top** of its
    slots. Leads through the slot over the east rail into the east bay; plug them.
 8. **Cam.** Its pin into the hole in the block's rear face, above the plate's lug, eccentric upwards.
-9. **Belt and pulley.** Belt round the 120T (or 100T); push the pulley onto the shaft's end, keys in the grooves, and
+9. **Belt and pulley.** Belt round the 120T (or the 104T); push the pulley onto the shaft's end, keys in the grooves, and
    lay the belt over the 16T's free end. With the motor at the slot's top the belt clears the 16T's flange by
-   0.56 mm of length at 7.5:1 (calculation; 4.85 at 6.25:1). **Unproven: fit test.**
+   5.56 mm of length at 7.5:1 beyond the 3 asked (calculation; 5.29 at 6.5:1). **Unproven: fit test.**
 10. **Ties.** Three M3 × 60 through pulley and shaft into the nuts in the flange, drawn up evenly until the shaft has
     no play along its axis and still turns freely: they clamp the pulley's hub against the rear bearing's inner ring
     and the shaft's shoulder against the front one's (TLT-16). Then the magnet plug into the pulley's hub, up to its

@@ -77,6 +77,7 @@ Covers S2-01 to S3-03 below. The research questions and slice 1 stay open: the r
 | S1-25 | The motor and camera cables leave the strain relief on a route that clears the larger boss (x 27.8 .. 44.0, z 36.0 .. 50.5); `check_tilt.py` TLT-33 / TLT-42 clash of the wires with the arm is gone (40 mm3 in S1-24). | TLT-33, TLT-42, TLT-44 | M · fable | todo |
 | S1-26 | `tilt-build.md` sections still in form E (screws, assembly, service, cables, heat, carrying sections) are rewritten for F174S, and the `Support` / `Thin places` rows of S1-24 are judged one by one. | TLT-02, TLT-10, TLT-28, TLT-42 | M · sonnet | todo |
 | S1-27 | Both set-ups of the tilt drive run on closed GT2 belts that a normal shop stocks (TinyTronics lists 280, 300 and 320), each with at least 6 teeth in mesh, from one slot in the printed arm; the owner's rule on standard sizes is in `DECISIONS.md`. | TLT-11 | M · fable | doing |
+| S1-28 | The tilt model shows the second set-up as S1-27 laid it out: `build_tilt.py` draws `print_tilt_pulley_104T`, `belt 6.5:1` and `tilt motor 6.5:1` in a new Fusion document, `check_tilt.py` runs on it, and `tilt-build.md`'s print, support and thin-place rows name the 104T. | TLT-11, TLT-33 | S · sonnet | todo |
 
 ## Slice 2 — schematic
 

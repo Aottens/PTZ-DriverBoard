@@ -8,8 +8,8 @@ What it expects of the model (build_tilt.py):
   one of TURNING turns with the camera, drawn at tilt 0;
 - koop_tilt_turning_clamp: the owner's clamp and its knob (body `knob ...`); ref_tilt_swing: the cylinder of TLT-08 from the clamp's face; ref_tilt_bracket,
   ref_tilt_camera, ref_tilt_lens: of assumed size; ref_tilt_hdmi_zone: the free space of TLT-35;
-- ref_tilt_belt: bodies `belt 7.5:1` and `belt 6.25:1`, each the widest path of its set-up; ref_tilt_motor: bodies `tilt motor 7.5:1`, `tilt motor 6.25:1`,
-  `tilt motor slot upper end`, `tilt motor slot lower end`. Only the 7.5:1 ones are switched on, and plate, cam and 16T are drawn there; print_tilt_pulley_100T stands loose at x = +LOOSE_X;
+- ref_tilt_belt: bodies `belt 7.5:1` and `belt 6.5:1`, each the widest path of its set-up; ref_tilt_motor: bodies `tilt motor 7.5:1`, `tilt motor 6.5:1`,
+  `tilt motor slot upper end`, `tilt motor slot lower end`. Only the 7.5:1 ones are switched on, and plate, cam and 16T are drawn there; print_tilt_pulley_104T stands loose at x = +LOOSE_X;
 - ref_tilt_plug: a plug at each station from the pan bore to the bay (TLT-39); ref_tilt_pairs: six mated pairs (TLT-04); ref_tilt_wires: the wires that lie still;
 - in koop_tilt_fixed the screws are bodies named `foot M3...`, `joint M3...`, `plate M3...`, `motor M3...`, `bridge M3...`, `lid M3...`; in koop_tilt_turning_screws `disc M3...` and `tie M3...`.
 
@@ -53,7 +53,7 @@ EXPECTED = [("ref_tilt_belt", "print_tilt_pulley", "the belt lies on its pulley"
             ("ref_tilt_pairs", "ref_tilt_wires", "the wires end at the pairs"), ("ref_tilt_plug", "ref_tilt_plug", "one plug, drawn at each station it passes")]
 # how each printed part lies on the bed: which way is down. The builder fills this in; it is a statement, not a limit
 BED = {"print_tilt_sole": "+z", "print_tilt_arm": "-y", "print_tilt_joint_pin_1": "-z", "print_tilt_joint_pin_2": "-z", "print_tilt_back_lid": "-z", "print_tilt_disc": "-y",
-       "print_tilt_shaft": "-y", "print_tilt_pulley_120T": "+y", "print_tilt_pulley_100T": "+y", "print_tilt_magnet_plug": "-y", "print_tilt_motor_plate": "-y", "print_tilt_cam": "+y",
+       "print_tilt_shaft": "-y", "print_tilt_pulley_120T": "+y", "print_tilt_pulley_104T": "+y", "print_tilt_magnet_plug": "-y", "print_tilt_motor_plate": "-y", "print_tilt_cam": "+y",
        "print_tilt_sensor_bridge": "+y", "print_tilt_sensor_shim": "+y", "print_tilt_stop_filler": "+y", "print_tilt_fit_clamp": "+y", "print_tilt_fit_bearing": "-y",
        "print_tilt_disc_L": "-y", "print_tilt_saddle": "-z", "print_tilt_spacer": "-y", "print_tilt_spacer_trim": "-y"}
 # smallest gaps that are a criterion: (a, b, at least, criterion)
@@ -523,15 +523,15 @@ def check():
 
     drive = ("ref_tilt_motor", "ref_tilt_belt", "print_tilt_pulley", "koop_tilt_GT2_16T", "print_tilt_motor_plate")   # the plate is drawn at 7.5:1 and goes with the motor
     around = [(n, b) for n, b in inside if not n.startswith(drive) and not n.startswith("ref_") and not b.name.startswith("motor M3") and not n.startswith("print_tilt_cam")]
-    # the jack is drawn on the plate at 7.5:1: with the motor at 6.25:1 or at the slot's ends the plate, and the bolt on its lug, stand elsewhere, so it is no neighbour of those
+    # the jack is drawn on the plate at 7.5:1: with the motor at 6.5:1 or at the slot's ends the plate, and the bolt on its lug, stand elsewhere, so it is no neighbour of those
     around_at = lambda state: around if state == "7.5:1" else [t for t in around if not t[1].name.startswith("jack ")]
     back = M3.create()
     back.translation = V3.create(-LOOSE_X / 10, 0, 0)
-    p100 = moved([t for t in loose if t[0].startswith("print_tilt_pulley_100T")], back)
+    p104 = moved([t for t in loose if t[0].startswith("print_tilt_pulley_104T")], back)
     p120 = [t for t in inside if t[0].startswith("print_tilt_pulley_120T")]
     mm = app.measureManager
     stands = [t for t in below if not pan_turns(*t)]
-    for name, pulley in (("7.5:1", p120), ("6.25:1", p100)):
+    for name, pulley in (("7.5:1", p120), ("6.5:1", p104)):
         belt, motor = named("ref_tilt_belt", "belt " + name), named("ref_tilt_motor", "tilt motor " + name)
         h = hits(pulley + belt + motor, around_at(name) + runs)
         gaps = sorted((mm.measureMinimumDistance(b, fb).value * 10, fn + "/" + fb.name) for _, b in belt for fn, fb in around if fn.startswith(("print_tilt_arm", "print_tilt_back_lid", "koop_tilt_fixed")))
@@ -594,7 +594,7 @@ def check():
     base = hard(still) + moved(hard(live), tilt_m(0))
     no_lid = [t for t in base if not t[0].startswith("print_tilt_back_lid") and not t[1].name.startswith("lid M3")]
     no_bridge = [t for t in no_lid if not t[0].startswith("print_tilt_sensor_bridge") and not t[1].name.startswith("bridge M3")]
-    both_belts = named("ref_tilt_belt", "belt 7.5:1") + named("ref_tilt_belt", "belt 6.25:1")
+    both_belts = named("ref_tilt_belt", "belt 7.5:1") + named("ref_tilt_belt", "belt 6.5:1")
     foot = screws("koop_tilt_fixed", "foot M3")
     under = [t for t in foot if t[1].boundingBox.minPoint.y * 10 > tg.FORM_XI]
     reach("TLT-02", "the four foot screws before the arm, from above, disc and clamp on", [t for t in foot if t not in under], (0, 0, 1), base, "a 2.5 mm key, 4 x 60 mm")

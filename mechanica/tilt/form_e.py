@@ -338,7 +338,7 @@ def main_old():
     print("ASSUMED: head 1.5 kg, 0.1 m up, unchanged by the disc and the wider arm (a heavier head lowers the frequency); base and pan 0.067 deg/N·m; the sole's yaw about the pan axis is rigid; PETG E 2000 N/mm2.")
     print("\nFIT of the motor (NEMA 17, shaft along the tilt axis), clearance in mm, positive fits; the longest of the four common bodies that fits at each XI:")
     for T in TS:
-        print(f"  T {T:.0f}: XI   far corner vs cylinder (body 34 / 38 / 40 / 48)   side   bearing stack   under the pocket 7.5:1 / 6.25:1 (flat top {SOLE_TOP:.0f}: 7.5:1 / 6.25:1)   roof   pulley over sole   longest body that fits")
+        print(f"  T {T:.0f}: XI   far corner vs cylinder (body 34 / 38 / 40 / 48)   side   bearing stack   under the pocket 7.5:1 / 6.5:1 (flat top {SOLE_TOP:.0f}: 7.5:1 / 6.5:1)   roof   pulley over sole   longest body that fits")
         for XI in XIS:
             f = {L: fit(XI, T, L) for L in MOTOR_LENS}
             f38 = f[tg.MOTOR_LEN]
@@ -643,7 +643,7 @@ def main_new():
     print(f"\nFIT (clearance in mm, positive fits; bodies 24 (pancake) / 34 / 38 / 40; the opt face depth in brackets), per T and XI. Longest body that fits: cons / opt:")
     n1, n2 = tg.SETUPS
     for T in TS:
-        print(f"  T {T:.0f}: XI | far corner 24 / 34 / 38 / 40 | longest body cons / opt | beside motor | bearing stack | pulleys between bearings | 120T in head | motor under pocket 7.5:1 / 6.25:1 | roof | 16T over sole")
+        print(f"  T {T:.0f}: XI | far corner 24 / 34 / 38 / 40 | longest body cons / opt | beside motor | bearing stack | pulleys between bearings | 120T in head | motor under pocket 7.5:1 / 6.5:1 | roof | 16T over sole")
         for XI in XIS_B:
             f = {L: fit_in(XI, T, 16.0, L, False) for L in MOTORS_B}
             f38, fo = f[38.0], fit_in(XI, T, 16.0, 38.0, True)

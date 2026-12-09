@@ -120,7 +120,8 @@ GROOVES = [90, 210, 330]
 MOUNT_BOSS_D = 62.0           # through the belt cover's hole of 66
 
 # --- drive: both set-ups on one slot (TLT-11) ---
-SETUPS = {"7.5:1": (120, 320), "6.25:1": (100, 300)}   # teeth, belt length; both belts at TinyTronics, 2026-12-01
+SETUPS = {"7.5:1": (120, 320), "6.5:1": (104, 300)}   # teeth, belt length; both belts in STOCK. The second set-up was 6.25:1 (100T) until S1-27: under an axis of 130.0 a 100T runs on a 290, which no shop stocks,
+#   or on a 280 with a slot of 15.6 (the jack and the cable route fail); 104T on the 300 runs 0.19 from the 120T on the 320, so the slot of S1-23 serves both and the arm does not change
 STOCK = (280, 300, 320)       # closed GT2 belts, 6 mm wide, a normal shop sells (TinyTronics, looked up 2026-12-09). Owner, 2026-12-09: bought parts in standard sizes only, the layout follows the part
 TRAVEL = 1.5                  # tension travel beyond each nominal centre distance
 SLACK = 1.0                   # and this much nearer the axis than the shortest, to lay the belt on (second review B11; was 0.5)
@@ -627,7 +628,7 @@ FORMS6 = {  # sole: its radius. xi: the arm's face from the pan axis. back: the 
     # waist: the arm's half width at the sole's top; each flank then runs straight to where it is tangent to the head's circle (half, about the tilt axis)
     "F174T": dict(name="F174 with a waist", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=127.0, top=19.0, waist=36.0),
     # rb: the back rim rounded, up both sides and over the head. fil: a concave fillet between the sole's top and the two flanks. sr: the sole's upper outer edge
-    "F174S": dict(name="F174 with soft edges", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=130.0, top=20.5, rb=10.0, fil=15.0, sr=6.0),   # axis 130.0 (owner, 2026-12-09, S1-23: the 320 belt gives 7.5:1 its 6 teeth and the motor stays R3 over the sole; it was 128.5). Sole 1.5 higher than F174 (owner, 2026-12-04): an XHP-4 passes the channel over the skin (--cables)
+    "F174S": dict(name="F174 with soft edges", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=130.0, top=20.5, rb=10.0, fil=15.0, sr=6.0, slot_top=77.0),   # axis 130.0 (owner, 2026-12-09, S1-23: the 320 belt gives 7.5:1 its 6 teeth and the motor stays R3 over the sole; it was 128.5). Sole 1.5 higher than F174 (owner, 2026-12-04): an XHP-4 passes the channel over the skin (--cables)
 }
 ALT6 = {"G": ("the face at 7.5, as far as the depth alone asks", dict(xi=7.5)),          # what the other side of a pull gives: printed, not built
         "H": ("the column as far north as a ledge of 8 allows", dict(xi=-6.5, back=67.0))}
@@ -684,10 +685,10 @@ def chain6(motor=R1_MOTOR, tail=R1_TAIL, lift=R3_PASS):
 
 
 def belts6(f):
-    """Per ratio: the longest closed belt (steps of 10 mm) that keeps the motor's underside R3 clear of the sole's top when tight; then the plate's slot."""
+    """Per ratio: the longest closed belt in stock (STOCK) that keeps the motor's underside R3 clear of the sole's top when tight; then the plate's slot."""
     low = f["h"] - f["top"] - MOTOR_SQ / 2 - R3_PASS             # the motor's axis below the tilt axis, at most
-    pick = {n: max(b for b in range(200, 500, 10) if centres(t, b) + TRAVEL <= low) for n, (t, _) in SETUPS.items()}
-    top = math.floor(2 * min(fit_centre(t, pick[n] - R3_BELT) for n, (t, _) in SETUPS.items())) / 2
+    pick = {n: max(b for b in STOCK if centres(t, b) + TRAVEL <= low) for n, (t, _) in SETUPS.items()}
+    top = min(math.floor(2 * min(fit_centre(t, pick[n] - R3_BELT) for n, (t, _) in SETUPS.items())) / 2, f.get("slot_top", math.inf))   # a form may keep its slot's top nearer the axis than the belts ask
     return pick, (top, max(centres(t, pick[n]) for n, (t, _) in SETUPS.items()) + TRAVEL)
 
 
@@ -2177,7 +2178,7 @@ if __name__ == "__main__" and "--form4" in sys.argv:
         print("  %s %s: %s%s" % ("    " if m is None else "ok  " if m >= 0 else "FAIL", name, "" if m is None else "%+.2f mm; " % m, text))
     for share in (1.0, 0.7, 0.53, 0.35):
         p, lo, hi = heat(share)
-        print("  heat (B6) at %3.0f %% of %.1f A: %.1f W, the room's wall %.0f to %.0f K over the air; holds %.2f / %.2f N·m at 7.5:1 / 6.25:1 (asked: %.1f)" % (100 * share, HEAT[0], p, lo, hi, *(MOTOR_HOLD * share * t / 16 * EFFICIENCY for t, _ in SETUPS.values()), UNBALANCE))
+        print("  heat (B6) at %3.0f %% of %.1f A: %.1f W, the room's wall %.0f to %.0f K over the air; holds %.2f / %.2f N·m at 7.5:1 / 6.5:1 (asked: %.1f)" % (100 * share, HEAT[0], p, lo, hi, *(MOTOR_HOLD * share * t / 16 * EFFICIENCY for t, _ in SETUPS.values()), UNBALANCE))
 elif __name__ == "__main__" and "--form5" in sys.argv:
     print("FIFTH PASS, the back opens: form E as the fourth pass (face %.1f, wall %.0f, half width %.0f); lid r %.1f .. %.1f; disc Ø%.0f x %.1f, stack %.1f" % (FORM_XI, FORM_T, FORM_HALF, R_BASE - LID_T, R_BASE, DISC_D, DISC_T5, STACK5))
     for name, m, text in form5():
@@ -2189,7 +2190,7 @@ elif __name__ == "__main__" and "--form5" in sys.argv:
         print("screws out with the head on the pan, lid %s: " % v + "; ".join("%s %d (%s)" % (k, n, why) for k, (n, why) in screws5(v).items()))
     for share in (1.0, 0.64, 0.53, 0.5, 0.35):
         p, lo, hi, case = heat5(share)
-        print("  heat (B5, an estimate) at %3.0f %% of %.1f A: %.2f W; the wall round the motor's room %.0f to %.0f K over the air, the case %.0f K over the wall; holds %.2f / %.2f N·m at 7.5:1 / 6.25:1 (asked: %.1f)"
+        print("  heat (B5, an estimate) at %3.0f %% of %.1f A: %.2f W; the wall round the motor's room %.0f to %.0f K over the air, the case %.0f K over the wall; holds %.2f / %.2f N·m at 7.5:1 / 6.5:1 (asked: %.1f)"
               % (100 * share, HEAT[0], p, lo, hi, case, *(MOTOR_HOLD * share * t / 16 * EFFICIENCY for t, _ in SETUPS.values()), UNBALANCE))
 elif __name__ == "__main__" and "--form6" in sys.argv:
     print("SIXTH PASS, room before form: R1 motor %.0f with %.0f behind its tail, R2 %.0f round a pair of %.0f x %.0f x %.0f, R3 %.0f passing and %.0f over a flange; the chain needs %.1f from the arm's face to its back"

@@ -68,7 +68,7 @@ on an axis at 110 mm is ±90° and about 45° down.
 ## Assumptions (each a guess until the owner, the rig or a print says otherwise)
 
 - **A1 Reduction, motor and belts** as on the rig and the pan stage: 7.5:1 (16T to 120T) or 6.25:1 (16T to
-  100T), GT2 6 mm, a NEMA 17 of up to 38 mm (17HE15-1504S, 0.42 N·m), shaft Ø5 × 24 mm. The rig has not run.
+  100T; on the tilt stage 6.5:1, 16T to 104T, since S1-27: "The second set-up on a standard belt"), GT2 6 mm, a NEMA 17 of up to 38 mm (17HE15-1504S, 0.42 N·m), shaft Ø5 × 24 mm. The rig has not run.
 - **A2 The camera is an envelope, not one camera** (owner, chat, 2026-12-01: several cameras, no single lens).
   Any camera with its lens of up to 2 kg (TGT-01) and 150 mm wide, a lens up to Ø90, a 1/4"-20 tripod thread,
   its centre of mass 25 to 60 mm above its base and from 10 mm behind to 70 mm ahead of that thread, and its
@@ -924,6 +924,41 @@ Not recalculated for the higher axis: stiffness and rocking (`form_e.py` does no
 
 Not for sale where it was looked for (TinyTronics lists 280, 300 and 320): the 290 of 6.25:1 (in MISUMI's
 catalogue as 290-2GT; not priced). TLT-11 asks that both lengths were found for sale: the 320 is, the 290 is open.
+
+### The second set-up on a standard belt (S1-27, 2026-12-09)
+
+**The owner's rule (chat, 2026-12-09; `DECISIONS.md`): bought parts come in standard sizes only, and the layout
+follows the part.** A closed belt is one of `tilt_geom.STOCK`: 280, 300 or 320 mm (GT2, 6 mm wide; TinyTronics,
+looked up 2026-12-09). `--form6` and `--drive` each have a line that fails while a belt is any other length, and
+`belts6` picks from that list only. The 290 of S1-23 is gone.
+
+Under an axis of 130.0 the motor's axis runs at most 85.85 below the tilt axis (the sole's top 20.5, R3 1.0, half
+the motor 21.15, tension travel 1.5). What the 16T and a belt from the list then give, by calculation:
+
+| Second set-up | Runs at centres | Teeth in mesh | One slot with 7.5:1 on the 320 | Result |
+| --- | --- | --- | --- | --- |
+| 100T (6.25:1) on the 300 | 87.93 | 6.45 | the motor 2.08 too low: 1.08 into the sole's top | does not fit; the axis would rise to 132.1 |
+| 100T (6.25:1) on the 280 | 77.38 | 6.24 | 71.5 .. 87.10, 15.6 of travel | `--drive` 5 FAIL (the jack's thread, bolt, spanner and pocket), `--cables` 4 FAIL (the rail's window, the pliers, the route) |
+| **104T (6.5:1) on the 300** | **85.41** | **6.33** | **77.0 .. 87.10, as S1-23 left it** | **every mode exits 0; no margin of the arm moves** |
+| 105T, 108T, 112T on the 300 | 84.77, 82.82, 80.18 | 6.30, 6.20, 6.06 | fit as well | further from 6.25:1, nothing gained |
+
+**Chosen (Claude, an open choice of the brief; a knob): the second set-up is 6.5:1, a printed 104T on the 300 mm
+belt.** It runs 0.19 mm from where the 120T runs on the 320, so the slot of S1-23, 77.0 .. 87.10 below the axis
+(10.10 of travel), serves both and the printed arm does not change. The slot's top is now a number of the form
+(`FORMS6["F174S"]["slot_top"]` 77.0): the belts alone would let it start at 79.5, which lowers the motor room's
+roof and fails R4 for the key on the north foot screws by 2.15. Both belts go on at the slot's top with length to
+spare over the 16T's flange beyond R3's 3: 5.56 (320) and 5.29 (300); they go on up to centres 80.01 and 79.79.
+TLT-11's six teeth: 6.03 at 7.5:1, 6.33 at 6.5:1. Both lengths are for sale, which closes TLT-11's last clause.
+
+What follows from 6.5 instead of 6.25, by calculation (`tilt_calc.py`, `tilt_geom.py`): TLT-14's factor 1.64 (was
+1.58; 1.5 asked), 1.5 N·m held from 61 % of the current (was 64 %), TLT-20's window ±0.55 degrees (was ±0.58),
+the speed at the camera 4 % lower for the same motor speed. The ratio is a number the firmware takes per axis
+(the knob); the pan stage and the rig keep 6.25:1 on their own belts. Where an older paragraph or table of this
+spec says 6.25:1, 100T, 290 or 300 on the 100T for the tilt stage, this one replaces it.
+
+Not done here: the model still holds the reference bodies and the loose pulley of the 100T (`build_tilt.py` and
+`check_tilt.py` carry the new names, neither was run), and `tilt-build.md`'s print tables name `pulley_100T`.
+The 104T's flange (Ø70 by the 120T's rule of pitch diameter plus 3.6) is not drawn.
 
 ## Results (fifth pass, 2026-12-03)
 
