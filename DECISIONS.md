@@ -10,7 +10,7 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 Dat is heel belangrijk."):** a bought part is specified only in a size a normal shop stocks, and the layout
 follows the part, not the other way round. For closed GT2 belts of 6 mm that is 280, 300 or 320 mm (TinyTronics,
 looked up 2026-12-09; `tilt_geom.STOCK`), checked by a line in `--form6` and `--drive`. Following from it (Claude's
-choice within brief S1-27, a knob): the tilt stage's second set-up is 6.5:1, a printed 104T on the 300 mm belt,
+choice within brief S1-27, confirmed by the owner in chat, 2026-12-09: "Ja, 6,5:1 is goed"): the tilt stage's second set-up is 6.5:1, a printed 104T on the 300 mm belt,
 in place of 6.25:1 with a 100T on a 290. 7.5:1 keeps the 320. The slot stays 77.0 .. 87.10 below the axis.
 
 **Alternatives considered:** 100T on the 280 (6.25:1 kept; the slot grows to 15.6 mm and the jack and the cable
