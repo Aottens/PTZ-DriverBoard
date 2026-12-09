@@ -1105,10 +1105,64 @@ def rect_fit(plug, W, H, laid, wd):
     return best
 
 
+def _seg_d(p, a, b):
+    """Distance in plan from point p to the segment a b."""
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)))
+    return math.hypot(p[0] - a[0] - t * (b[0] - a[0]), p[1] - a[1] - t * (b[1] - a[1]))
+
+
+def _prism_d(p, poly, z0, z1):
+    """Distance from point p to a convex prism: a polygon in plan (x, y), from z0 to z1. 0 inside."""
+    edges = list(zip(poly, poly[1:] + poly[:1]))
+    cr = [(b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) for a, b in edges]
+    dxy = 0.0 if all(v >= 0 for v in cr) or all(v <= 0 for v in cr) else min(_seg_d(p, a, b) for a, b in edges)
+    return math.hypot(dxy, max(z0 - p[2], p[2] - z1, 0.0))
+
+
+def boss6(inner):
+    """The strain relief's boss (SADDLE6) as three convex prisms round its slot: (name, polygon in plan, z0, z1)."""
+    (s0, sw, sd, _), bw, ry, z = SADDLE6["slot"], SADDLE6["west"], STRAIN6[0], SADDLE6["boss_z"]
+    face = lambda x: SADDLE6["face"] + inner - x
+    return [("the boss's wall west of the slot", [(bw, face(bw)), (s0, face(s0)), (s0, ry), (bw, ry)], *z),
+            ("the boss before the slot's floor", [(s0, face(s0)), (s0 + sw, face(s0 + sw)), (s0 + sw, ry - sd), (s0, ry - sd)], *z),
+            ("the boss east of the slot", [(s0 + sw, face(s0 + sw)), (inner, SADDLE6["face"]), (inner, ry), (s0 + sw, ry)], *z)]
+
+
+ROUTE6_OVER = R3_PASS                               # S1-25, a knob: a cable's centre leaves the slot this far above the boss's top before it turns
+
+
+def wires6(f, zm):
+    """The wires that lie still in the arm of form f, from the top of the rise, with the motor's axis at z zm: {run: (bundle's diameter, [(name, (x, y, z)), ...])}.
+    build_tilt.py draws these points as they stand (rods and a sphere at each corner, one body); the sensor's run goes on from its last point through the clips of --details, as S1-24 drew it."""
+    wd = HARNESS_WIRE_D["assumed"]
+    inner = f["half"] - wall6(f)
+    rail, top, xi = bay6(f)[2], f["top"], f["xi"]
+    wall_in = xi + FORM_T
+    lane_x = (PLATE5_HALF + R3_PASS + FIN5[1] + inner) / 2
+    plate1 = wall_in + R1_TAIL + R1_MOTOR + PLATE5[1] - PLATE5[0]
+    (s0, sw, sd, nd), (z0, z1), ry = SADDLE6["slot"], SADDLE6["boss_z"], STRAIN6[0]
+    bm, bs = CABLE_X6 * wd["motor"], CABLE_X6 * wd["sensor"]
+    sx = s0 + sw / 2
+    # S1-25: every cable stands straight up through the slot and turns over the boss's top; nothing leaves the slot sideways (S1-24 drew the motor's and the camera's cables out of it at z 49.5, through the boss).
+    # The slot's depth (boss and saddle) is shared: the camera's cables on its floor, the sensor's in the middle, the tilt motor's last, against the saddle, so its turn forward and down has the room of a full U.
+    over = z1 + ROUTE6_OVER                                          # a cable's centre where it leaves the slot
+    rm, rs = BEND_X * wd["motor"] + bm / 2, BEND_X * wd["sensor"] + bs / 2   # a bundle's centre line in a bend: BEND_X wires inside it
+    ym, yc, ys = ry + nd - bm / 2, ry - sd + bm / 2, ry - sd + (sd + nd) / 2
+    sock_y = wall_in + R1_TAIL + SOCKET6[0]
+    xr = JOINT5[0][0] - JOINT_CB6 / 2 - WALL_MIN6 - R3_PASS - bm / 2   # up the rise's east side, R3 inside its edge: the slot stands partly over the joint's flange, so the trunk goes up beside that flange first
+    foot = [("top of the rise, in the east bay", (xr, wall_in + RISE6[0] + 8.0, top)), ("up beside the joint's flange", (xr, ys, top + FLANGE5[1] - FOOT_TOP)), ("under the strain relief's slot", (sx, ys, z0 - 3.0))]
+    slot = lambda y: [("into the slot from below", (sx, y, z0)), ("out of the slot's top", (sx, y, over))]
+    return {"tilt motor": (bm, foot + slot(ym) + [("turned forward over the boss", (sx, ym - rm, over + rm)), ("over the boss's front", (sx, sock_y + rm, over + rm)), ("turned down before the boss", (sx, sock_y, max(over, zm))),
+                                                   ("window in the east rail, to the motor's socket", (rail + 1.5, sock_y, zm))]),
+            "camera": (bm, foot + slot(yc) + [("turned forward over the boss", (sx, yc - rm, over + rm)), ("port in the arm's face, at its top", (sum(PORT6[0]) / 2 + 1.0, xi, min(over + rm, PORT6[1][1] - R3_PASS - bm)))]),
+            "tilt sensor": (bs, foot + slot(ys) + [("turned back over the saddle", (sx, ys + rs, 55.0)), ("lane beside the plate, outside the fin", (lane_x, plate1 + 3.5, 55.0))])}
+
+
 def cables():
     """TLT-44: the harness in the arm of form F174S, line by line. Returns the exit code."""
     assert _rows([(3.2, 3.2)], [(1.6, 4), (1.6, 0)]) == 0 and _rows([(3.2, 3.2)], [(1.6, 5), (1.6, 0)]) == -1 and _rows([(3.2, 2.9)], [(1.6, 2), (1.3, 0)]) == 2, "self-check: rows on a square grid"
     assert abs(rect_fit((2.0, 1.0), 4.0, 3.0, [], {"motor": 1.6, "sensor": 1.3})[0]) < 1e-9 and rect_fit((2.1, 1.0), 4.0, 3.0, [], {"motor": 1.6, "sensor": 1.3})[0] < 0, "self-check: a plug with R2 round it"
+    assert _prism_d((0.5, 0.5, 0.5), _rect((0, 1), (0, 1)), 0, 1) == 0 and abs(_prism_d((4.0, 5.0, 0.5), _rect((0, 1), (0, 1)), 0, 1) - 5.0) < 1e-9 and abs(_prism_d((0.5, 0.5, 3.0), _rect((0, 1), (0, 1)), 0, 1) - 2.0) < 1e-9, "self-check: a point to a prism"
     f, wd = FORMS6[CAB_FORM], HARNESS_WIRE_D["assumed"]
     kind = lambda c: c.split()[1]
     inner, (room, eaves, rail), (_, slot) = f["half"] - wall6(f), bay6(f), belts6(f)
@@ -1128,14 +1182,13 @@ def cables():
     bundle = lambda k: (1 + math.sqrt(2)) * wd[k]                    # four wires in a square
     behind = lambda x: (rear + CLR4 + lid(x)) / 2
     head_y = STRAIN6[0] + STRAIN6[2][1] + 3.0                        # the saddle's screw head: the notch's depth and 3 of saddle behind the boss
-    clamp = (lane_x, STRAIN6[0] + STRAIN6[2][1] / 2, STRAIN6[1])
-    common = [("the bore's mouth", (0.0, 0.0, 0.0)), ("channel under the arm's front wall", (22.0 * c, 22.0 * s, CH6_TOP / 2)), ("the boss's edge, foot of the rise", (boss * c, boss * s, skin + 3.0)),
-              ("top of the rise, in the east bay", (sum(rise[0]) / 2, rise[1][0] + 8.0, f["top"])), ("strain relief on the east side wall", clamp)]
-    port = ("port in the arm's face", (sum(PORT6[0]) / 2 + 1.0, f["xi"], sum(PORT6[1]) / 2))
-    routes = {"tilt motor": common + [("window in the east rail, to the motor's socket", (rail + 1.5, sum(win_y) / 2, sum(axis) / 2))],
-              "tilt sensor": common + [("lane beside the plate, outside the fin", (lane_x, plate[1] + 3.5, 55.0)), ("behind the 120T, over the fin", (36.0, behind(36.0), eaves + 5.0)),
+    places = [(n, f["h"] - centres(t, b)) for n, (t, b) in SETUPS.items()] + [("the slot's top", axis[1]), ("the slot's lowest end", axis[0])]   # the motor's axis, z: running at each ratio, and the slot's ends
+    runs = wires6(f, places[0][1])
+    common = [("the bore's mouth", (0.0, 0.0, 0.0)), ("channel under the arm's front wall", (22.0 * c, 22.0 * s, CH6_TOP / 2)), ("the boss's edge, foot of the rise", (boss * c, boss * s, skin + 3.0))]
+    routes = {"tilt motor": common + runs["tilt motor"][1],
+              "tilt sensor": common + runs["tilt sensor"][1] + [("behind the 120T, over the fin", (36.0, behind(36.0), eaves + 5.0)),
                                        ("behind the 120T, up the head", (20.0, behind(20.0), f["h"] - 15.0)), ("the sensor board's header", (SENS_PLUG_END_X, rear + HDR_YMID5, f["h"] + HDR5_Z))]}
-    routes.update({cab: common + [port] for cab in CAB_ORDER if cab not in routes})
+    routes.update({cab: common + runs["camera"][1] for cab in CAB_ORDER if cab not in routes})
     parts = [("motor over its slot", (-MOTOR_SQ / 2, MOTOR_SQ / 2), (tail, plate[0]), (axis[0] - MOTOR_SQ / 2, axis[1] + MOTOR_SQ / 2)),
              ("plate over its slot", (-PLATE5_HALF, PLATE5_HALF), plate, (axis[0] + PLATE5_Z[0], axis[1] + PLATE5_Z[2])),
              ("belt, 16T and 120T", None, (plate[1], rear), (axis[0] - T16[3], f["h"] + PULLEY5_R)),
@@ -1189,6 +1242,30 @@ def cables():
         pts = [p for _, p in routes[cab]]
         gap, what = min(clear(tuple(a + (b - a) * i / 40 for a, b in zip(p, q))) for p, q in zip(pts[3:], pts[4:]) for i in range(41))
         line("%s cable clear of motor, plate, belt, pulleys and the bearings' block" % cab, gap - r - CLR4, "nearest: %s at %.2f from its centre line, the bundle's radius %.2f, %.1f asked (from the top of the rise on; under the sole the roof line holds)" % (what, gap, r, CLR4))
+    print("past the strain relief's boss (S1-25): x %.1f .. %.1f, z %.1f .. %.1f, front on 45 degrees from y %.1f at the side wall, rear face y %.1f; slot x %.1f .. %.1f. A wire that lies still may touch the arm, not cross it:" % (SADDLE6["west"], inner, *SADDLE6["boss_z"], SADDLE6["face"], STRAIN6[0], SADDLE6["slot"][0], SADDLE6["slot"][0] + SADDLE6["slot"][1]))
+    (s0, sw, sd, nd), sdz, ry, hr, te = SADDLE6["slot"], SADDLE6["z"], STRAIN6[0], TIE_SCREW5[0] / 2, RAIL_END6
+    for pname, zm in places:
+        gaps = [(_prism_d(pt, poly, pz0, pz1) - dia / 2, cab, bname, s0 <= pt[0] <= s0 + sw and ry - sd <= pt[1] <= ry + nd) for cab, (dia, named) in wires6(f, zm).items()
+                for (_, p), (_, q) in zip(named, named[1:]) for i in range(41) for pt in [tuple(a + (b - a) * i / 40 for a, b in zip(p, q))] for bname, poly, pz0, pz1 in boss6(inner)]
+        worst, clear_ = min(gaps), min(g for g in gaps if not g[3])
+        line("TLT-33 no wire's path crosses the boss, motor at %s (axis z %.2f)" % (pname, zm), worst[0], "nearest: the %s cable to %s, where it stands in the slot's line (zero: it lies against the slot's wall, the slot's fit is --details'); outside the slot's line the nearest is the %s cable, %.2f from %s. Every run from the top of the rise, sampled 40 times a leg, less the bundle's radius"
+             % (*worst[1:3], clear_[1], clear_[0], clear_[2]))
+    front, zr = (f["xi"], wall_in), (f["top"], eaves)
+    arm = [("the saddle west of its notch", _rect((SADDLE6["x"], s0), (ry, head_y)), *sdz), ("the saddle behind its notch", _rect((s0, s0 + sw), (ry + nd, head_y)), *sdz), ("the saddle east of its notch", _rect((s0 + sw, SADDLE6["east"]), (ry, head_y)), *sdz),
+           ("the saddle's screw head", _rect((lane_x - hr, lane_x + hr), (head_y, head_y + TIE_SCREW5[1])), STRAIN6[1] - hr, STRAIN6[1] + hr),
+           ("the east rail under its window", _rect((rail - RAIL_MIN, rail), win_y), f["top"], WINDOW6[1][0]), ("the east rail over its window", _rect((rail - RAIL_MIN, rail), win_y), WINDOW6[1][1], eaves),
+           ("the east rail behind its window", _rect((rail - RAIL_MIN, rail), (win_y[1], plate[0])), *zr), ("the rail's thick end", [(rail, te[0]), (te[1], te[0] + te[1] - rail), (te[1], plate[0]), (rail, plate[0])], *zr),
+           ("the thick end's flare to the fin", [(te[1], plate[0] - (fin - te[1])), (fin, plate[0]), (te[1], plate[0])], *zr), ("the east fin", _rect((fin - FIN5[1], fin), (plate[0], f["back"])), f["top"], 88.0 - H + f["h"]),
+           ("the joint's flange", _rect((FLANGE5[0], inner), (wall_in, f["back"])), f["top"], f["top"] + FLANGE5[1] - FOOT_TOP), ("the lid's boss", _rect((fin - FIN5[1], inner), (LID6["block"][1] + rear - PULLEY5[1], f["back"])), f["top"], LID6["block"][0]),
+           ("the east side wall", _rect((inner, f["half"]), (f["xi"], f["back"])), *zr), ("the front wall under the port", _rect((0.0, inner), front), f["top"], PORT6[1][0]), ("the front wall over the port", _rect((0.0, inner), front), PORT6[1][1], eaves),
+           ("the front wall west of the port", _rect((0.0, PORT6[0][0]), front), *zr), ("the front wall east of the port", _rect((PORT6[0][1], inner), front), *zr)]
+    worst = min((_prism_d(tuple(a + (b - a) * i / 40 for a, b in zip(p, q)), poly, pz0, pz1) - dia / 2, cab, bname, pname) for pname, zm in places for cab, (dia, named) in wires6(f, zm).items()
+                for (_, p), (_, q) in zip(named, named[1:]) for i in range(41) for bname, poly, pz0, pz1 in arm)
+    line("TLT-33 no wire's path crosses the rest of the arm or the saddle", worst[0], "nearest: the %s cable to %s, motor at %s. Counted: the saddle round its notch and its screw's head, the east rail round its window, its thick end, the fin, the joint's flange, the lid's boss, the side wall and the front wall round the port (a cable lies in the slot and in the notch by construction: zero there is the fit)" % worst[1:])
+    line("over the tilt range", None, "these wires lie still in the arm: nothing that tilts stands in the east bay; the belt and the 120T are the lines above, at %.1f. The camera cables' loop outside the port is TLT-25 and TLT-36" % CLR4)
+    over, rm = SADDLE6["boss_z"][1] + ROUTE6_OVER, BEND_X * wd["motor"] + bundle("motor") / 2
+    line("five cables over the boss, two abreast, under the bearings' block", eaves - (over + rm - bundle("motor") / 2 + 3 * bundle("motor")), "they turn at z %.2f (centre) and lie against one another, three rows of %.2f at most: to z %.2f under the block at %.1f; two abreast are %.2f of the bay's %.2f"
+         % (over + rm, bundle("motor"), over + rm - bundle("motor") / 2 + 3 * bundle("motor"), eaves, 2 * bundle("motor"), inner - rail))
     print("shared openings, each plug in the threading order beside the wires laid before it:")
     bore = []
     for i, cab in enumerate(CAB_ORDER):
@@ -1217,8 +1294,12 @@ def cables():
     send = SENS_PLUG_END_X + (BEND_X + 1) * wd["sensor"]
     line("sensor's plug and its wires' bend under the lid", lid(send) - (rear + HDR_TOP5), "the XHP-4 lies along x under the header's top (y %.2f); its wires turn down by x %.1f, where the lid's inside is at %.2f" % (rear + HDR_TOP5, send, lid(send)))
     print("bends (inside radius %.0f x the wire, so %.1f outside for a motor wire):" % (BEND_X, (BEND_X + 1) * wd["motor"]))
-    for name, roomy in (("up the bore into the channel", BORE_D), ("from the channel up the rise", f["top"] - skin), ("out of the motor's plug, down the bay", inner - (MOTOR_SQ / 2 + SOCKET6[1])), ("from the rise back into the strain relief", clamp[1] - rise[1][0])):
+    for name, roomy in (("up the bore into the channel", BORE_D), ("from the channel up the rise", f["top"] - skin), ("out of the motor's plug, up the bay before the boss", SADDLE6["face"] + inner - sock_y - (MOTOR_SQ / 2 + SOCKET6[1])), ("from the rise back into the strain relief", runs["camera"][1][2][1][1] - rise[1][0])):
         line("bend %s" % name, roomy - (BEND_X + 1) * wd["motor"], "%.2f of room for the turn" % roomy)
+    ym = runs["tilt motor"][1][3][1][1]
+    line("bend the tilt motor's cable over the boss, forward and down to the window", ym - sock_y - 2 * rm, "a full U on the bundle's centre line (r %.2f: %.0f wire diameters inside it): from y %.2f in the slot, where it lies last against the saddle, to the socket's y %.1f; %.2f needed. The U takes up the motor's %.2f of travel"
+         % (rm, BEND_X, ym, sock_y, 2 * rm, axis[1] - axis[0]))
+    line("bend out of the slot's top, under the bearings' block", eaves - over - rm - bundle("motor") / 2, "a quarter turn from z %.1f, %.1f over the boss's top (a knob, ROUTE6_OVER); the block at z %.1f" % (over, ROUTE6_OVER, eaves))
     print("structure and reach:")
     line("R5 roof over the channel (TLT-40)", f["top"] - CH6_TOP - CHANNEL_ROOF_MIN, "the sole's top %.1f, the channel's top %.1f: %.1f (at least %.0f); the sole is cut through only in the rise, under the bay; nothing is cut under the motor's room"
          % (f["top"], CH6_TOP, f["top"] - CH6_TOP, CHANNEL_ROOF_MIN))
@@ -1233,6 +1314,10 @@ def cables():
     line("pliers to the motor's plug through the port", min(pw - (PLIERS[0] + PHR6[2]), ph - (PHR6[0] + 2 * PLIERS[1] + axis[1] - axis[0]), PLIERS[2] - reach),
          "pliers, not fingers (ASSUMED, a fit print): the port %.1f x %.1f; jaws across the plug's long side and its way out need %.2f x %.2f over the slot's travel; the plug is %.2f behind the face, reach %.0f"
          % (pw, ph, PLIERS[0] + PHR6[2], PHR6[0] + 2 * PLIERS[1] + axis[1] - axis[0], reach, PLIERS[2]))
+    cam_z = runs["camera"][1][-1][1][2]
+    run_top = max(zm for _, zm in places[:len(SETUPS)])
+    line("pliers to the motor's plug under the camera cables, at the running centres", cam_z - bundle("motor") - (run_top + PHR6[0] / 2 + PLIERS[1]), "the four camera cables leave at the port's top, two on two about z %.2f (R3's %.1f under its edge): their underside at z %.2f; plug and jaws reach z %.2f with the motor's axis at %.2f. Above an axis of %.2f (the belt goes on at %.2f) the cables are pushed aside by hand"
+         % (cam_z, R3_PASS, cam_z - bundle("motor"), run_top + PHR6[0] / 2 + PLIERS[1], run_top, cam_z - bundle("motor") - PHR6[0] / 2 - PLIERS[1], axis[1]))
     gx = HDR_MX + GRIP[0]
     line("fingers at the sensor's plug, the lid off", math.sqrt(inner ** 2 - gx ** 2) - (HDR5_Z + SENSOR_PLUG[0] / 2) - GRIP[1], "fingers (ASSUMED, a fit print): above and below the plug a zone %.0f wide and %.0f deep, open to the back; the head's inside is %.1f from the axis at x %.1f. The sensor group is --sensor (TLT-45)"
          % (*GRIP, math.sqrt(inner ** 2 - gx ** 2), gx))
@@ -1245,14 +1330,14 @@ def cables():
     how = {"tilt motor": "from the east bay down the rise, along the channel, down the bore; its PHR-6 end stays at the window", "tilt sensor": "from the head down behind the 120T, outside the fin, into the east bay, down the rise, channel and bore"}
     for i, cab in enumerate(CAB_ORDER, 1):
         print("  %d. %s: %s" % (i, cab, how.get(cab, "in through the port from the camera's side, down the rise, channel and bore")))
-    print("  7. lay all six in the saddle's two notches and screw it on from the back; mate the motor's plug through the port with pliers, the sensor's by hand; clip the sensor's cable behind the 120T; lid on")
+    print("  7. lay all six in the boss's slot from the open back: the four camera cables first, on the slot's floor, then the sensor's, the tilt motor's last; screw the saddle on from the back. Each cable stands up out of the slot's top and turns over the boss: the camera's forward to the port's top, the motor's forward and down before the boss to the window, the sensor's back over the saddle into the lane; mate the motor's plug through the port with pliers, the sensor's by hand; clip the sensor's cable behind the 120T; lid on")
     print("removal order (the harness stays in the base):")
     for i, step in enumerate(["camera off, lid off (its screws)", "unplug the four camera cables at their units and draw them back in through the port", "pull the sensor's plug by hand and unclip its cable; pull the motor's plug through the port with pliers",
                               "undo the strain relief's screw from the back and take the saddle out", "undo the six foot screws (the two under the motor are the drive group's, R4)",
                               "lift the yoke about 30 mm and feed each unit end down the rise and out under the sole, the motor's PHR-6 first (checked below); lift the yoke off"], 1):
         print("  %d. %s" % (i, step))
-    for n, W, H in (("rise", rise[0][1] - rise[0][0], RISE6[1]), ("channel over the skin", CH6_W_SKIN, CH6_TOP - skin), ("channel on the flange", CH6_W, CH6_TOP)):
-        opening("on the way back, %s" % n, W, H, ["tilt motor"], PHR6, True)
+    for n, W, Ht in (("rise", rise[0][1] - rise[0][0], RISE6[1]), ("channel over the skin", CH6_W_SKIN, CH6_TOP - skin), ("channel on the flange", CH6_W, CH6_TOP)):
+        opening("on the way back, %s" % n, W, Ht, ["tilt motor"], PHR6, True)
     print("RESULT: %d FAIL%s; zero margin: %s" % (len(fails), ": " + "; ".join(fails) if fails else "", "; ".join(zeros) or "none"))
     return 1 if fails else 0
 
