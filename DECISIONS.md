@@ -4,6 +4,22 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-09 — The sole's spigot is a whole ring of 1.6 round a bore of 16.6
+
+**Decision:** the bore through the tilt sole and its spigot is Ø16.6, not the pan shaft's Ø18, so the spigot of Ø19.8
+is a ring 1.6 wide, whole all round, 1.0 high (S1-29; `tilt_geom.py` `SPIGOT6`, `SOLE_BORE6`). A cable drawn against
+the wall it lies on counts in `check_tilt.py` as contact up to 0.5 mm3 (`WIRE_TOUCH`), not as a clash.
+
+**Alternatives considered:** no spigot, the yoke centred by its six screws; the ring of 0.9 as it was, listed as a
+thin place; a thinner rod for the drawn cable.
+
+**Reasoning:** the ring of 0.9 printed as a film once the mouth was broken and the channel cut through it. TLT-01
+asks a bore of at least 16 and every plug's passage is calculated on 16, so 16.6 costs no cable line. No spigot
+rewrites TLT-01. A thinner rod hides in the drawing that the cable does touch its wall.
+
+**Reversal trigger:** a plug that does not pass the sole's bore on the fit test (`tests/hardware/tilt-fit-test.md`,
+section 10), or a ring that breaks off: then no spigot, and TLT-01 is rewritten.
+
 ## 2026-12-09 — The tilt stage's cables leave the strain relief over the boss's top, none sideways
 
 **Decision (Claude, the open choice of brief S1-25; every number a knob):** each of the six cables stands straight

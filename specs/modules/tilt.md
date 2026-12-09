@@ -1026,6 +1026,53 @@ lie against one another over the boss is the builder's hand (the stack line give
 of the bends, not arcs; fan-out of the motor's four wires at the PHR-6; the cables' own stiffness in a U of r 8.33
 and the order in the slot are a fit print's to show; the camera cables' loop outside the port (TLT-25, TLT-36).
 
+### The sole's spigot, and F174S's stiffness and heat (S1-29, 2026-12-09)
+
+**What was wrong.** `check_print.py` read a film of 0.11 mm on the sole at the pan shaft's spigot. It was the spigot
+itself (TLT-01): Ø19.8 round a bore of Ø18, the pan shaft's, is a ring of 0.9; the bore's broken mouth took its tip to
+0.3 and the cable channel, cut from 1.0 under the flange's face, opened it on one side and left two feathered ends.
+
+**Chosen (Claude, the brief's open choice; each number a knob in `tilt_geom.py`): a whole ring of 1.6.**
+
+- **The sole's bore is Ø16.6** (`SOLE_BORE6` = `SPIGOT6`'s Ø19.8 less twice `WALL_MIN6`), not the pan shaft's 18.
+  TLT-01 asks at least 16, and every plug's passage (R2, `--harness`, `--cables`) is calculated on 16, so no
+  cable line moves. The pan's bore stays 18: the ring stands 0.7 into it, which a plug going down does not meet.
+- **The spigot is a whole ring,** Ø19.8 × 1.0 (`SPIGOT6`). The channel's floor inside it is the flange's face, as it
+  is outside it. Its lower inner edge is broken 0.3 all round (`SOLE_MOUTH6`), its upper inner edge 0.3 where the
+  cables turn over it into the channel (TLT-04's rounded mouth).
+- **No spigot (0) was not chosen:** it leaves the yoke centred by six M3 in clearance holes and rewrites TLT-01.
+- `tilt_geom.py --cables`: "sole's spigot: a wall of 0 or at least 1.6 round the bore", red at 18 (-0.70), 0.00 at
+  16.6; it also holds the bore to TLT-01's 16 and the spigot inside the recess of Ø20 × 1.2.
+- `build_tilt.py` draws it; **it was not run** (no Fusion build in this task), so the model, the STL files and
+  `check_print.py`'s row are still S1-28's.
+
+**The wire's 0.1 mm3 touch (TLT-33) is accepted as contact,** not drawn away: `check_tilt.py` reports an overlap
+of `ref_tilt_wires` with one part of at most `WIRE_TOUCH` = 0.5 mm3 as "contact". The cable lies against the slot's
+wall and the saddle's notch by design (`--cables`: margin 0.00) and is soft; a thinner or coarser rod would hide the
+same fact in the drawing. A real run through a part is tens of mm3 (S1-24: 40). Not run either.
+
+**Stiffness on F174S** (`form_e.py --back`, TLT-26, TLT-37, TLT-40, TLT-27; hand formulas, every assumption printed):
+
+| | Conservative | Optimistic | Gate / target |
+| --- | --- | --- | --- |
+| Roll, ° per N·m | 0.060 | 0.026 | optimistic at most 0.08 |
+| Yaw, ° per N·m | 0.084 | 0.048 | optimistic at most 0.08 |
+| Rocking, 2 kg camera of 125 / 150 mm, Hz | 9.2 / 9.0 | 10.7 / 10.5 | conservative at least 8; target 10 |
+| TLT-37: lid carrying nothing, optimistic models | roll 0.034, yaw 0.063 | | at most 0.08 |
+| TLT-40: roof of 8.0 over the channel, N/mm² | 6.5 | | 20 |
+| TLT-27, worst: the shaft across its layers, N/mm² | 7.5 | | 10 |
+
+Conservative here means: the lid carries nothing; the front wall is taken without the port's 14.5 mm over its whole
+height; the flanks end where the rim's rounding starts (y 67.5); the fillet of 15 is not counted; the sole is 15.3
+thick with no strip to the three joint screws the rise cuts off (38, 16 / 35 / 49). **The gate of 8 Hz holds; the
+target of 10 is reached only by the optimistic figure.** ASSUMED and not redone: the head's mass, form E's 1.5 kg at
+0.1 m, though F174S is larger; in the optimistic figure the head counts as solid above z 97.8, the 120T's room not
+taken off. Form E gave 8.9 / 8.8 and 10.7 / 10.5.
+
+**Heat on F174S's walls** (`tilt_geom.py --form6`, `heat6`; an estimate as B5's): the outer wall round the motor's
+room is 0.0174 m² (55.1 high; the fifth pass 0.0151), the case of a 40 mm motor 0.0103 m². At the default of half
+current, 1.29 W: the wall 7 to 15 K over the air, the case 25 K over the wall (the fifth pass: 9 to 17 and 26).
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
@@ -1234,8 +1281,10 @@ last change.
 
 ## Open points
 
-- **F174S's arm is open at the back and its stiffness is not calculated** (TLT-37, TLT-26: `form_e.py` knows only form E);
-  the hook, the saddle's squeeze and the clips are not shown by any built check. → S1-05
+- **F174S's stiffness reaches the gate of 8 Hz (9.0) and not the target of 10 in its conservative figure** (S1-29), on
+  an ASSUMED head mass of 1.5 kg; the hook, the saddle's squeeze and the clips are not shown by any built check. → `tests/hardware/tilt-fit-test.md`
+- **The sole's whole spigot (S1-29) and the wires' contact rule are not built:** `build_tilt.py` and `check_tilt.py`
+  compile but were not run; the model and the STL files are S1-28's. → S1-30
 - **The camera envelope is a guess** (A2): a swing of 105 mm for the full range, and where a camera's centre
   of mass lies from its tripod thread. A camera outside it shows on the first try. → `tests/hardware/tilt-fit-test.md`
 - **S1-25's cable route is not built:** `build_tilt.py` reads `tilt_geom.wires6` but was not run, so `check_tilt.py`'s
