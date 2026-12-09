@@ -125,7 +125,7 @@ SETUPS = {"7.5:1": (120, 320), "6.5:1": (104, 300)}   # teeth, belt length; both
 STOCK = (280, 300, 320)       # closed GT2 belts, 6 mm wide, a normal shop sells (TinyTronics, looked up 2026-12-09). Owner, 2026-12-09: bought parts in standard sizes only, the layout follows the part
 TRAVEL = 1.5                  # tension travel beyond each nominal centre distance
 SLACK = 1.0                   # and this much nearer the axis than the shortest, to lay the belt on (second review B11; was 0.5)
-MOTOR_STALL, EFFICIENCY, UNBALANCE = 0.42, 0.9, 1.5   # N·m, -, N·m (A1, A3)
+MOTOR_STALL, EFFICIENCY, UNBALANCE = 0.45, 0.9, 1.5   # N·m, -, N·m (A1, A3). 0.45: the 17HS16-2004S1 (S1-32, MOTOR6 below; it was 0.42)
 MOTOR_WALL, MOTOR_SCREW = 3.0, 6.0   # what is left of the front wall under a motor screw's head; M3 x 6: 3 mm in the motor
 MOTOR_SCREW_X = 15.5          # NEMA 17: holes on a 31 mm square
 TOOL_TILT = 0.0               # every key reaches its screw with the mount level and the bracket out of the clamp
@@ -288,7 +288,7 @@ DISC_D, DISC_T, DISC_GAP = 90.0, 17.5, 1.5      # the tilting disc: as wide as t
 CLAMP_SUNK = 8.0              # the clamp of 14 sits this deep in the disc: its jaws 6 proud, a floor of 8 under it
 BRACKET_PROUD, CAMERA_GAP = BRACKET[1] - BRACKET_SUNK, BRACKET_GAP   # 3 + 3: ASSUMED with the bracket, as in the block model
 STACK = DISC_GAP + DISC_T + (CLAMP[2] - CLAMP_SUNK) + BRACKET_PROUD + CAMERA_GAP   # 31.0: the arm's face to the camera's near side
-MOTOR_HOLD = 0.42             # N·m, the 38 mm motor (TLT-09, TLT-14)
+MOTOR_HOLD = 0.45             # N·m, the 17HS16-2004S1 of 40 mm (TLT-09, TLT-14; S1-32, it was the 38 mm motor's 0.42)
 COM_MAX4 = (84.0, 97.0)       # TLT-07, fourth pass
 Y4_T0 = FORM_XI + WALL_I[1]   # 42.0: world y of t = 0 in the fourth pass
 
@@ -340,7 +340,8 @@ PAIRS4 = [(s * (LANE_X + RIB + 0.4 + PAIR[2] * (k + 0.5)), 22.9, 40.5) for s in 
 WIRE_NOTCH4 = (5.15, 27.0)                       # in the partition's east end, open below: width, height above the flange. Both runs pass it, the motor's under the sensor's
 WIRE_RUNS4 = [("motor", 3.0, [(23.4, 70.0, 30.0), (23.4, 60.0, 19.6), (23.4, 29.0, 19.6), (27.0, 24.0, 22.0)]),
               ("sensor", 3.5, [(14.0, 52.5, H - 9.0), (DUCT4[0], DUCT4[1], H - 12.0), (DUCT4[0], DUCT4[1], 70.0), (23.6, 50.0, 60.0), (23.6, 38.0, 24.6), (23.6, 29.0, 24.6), (31.0, 24.0, 30.0)])]
-HEAT = (1.5, 2.3)                                # ASSUMED motor: A peak a phase, ohm a phase. Loss at full current, sine drive: I^2 R = 5.2 W
+HEAT = (2.0, 1.3)                                # the 17HS16-2004S1 (S1-32; it was 1.5 A, 2.3 ohm, the same 5.2 W): A peak a phase, ohm a phase. Loss at full current, sine drive: I^2 R = 5.2 W. ASSUMED that the rated current is the sine's peak:
+#                                                  if the driver gives it as rms (the drawing's holding torque is with both phases at the rated current) the loss is twice this (sixth review B5, S4-03)
 
 
 def form4():
@@ -495,7 +496,7 @@ SCREWS5 = [  # name, size, count, where it bears and how much thread holds
     ("disc to the shaft's flange", "M3 x 10 DIN 7991", 4, "flush in the disc's face, 5.0 of floor, through a square nut DIN 562 (1.8) in the flange, its tip 0.5 proud of the flange's back"),
     ("clamp to the disc", "1/4\"-20 x 3/8\" button head", 2, "head on the floor's back in the flange, 5.0 of floor, 4.5 in the clamp's base (ASSUMED deep enough: fit test)"),
     ("ties", "M3 x %.0f DIN 912" % TIE5, 3, "head on the pulley's web (3.0 thick), through pulley and shaft, the whole of a nyloc nut (4.0) in the flange's front"),
-    ("motor to its plate", "M3 x 8 DIN 7991", 4, "flush in the plate's back, 4.0 of plate, 4.0 in the motor (4.5 deep, ASSUMED)"),
+    ("motor to its plate", "M3 x 8 DIN 7991", 4, "flush in the plate's back, 4.0 of plate, 4.0 in the motor (tapped 4.5 MIN, the 17HS16-2004S1's drawing)"),
     ("plate to the rails", "M3 x 10 DIN 912", 4, "head on the plate, 4.0 of plate, 6.0 in an insert of 5.7; hole 8.0 deep"),
     ("sensor bridge", "M3 x 8 DIN 7991", 2, "flush in the bridge's back, 2.4 of bridge, 5.6 in an insert in each post's end"),
     ("lid", "M3 x 8 DIN 7991", 2, "flush in the lid, 3.0 of lid, 5.0 in an insert of 5.7; hole %.1f deep" % LID_INSERT5),
@@ -1042,14 +1043,14 @@ CAB_PLUG_LEN = {"motor": 7.5, "sensor": 6.85}      # along the wires: XHP-4 (eXH
 MOTOR6 = dict(part="17HS16-2004S1", body=40.0, shaft=(23.0, 1.0), hold=0.45, amp=2.0, ohm=1.3, mh=2.6, kg=0.31, tap=4.5, leads="4 x UL1007 AWG24, 1000 +20 -10, a 2.54 mm 1 x 4 housing HX250402-4Y on the far end")   # body "40 MAX", shaft "23 +-1", "4-M3 DEPTH 4.5 MIN": dimensioned
 LEADS6 = (3.25, 6.5, 1.5)                          # ASSUMED, scaled from the drawing's two views (not dimensioned: about 5.9 x 5.9, 1.1 proud, from 0.3 to 6.1 off the tail's end) and rounded up: the lead bushing in the middle of one side face,
 #                                                    its centre from the tail's end, its size along the body and across it, and how far it stands out of the 42.3 square. The four leads leave through it, sideways. Turned to the east. The owner measures it on the motor (fit test)
-LEAD_SLOT6 = 0.0                                   # the lead slot's height: a slot through the east rail and its thick end from the window back to the plate, about the middle of the motor's travel. 0: none
+LEAD_SLOT6 = 8.5                                   # the lead slot's height: a slot through the east rail and its thick end from the window back to the plate, about the middle of the motor's travel: the bushing and R3's 1.0 either side. 0: none
 R2_PLUG = 1.0                                      # R2 as rewritten: round a plug in every opening
 BEND_X = 4.0                                       # ASSUMED rule: no wire bent tighter than this many diameters (inside radius)
 CH6_ANGLE, CH6_W, CH6_TOP = 30.0, 16.0, 12.5       # one channel in the sole's underside, to the east bay: degrees from east (midway between the foot screws at 0 and 60), width, top above the flange
 CH6_W_SKIN = 24.0                                  # outside the boss, past the foot screws, the channel is this wide
 JOINT_CB6 = 6.0                                    # the joint screws' counterbore in the sole's underside (build_tilt.py:350: Ø6.0, 3.4 deep): the rise ends WALL_MIN6 before it (review B16)
 RISE6 = (1.0, 24.0)                                # the rise through the sole in the east bay, from the rail to the joint's flange: behind the front wall's inside by, and its length along y
-WINDOW6 = (12.0, (34.5, 63.5))                     # a window in the east rail at the motor's tail, from the front wall back, and its z: the motor's plug goes through it sideways, at any place of the slot
+WINDOW6 = (12.0, (38.5, 57.5))                     # a window in the east rail at the motor's tail, from the front wall back, and its z: the motor's lead bushing stands in it, at any place of the slot, with R2 round it (S1-32; it was 34.5 .. 63.5 for a PHR-6 sideways: the rail under it is the lower rail's root now)
 PORT6 = ((22.5, 37.0), (34.5, 64.5))               # the port in the arm's face before that window (x, z), a slot under the disc: the four camera cables leave by it, and pliers reach the motor's plug through it
 STRAIN6 = (40.0, 41.5, (4.0, 5.5))                 # the strain relief: a boss on the east side wall, its rear face at this y, the screw at this z; a printed saddle with two notches (wide, deep), one M3 from the back
 WALL_MIN6 = 1.6                                    # least printed wall beside the channel (TLT-42's thinnest wall)
@@ -1703,7 +1704,7 @@ def drive():
     print("  order (TLT-46), the arm on the bench with its back up, before the sole is on or after:")
     for i, step in enumerate(("the nyloc nut into its slot in the block's rear face, from the back (tweezers), until it is under the bore",
                               "the bolt up through the pocket into the nut, with the 5.5 spanner from the back, until its tip stops in the bore: under the pocket the plate's way in is free (z %.1f .. %.1f)" % (f["top"], eaves),
-                              "the motor on its plate with the 16T, in from the back; the plate's four M3 in the rails' inserts, loose, the plate at the slot's top",
+                              "the motor on its plate with the 16T, its leads threaded down the rise first (--cables), in from the back with its axis at the middle of the slot (z %.2f) and its lead bushing in the east rail's slot; home, the bushing stands in the window: lift the plate to the slot's top; the plate's four M3 in the rails' inserts, loose" % (f["h"] - (slot[0] + slot[1]) / 2),
                               "the 120T with the belt on it over the shaft, the belt over the 16T's flange; the sensor's bridge on its posts",
                               "the spanner from the back, through the belt's loop under the bridge: the bolt down until the belt is tight, then the plate's four screws (2.5 key from the back)",
                               "re-tension with the head built: lid off, slacken the four screws, turn the bolt, tighten them. Nothing else comes off"), 1):
@@ -1773,6 +1774,21 @@ def drive():
     print("E. R1 for a motor of %.0f mm with %.0f behind its tail in form %s (review B5):" % (R1_MOTOR, R1_TAIL, CAB_FORM))
     rows = [(n, m, t) for n, m, t in form6(CAB_FORM) if n.startswith("R1 depth")]
     line("R1 depth, the tightest of the three", min(m for _, m, _ in rows), "; ".join("%s %+.2f" % (n.replace("R1 depth, ", ""), m) for n, m, _ in rows) + "; the chain from the arm's face is %.1f with the lid" % (max(d for _, _, d in chain6()) + LID_T))
+    m = MOTOR6
+    assert abs(MOTOR_STALL - m["hold"]) < 1e-9 and abs(MOTOR_HOLD - m["hold"]) < 1e-9 and HEAT == (m["amp"], m["ohm"]), "one motor: MOTOR_STALL, MOTOR_HOLD and HEAT are MOTOR6's"
+    print("   the motor as chosen (S1-32, sixth review K1): StepperOnline %s, flying leads (%s); %.2f N·m at %.1f A a phase, %.1f ohm, %.1f mH, %.2f kg (page and drawing, 2026-12-09)" % (m["part"], m["leads"], m["hold"], m["amp"], m["ohm"], m["mh"], m["kg"]))
+    line("R1 the motor's body in its room", R1_MOTOR - m["body"], "%.0f MAX on the drawing, the room takes %.0f with %.0f behind the tail" % (m["body"], R1_MOTOR, R1_TAIL))
+    line("R1 the motor's shaft no longer than the chain takes", MOTOR_SHAFT - sum(m["shaft"]), "%.0f +-%.0f from the face; the chain above is laid on %.0f" % (*m["shaft"], MOTOR_SHAFT))
+    in_motor = DISC_SCREW6[0] - (PLATE5[1] - PLATE5[0])
+    line("plate's four M3 x 8 DIN 7991 in the motor's tapped holes", min(m["tap"] - in_motor - DISC_SCREW6[3], in_motor - DISC_SCREW6[3] - ENGAGE_MIN6), "flush in a plate of %.1f they go %.1f +-%.1f into holes tapped %.1f MIN: short of the hole's end, and at least %.1f of thread"
+         % (PLATE5[1] - PLATE5[0], in_motor, DISC_SCREW6[3], m["tap"], ENGAGE_MIN6))
+    facs = {n: m["hold"] * t / 16 * EFFICIENCY / UNBALANCE for n, (t, _) in SETUPS.items()}
+    line("TLT-14 the motor holds %.1f N·m with a factor of 1.5 at full current" % UNBALANCE, UNBALANCE * (min(facs.values()) - 1.5), "; ".join("%s: %.2f N·m x %.1f x %.1f = %.2f N·m, factor %.2f" % (n, m["hold"], SETUPS[n][0] / 16, EFFICIENCY, fc * UNBALANCE, fc) for n, fc in facs.items())
+         + "; the factor of 1.5 is reached from %.0f %% of the rated current on (%.2f A)" % (100 * 1.5 / min(facs.values()), m["amp"] * 1.5 / min(facs.values())), "N·m")
+    line("TLT-14 at the default hold current of half", None, "; ".join("%s holds %.2f N·m (%s %.1f; holds it from %.0f %% on)" % (n, fc * UNBALANCE / 2, "meets the" if fc / 2 >= 1 else "MISSES the", UNBALANCE, 100 / fc) for n, fc in facs.items())
+         + ". Not counted: the hold current is a firmware knob (S4-03, sixth review B5); no NEMA 17 of 40 mm or less has the %.2f N·m that half current asks at 6.5:1" % (2 * UNBALANCE / (SETUPS["6.5:1"][0] / 16 * EFFICIENCY)))
+    line("TLT-09 the stop's load", None, "3 x %.2f N·m x 7.5 = %.2f N·m (it was 9.45 with 0.42): the finger's lines are --form4's, on this torque; F174S's own stop calculation is S1-34" % (m["hold"], 3 * m["hold"] * 7.5))
+    line("driver", None, "%.1f A a phase is the most the board gives (headboard A4: 2.0 A rms, ASSUMED); whether the rated current is set as the sine's peak or its rms, and the heat either way, is S4-03 (HEAT). The same room takes a 17HS15-1504S1 (39 mm, 0.45 N·m at 1.5 A, flying leads AWG26; stock in China only, 2026-12-09)" % m["amp"])
     print("F. position L (A10): the shaft a quarter turn further at tilt 0, pulley and belt (TLT-48):")
     swing = 2 * (STOP4[3] - STOP4[2])                                 # the tilt's travel between the hard stops
     teeth = [t for t, _ in SETUPS.values()]
@@ -2330,7 +2346,7 @@ elif __name__ == "__main__" and "--form6" in sys.argv:
     fh = FORMS6[CAB_FORM]
     print("heat in %s (an estimate, no vents; ASSUMED as --form5's heat5): the outer wall round the motor's room, %.1f high, is %.4f m2 (the fifth pass: %.4f); the case of a %.0f mm motor %.4f m2"
           % (CAB_FORM, bay6(fh)[1] - fh["top"], heat6(fh, 1.0)[4], HEAT[0] ** 2 * HEAT[1] / (5 * heat5(1.0)[2]), R1_MOTOR, heat6(fh, 1.0)[5]))
-    for share in (1.0, 0.64, 0.61, 0.53, 0.5, 0.35):
+    for share in (1.0, 0.85, 0.57, 0.5, 0.35):
         p, lo, hi, case = heat6(fh, share)[:4]
         print("  heat at %3.0f %% of %.1f A: %.2f W; the wall round the motor's room %.0f to %.0f K over the air, the case %.0f K over the wall; holds %.2f / %.2f N·m at %s (asked: %.1f)"
               % (100 * share, HEAT[0], p, lo, hi, case, *(MOTOR_HOLD * share * t / 16 * EFFICIENCY for t, _ in SETUPS.values()), " / ".join(SETUPS), UNBALANCE))
