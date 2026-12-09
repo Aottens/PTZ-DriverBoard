@@ -55,7 +55,7 @@ EXPECTED = [("ref_tilt_belt", "print_tilt_pulley", "the belt lies on its pulley"
 # how each printed part lies on the bed: which way is down. The builder fills this in; it is a statement, not a limit
 BED = {"print_tilt_sole": "+z", "print_tilt_arm": "-y", "print_tilt_joint_pin_1": "-z", "print_tilt_joint_pin_2": "-z", "print_tilt_back_lid": "-z", "print_tilt_disc": "-y",
        "print_tilt_shaft": "-y", "print_tilt_pulley_120T": "+y", "print_tilt_pulley_104T": "+y", "print_tilt_magnet_plug": "-y", "print_tilt_motor_plate": "-y", "print_tilt_cam": "+y",
-       "print_tilt_sensor_bridge": "+y", "print_tilt_sensor_shim": "+y", "print_tilt_stop_filler": "+y", "print_tilt_fit_clamp": "+y", "print_tilt_fit_bearing": "-y",
+       "print_tilt_sensor_bridge": "+y", "print_tilt_sensor_shim": "+y", "print_tilt_stop_filler": "+y", "print_tilt_fit_clamp": "+y", "print_tilt_fit_bearing": "-y", "print_tilt_fit_collar": "-y", "print_tilt_fit_post": "-y", "print_tilt_fit_slot": "-y",
        "print_tilt_disc_L": "-y", "print_tilt_saddle": "-z", "print_tilt_spacer": "-y", "print_tilt_spacer_trim": "-y"}
 # smallest gaps that are a criterion: (a, b, at least, criterion)
 GAPS = [("ref_tilt_swing", "print_tilt_sole", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_arm", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_back_lid", 3.0, "TLT-08"),
