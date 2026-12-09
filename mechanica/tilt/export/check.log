@@ -1,30 +1,30 @@
 document: Untitled | timeline: 655 items, errors or warnings: []
 loose, outside the assembly: ['print_tilt_disc_L', 'print_tilt_fit_bearing', 'print_tilt_fit_clamp', 'print_tilt_pulley_100T', 'print_tilt_sensor_shim', 'print_tilt_spacer_trim', 'print_tilt_stop_filler']
 fit tests inside the assembly (must be none): []
-FAIL TLT-06 tilt axis 128.5 mm above the flange (at most 125), 0.00 mm east of the pan axis
+ok   TLT-06 tilt axis 130.0 mm above the flange (at most 140: R6 raised the 125 to 140; F174S stands at 130.0 by the owner's ruling of 2026-12-09), 0.00 mm east of the pan axis
 ok   TLT-07 camera's near side at y -21.500000000000004 in the model (tilt_geom: -21.5); its centre 84.0 / 96.5 mm off the pan axis for 125 / 150 mm wide (at most 84 / 97), bracket as ASSUMED
 ok   TLT-08 disc, clamp and knob reach 47.4 mm from the tilt axis (koop_tilt_turning_clamp), at most 104
-FAIL TLT-11 7.5:1: 5.90 teeth in mesh without idlers (at least 6), by tilt_geom
+ok   TLT-11 7.5:1: 6.03 teeth in mesh without idlers (at least 6), by tilt_geom
 ok   TLT-11 6.25:1: 6.35 teeth in mesh without idlers (at least 6), by tilt_geom
-ok   TLT-10 (K2) 7.5:1: the belt of 310 mm goes over the 16T's flange with the motor at the slot's top, by tilt_geom: it needs 306.8 mm there
-ok   TLT-10 (K2) 6.25:1: the belt of 290 mm goes over the 16T's flange with the motor at the slot's top, by tilt_geom: it needs 282.1 mm there
+ok   TLT-10 (K2) 7.5:1: the belt of 320 mm goes over the 16T's flange with the motor at the slot's top, by tilt_geom: it needs 311.4 mm there
+ok   TLT-10 (K2) 6.25:1: the belt of 290 mm goes over the 16T's flange with the motor at the slot's top, by tilt_geom: it needs 286.9 mm there
 note TLT-37 the arm is open at its back; whether it is stiff enough with the lid carrying nothing is form_e.py --back's line TLT-41, a calculation on JOINT5 as built here, not a test of this model. Its openings: the arm's back (84 wide from the sole's top to the head's crown): the lid, hooked under the head, two M3 low; it carries nothing in the calculation; wire port in the arm's face (Ø10 at x 33.5, z 30): a printed grommet round the camera's cable; open; two rise holes through the sole into the bays (14 x 10 each): nothing: they lie under the bays, inside the arm; front bearing's seat in the arm's face (Ø42): the bearing itself, behind the disc; hole for the motor's leads over the east rail (6 x 6): nothing: inside the arm
 ok   TLT-43 a the widest non-tilting printed point is 87.00 mm from the pan axis (print_tilt_back_lid/back_lid), at most 87.05; 8 bodies
 ok   TLT-43 b the sole's rim: 1 cylinder faces about the pan axis, diameters [174.0] (2 x R_BASE +- 0.3), 36 of 36 ten-degree sectors covered
 ok   TLT-43 b the gap, sole's underside to the pan cover's top at r 78: 1.50 to 1.50 mm over 24 of 24 angles (spread at most 0.2)
-FAIL TLT-43 c outer faces {'other': 10, 'break': 6, 'pan cylinder': 3, 'plane': 8, 'tilt cylinder': 1}; 10 offenders: sole: 7, 84 mm2; sole: 4, 3629 mm2; sole: 7, 84 mm2; arm: 7, 245 mm2; arm: 7, 245 mm2; arm: cylinder r 10.0, 862 mm2; arm: cylinder r 15.0, 1222 mm2; arm: cylinder r 15.0, 1222 mm2; arm: cylinder r 10.0, 862 mm2; arm: 7, 1347 mm2
+ok   TLT-43 c outer faces {'rounding': 10, 'pan cylinder': 3, 'break': 8, 'plane': 8, 'tilt cylinder': 1}; 0 offenders
 ok   TLT-43 c edge breaks: 6 faces measured, size 1.50 to 1.50 mm (one size within 0.1, the block model's 1.5)
 ok   TLT-43 d 9 bought motor, belt, pulley, bearing, stop and wire bodies; the one that reaches furthest out of the arm's envelope (y >= 9.5, |x| <= 47.0, r <= 87.0): koop_tilt_6806_2RS/bearing 6806 front by 0.00 mm
 ok   TLT-43 d the arm's back and flat sides have no hole or pocket (one loop each)
 ok   TLT-43 d the back lid has 2 holes in its back, their tops at z 33.7, 33.7 (exactly two, within 20 mm of the sole's top)
 ok   TLT-43 d the sole's top: the four pan-flange screws before the arm show in their counterbores (x -12.5, y -21.65; x -25.0, y 0.00; x 12.5, y -21.65; x 25.0, y 0.00), as the owner settled; 0 other holes open to the sky
-FAIL TLT-43 e 4 non-tilting printed bodies show from outside (at most 3: sole, arm, back lid): print_tilt_arm (23 faces), print_tilt_back_lid (6 faces), print_tilt_saddle (2 faces), print_tilt_sole (5 faces)
+ok   TLT-43 e 3 non-tilting printed bodies show from outside (at most 3: sole, arm, back lid): print_tilt_arm (25 faces), print_tilt_back_lid (6 faces), print_tilt_sole (5 faces)
 ok   TLT-43 F174S the sole reaches 87.00 mm from the pan axis (form F174S: 87.0)
-ok   TLT-43 F174S the tilt axis is 128.50 mm above the flange (form F174S: 128.5)
+ok   TLT-43 F174S the tilt axis is 130.00 mm above the flange (form F174S: 130.0)
 expected koop_tilt_GT2_16T <> ref_tilt_belt: 1 (the belt lies on its pulley)
 expected koop_tilt_turning_clamp <> koop_tilt_turning_clamp_screws: 2 (the clamp's screws in its own threads)
 expected koop_tilt_turning_clamp <> ref_tilt_bracket: 1 (the bracket's dovetail in the clamp's jaws)
-FAIL TLT-33 CLASH at tilt 0: print_tilt_arm <> print_tilt_back_lid: 1 pairs, 11.1 mm3; the largest (11.1, 'arm', 'back_lid')
+FAIL TLT-33 CLASH at tilt 0: print_tilt_arm <> ref_tilt_wires: 1 pairs, 40.0 mm3; the largest (40.0, 'arm', 'cables: trunk, motor, camera')
 expected print_tilt_pulley_120T <> ref_tilt_belt: 1 (the belt lies on its pulley)
 expected ref_tilt_bracket <> ref_tilt_swing: 2 (references drawn through each other)
 expected ref_tilt_camera <> ref_tilt_lens: 1 (references drawn through each other)
@@ -38,8 +38,8 @@ ok   TLT-33 tilt +45 degrees: no interference
 ok   TLT-33 tilt +90 degrees: no interference
 ok   TLT-24 a lens of 90 mm, 25 to 94 mm ahead of the tilt axis, its side flush with the camera's near side, against disc, clamp, bracket and arm: no interference
 ok   TLT-39 a plug 12.5 x 5.75 x 9.8 mm at 3 stations from the pan bore to the east bay room (the west channel mirrors it): no interference
-FAIL TLT-04 0 mated pairs of 28 x 13 x 7 mm drawn in the bay's two rooms (at least 6); a clash with the arm shows above
-FAIL TLT-42 1 wire runs drawn that lie still (motor, sensor); a clash shows above. How each is laid is in the build notes, not swept here
+ok   TLT-04 (a harness since 2026-12-04): 0 connector pairs drawn (none: every cable runs unbroken from the board to its unit), the plug passes at 3 stations; a clash shows above
+ok   TLT-42 1 body of wires drawn that lie still (the cables share one trunk, then the motor, the camera and the sensor); a clash shows above. How each is laid is in the build notes, not swept here
 ok   TLT-11, TLT-33 set-up 7.5:1 in place (pulley, belt, motor: 3 bodies): no interference; belt to the nearest fixed part 2.63 mm (print_tilt_arm/arm), at least 1.5
 ok   TLT-33 set-up 7.5:1, tilt -90, pan -170 degrees, against 283 bodies of base and pan stage: no interference
 ok   TLT-33 set-up 7.5:1, tilt -90, pan +170 degrees, against 283 bodies of base and pan stage: no interference
@@ -50,7 +50,7 @@ ok   TLT-33 set-up 6.25:1, tilt -90, pan -170 degrees, against 283 bodies of bas
 ok   TLT-33 set-up 6.25:1, tilt -90, pan +170 degrees, against 283 bodies of base and pan stage: no interference
 ok   TLT-33 set-up 6.25:1, tilt +90, pan -170 degrees, against 283 bodies of base and pan stage: no interference
 ok   TLT-33 set-up 6.25:1, tilt +90, pan +170 degrees, against 283 bodies of base and pan stage: no interference
-FAIL TLT-10, TLT-33 motor at the slot upper end: {('ref_tilt_motor', 'koop_tilt_fixed'): 24.3}
+ok   TLT-10, TLT-33 motor at the slot upper end: no interference
 ok   TLT-10, TLT-33 motor at the slot lower end: no interference
 ok   TLT-33 pan -170 degrees, tilt 0, against 283 bodies of base and pan stage: no interference
 ok   TLT-33 pan +170 degrees, tilt 0, against 283 bodies of base and pan stage: no interference
@@ -62,7 +62,7 @@ ok   TLT-02 the four foot screws before the arm, from above, disc and clamp on: 
 ok   TLT-02 foot M3x12 DIN 912 at 60 under the arm, lid, plate and motor out, the belt hanging on the 120T: a 2.5 mm L-key (drawn 3 mm thick) every 2 degrees round; a hex needs 60 free in one stretch; its short arm in the screw, the long arm out of the back: free over 50 degrees; its long arm in the screw, the short arm turned under the room's roof: free over 142 degrees
 ok   TLT-02 foot M3x12 DIN 912 at 120 under the arm, lid, plate and motor out, the belt hanging on the 120T: a 2.5 mm L-key (drawn 3 mm thick) every 2 degrees round; a hex needs 60 free in one stretch; its short arm in the screw, the long arm out of the back: free over 50 degrees; its long arm in the screw, the short arm turned under the room's roof: free over 142 degrees
 ok   TLT-10 the plate's four screws, lid off, bridge on, both belts drawn: a 2.5 mm key, 4 x 60 mm, from the back to its 4 screws: free
-FAIL TLT-10 the tension cam: a 4 mm key, 4 x 60 mm, from the back at twelve places round its pin (z 70.5, r 4.5), lid and bridge off, both belts drawn: free
+ok   TLT-10 the tension jack: a 5.5 open spanner (head 13 x 3, handle 80 x 6, ASSUMED) on the lug round the bolt's head, from the open back, +-15 degrees, lid off, bridge on, both belts drawn: free
 ok   TLT-19 the sensor's bridge, lid off: a 2 mm key, 4 x 60 mm, from the back to its 2 screws: free
 ok   TLT-16 the three ties, lid and bridge off: a 2.5 mm key, 4 x 60 mm, from the back to its 3 screws: free
 ok   TLT-17 the disc on the shaft's flange, the clamp on the disc: a 2 mm key, 4 x 60 mm, from the camera's side to its 4 screws: free
@@ -70,63 +70,59 @@ ok   TLT-31 the lid's two screws: a 2 mm key, 4 x 60 mm, square to the back: fre
 ok   O7, TLT-42 the joint of sole and arm, from below, before the yoke is on the flange: a 2.5 mm key, 4 x 60 mm to its 8 screws: free
 ok   TLT-19 sensor out: the bridge straight back off its posts, lid off, its two screws out, swept 90 mm in steps of 5 (1 bodies): free
 ok   TLT-11 the other reduction: the 120T straight back off the shaft, lid, bridge and the three ties off (the belt comes with it, over the 16T's flange by tilt_geom), swept 90 mm in steps of 5 (2 bodies): free
-ok   TLT-10 motor out: plate, motor and 16T straight back, let down to where it runs at 7.5:1 (80.2 mm below the axis); lid off, the bridge and the 120T in place, the cam turned back and the belt lifted off (neither drawn), swept 90 mm in steps of 5 (7 bodies): free
-FAIL TLT-31 the lid's way on: leaning 15 degrees about its upper edge from 8 mm back, then swung shut in steps of 5 degrees, against arm, sole and what is inside: ["leaning 5 degrees, 0 mm back: ['print_tilt_arm/arm']"]
+ok   TLT-10 motor out: plate, motor and 16T straight back, let down to where it runs at 7.5:1 (85.6 mm below the axis); lid off, the bridge and the 120T in place, the cam turned back and the belt lifted off (neither drawn), swept 90 mm in steps of 5 (7 bodies): free
+ok   TLT-31 the lid's way on: leaning 15 degrees about its upper edge from 8 mm back, then swung shut in steps of 5 degrees, against arm, sole and what is inside: free
 note TLT-15, TLT-16 pressing the two 6806 in with a draw bar and driving them out (a drift on the first one's inner ring through the other seat, then a 3 mm pin through the rib on the second one's outer ring) is not a swept body here: tests/hardware/tilt-fit-test.md
 note TLT-11 belt out with the 120T left on: a slack belt lifted over the 120T's rear flange (r 40, 1.8 over the teeth's pitch line), the 16T, the cam and the bridge's two posts, all with their free ends to the back, is not a swept body here: tests/hardware/tilt-fit-test.md
 note TLT-10 the motor's four screws, the 16T's grub screws and the clamp's two 1/4 inch screws are done on the bench with the part in the hand: no tool test
 ok   TLT-23 thumb and two fingers on the clamp's knob: a slab 20 thick along the tilt axis and 36 across, over the knob's length, bracket and camera in the clamp (the knob's size and side are ASSUMED): free
-ok   gap ref_tilt_swing to print_tilt_sole: 3.00 mm, at least 3.0 (TLT-08); nearest ref_tilt_swing/camera's swing, r 105, from the clamp's face to the far side of a camera 150 wide (TLT-08) to print_tilt_sole/sole
+ok   gap ref_tilt_swing to print_tilt_sole: 4.50 mm, at least 3.0 (TLT-08); nearest ref_tilt_swing/camera's swing, r 105, from the clamp's face to the far side of a camera 150 wide (TLT-08) to print_tilt_sole/sole
 ok   gap ref_tilt_swing to print_tilt_arm: 25.00 mm, at least 3.0 (TLT-08); nearest ref_tilt_swing/camera's swing, r 105, from the clamp's face to the far side of a camera 150 wide (TLT-08) to print_tilt_arm/arm
 ok   gap ref_tilt_swing to print_tilt_back_lid: 87.23 mm, at least 3.0 (TLT-08); nearest ref_tilt_swing/camera's swing, r 105, from the clamp's face to the far side of a camera 150 wide (TLT-08) to print_tilt_back_lid/back_lid
-ok   gap ref_tilt_swing to print_pan_cover: 21.40 mm, at least 3.0 (TLT-08); nearest ref_tilt_swing/camera's swing, r 105, from the clamp's face to the far side of a camera 150 wide (TLT-08) to print_pan_cover/Body1
-ok   gap ref_tilt_swing to print_base_shell: 77.40 mm, at least 3.0 (TLT-08); nearest ref_tilt_swing/camera's swing, r 105, from the clamp's face to the far side of a camera 150 wide (TLT-08) to print_base_shell/Body1
-ok   gap ref_tilt_swing to koop_tilt_fixed: 14.40 mm, at least 3.0 (TLT-08: screw heads in the sole's top); nearest ref_tilt_swing/camera's swing, r 105, from the clamp's face to the far side of a camera 150 wide (TLT-08) to koop_tilt_fixed/foot M3x12 DIN 912 at 240
+ok   gap ref_tilt_swing to print_pan_cover: 22.90 mm, at least 3.0 (TLT-08); nearest ref_tilt_swing/camera's swing, r 105, from the clamp's face to the far side of a camera 150 wide (TLT-08) to print_pan_cover/Body1
+ok   gap ref_tilt_swing to print_base_shell: 78.90 mm, at least 3.0 (TLT-08); nearest ref_tilt_swing/camera's swing, r 105, from the clamp's face to the far side of a camera 150 wide (TLT-08) to print_base_shell/Body1
+ok   gap ref_tilt_swing to koop_tilt_fixed: 15.89 mm, at least 3.0 (TLT-08: screw heads in the sole's top); nearest ref_tilt_swing/camera's swing, r 105, from the clamp's face to the far side of a camera 150 wide (TLT-08) to koop_tilt_fixed/foot M3x12 DIN 912 at 240
 ok   gap print_tilt_sole to print_pan_cover: 1.50 mm, at least 1.5 (TLT-01, TLT-43 b: the underside 3.6 mm above the flange is 1.5 mm above the pan cover); nearest print_tilt_sole/sole to print_pan_cover/Body1
-ok   gap koop_tilt_fixed to print_pan_cover: 5.40 mm, at least 1.5 (O7: the joint's screw heads sunk in the sole's underside); nearest koop_tilt_fixed/joint M3x16 DIN 912 at +38.0, 16.0 to print_pan_cover/Body1
+ok   gap koop_tilt_fixed to print_pan_cover: 6.50 mm, at least 1.5 (O7: the joint's screw heads sunk in the sole's underside); nearest koop_tilt_fixed/foot M3x12 DIN 912 at 120 to print_pan_cover/Body1
 ok   gap print_tilt_disc to print_tilt_arm: 0.50 mm, at least 0.5 (the stop's finger in its groove; the shadow gap of 1.5 mm is tilt_geom's DISC_GAP); nearest print_tilt_disc/disc to print_tilt_arm/arm
 ok   gap print_tilt_shaft to print_tilt_arm: 1.50 mm, at least 0.5 (shaft to the arm's face and the rib's bore); nearest print_tilt_shaft/Body1 to print_tilt_arm/arm
-ok   gap ref_tilt_belt to print_tilt_arm: 2.63 mm, at least 1.5 (TLT-11: the block's rear face, the fins, the bridge's posts); nearest ref_tilt_belt/belt 7.5:1: 310 mm on the 120T to print_tilt_arm/arm
-ok   gap ref_tilt_belt to print_tilt_back_lid: 5.55 mm, at least 1.5 (TLT-11, TLT-31); nearest ref_tilt_belt/belt 7.5:1: 310 mm on the 120T to print_tilt_back_lid/back_lid
-ok   gap ref_tilt_belt to koop_tilt_fixed: 3.00 mm, at least 1.5 (TLT-11: screw heads behind the plate); nearest ref_tilt_belt/belt 7.5:1: 310 mm on the 120T to koop_tilt_fixed/motor M3x8 DIN 7991 2
-ok   gap ref_tilt_belt to print_tilt_motor_plate: 3.00 mm, at least 1.5 (TLT-11: the plate and its lug inside the loop); nearest ref_tilt_belt/belt 7.5:1: 310 mm on the 120T to print_tilt_motor_plate/motor_plate
-FAIL gap ref_tilt_belt to print_tilt_cam: no such bodies (TLT-11: the cam inside the loop, as it stands at 7.5:1)
-ok   gap ref_tilt_belt to print_tilt_sensor_bridge: 6.08 mm, at least 1.5 (TLT-11); nearest ref_tilt_belt/belt 7.5:1: 310 mm on the 120T to print_tilt_sensor_bridge/sensor_bridge
-ok   gap ref_tilt_belt to ref_tilt_wires: 4.01 mm, at least 1.5 (TLT-11, TLT-42 (B6)); nearest ref_tilt_belt/belt 7.5:1: 310 mm on the 120T to ref_tilt_wires/cables: trunk, motor, camera, sensor
+ok   gap ref_tilt_belt to print_tilt_arm: 2.63 mm, at least 1.5 (TLT-11: the block's rear face, the fins, the bridge's posts); nearest ref_tilt_belt/belt 7.5:1: 320 mm on the 120T to print_tilt_arm/arm
+ok   gap ref_tilt_belt to print_tilt_back_lid: 5.55 mm, at least 1.5 (TLT-11, TLT-31); nearest ref_tilt_belt/belt 7.5:1: 320 mm on the 120T to print_tilt_back_lid/back_lid
+ok   gap ref_tilt_belt to koop_tilt_fixed: 3.00 mm, at least 1.5 (TLT-11: screw heads behind the plate); nearest ref_tilt_belt/belt 7.5:1: 320 mm on the 120T to koop_tilt_fixed/motor M3x8 DIN 7991 2
+ok   gap ref_tilt_belt to print_tilt_motor_plate: 3.00 mm, at least 1.5 (TLT-11: the plate and its lug inside the loop); nearest ref_tilt_belt/belt 7.5:1: 320 mm on the 120T to print_tilt_motor_plate/motor_plate
+ok   gap ref_tilt_belt to print_tilt_sensor_bridge: 6.08 mm, at least 1.5 (TLT-11); nearest ref_tilt_belt/belt 7.5:1: 320 mm on the 120T to print_tilt_sensor_bridge/sensor_bridge
+ok   gap ref_tilt_belt to ref_tilt_wires: 3.89 mm, at least 1.5 (TLT-11, TLT-42 (B6)); nearest ref_tilt_belt/belt 7.5:1: 320 mm on the 120T to ref_tilt_wires/cables: trunk, motor, camera, sensor
 ok   gap print_tilt_pulley to print_tilt_arm: 1.50 mm, at least 1.5 (TLT-31: pulley to the block's rear face, the head's wall, the hook's lip and the bridge's posts); nearest print_tilt_pulley_120T/Body1 to print_tilt_arm/arm
-FAIL gap print_tilt_pulley to print_tilt_cam: no such bodies (TLT-31)
 ok   gap print_tilt_pulley to print_tilt_back_lid: 3.84 mm, at least 1.5 (TLT-31); nearest print_tilt_pulley_120T/Body1 to print_tilt_back_lid/back_lid
 ok   gap print_tilt_pulley to print_tilt_sensor_bridge: 2.55 mm, at least 1.5 (TLT-31); nearest print_tilt_pulley_120T/Body1 to print_tilt_sensor_bridge/sensor_bridge
 ok   gap print_tilt_pulley to ref_tilt_wires: 3.31 mm, at least 1.5 (TLT-31, TLT-42: the sensor's wire behind the pulley); nearest print_tilt_pulley_120T/Body1 to ref_tilt_wires/cables: trunk, motor, camera, sensor
-FAIL gap print_tilt_magnet_plug to print_tilt_sensor_bridge: no such bodies (TLT-31: the lip before the sensor board)
 ok   gap koop_tilt_turning_screws to print_tilt_sensor_bridge: 1.55 mm, at least 1.5 (TLT-31: the ties' heads before the sensor's slot); nearest koop_tilt_turning_screws/tie M3x65 DIN 912 at 180 to print_tilt_sensor_bridge/sensor_bridge
 ok   gap koop_tilt_GT2_16T to print_tilt_arm: 16.12 mm, at least 1.5 (TLT-31); nearest koop_tilt_GT2_16T/pulley GT2 16T, flanges of 14 mm, hub to the back (ASSUMED sizes), at 7.5:1 to print_tilt_arm/arm
 ok   gap koop_tilt_GT2_16T to print_tilt_back_lid: 8.72 mm, at least 1.5 (TLT-31: the motor pulley's hub before the lid); nearest koop_tilt_GT2_16T/pulley GT2 16T, flanges of 14 mm, hub to the back (ASSUMED sizes), at 7.5:1 to print_tilt_back_lid/back_lid
 ok   gap koop_tilt_GT2_16T to print_tilt_motor_plate: 4.46 mm, at least 1.5 (TLT-31: the 16T's flange behind the plate); nearest koop_tilt_GT2_16T/pulley GT2 16T, flanges of 14 mm, hub to the back (ASSUMED sizes), at 7.5:1 to print_tilt_motor_plate/motor_plate
-FAIL gap koop_tilt_GT2_16T to print_tilt_cam: no such bodies (TLT-31)
 ok   gap ref_tilt_motor to print_tilt_back_lid: 5.46 mm, at least 1.5 (TLT-31: the motor's shaft tip before the lid); nearest ref_tilt_motor/tilt motor 7.5:1 to print_tilt_back_lid/back_lid
-ok   gap ref_tilt_motor to print_tilt_sole: 6.69 mm, at least 0.5 (TLT-40: the motor over the sole's pocket, at 7.5:1 as drawn; at the slot's lower end by tilt_geom); nearest ref_tilt_motor/tilt motor 7.5:1 to print_tilt_sole/sole
-ok   gap koop_tilt_magnet to koop_tilt_: 6.10 mm, at least 5.0 (TLT-19: steel near the magnet); nearest koop_tilt_magnet/magnet D6 x 2.5, diametric to koop_tilt_turning_screws/tie M3x65 DIN 912 at 300
-ok   gap koop_tilt_magnet to ref_tilt_motor: 57.48 mm, at least 5.0 (TLT-19: steel near the magnet); nearest koop_tilt_magnet/magnet D6 x 2.5, diametric to ref_tilt_motor/tilt motor 7.5:1
-ok   gap ref_tilt_hdmi_zone to print_tilt_: 78.89 mm, at least 0.0 (TLT-35); nearest ref_tilt_hdmi_zone/free for a plug beside a camera of 125 mm (TLT-35) to print_tilt_sole/sole
+ok   gap ref_tilt_motor to print_tilt_sole: 2.75 mm, at least 0.5 (TLT-40: the motor over the sole's pocket, at 7.5:1 as drawn; at the slot's lower end by tilt_geom); nearest ref_tilt_motor/tilt motor 7.5:1 to print_tilt_sole/sole
+ok   gap koop_tilt_magnet to koop_tilt_: 6.10 mm, at least 5.0 (TLT-19: steel near the magnet); nearest koop_tilt_magnet/magnet D6 x 2.5, diametric to koop_tilt_turning_screws/tie M3x65 DIN 912 at 60
+ok   gap koop_tilt_magnet to ref_tilt_motor: 62.79 mm, at least 5.0 (TLT-19: steel near the magnet); nearest koop_tilt_magnet/magnet D6 x 2.5, diametric to ref_tilt_motor/tilt motor 7.5:1
+ok   gap ref_tilt_hdmi_zone to print_tilt_: 79.85 mm, at least 0.0 (TLT-35); nearest ref_tilt_hdmi_zone/free for a plug beside a camera of 125 mm (TLT-35) to print_tilt_sole/sole
 ok   gap ref_tilt_hdmi_zone to koop_tilt_: 131.00 mm, at least 0.0 (TLT-35); nearest ref_tilt_hdmi_zone/free for a plug beside a camera of 125 mm (TLT-35) to koop_tilt_turning_clamp/clamp SmallRig 2280, 68 x 50 x 14, jaws upright
 note TLT-03 the pan cover's key holes at r 76: 0 of 6 can be reached at some pan angle with the tilt stage on. Settled by the block model's approval (spec, 'Block model'): the sole is a disc of 165 over them, the cover closes before the tilt stage goes on
-ok   TLT-28 print print_tilt_arm: box 76 x 124 x 157 mm, bed side -y: 28 faces look down, 2119 mm2 in all; the largest: (height above bed, mm2, box) [(4.0, 687.5, 49.4, 83.0), (43.9, 191.7, 3.4, 18.0), (51.5, 100.5, 4.0, 8.0), (4.5, 100.5, 4.0, 8.0), (23.5, 100.5, 4.0, 8.0), (37.5, 100.5, 4.0, 8.0)]
-ok   TLT-28 print print_tilt_back_lid: box 15 x 85 x 150 mm, bed side -z: 2 faces look down, 65 mm2 in all; the largest: (height above bed, mm2, box) [(144.5, 32.3, 7.9, 8.5)]
+ok   TLT-28 print print_tilt_arm: box 76 x 131 x 158 mm, bed side -y: 30 faces look down, 2155 mm2 in all; the largest: (height above bed, mm2, box) [(4.0, 687.5, 49.4, 83.0), (43.9, 218.4, 3.4, 20.4), (4.5, 100.5, 4.0, 8.0), (23.5, 100.5, 4.0, 8.0), (37.5, 100.5, 4.0, 8.0), (51.5, 100.5, 4.0, 8.0)]
+ok   TLT-28 print print_tilt_back_lid: box 15 x 85 x 152 mm, bed side -z: 2 faces look down, 65 mm2 in all; the largest: (height above bed, mm2, box) [(146.0, 32.3, 7.9, 8.5)]
 ok   TLT-28 print print_tilt_disc: box 15 x 94 x 94 mm, bed side -y: 5 faces look down, 724 mm2 in all; the largest: (height above bed, mm2, box) [(3.0, 723.7, 22.0, 38.0), (3.0, 0.2, 6.3, 6.3), (1.0, 0.2, 6.3, 6.3)]
 ok   TLT-28 print print_tilt_disc_L: box 15 x 94 x 94 mm, bed side -y: 5 faces look down, 724 mm2 in all; the largest: (height above bed, mm2, box) [(3.0, 723.7, 22.0, 38.0), (3.0, 0.2, 6.3, 6.3), (1.0, 0.2, 6.3, 6.3)]
-ok   TLT-28 print print_tilt_fit_bearing: box 10 x 50 x 50 mm, bed side -y: 1 faces look down, 202 mm2 in all; the largest: (height above bed, mm2, box) [(7.0, 202.0, 42.2, 42.2)]
+ok   TLT-28 print print_tilt_fit_bearing: box 10 x 50 x 50 mm, bed side -y: 1 faces look down, 202 mm2 in all; the largest: (height above bed, mm2, box) [(7.0, 202.0, 42.1, 42.2)]
 ok   TLT-28 print print_tilt_fit_clamp: box 5 x 44 x 52 mm, bed side +y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_joint_pin_1: box 4 x 4 x 8 mm, bed side -z: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_joint_pin_2: box 4 x 4 x 8 mm, bed side -z: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_motor_plate: box 4 x 41 x 60 mm, bed side -y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_pulley_100T: box 10 x 67 x 67 mm, bed side +y: 4 faces look down, 333 mm2 in all; the largest: (height above bed, mm2, box) [(7.8, 275.5, 65.2, 65.2), (2.0, 19.2, 6.0, 6.0)]
 ok   TLT-28 print print_tilt_pulley_120T: box 10 x 80 x 80 mm, bed side +y: 4 faces look down, 388 mm2 in all; the largest: (height above bed, mm2, box) [(7.8, 330.4, 77.9, 77.9), (2.0, 19.2, 6.0, 6.0)]
-ok   TLT-28 print print_tilt_saddle: box 9 x 13 x 17 mm, bed side -z: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
+ok   TLT-28 print print_tilt_saddle: box 8 x 9 x 13 mm, bed side -z: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_sensor_bridge: box 7 x 40 x 63 mm, bed side +y: 4 faces look down, 415 mm2 in all; the largest: (height above bed, mm2, box) [(6.5, 348.9, 23.4, 23.4), (2.4, 22.9, 9.7, 9.7), (4.2, 20.4, 3.4, 6.0)]
 ok   TLT-28 print print_tilt_sensor_shim: box 1 x 23 x 23 mm, bed side +y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_shaft: box 66 x 72 x 72 mm, bed side -y: 6 faces look down, 338 mm2 in all; the largest: (height above bed, mm2, box) [(4.0, 109.4, 11.8, 11.8), (57.8, 50.3, 8.0, 8.0), (5.0, 23.1, 6.1, 7.0)]
-ok   TLT-28 print print_tilt_sole: box 21 x 174 x 174 mm, bed side +z: 11 faces look down, 2167 mm2 in all; the largest: (height above bed, mm2, box) [(1.6, 879.4, 15.4, 63.7), (1.6, 879.3, 15.4, 63.7), (16.3, 236.3, 12.6, 32.4), (14.0, 24.1, 6.5, 6.5), (4.3, 13.9, 4.2, 4.2)]
+ok   TLT-28 print print_tilt_sole: box 21 x 174 x 174 mm, bed side +z: 11 faces look down, 2188 mm2 in all; the largest: (height above bed, mm2, box) [(1.6, 889.4, 18.5, 63.7), (16.3, 236.3, 12.6, 32.4), (14.0, 24.1, 6.5, 6.5), (4.3, 13.9, 4.2, 4.2)]
 ok   TLT-28 print print_tilt_spacer: box 34 x 35 x 35 mm, bed side -y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_spacer_trim: box 35 x 35 x 35 mm, bed side -y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_spacer_trim: box 35 x 35 x 35 mm, bed side -y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []

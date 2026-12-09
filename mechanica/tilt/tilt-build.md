@@ -1,29 +1,27 @@
-# Tilt stage, fifth pass (form E, the back opens): parts, printing and assembly (TLT-02, TLT-10, TLT-28, TLT-31, TLT-40, TLT-42, TLT-43)
+# Tilt stage, form F174S (the back opens): parts, printing and assembly (TLT-02, TLT-10, TLT-28, TLT-31, TLT-40, TLT-42, TLT-43)
 
-**The model is now form F174S (S1-21); everything below the next block still describes form E** (parts, screws,
-bought parts, `Support` and `Thin places` tables, assembly, service, cables). Do not buy or print from it.
-
-What differs in F174S (`build_tilt.py`, `tilt_geom.py --details`, `--drive`, `--sensor`, `--mount`, `--harness`):
-sole Ø174, tilt axis 128.5, head half width 47; belts 310 / 290 mm; a motor of 40 mm; the jack (M3 × 25 hex bolt and
-nyloc nut) instead of the cam; ties M3 × 65; the magnet in a spigot on the shaft, no plug; a spacer between the
-bearings (35.1, and four trim lengths); cables on a saddle (M3 × 16) and two printed clips, no plug pairs and no
-cable tie in the bay; lid screws M3 × 6 in short inserts; a second disc for position L.
-Pictures: `export/form8/`. The STL files in `export/` are still form E's.
+**The model is form F174S** (`build_tilt.py`, S1-21, brought to S1-23's numbers in S1-24): sole Ø174, head 174 wide x
+174 deep x 173.5 high, **tilt axis 130.0 mm above the pan flange** (owner, 2026-12-09), head half width 47, a rounding
+of 10 on the arm's rim and 6 on the sole's, a concave fillet of 15. **Belts: 320 mm at 7.5:1, 290 mm at 6.25:1.**
+Numbers come from `tilt_geom.py --details --drive --sensor --mount --harness --cables`. A motor of 40 mm; the jack (M3 x 25
+hex bolt and nyloc nut) tensions the belt, no cam; ties M3 x 65; the magnet in a spigot on the shaft, no plug; a spacer between
+the bearings (35.1, and four trim lengths); cables on a saddle (M3 x 16) behind a boss, and two printed clips, no plug pairs
+and no cable tie in the bay; lid screws M3 x 6 in short inserts; a second disc for position L. The lid hooks under the head
+with a bead on 45 degrees, the sole's recess wall runs radially out from r 81.0.
+Pictures: `export/form8/`. **Sections not yet rewritten for F174S are marked so; do not buy or print from them.**
 
 Belongs to `specs/modules/tilt.md`, "Fifth pass". Nothing here has been built or printed: lengths, reach and order
 are worked out from the model (`build_tilt.py`, `tilt_geom.py --form5`), from `check_tilt.py` (in Fusion, log in
 `export/check.log`), `check_print.py` (on the exported STL files) and `form_e.py --back`. Nothing was ordered. What
 the model cannot show is marked **unproven: fit test** and is on `tests/hardware/tilt-fit-test.md`.
 
-The tilt axis is 125 mm above the pan flange. The head is 226.9 mm from the underside of the base to the tilt axis,
-271.9 mm to the top of the arm, Ø165 at the sole. The camera's centre is 84.0 / 96.5 mm off the pan axis for a camera
-of 125 / 150 mm.
+The tilt axis is 130.0 mm above the pan flange (R6 allows 140). The head is Ø174 at the sole and 173.5 high over the flange.
 
 Directions: the lens looks west at pan 0, the arm stands north of the camera. The arm's **face** is its south side,
 towards the camera; its **back** is the north side, which opens. Tilt +90° is nose up. Heights "z" are above the pan
 flange, "y" is from the pan axis towards the back.
 
-Three printed bodies show (TLT-43 e): the **sole**, a disc of Ø165 on the pan flange; the **arm**, bolted onto the
+Three printed bodies show (TLT-43 e): the **sole**, a disc of Ø174 on the pan flange; the **arm**, bolted onto the
 sole from below with eight M3 and two printed pins; and the **back lid**, the whole of the arm's back from the sole to
 the head's crown, hooked under the head and held by two countersunk M3 low down. The **disc** of Ø90 × 9.5 on the tilt
 axis carries the owner's clamp on its face. Four of the six pan-flange screws show in counterbores in the sole's top,
@@ -49,7 +47,7 @@ Prices: none looked up in this pass. No stock was checked.
 | --- | --- | --- | --- |
 | 2 | Deep groove ball bearing 6806-2RS, 30 × 42 × 7 mm | ISO 15, as on the pan stage | The tilt shaft |
 | 1 | Timing belt GT2, closed, 6 mm wide, 320 mm (160 teeth) | Gates 2GT | Drive at 7.5:1 |
-| 1 | Timing belt GT2, closed, 6 mm wide, 300 mm (150 teeth) | Gates 2GT | Drive at 6.25:1, instead of the 320 |
+| 1 | Timing belt GT2, closed, 6 mm wide, 290 mm (145 teeth) | 2GT-290 (MISUMI lists 290-2GT; **no seller with price found yet**: TinyTronics has 280, 300, 320) | Drive at 6.25:1, instead of the 320 |
 | 1 | Timing pulley GT2, 16 teeth, 5 mm bore, at most 14 mm across its flanges (Ø14), hub at most 6 mm | as on the rig | On the motor, hub outward |
 | 1 | Stepper motor NEMA 17, body 38 mm, 0.42 N·m, flying leads, shaft at most 24 mm | | Tilt |
 | 1 | Diametric magnet Ø6 × 2.5 mm | | In the magnet plug |
@@ -62,6 +60,8 @@ Prices: none looked up in this pass. No stock was checked.
 | 1 | Hex key 5/32" | imperial | Those screws |
 | 6 | Wire-to-wire connector pairs, 4-pole, in line, of the JST SM kind (SMP-04V-BC / SMR-04V-B) | **ASSUMED, named from memory (fourth review B10): no datasheet was read. Measure a mated pair before buying: at most 28 × 13 × 7 mm** | In the two bays |
 | 3 | Cable tie 2.5 mm | | Camera's cable on the disc (2 holes) and on the post in the east bay |
+
+> **Form E text, not yet rewritten for F174S (S1-24 brought the model, the two print tables and the header to F174S; this section still names the cam, plug pairs, 125 mm axis or the old numbers). Do not buy, print or assemble from it.** → S1-24 report, open points.
 
 ### Screws
 
@@ -94,16 +94,17 @@ parameters: **print and try the pan stage's `fit_journal` and `fit_key` first**,
 
 | File | On the bed | Size on the bed, height | Why this way |
 | --- | --- | --- | --- |
-| `sole` | top face down | Ø165, 18 high | It bends along its layers. The pocket under the motor opens onto the bed (support) |
+| `sole` | top face down | Ø174, 21.5 high | It bends along its layers. The pocket under the motor opens onto the bed (support) |
 | `arm` | **face down, lying** | 90 × 153 mm, 73 high | Every room is a pocket open upwards, both bearing bores stand upright (round), every insert hole but the joint's eight and the lid's two is upright. Bending in roll runs along the layers |
 | `back_lid` | lower edge down, standing; a brim | 86 × 16 mm, 151 high | A curved shell: no face that shows touches the bed. The hook is at the top on a 45° gusset |
 | `disc` | the camera's face down | Ø90, 14.5 high (with the stop's finger) | The clamp's seat is the bed's face: flat, no support (fourth review S4) |
 | `shaft` | flange down, 100 % | Ø72 × 56.2 | Journal and key grooves upright, as the pan shaft |
 | `pulley_120T`, `pulley_100T` | rear flange down, 0.12 mm layers | Ø80 and Ø67 × 10.3 | Print the one for the chosen reduction |
-| `magnet_plug` | inner end down (nose up), 100 % | Ø17.5 × 6.3 | The magnet's pocket opens upwards |
 | `motor_plate` | motor's side down, 100 % | 60 × 42 mm, 10 high (lug) | Countersinks open upwards; the lug stands |
-| `cam` | rear face (hex) down, pin up, 100 % | Ø16 × 18 | The pin stands in its layers' plane: it is loaded across them, see Thin places |
 | `sensor_bridge` | back down (posts' collars up) | 35 × 75 mm, 7 high | The 0.5 mm lip before the board is the last layers, a bridge of 23 mm |
+| `saddle` | flat, on its back (-z) | 13 x 9 mm, 8.5 high | The strain relief behind the boss; M3 x 16 into a standard insert. Fit print first |
+| `spacer`, `spacer_trim` | flat | Ø34.5 x 35.1 | Between the bearings' inner rings; four trim lengths 34.9 to 35.3 |
+| `disc_L` | the camera's face down | Ø94, 14.5 high | The second disc, position L |
 | `sensor_shim` | flat; print 7 | 23 × 23 × 0.5 | |
 | `stop_filler` | flat; print 8 | 10.5 × 4.9 × 3.7 | |
 | `joint_pin_1`, `_2` | standing | Ø4 × 8 | |
@@ -114,73 +115,76 @@ parameters: **print and try the pan stage's `fit_journal` and `fit_key` first**,
 
 Every face that `check_print.py` finds looking down at more than 45° from upright, one row per height; a row
 matches all faces of that part within 1 mm of its height. "None" means: prints as it is.
+**These rows are F174S's (S1-24, STL files of the built model, TLT-28, TLT-42).** They list what the model shows; none is judged yet
+(the print review decides support or none for each). The form-E rows that stood here are gone.
+**These rows are F174S's (S1-24, STL files of the built model, TLT-28, TLT-42).** They list what the model shows; none is judged yet
+(the print review decides support or none for each). The form-E rows that stood here are gone.
 
 | part | height | area | how |
 | --- | --- | --- | --- |
-| arm | 0.0 | 604 | None: the face's 1.5 mm chamfer on the bed |
-| arm | 4.0 | 687 | None, **unproven: fit test.** The stop groove's ceiling, 4 mm deep in the face: a ring 5 mm wide (r 36.5 to 41.5), each line a bridge of 5 mm. `check_print.py` reads its bounding box (49 mm) and keeps it as listed |
-| arm | 7.0 | 287 | None, **unproven: fit test** (`fit_bearing`). The front bearing's shoulder: a ledge 1.5 mm wide all round over the seat of Ø42, then a cone to Ø36. Read as a bridge of 35 mm by its bounding box |
-| arm | 7.8 | 28 each, 2 | None: the crowns of the first pair of joint insert holes, Ø4, lying |
-| arm | 24.4 | 495 each, 2 | None: the gussets of the rails' thick ends, at 45° |
-| arm | 26.8 | 28 each, 2 | None: the second pair of joint insert holes, lying |
-| arm | 30.3 | 136 | None: the end of the roof's relief for the L-key, at 45° |
-| arm | 40.8 | 28 each, 2 | None: the third pair of joint insert holes |
-| arm | 42.0 | 66 each, 2 | None: the undersides of the lid's two blocks over the joint's flange, at 45° |
-| arm | 47.8 | 16 each, 2 | None: the two pin holes, Ø4.2, lying |
-| arm | 54.8 | 28 each, 2 | None: the fourth pair of joint insert holes |
-| arm | 67.5 | 32 | None, **unproven: fit test.** The hook's lip under the head's crown: a ledge of 1.5 mm over 30° of arc |
-| back_lid | 139.6 | 127 | None: the gusset under the hook's tongue, at 45° |
-| cam | 5.0 | 15 | None: the end of the 4 mm hex socket, a bridge of 4 mm |
-| disc | 0.0 | 294 | None: the rim's chamfer on the bed |
-| fit_bearing | 7.0 | 244 | None: the same shoulder as the arm's; this piece is its test |
-| magnet_plug | 5.3 | 44 | None: the collar's underside, a ledge of 0.85 mm all round |
-| pulley_120T | 2.0 | 19 each, 3 | None: the ends of the tie heads' counterbores, bridges of 6 mm |
-| pulley_120T | 7.8 | 328 | None, **unproven: fit test.** The front lip's underside over the teeth, a ledge of 1 mm all round; read as a bridge by its bounding box |
-| pulley_100T | 2.0 | 19 each, 3 | None: as the 120T |
-| pulley_100T | 7.8 | 273 | None, **unproven: fit test**: as the 120T |
-| sensor_bridge | 2.4 | 12 each, 2 | None: where the posts' collars stand 2 mm out past the plate's sides |
-| sensor_bridge | 6.5 | 463 | None, **unproven: fit test.** The lip of 0.5 mm before the board, a bridge of 23.4 mm open at one end. The board lies against it: it sets the sensor's gap |
-| shaft | 4.0 | 30 each, 4; 109 each, 2 | None: the ceilings of the four square-nut slits (bridges of 7.9 mm) and of the rooms for the clamp screws' heads (11.8 mm) |
-| shaft | 4.2 | 23 each, 3 | None: the ends of the three nut pockets, bridges of 6.1 mm |
-| sole | 0.0 | 447; 1823 | None: the rim's chamfer on the bed, and the 45° sides of the pocket under the motor |
-| sole | 3.1 | 1445 | **Support.** The floor of the pocket under the motor, 35 × 43 mm, 3.1 mm deep and open onto the bed: picked out by hand. Nothing seats on it. `check_print.py` keeps its bridge of 35 mm as listed |
-| sole | 4.3 | 14 each, 2 | None: the ends of the two pin holes, Ø4.2 |
-| sole | 10.5 | 24 each, 6 | None: the step from Ø6.5 to Ø3.4 under each foot screw's head, a bridge of 6.5 mm; cleared with a 3.5 mm drill |
-| sole | 12.8 | 118 each, 2 | None, **unproven: fit test.** The skin of 0.6 mm under each cable channel and rise hole, printed last as a bridge of 12 to 15 mm |
+| arm | 0.0 | 595 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 4.0 | 687 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 6.8 | 332 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 7.0 | 293 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 7.8 | 28 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 15.0 | 87 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 26.8 | 28 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 31.1 | 374 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 40.8 | 28 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 42.3 | 206 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 46.7 | 61 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 47.8 | 16 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 50.7 | 97 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| arm | 53.8 | 42 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| back_lid | 138.9 | 166 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| back_lid | 149.7 | 24 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| disc | 1.0 | 16 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| disc | 3.0 | 16 each, 3 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| disc_L | 0.0 | 266 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| disc_L | 1.0 | 16 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| disc_L | 3.0 | 16 each, 3 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| fit_bearing | 7.0 | 244 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| pulley_100T | 2.0 | 19 each, 3 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| pulley_100T | 7.8 | 273 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| pulley_120T | 2.0 | 19 each, 3 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| pulley_120T | 7.8 | 328 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| saddle | 5.6 | 23 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| sensor_bridge | 2.4 | 23 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| sensor_bridge | 4.2 | 20 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| sensor_bridge | 6.5 | 349 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| shaft | 4.0 | 109 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| shaft | 5.0 | 23 each, 3 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| shaft | 57.8 | 50 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| sole | 0.0 | 3351 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| sole | 4.3 | 14 each, 2 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| sole | 14.0 | 24 each, 6 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
+| sole | 16.3 | 237 | MEASURED, NOT YET JUDGED (S1-24): a face of F174S looking down; the print review decides support or none |
 
 ## Thin places
 
-Walls that `check_print.py` reads under 1.6 mm, with what they are. It measures along each face's normal, so a sharp
+Walls that `check_print.py` reads under 1.6 mm. **F174S's own (S1-24), not yet judged**, so "what" says so; the form-E rows are gone. It measures along each face's normal, so a sharp
 edge or a countersink's rim reads as a thin wall.
 
 | part | reads | what |
 | --- | --- | --- |
-| `arm` | 0.05 to 1.01 | **A wall, kept from the block model:** the rim left beside the lid on either side, 1.4 mm wide and 3 deep over the arm's whole height, running out to nothing in the back corner's chamfer (the lid's seam is at x 43.6, the side at 45). It carries nothing; it will chip if the arm is laid on its back |
-| `arm` | 0.06 to 1.01 | The rear ends of the two fins, cut on the slant 0.3 mm short of the lid: knife edges of fins 1.6 mm thick |
-| `arm` | 0.07 to 1.00 | The three Ø3.2 holes through the rib for driving a bearing out: 0.6 mm from the rib's bore, and they break into both seats, as meant |
-| `arm` | 0.05 to 1.01 | The rim of the head on the cable post in the east bay (Ø8 on a neck of Ø5). An edge |
-| `arm` | 0.42 to 1.23 | Where the slot for the motor's leads meets the gusset of the east rail's thick end. Edges |
-| `arm` | 0.56 | The foot of each rail's thick end beside the joint's flange. An edge |
-| `arm` | 0.58 to 1.01 | **Walls:** under the cam's pin hole, 1.6 mm to the motor room's roof and 0.6 mm to the recess for the plate's lug. The belt pushes the cam's pin **up**, into the solid block; these walls are on the side that carries nothing |
-| `arm` | 1.00 | 1 mm of the joint's flange over each of the eight insert holes (flange 9 high, hole 8 deep) |
-| `arm` | 1.49 | **A wall:** the two posts of the sensor bridge, Ø7 round an insert hole of Ø4. The posts stand 0.12 mm clear of the 120T's flange and 0.28 of the cam's sweep, so they cannot be thicker where they are. An insert may bulge them: **unproven: fit test** |
-| `back_lid` | 0.05 to 1.01 | The lid's two upright edges: a shell of 3 mm about the pan axis cut square to x, so each edge is a wedge of about 31° that ends sharp on the inside. Kept from the block model |
-| `back_lid` | 0.05 to 1.24 | Edges of the hook: the tongue's ends, the bead's broken corner, the gusset's foot |
-| `cam` | 1.00 | 1 mm of floor under the 4 mm hex socket, which is 5 deep in a disc 6 thick. The hex has 5.6 mm of wall round it (fourth review S2: 1.39) |
-| `disc` | 1.40 to 1.44 | Between each cable-tie hole (Ø3.5 at r 40.5) and the rim's chamfer. Edges |
-| `magnet_plug` | 0.60 | Intended: its collar, 0.6 mm thick, that stops it on the pulley's face |
-| `motor_plate` | 0.62 to 1.03 | The rims of the lower two countersinks, 0.55 mm from the plate's lower edge. Under them 2.0 mm of plate is left below each screw hole; the belt pulls the motor up, on the 3.8 mm above the upper pair |
-| `pulley_120T` | 0.83 to 1.02 | Intended: the GT2 teeth, the 1 mm front lip, the keys in the bore, as the pan stage's |
-| `pulley_100T` | 0.83 to 1.01 | As the 120T |
-| `sensor_bridge` | 0.43 to 1.04 | The rims of its two countersinks, 0.35 mm from the plate's sides; 1.8 mm of plate beside each hole. It carries a board |
-| `sensor_bridge` | 0.50 | Intended: the lip before the board |
-| `sensor_shim` | 0.50 | Intended |
-| `shaft` | 0.07 to 1.00 | The pan stage's shaft as it is (slivers along the key grooves, 1 mm between tie holes and bore) |
-| `sole` | 0.16 to 1.59 | The spigot's ring where the two channels cross it and the bore's broken mouth (slivers under 0.6 mm are scraped off), the skin of 0.6 mm under channels and rise holes, and 1.6 mm between a channel's side and the nearest foot screw's hole |
+| `arm` | 0.05 to 1.54 | MEASURED, NOT YET JUDGED (S1-24): 35 places read under 1.6 mm; the print review says which are edges and which are walls |
+| `back_lid` | 0.05 to 1.00 | MEASURED, NOT YET JUDGED (S1-24): 3 places read under 1.6 mm; the print review says which are edges and which are walls |
+| `disc` | 0.41 to 1.38 | MEASURED, NOT YET JUDGED (S1-24): 10 places read under 1.6 mm; the print review says which are edges and which are walls |
+| `disc_L` | 0.41 to 1.38 | MEASURED, NOT YET JUDGED (S1-24): 10 places read under 1.6 mm; the print review says which are edges and which are walls |
+| `motor_plate` | 0.62 to 1.03 | MEASURED, NOT YET JUDGED (S1-24): 8 places read under 1.6 mm; the print review says which are edges and which are walls |
+| `pulley_100T` | 0.83 to 1.34 | MEASURED, NOT YET JUDGED (S1-24): 3 places read under 1.6 mm; the print review says which are edges and which are walls |
+| `pulley_120T` | 0.83 to 1.33 | MEASURED, NOT YET JUDGED (S1-24): 3 places read under 1.6 mm; the print review says which are edges and which are walls |
+| `saddle` | 1.28 to 1.28 | MEASURED, NOT YET JUDGED (S1-24): 1 places read under 1.6 mm; the print review says which are edges and which are walls |
+| `sensor_bridge` | 0.40 to 1.22 | MEASURED, NOT YET JUDGED (S1-24): 2 places read under 1.6 mm; the print review says which are edges and which are walls |
+| `sensor_shim` | 0.50 to 0.50 | MEASURED, NOT YET JUDGED (S1-24): 1 places read under 1.6 mm; the print review says which are edges and which are walls |
+| `shaft` | 0.07 to 1.40 | MEASURED, NOT YET JUDGED (S1-24): 16 places read under 1.6 mm; the print review says which are edges and which are walls |
+| `sole` | 0.11 to 1.52 | MEASURED, NOT YET JUDGED (S1-24): 11 places read under 1.6 mm; the print review says which are edges and which are walls |
 
 Not under 1.6 mm but thin for what they do, each asserted in `tilt_geom.py`: the roof over a cable channel 6.24 mm
 (least 6.0, by `form_e.py --back`: 11.5 of 20 N/mm²), the disc's floor under the clamp 5.0, the motor plate 4.0, the
 rails 3.35 with ends of 10.5, the joint's flange 8.5 × 9, the head's wall 3.0.
+
+> **Form E text, not yet rewritten for F174S (S1-24 brought the model, the two print tables and the header to F174S; this section still names the cam, plug pairs, 125 mm axis or the old numbers). Do not buy, print or assemble from it.** → S1-24 report, open points.
 
 ## Carrying sections, pan flange to clamp
 
@@ -193,6 +197,8 @@ rails 3.35 with ends of 10.5, the joint's flange 8.5 × 9, the head's wall 3.0.
 | Shaft | journal Ø30 with the pan shaft's bore and keys | 7.5 of 10 N/mm² across the layers |
 | Shaft to disc | flange Ø72 × 4.5; two M3 × 8 and two M3 × 6 on r 31.6 at 22 / 158 / 202 / 338° into short inserts | `tilt_geom.py --mount`: 23 of 200 N per screw (pull-out ASSUMED) |
 | Disc to clamp | floor 5.0 mm; two 1/4"-20 at x −11.8 | 124 of 400 N per screw; 4.5 mm of thread ASSUMED |
+
+> **Form E text, not yet rewritten for F174S (S1-24 brought the model, the two print tables and the header to F174S; this section still names the cam, plug pairs, 125 mm axis or the old numbers). Do not buy, print or assemble from it.** → S1-24 report, open points.
 
 ## Assembly
 
@@ -237,6 +243,8 @@ Each step is done on a part that is in sight, from the side named.
     the east bay; plug it.
 14. **Lid.** Lean it 15°, its upper edge against the head, the tongue under the lip; swing it shut; two M3 × 8.
 
+> **Form E text, not yet rewritten for F174S (S1-24 brought the model, the two print tables and the header to F174S; this section still names the cam, plug pairs, 125 mm axis or the old numbers). Do not buy, print or assemble from it.** → S1-24 report, open points.
+
 ## Service (TLT-42): screws out, the head staying on the pan
 
 | Job | Screws out | How |
@@ -261,6 +269,8 @@ changed).
 
 Gap 0.5 mm with all five shims behind the board, by the model; each shim moved before the board opens it 0.5 mm. The
 board is reached with the lid and the bridge off: 4 screws.
+
+> **Form E text, not yet rewritten for F174S (S1-24 brought the model, the two print tables and the header to F174S; this section still names the cam, plug pairs, 125 mm axis or the old numbers). Do not buy, print or assemble from it.** → S1-24 report, open points.
 
 ## Heat (fourth review B5): an estimate, no vents
 
@@ -288,6 +298,8 @@ enough to need the measurement on the fit test. Half current does **not** hold t
 All six lie under the sole. The pan cover is closed before the tilt stage goes on; to open it the head comes off the
 pan (12 screws).
 
+> **Form E text, not yet rewritten for F174S (S1-24 brought the model, the two print tables and the header to F174S; this section still names the cam, plug pairs, 125 mm axis or the old numbers). Do not buy, print or assemble from it.** → S1-24 report, open points.
+
 ## Cables (TLT-04, TLT-25, TLT-36, TLT-39, TLT-42)
 
 Two channels of 15 mm wide in the sole's underside run from the pan bore at ±30° between two foot screws: 7.0 mm high
@@ -301,6 +313,8 @@ in the east bay; the west bay holds three pairs with no wire of the head's own.
 
 The camera's cable leaves the east bay through the port in the arm's face and is tied to the post inside. On the
 tilting side two holes of Ø3.5 in the disc's rim (r 40.5, at -70° and -88° from the camera's back, under the clamp's lower end) take a cable tie.
+
+> **Form E text, not yet rewritten for F174S (S1-24 brought the model, the two print tables and the header to F174S; this section still names the cam, plug pairs, 125 mm axis or the old numbers). Do not buy, print or assemble from it.** → S1-24 report, open points.
 
 ## Not solved
 

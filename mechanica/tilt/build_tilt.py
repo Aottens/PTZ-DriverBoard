@@ -348,9 +348,20 @@ def build_rest(root, design):
 
     seam, sock, fseam = tg.LID6["seam"], tg.FOOT6["sock"], tg.FOOT6["seam"]
     toe = FIL_C[0]                                                              # 62
+    def recess(xw, off, zhi):
+        """The recess in the sole's top (S1-23, FOOT6): straight back at |x| xw to r `turn`, then radially out from the pan axis; off moves the radial part `off` towards the arm."""
+        yt = math.sqrt(tg.FOOT6["turn"] ** 2 - (toe + fseam) ** 2)                # 51.64: where the sole's wall turns
+        dx, dy = (toe + fseam) / tg.FOOT6["turn"], yt / tg.FOOT6["turn"]          # the radial wall's direction
+        px, py = (toe + fseam) - off * dy, yt + off * dx                          # a point on the (offset) radial line
+        ys = py - (px - xw) * dy / dx                                             # where it meets the straight wall x = xw
+        out = []
+        for s in (1, -1):
+            out.append(brick(s * HALF, XI, TOP - sock, s * xw, ys, zhi))
+            out.append(op(brick(s * HALF, ys - 0.01, TOP - sock, s * 200, 200, zhi), INTER, half((s * px, py, 0), (s * dy, -dx, 0))))
+        return join(*out)
     whole = op(copy(form), INTER, brick(-100, -100, TOP, 100, 100, 200))
-    join(whole, op(copy(form), INTER, join(*[brick(s * HALF, XI, TOP - sock, s * toe, 100, TOP) for s in (1, -1)])))   # the fillet's foot, 1.6 deep in the sole
-    sole = cut(op(form, INTER, brick(-100, -100, -5, 100, 100, TOP)), *[brick(s * HALF, XI, TOP - sock, s * (toe + fseam), 100, TOP + 1) for s in (1, -1)])
+    join(whole, op(copy(form), INTER, recess(toe, fseam, TOP)))                  # the fillet's foot, 1.6 deep in the sole; its toe follows the sole's wall, the seam inside
+    sole = cut(op(form, INTER, brick(-100, -100, -5, 100, 100, TOP)), recess(toe + fseam, 0.0, TOP + 1))
     lid = op(copy(whole), INTER, cut(tomb(LID_W - seam, TOP + seam), copy(inner)))
     form_whole = copy(whole)
     arm = cut(whole, cut(tomb(LID_W, TOP), copy(inner)))
@@ -420,7 +431,7 @@ def build_rest(root, design):
              op(brick(c0 - 0.01, ay - cw_ - (ch + cw_), az0, c0 + ch + cw_, ay - cw_ + 0.01, az1), INTER, half((c0, ay - cw_ - (ch + cw_), 0), (1, -1, 0)))]
     join(arm, *[inside(b) for b in adds])
     blocks = [op(brick(s * FIN_IN, by0, TOP, s * INNER, R + 5, bz), INTER, half((0, by0, FLANGE_Z), (0, -1, 1))) for s in (1, -1)]   # the lid's screw bosses: their faces are the lid's inside
-    boss = op(brick(s0, face_y, sz0, INNER, ry, sz1), INTER, half((INNER, face_y, 0), (-1, -1, 0)))   # the strain relief's boss (TLT-44)
+    boss = op(brick(tg.SADDLE6["west"], face_y, sz0, INNER, ry, sz1), INTER, half((INNER, face_y, 0), (-1, -1, 0)))   # the strain relief's boss (TLT-44), its own wall closes the slot's west side (S1-23)
     join(arm, *[op(b, INTER, copy(env)) for b in blocks + [boss]])
     at = lambda x, z, r: (x / R * r, math.sqrt(R * R - x * x) / R * r, z)       # on the lid's screw at (x, z), r from the pan axis
     lid_screws = [(s * tg.LID6["screw"][0], TOP + tg.LID6["screw"][1]) for s in (1, -1)]
@@ -436,9 +447,10 @@ def build_rest(root, design):
     # --- the lid: the back's shell, a tongue with a bead under the head, two countersunk screws low ---
     t0r, t1r = h6["tongue_r"][0], h6["lip_r"] - P["hook_fit"]
     bead0, bead1 = in_top + h6["bead_y"][0], in_top + h6["bead_y"][1]            # 75.9, 78.1
-    br, brk, ta = h6["bead_r"], tg.HOOK5_BREAK, h6["tongue"]
-    hook = join(sector(90 - ta, 90 + ta, t0r, t1r, bead0, LID_IN + 0.5), sector(90 - ta, 90 + ta, t1r - 0.05, br, bead0, bead1 - brk),
-                between(90 - ta, 90 + ta, cut(ax(0, 0, bead1 - brk - 0.01, bead1, 2 * br, 2 * (br - brk)), ax(0, 0, bead1 - brk - 0.1, bead1 + 0.1, 2 * (t1r - 0.05)))),
+    br, ta = h6["bead_r"], h6["tongue"]
+    slope = br - t1r                                                            # the bead's rear face: down on 45 degrees to the tongue's top, parallel to the lip's (S1-23)
+    hook = join(sector(90 - ta, 90 + ta, t0r, t1r, bead0, LID_IN + 0.5), sector(90 - ta, 90 + ta, t1r - 0.05, br, bead0, bead1 + 0.01),
+                between(90 - ta, 90 + ta, cut(ax(0, 0, bead1, bead1 + slope, 2 * br, 2 * t1r), ax(0, 0, bead1 - 0.1, bead1 + slope + 0.1, 2 * (t1r - 0.05)))),
                 op(brick(-h6["gusset"] / 2, bead0, H + t0r - (LID_IN - bead0), h6["gusset"] / 2, LID_IN + 0.5, H + t0r + 0.05), INTER,
                    half((0, bead0, H + t0r), (0, -1, -1)), ax(0, 0, bead0, LID_IN + 0.5, 2 * t0r + 0.1)))   # and a gusset under it: the lid prints standing
     join(lid, op(hook, INTER, outer))
@@ -507,13 +519,12 @@ def build_rest(root, design):
     floor = b1 - deep - nl                                                      # 74.25
     clip_b = cut(brick(bx - 0.01, floor - cw_, bz0, bx + 2 * cw_ + ch, b1, bz0 + clong), brick(bx + cw_, floor, bz0 - 0.1, bx + cw_ + ch, b1 + 0.1, bz0 + clong + 0.1))
     join(bridge, clip_b, brick(bx + cw_ - 0.01, b1 - nl, bz0, bx + cw_ + nw, b1, bz0 + clong), brick(bx + cw_ + ch - nw, b1 - nl, bz0, bx + cw_ + ch + 0.01, b1, bz0 + clong))
-    blade_x, blade_t = tg.SADDLE6["blade"]
-    thick, east = tg.SADDLE6["thick"], tg.SADDLE6["east"]
+    bx0, thick, east = tg.SADDLE6["x"], tg.SADDLE6["thick"], tg.SADDLE6["east"]
+    saz0, saz1 = tg.SADDLE6["z"]                                                # no blade (S1-23): all of it behind the boss's rear face
     west = ex + tg.R3_PASS                                                      # 30.95
-    saddle = cut(brick(blade_x, ry, sz0, east, ry + thick, sz1),
-                 op(brick(blade_x - 0.1, ry + nd, sz0 - 0.1, west, ry + thick + 0.1, sz1 + 0.1), INTER, half((blade_x, ry + nd, 0), (1, -1, 0))))
-    cut(saddle, brick(s0, ry - 0.1, sz0 - 0.1, s0 + sw, ry + nd, sz1 + 0.1), rod((lane_x, ry - 0.1, sz), (lane_x, ry + thick + 0.1, sz), m3))
-    join(saddle, brick(blade_x, ry - sd, sz0, blade_x + blade_t, ry + nd, sz1))
+    saddle = cut(brick(bx0, ry, saz0, east, ry + thick, saz1),
+                 op(brick(bx0 - 0.1, ry + nd, saz0 - 0.1, west, ry + thick + 0.1, saz1 + 0.1), INTER, half((bx0, ry + nd, 0), (1, -1, 0))))
+    cut(saddle, brick(s0, ry - 0.1, saz0 - 0.1, s0 + sw, ry + nd, saz1 + 0.1), rod((lane_x, ry - 0.1, sz), (lane_x, ry + thick + 0.1, sz), m3))
     sp_i, sp_o = tg.SPACER6
     spacer = ring(sp_i / 2, sp_o / 2, f1, r0)                                    # between the bearings' inner rings: 35.1
     trims = [(f"spacer {L:.1f}", loose(ring(sp_i / 2, sp_o / 2, f1, f1 + L), -45.0 * i)) for i, L in enumerate((34.9, 35.0, 35.2, 35.3))]
