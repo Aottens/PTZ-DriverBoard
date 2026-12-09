@@ -549,6 +549,15 @@ def check():
         motor = named("ref_tilt_motor", "tilt motor " + end)
         h = hits(motor, around_at(end) + runs)
         line(bool(motor) and not h, "TLT-10, TLT-33 motor at the %s: %s" % (end, say(h)))
+    # S1-32, S1-36 (R1, R2, R3, TLT-44): the motor carries its lead bushing (LEADS6) on its east face. Clear of the arm at both ends of the slot (the window) and, with its tail first from the back,
+    # on its way in at the middle of the travel (the lead slot through the east rail and its thick end): swept in steps of 2.5 mm out of its place, against the arm alone
+    arm_only = [t for t in inside if t[0].startswith("print_tilt_arm")]
+    bush_x = tg.MOTOR_SQ / 2 + tg.LEADS6[2]
+    for end in ("slot upper end", "slot lower end", "slot middle"):
+        motor = named("ref_tilt_motor", "tilt motor " + end)
+        has = bool(motor) and all(b.boundingBox.maxPoint.x * 10 >= bush_x - 0.01 for _, b in motor)
+        h = hits(motor, arm_only)
+        line(has and bool(arm_only) and not h, "R2, TLT-44 the motor with its lead bushing (%.1f x %.1f, %.1f proud of the east face) at the %s, against the arm: %s" % (tg.LEADS6[1], tg.LEADS6[1], tg.LEADS6[2], end, say(h) if has else "no such body, or no bushing on it"))
 
     # TLT-33, TLT-35: pan -170 and +170, and the other hand (the yoke half a turn on the flange), tilt stage against base and pan stage
     whole = [t for t in tilt if not t[0].startswith(("ref_tilt_hdmi_zone", "ref_tilt_plug", "ref_tilt_pairs"))]
@@ -662,6 +671,9 @@ def check():
     slides("TLT-10", "motor out: plate, motor and 16T straight back, let down to where it runs at 7.5:1 (%.1f mm below the axis); lid off, the bridge and the 120T in place, the cam turned back and the belt lifted off (neither drawn)" % tg.centres(*tg.SETUPS["7.5:1"]),
            part("print_tilt_motor_plate", "koop_tilt_GT2_16T") + screws("koop_tilt_fixed", "motor M3") + named("ref_tilt_motor", "tilt motor 7.5:1"),
            [t for t in no_lid if not t[0].startswith(("print_tilt_motor_plate", "koop_tilt_GT2_16T", "print_tilt_cam")) and not t[1].name.startswith(("plate M3", "motor M3"))])
+    slides("R3, TLT-10", "the motor with its lead bushing in at the middle of its travel: out of its place straight to the back, the bushing through the lead slot (z %.2f .. %.2f)" % (
+        (tg.FORMS6["F174S"]["h"] - sum(tg.belts6(tg.FORMS6["F174S"])[1]) / 2) - tg.LEAD_SLOT6 / 2, (tg.FORMS6["F174S"]["h"] - sum(tg.belts6(tg.FORMS6["F174S"])[1]) / 2) + tg.LEAD_SLOT6 / 2),
+        named("ref_tilt_motor", "tilt motor slot middle"), arm_only, dist=60.0, step=2.5)
     # the lid's way on: leaning 15 degrees about its upper edge it goes in under the hook's lip, then swings shut (tilt_geom HOOK5)
     lid = part("print_tilt_back_lid")
     rest = [t for t in no_lid]

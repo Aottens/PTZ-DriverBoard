@@ -21,6 +21,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WALL_MIN, BRIDGE_MAX, MIN_AREA, CAP, CELL, ON_BED = 1.6, 30.0, 5.0, 6.0, 4.0, 0.05
+FLOOR = ("sole", 16.0, 0.6, 100.0)   # S1-36 (TLT-04, CH6_FLOOR): the sole prints top down and the channel's floor is a bridge of CH6_W between the channel's walls: part, span, tolerance, least area (mm2)
 DIRS = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0), "+z": (0, 0, 1), "-z": (0, 0, -1)}
 sub = lambda a, b: (a[0] - b[0], a[1] - b[1], a[2] - b[2])
 dot = lambda a, b: a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -243,6 +244,12 @@ def check(name, tris, bed, table, spacing=1.5, thin=None):
         if s > BRIDGE_MAX and not known:
             fails.append(f"{name} bridge {s:.0f}")
         print(f"  {'ok  ' if s <= BRIDGE_MAX else 'listed' if known else 'FAIL'} bridge {s:.1f} mm span (limit {BRIDGE_MAX:.0f}) at {h:.1f} mm above the bed, {a:.0f} mm2")
+    if name == FLOOR[0]:                                              # the channel's floor: a bridge of 16 with no supported face (its Support row says "none")
+        fl = [(sp, h, a) for sp, h, a in bridges if abs(sp - FLOOR[1]) <= FLOOR[2] and a >= FLOOR[3]]
+        none = [h for sp, h, a in fl if any(abs(rh - h) <= 1.0 and how.startswith("none") for rh, how in (table or {}).get(name, []))]
+        print(f"  {'ok  ' if none else 'FAIL'} channel's floor: " + (f"a bridge of {fl[0][0]:.1f} mm at {fl[0][1]:.1f} above the bed, {fl[0][2]:.0f} mm2" + ("" if none else ", but no `none` row for it in the Support table") if fl else f"no flat face over {FLOOR[3]:.0f} mm2 that bridges {FLOOR[1]:.0f} +-{FLOOR[2]} mm"))
+        if not none:
+            fails.append(f"{name} floor")
     return fails
 
 
