@@ -68,7 +68,7 @@ on an axis at 110 mm is ±90° and about 45° down.
 ## Assumptions (each a guess until the owner, the rig or a print says otherwise)
 
 - **A1 Reduction, motor and belts** as on the rig and the pan stage: 7.5:1 (16T to 120T) or 6.25:1 (16T to
-  100T; on the tilt stage 6.5:1, 16T to 104T, since S1-27: "The second set-up on a standard belt"), GT2 6 mm, a NEMA 17 of up to 38 mm (17HE15-1504S, 0.42 N·m), shaft Ø5 × 24 mm. The rig has not run.
+  100T; on the tilt stage 6.5:1, 16T to 104T, since S1-27: "The second set-up on a standard belt"), GT2 6 mm, a NEMA 17 of up to 38 mm (17HE15-1504S, 0.42 N·m), shaft Ø5 × 24 mm. On the tilt stage since S1-32: a 17HS16-2004S1 of 40 mm with flying leads, 0.45 N·m ("The tilt motor as chosen"). The rig has not run.
 - **A2 The camera is an envelope, not one camera** (owner, chat, 2026-12-01: several cameras, no single lens).
   Any camera with its lens of up to 2 kg (TGT-01) and 150 mm wide, a lens up to Ø90, a 1/4"-20 tripod thread,
   its centre of mass 25 to 60 mm above its base and from 10 mm behind to 70 mm ahead of that thread, and its
@@ -1082,6 +1082,75 @@ taken off. Form E gave 8.9 / 8.8 and 10.7 / 10.5.
 room is 0.0174 m² (55.1 high; the fifth pass 0.0151), the case of a 40 mm motor 0.0103 m². At the default of half
 current, 1.29 W: the wall 7 to 15 K over the air, the case 25 K over the wall (the fifth pass: 9 to 17 and 26).
 
+### The tilt motor as chosen (S1-32, 2026-12-09)
+
+The sixth review's K1: the 17HE15-1504S of A1 has a lead header 6.5 mm outside its square and the room leaves 1.0 a
+side. The owner (chat, 2026-12-09): his own motor (a Wantai 42BYGHW208, 34 mm) has its wires straight out of the body,
+and "nieuw kopen is een optie". His motor holds 0.255 N·m by its shop's page: 0.255 x 6.5 x 0.9 = 1.49 N·m, a factor of
+0.99 on A3's 1.5 N·m where TLT-14 asks 1.5; it is not used.
+
+**The motor: StepperOnline 17HS16-2004S1.** From its product page and the dimension drawing on that page (read
+2026-12-09; the drawing carries no revision), https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-64oz-in-2a-42x42x40mm-4-wires-w-1m-cable-connector-17hs16-2004s1:
+
+| | Value | Where |
+| --- | --- | --- |
+| Body | 42.3 MAX square, 40 MAX long | drawing |
+| Shaft | Ø5, 23 ±1 from the face, flat to 4.5 over 21 | drawing, page |
+| Tapped holes | 4 x M3 on 31 ±0.1, depth 4.5 MIN | drawing |
+| Holding torque, current | 0.45 N·m at 2.0 A a phase | page |
+| Phase | 1.3 Ω, 2.6 mH | page |
+| Mass | 0.31 kg | page |
+| Leads | four flying leads UL1007 AWG24, 1000 +20 -10 mm, out of a bushing in the middle of one side face at the rear end cap; a 2.54 mm 1 x 4 housing (HX250402-4Y) on the far end | drawing |
+| Lead bushing | about 5.9 x 5.9, 1.1 proud, 0.3 to 6.1 from the tail's end. **ASSUMED:** scaled from the two views, not dimensioned; the model takes 6.5 x 6.5, 1.5 proud | drawing, scaled |
+| Stock | "Germany: In stock", $9.13 and $3.19 to ship from Germany | page, 2026-12-09 |
+
+Looked at and not taken: 17HS15-1504S (discontinued), 17HS15-1504S-X1 and the E series (a header 16 wide, 6.5 out, as
+K1's), 17HS15-1504S1 (39 mm, 0.45 N·m at 1.5 A, 2.3 Ω, flying leads AWG26 from the same place: it fits the same room,
+but its page gives stock in China only). TinyTronics, BerryBase, Joy-IT: sockets on the body.
+
+**The room round it** (`tilt_geom.py --cables` and `--drive`, each number a knob):
+
+- **A lead slot in the east rail** (`LEAD_SLOT6`): through the rail and its thick end from the window back to the
+  plate, y 24.5 .. 54.5, z 43.70 .. 52.20, open to the back. The motor goes in tail first with its axis at the middle
+  of its travel (z 47.95), the bushing in the slot with R3's 1.0 either side, the leads hanging out into the east
+  bay. Home, the bushing stands in the window and the plate is lifted to the slot's top for the belt. The arm prints
+  face down, so the slot is a pocket open upwards. It leaves 4.75 to each of the plate's insert holes (1.6 asked).
+- **The window is the bushing's, not a plug's** (`WINDOW6`): y 12.5 .. 24.5 as it was, z 38.5 .. 57.5 (it was
+  34.5 .. 63.5 for a PHR-6 sideways): the bushing over the 10.10 of travel with R2's 1.0 round it, +0.15.
+- **The rail under the slot** hangs on the front wall under the window (3.0 x 18.0), its foot loose on the sole. With
+  a quarter of the belt's pull at stall (22.1 of 88.4 N) lifting its insert 38.6 from that wall and nothing else
+  holding it: 5.3 N/mm² across layers (limit 10). In the model the jack carries the pull and the plate ties that
+  insert to the three in full webs. The rail over the slot hangs from the roof over its whole length.
+- **No plug at the motor.** The motor's leads are the tilt motor's cable: the housing they come with is cut off, an
+  XHP-4 crimped on, and that end is threaded down rise, channel and bore before the motor goes in. The pliers'
+  lines through the port are gone with the plug. When the head comes off the pan stage the leads stay on the
+  motor: their XHP-4 is unplugged at the driver board and drawn up beside the 20 wires that stay (bore +20 wire
+  places, channel on the flange +1.70, over the skin +0.35, rise +0.30).
+- **The plate's screws:** four M3 x 8 DIN 7991 flush in a plate of 4.0 go 4.0 ±0.3 into holes tapped 4.5 MIN: +0.20
+  short of the hole's end, at least 3.7 of thread.
+- **R1:** the body's 40 MAX in a room for 40 (+0.00), the shaft's 24 at most on the chain's 24 (+0.00), R1's depth
+  +2.79 as it was.
+
+**What the torque changes** (`MOTOR_STALL`, `MOTOR_HOLD` 0.45; `HEAT` 2.0 A, 1.3 Ω):
+
+| Criterion | With 0.45 N·m | Was, with 0.42 |
+| --- | --- | --- |
+| TLT-14, full current | 3.04 N·m, factor 2.02 at 7.5:1; 2.63 N·m, factor 1.76 at 6.5:1. The factor of 1.5 is reached from 85 % of the rated current on | 1.89, 1.64 |
+| TLT-14, half current | 1.52 N·m at 7.5:1, **holds the 1.5**; 1.32 N·m at 6.5:1, **does not**: it holds from 57 % on | 1.42, 1.23 |
+| TLT-09, the stop's load | 3 x 0.45 x 7.5 = 10.12 N·m: 260 N at r 39, the finger 5.6 N/mm² across layers (limit 10), shear 4.3, contact 18.5 (`--form4`'s line; F174S's own calculation is S1-34) | 9.45 N·m, 242 N, 5.2 |
+| Belt's pull on the plate at stall | 88.4 N | 82.5 N |
+| Heat | 2.0² x 1.3 = 5.2 W at full current, 1.3 W at half: the same as 1.5² x 2.3 | 5.2 W |
+
+No NEMA 17 of 40 mm or less was found with the 0.51 N·m that half current asks at 6.5:1 (48 mm bodies have it, which
+R1's room and the outer form do not take). TLT-14's half-current clause at 6.5:1 is therefore the owner's to rule on;
+the hold current stays a firmware knob (TLT-14, S4-03). The motor's mass (0.31 kg; the 17HE15-1504S's page gives
+0.28) enters no calculation: `form_e.py` takes the head as 1.5 kg, ASSUMED. Its length is R1's 40.
+
+**Not settled here:** 2.0 A a phase is the most the board gives (`headboard.md` A4, ASSUMED). `HEAT` takes the rated
+current as the sine's peak; the page's holding torque is with both phases at the rated current, which a sine drive
+reaches at 2.0 A rms, and then the loss is twice 5.2 W (sixth review B5). `build_tilt.py` does not yet cut the lead
+slot or draw the bushing on its reference motor, so `check_tilt.py` still checks the last build.
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
@@ -1290,6 +1359,12 @@ last change.
 
 ## Open points
 
+- **The lead slot, the smaller window and the motor's lead bushing are in `tilt_geom.py` only** (S1-32): `build_tilt.py` does not cut the
+  slot or draw the bushing on `ref_tilt_motor`, and `check_tilt.py` has not seen them. → S1-36
+- **The lead bushing's size and place are scaled from an undimensioned drawing** (6.5 x 6.5, 1.5 proud, centre 3.25
+  from the tail's end, ASSUMED). The owner measures it on the motor before printing. → `tests/hardware/tilt-fit-test.md`
+- **Half current does not hold 1.5 N·m at 6.5:1** with the motor as chosen (1.32; from 57 % on), and whether its 2.0 A
+  is set as peak or rms, with the heat either way, is not calculated. → S4-03
 - **F174S's stiffness reaches the gate of 8 Hz (9.0) and not the target of 10 in its conservative figure** (S1-29), on
   an ASSUMED head mass of 1.5 kg; the hook, the saddle's squeeze and the clips are not shown by any built check. → `tests/hardware/tilt-fit-test.md`
 - **The camera envelope is a guess** (A2): a swing of 105 mm for the full range, and where a camera's centre
