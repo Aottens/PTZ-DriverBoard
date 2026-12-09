@@ -68,7 +68,7 @@ on an axis at 110 mm is ±90° and about 45° down.
 ## Assumptions (each a guess until the owner, the rig or a print says otherwise)
 
 - **A1 Reduction, motor and belts** as on the rig and the pan stage: 7.5:1 (16T to 120T) or 6.25:1 (16T to
-  100T; on the tilt stage 6.5:1, 16T to 104T, since S1-27: "The second set-up on a standard belt"), GT2 6 mm, a NEMA 17 of up to 38 mm (17HE15-1504S, 0.42 N·m), shaft Ø5 × 24 mm. On the tilt stage since S1-32: a 17HS16-2004S1 of 40 mm with flying leads, 0.45 N·m ("The tilt motor as chosen"). The rig has not run.
+  100T; on the tilt stage 6.5:1, 16T to 104T, since S1-27: "The second set-up on a standard belt"), GT2 6 mm, a NEMA 17 of up to 38 mm (17HE15-1504S, 0.42 N·m), shaft Ø5 × 24 mm. On the tilt stage since S1-32: a 17HS15-1504S1 of 39 ±1 mm with flying leads, 0.45 N·m at 1.5 A ("The tilt motor as chosen"). The rig has not run.
 - **A2 The camera is an envelope, not one camera** (owner, chat, 2026-12-01: several cameras, no single lens).
   Any camera with its lens of up to 2 kg (TGT-01) and 150 mm wide, a lens up to Ø90, a 1/4"-20 tripod thread,
   its centre of mass 25 to 60 mm above its base and from 10 mm behind to 70 mm ahead of that thread, and its
@@ -134,7 +134,8 @@ on an axis at 110 mm is ±90° and about 45° down.
 - **TLT-14** By calculation, with its inputs written down: the motor holds the 1.5 N·m of A3 with a factor of
   at least 1.5 in both set-ups (expected: 1.9 at 7.5:1 and 1.6 at 6.25:1, at 90 % efficiency). Fourth pass (owner, chat, 2026-12-03): that
   factor is at full current, while moving; at standstill the firmware lowers the current (a knob, default about
-  half), which by calculation still holds the 1.5 N·m with a factor of 1.0.
+  half), which by calculation still holds the 1.5 N·m with a factor of 1.0. At 6.5:1 the default is 57 % (owner, chat,
+  2026-12-09: "57% accepteren"; `HOLD6`): half holds 1.32 N·m there with the motor of S1-32.
 
 ### Shaft and bearings
 - **TLT-15** The shaft turns on two 6806-2RS at least 25 mm apart, centre to centre. Seats, journal and drive
@@ -1089,34 +1090,37 @@ side. The owner (chat, 2026-12-09): his own motor (a Wantai 42BYGHW208, 34 mm) h
 and "nieuw kopen is een optie". His motor holds 0.255 N·m by its shop's page: 0.255 x 6.5 x 0.9 = 1.49 N·m, a factor of
 0.99 on A3's 1.5 N·m where TLT-14 asks 1.5; it is not used.
 
-**The motor: StepperOnline 17HS16-2004S1.** From its product page and the dimension drawing on that page (read
-2026-12-09; the drawing carries no revision), https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-64oz-in-2a-42x42x40mm-4-wires-w-1m-cable-connector-17hs16-2004s1:
+**The motor: StepperOnline 17HS15-1504S1** (the owner, chat, 2026-12-09, between this one and the 17HS16-2004S1 at
+2.0 A: "ik denk gewoon 1,5A"). From its product page and the dimension drawing on that page (read 2026-12-09; the
+drawing carries no revision), https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1:
 
 | | Value | Where |
 | --- | --- | --- |
-| Body | 42.3 MAX square, 40 MAX long | drawing |
-| Shaft | Ø5, 23 ±1 from the face, flat to 4.5 over 21 | drawing, page |
-| Tapped holes | 4 x M3 on 31 ±0.1, depth 4.5 MIN | drawing |
-| Holding torque, current | 0.45 N·m at 2.0 A a phase | page |
-| Phase | 1.3 Ω, 2.6 mH | page |
-| Mass | 0.31 kg | page |
-| Leads | four flying leads UL1007 AWG24, 1000 +20 -10 mm, out of a bushing in the middle of one side face at the rear end cap; a 2.54 mm 1 x 4 housing (HX250402-4Y) on the far end | drawing |
-| Lead bushing | about 5.9 x 5.9, 1.1 proud, 0.3 to 6.1 from the tail's end. **ASSUMED:** scaled from the two views, not dimensioned; the model takes 6.5 x 6.5, 1.5 proud | drawing, scaled |
-| Stock | "Germany: In stock", $9.13 and $3.19 to ship from Germany | page, 2026-12-09 |
+| Body | 42.3 MAX square, 39 ±1 long | drawing |
+| Shaft | Ø5, 24 ±1 from the face, flat to 4.5 over 15 | drawing |
+| Tapped holes | 4 x M3 on 31 ±0.2, depth 4.5 MIN | drawing |
+| Holding torque, current | 0.45 N·m at 1.5 A a phase | page |
+| Phase | 2.3 Ω, 4.4 mH | page |
+| Mass | 0.28 kg | page |
+| Leads | four flying leads UL1007 AWG26, 1000 ±30 mm, out of the middle of one side face at the rear end cap; a Harwin M20-1060400 housing on the far end | drawing |
+| Lead bushing | about 5.6 across, 1 proud, the leads 4.0 to 8.8 from the tail's end. **ASSUMED:** scaled from the two views, not dimensioned; the model takes 6.5 x 6.5, 1.5 proud, centre 6.5 from the tail | drawing, scaled |
+| Stock | "China: In stock · Stock: 42", $9.13; no EU warehouse lists it | page, 2026-12-09 |
 
-Looked at and not taken: 17HS15-1504S (discontinued), 17HS15-1504S-X1 and the E series (a header 16 wide, 6.5 out, as
-K1's), 17HS15-1504S1 (39 mm, 0.45 N·m at 1.5 A, 2.3 Ω, flying leads AWG26 from the same place: it fits the same room,
-but its page gives stock in China only). TinyTronics, BerryBase, Joy-IT: sockets on the body.
+Looked at and not taken: 17HS16-2004S1 (40 MAX, 0.45 N·m at 2.0 A, 1.3 Ω, flying leads AWG24 from a bushing at the
+tail's end, in stock in Germany: it fits the same room and window, and is the fallback if this one cannot be had),
+17HS15-1504S (discontinued), 17HS15-1504S-X1 and the E series (a header 16 wide, 6.5 out, as K1's). TinyTronics,
+BerryBase, Joy-IT: sockets on the body.
 
 **The room round it** (`tilt_geom.py --cables` and `--drive`, each number a knob):
 
 - **A lead slot in the east rail** (`LEAD_SLOT6`): through the rail and its thick end from the window back to the
-  plate, y 24.5 .. 54.5, z 43.70 .. 52.20, open to the back. The motor goes in tail first with its axis at the middle
+  plate, y 27.5 .. 54.5, z 43.70 .. 52.20, open to the back. The motor goes in tail first with its axis at the middle
   of its travel (z 47.95), the bushing in the slot with R3's 1.0 either side, the leads hanging out into the east
   bay. Home, the bushing stands in the window and the plate is lifted to the slot's top for the belt. The arm prints
   face down, so the slot is a pocket open upwards. It leaves 4.75 to each of the plate's insert holes (1.6 asked).
-- **The window is the bushing's, not a plug's** (`WINDOW6`): y 12.5 .. 24.5 as it was, z 38.5 .. 57.5 (it was
-  34.5 .. 63.5 for a PHR-6 sideways): the bushing over the 10.10 of travel with R2's 1.0 round it, +0.15.
+- **The window is the bushing's, not a plug's** (`WINDOW6`): y 12.5 .. 27.5 (it was to 24.5), z 38.5 .. 57.5 (it was
+  34.5 .. 63.5 for a PHR-6 sideways): the bushing of a body from 38 to 40 long (the face is on the plate, so a
+  shorter body's tail stands further back: y 17.75 .. 26.25) over the 10.10 of travel with R2's 1.0 round it, +0.15.
 - **The rail under the slot** hangs on the front wall under the window (3.0 x 18.0), its foot loose on the sole. With
   a quarter of the belt's pull at stall (22.1 of 88.4 N) lifting its insert 38.6 from that wall and nothing else
   holding it: 5.3 N/mm² across layers (limit 10). In the model the jack carries the pull and the plate ties that
@@ -1128,27 +1132,26 @@ but its page gives stock in China only). TinyTronics, BerryBase, Joy-IT: sockets
   places, channel on the flange +1.70, over the skin +0.35, rise +0.30).
 - **The plate's screws:** four M3 x 8 DIN 7991 flush in a plate of 4.0 go 4.0 ±0.3 into holes tapped 4.5 MIN: +0.20
   short of the hole's end, at least 3.7 of thread.
-- **R1:** the body's 40 MAX in a room for 40 (+0.00), the shaft's 24 at most on the chain's 24 (+0.00), R1's depth
-  +2.79 as it was.
+- **R1:** the body's 40 at most in a room for 40 (+0.00); the shaft's 25 at most leaves +2.96 at its tip before the
+  lid, with CLR4's 1.5 in it (the chain is laid on 24: +3.96); R1's depth +2.79 as it was. The cable's U before the
+  boss has +2.91 with a body of 40 and +0.91 with one of 38.
 
-**What the torque changes** (`MOTOR_STALL`, `MOTOR_HOLD` 0.45; `HEAT` 2.0 A, 1.3 Ω):
+**What the torque changes** (`MOTOR_STALL`, `MOTOR_HOLD` 0.45; `HEAT` 1.5 A, 2.3 Ω):
 
 | Criterion | With 0.45 N·m | Was, with 0.42 |
 | --- | --- | --- |
 | TLT-14, full current | 3.04 N·m, factor 2.02 at 7.5:1; 2.63 N·m, factor 1.76 at 6.5:1. The factor of 1.5 is reached from 85 % of the rated current on | 1.89, 1.64 |
-| TLT-14, half current | 1.52 N·m at 7.5:1, **holds the 1.5**; 1.32 N·m at 6.5:1, **does not**: it holds from 57 % on | 1.42, 1.23 |
+| TLT-14, default hold current | 1.52 N·m at 7.5:1 at half; 1.50 N·m at 6.5:1 at 57 % (the owner's ruling; half holds 1.32) | 1.42, 1.23 at half |
 | TLT-09, the stop's load | 3 x 0.45 x 7.5 = 10.12 N·m: 260 N at r 39, the finger 5.6 N/mm² across layers (limit 10), shear 4.3, contact 18.5 (`--form4`'s line; F174S's own calculation is S1-34) | 9.45 N·m, 242 N, 5.2 |
 | Belt's pull on the plate at stall | 88.4 N | 82.5 N |
-| Heat | 2.0² x 1.3 = 5.2 W at full current, 1.3 W at half: the same as 1.5² x 2.3 | 5.2 W |
+| Heat | 1.5² x 2.3 = 5.2 W at full current, 1.3 W at half, 1.7 W at 57 % | 5.2 W |
 
 No NEMA 17 of 40 mm or less was found with the 0.51 N·m that half current asks at 6.5:1 (48 mm bodies have it, which
-R1's room and the outer form do not take). TLT-14's half-current clause at 6.5:1 is therefore the owner's to rule on;
-the hold current stays a firmware knob (TLT-14, S4-03). The motor's mass (0.31 kg; the 17HE15-1504S's page gives
-0.28) enters no calculation: `form_e.py` takes the head as 1.5 kg, ASSUMED. Its length is R1's 40.
+R1's room and the outer form do not take), so the owner ruled 57 % for that set-up; the hold current stays a
+firmware knob per set-up (TLT-14, S4-03). The motor's mass (0.28 kg) enters no calculation: `form_e.py` takes the head as 1.5 kg, ASSUMED. Its length is R1's 40.
 
-**Not settled here:** 2.0 A a phase is the most the board gives (`headboard.md` A4, ASSUMED). `HEAT` takes the rated
-current as the sine's peak; the page's holding torque is with both phases at the rated current, which a sine drive
-reaches at 2.0 A rms, and then the loss is twice 5.2 W (sixth review B5). `build_tilt.py` does not yet cut the lead
+**Not settled here:** `HEAT` takes the rated current as the sine's peak; the page's holding torque is with both
+phases at the rated current, which a sine drive reaches at 1.5 A rms (the board gives 2.0, `headboard.md` A4, ASSUMED), and then the loss is twice 5.2 W (sixth review B5). `build_tilt.py` does not yet cut the lead
 slot or draw the bushing on its reference motor, so `check_tilt.py` still checks the last build.
 
 ## Results (fifth pass, 2026-12-03)
@@ -1361,10 +1364,12 @@ last change.
 
 - **The lead slot, the smaller window and the motor's lead bushing are in `tilt_geom.py` only** (S1-32): `build_tilt.py` does not cut the
   slot or draw the bushing on `ref_tilt_motor`, and `check_tilt.py` has not seen them. → S1-36
-- **The lead bushing's size and place are scaled from an undimensioned drawing** (6.5 x 6.5, 1.5 proud, centre 3.25
+- **The lead bushing's size and place are scaled from an undimensioned drawing** (6.5 x 6.5, 1.5 proud, centre 6.5
   from the tail's end, ASSUMED). The owner measures it on the motor before printing. → `tests/hardware/tilt-fit-test.md`
-- **Half current does not hold 1.5 N·m at 6.5:1** with the motor as chosen (1.32; from 57 % on), and whether its 2.0 A
-  is set as peak or rms, with the heat either way, is not calculated. → S4-03
+- **The hold current is 57 % at 6.5:1 and half at 7.5:1** (`HOLD6`, the owner's ruling) and firmware has to carry it per
+  set-up; whether the motor's 1.5 A is set as peak or rms, with the heat either way, is not calculated. → S4-03
+- **The tilt motor is in stock in China only** (42 on 2026-12-09): import handling and one to two weeks. The
+  17HS16-2004S1 from Germany fits the same room. → `tests/hardware/tilt-fit-test.md`
 - **F174S's stiffness reaches the gate of 8 Hz (9.0) and not the target of 10 in its conservative figure** (S1-29), on
   an ASSUMED head mass of 1.5 kg; the hook, the saddle's squeeze and the clips are not shown by any built check. → `tests/hardware/tilt-fit-test.md`
 - **The camera envelope is a guess** (A2): a swing of 105 mm for the full range, and where a camera's centre
