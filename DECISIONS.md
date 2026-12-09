@@ -4,6 +4,27 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-09 — The sole carries its own floor under the cable channel's mouth
+
+**Decision:** the sole gets a floor of 1.6 mm under the channel, from a straight, rounded edge (r 1.2) 8.0 mm from
+the pan axis to the boss's edge, and a 45° gusset of 2.2 in each lower corner of the channel before that edge
+(S1-33; `tilt_geom.py` `CH6_FLOOR`, `MOUTH6`, `MOUTH_R6`). The cables turn over that edge and lie on that floor, with
+the yoke in either hand. The spigot stays as below; the pan stage does not change. Claude's choice, within the brief.
+
+**Alternatives considered:** a floor that follows the bore's round, with the spigot whole again; a loose printed
+plate in the channel; a rounded rim on the pan shaft's recess and other places for its three ties.
+
+**Why:** the sixth review (B1) found the cables turning over the square rim of the pan flange's recess and lying
+across a tie's head bore. A channel midway between two foot screws is over a tie in one of the two hands whatever
+its angle, so the cure has to turn with the yoke. A straight edge prints as a bridge of 16 mm when the sole lies
+top down; an edge round the bore hangs over air, as the arc of S1-30 did. The channel is left 10.9 high, where a
+plug with R2 round it needs 7.95.
+
+**Reversal trigger:** the fit print shows the round on the bridge's first layers too rough to trim; then the floor
+becomes a loose plate printed flat.
+
+---
+
 ## 2026-12-09 — The sole's spigot is left out over the cable channel
 
 **Decision:** the ring of 1.6 round the sole's bore (below) is left out 75° to each side of the channel's centre

@@ -1059,6 +1059,10 @@ SPIGOT6 = (19.8, 1.0)                              # the sole's spigot in the fl
 SOLE_BORE6 = SPIGOT6[0] - 2 * WALL_MIN6            # 16.6: the bore through the sole and its spigot (S1-29; it was the pan shaft's 18, a ring of 0.9 that the mouth's break and the channel cut to a film)
 SOLE_MOUTH6 = 0.3                                  # the break on the spigot's lower inner edge (TLT-04: the bore's mouth)
 SPIGOT_GAP6 = 75.0                                 # degrees to each side of the channel's centre line where the spigot is left out (S1-30, the owner's choice: its 1.0 x 1.6 arc over the channel printed over air); the ends are radial, so 1.6 thick
+CH6_FLOOR = 1.6                               # S1-33 (sixth review B1): a floor under the channel, the sole's own, from the mouth's edge to the boss's edge (where the skin takes over): the cables lie on it and never on the pan flange's top, whichever hand the yoke stands in. 0: none, the channel is open onto the flange
+MOUTH6 = (8.0, 2.2, 5.8)                           # the mouth, along the channel from the pan axis: the floor's edge, straight and square to the channel (so the floor prints as a plain bridge from wall to wall; an edge round the bore would hang over air as S1-30's arc did);
+#                                                    a gusset in each lower corner of the channel before that edge, on 45 degrees from the wall (a corbel, no support), its leg; and where the gussets start. They keep the wires off the recess's rim where the floor cannot be
+MOUTH_R6, MOUTH_R_MIN6 = 1.2, 0.8                  # the round on the floor's upper edge, where the cables turn into the channel (TLT-04's rounded mouth), and its least: ASSUMED rule, half the thickest wire (1.6). The edge's lower corner is broken SOLE_MOUTH6. All knobs
 SPIGOT_WRAP_MIN6 = 200.0                           # degrees of spigot left at least (a knob): over half a turn, so it centres the sole in every direction
 KEY_HEX = 2.5 / math.cos(math.radians(30))         # a 2.5 mm key across its corners
 PLIERS = (6.0, 3.0, 40.0)                          # ASSUMED, the owner's to confirm on a fit print: long-nose pliers, jaw width, jaw thickness, reach. The motor's plug is mated and pulled with them
@@ -1255,8 +1259,8 @@ def cables():
     print("        ASSUMED: wire %.1f (motor) and %.1f (sensor) over the insulation, bend at least %.0f x that; pliers %.0f x %.0f jaws, reach %.0f; a finger's zone %.0f x %.0f; the camera units' plugs no larger than their cable's driver-end plug; key %.0f long"
           % (wd["motor"], wd["sensor"], BEND_X, *PLIERS, *GRIP, KEY_LONG))
     print("        R2 %.1f round a plug, R4 %.0f round a key, roof %.0f, moving to fixed %.1f; boss r %.1f, skin to %.1f above the flange outside it" % (R2_PLUG, R4_SPARE, CHANNEL_ROOF_MIN, CLR4, boss, skin))
-    print("layout: one channel %.0f wide (%.0f outside the boss), top %.1f, at %.0f degrees from east; rise x %.2f .. %.2f, y %.1f .. %.1f; window in the east rail y %.1f .. %.1f, z %.1f .. %.1f; port x %.1f .. %.1f, z %.1f .. %.1f; strain relief at x %.1f, y %.1f, z %.1f"
-          % (CH6_W, CH6_W_SKIN, CH6_TOP, CH6_ANGLE, *rise[0], *rise[1], *win_y, *WINDOW6[1], *PORT6[0], *PORT6[1], lane_x, STRAIN6[0], STRAIN6[1]))
+    print("layout: one channel %.0f wide (%.0f outside the boss), top %.1f, on a floor of %.1f inside the boss, at %.0f degrees from east; rise x %.2f .. %.2f, y %.1f .. %.1f; window in the east rail y %.1f .. %.1f, z %.1f .. %.1f; port x %.1f .. %.1f, z %.1f .. %.1f; strain relief at x %.1f, y %.1f, z %.1f"
+          % (CH6_W, CH6_W_SKIN, CH6_TOP, CH6_FLOOR, CH6_ANGLE, *rise[0], *rise[1], *win_y, *WINDOW6[1], *PORT6[0], *PORT6[1], lane_x, STRAIN6[0], STRAIN6[1]))
     for cab in CAB_ORDER:
         r = bundle(kind(cab)) / 2
         print("%s cable (%s, bundle Ø%.1f): " % (cab, {"motor": "XHP-4 leads", "sensor": "PHR-4 leads"}[kind(cab)], 2 * r) + " -> ".join("%s (%.1f, %.1f, %.1f)" % (n, *p) for n, p in routes[cab]))
@@ -1296,7 +1300,7 @@ def cables():
         line("R2 bore Ø%.0f, %s plug" % (BORE_D, cab), bore[-1], "as --harness (the plug grown by R3's %.1f): %d wires laid" % (R3_PASS, HARNESS_WIRES * i), "wire places")
     diag = max(math.hypot(CAB_PLUG_LEN[k], HARNESS_PLUG[k][1]) for k in HARNESS_PLUG)
     line("plug turns from the channel into the bore", BORE_D - diag - 2 * R2_PLUG, "seen from the side the longest diagonal is %.2f; it turns over the bore's mouth, %.0f wide, with %.1f round it; the roof is %.1f over the flange" % (diag, BORE_D, R2_PLUG, CH6_TOP))
-    shared = [opening("channel on the flange", CH6_W, CH6_TOP, CAB_ORDER), opening("channel over the skin, outside the boss", CH6_W_SKIN, CH6_TOP - skin, CAB_ORDER), opening("rise through the sole", rise[0][1] - rise[0][0], RISE6[1], CAB_ORDER)]
+    shared = [opening("channel over its floor, inside the boss", CH6_W, CH6_TOP - CH6_FLOOR, CAB_ORDER), opening("channel over the skin, outside the boss", CH6_W_SKIN, CH6_TOP - skin, CAB_ORDER), opening("rise through the sole", rise[0][1] - rise[0][0], RISE6[1], CAB_ORDER)]
     short = HARNESS_PLUG["motor"][1] + 2 * R2_PLUG - (CH6_TOP - skin)
     if short > 0:
         print("       growth: the boss (r %.1f) ends before the east bay starts (x %.2f, y %.1f), so a plug lying flat crosses the skin's edge under the roof. The smallest change: the sole's top and the tilt axis %.2f higher (%.2f and %.2f; R6 allows 140),"
@@ -1348,8 +1352,26 @@ def cables():
          % (sp_d, sp_h, CENTRE_D, CENTRE_H, SOLE_BORE6, (sp_d - SOLE_BORE6) / 2, BORE_D, BORE_D))
     over_ch = math.degrees(math.asin(CH6_W / SOLE_BORE6))
     line("sole's spigot: none over the channel, and over half a turn left (TLT-01, TLT-42)", None if sp_h == 0 else min(SPIGOT_GAP6 - over_ch, 360.0 - 2 * SPIGOT_GAP6 - SPIGOT_WRAP_MIN6),
-         "left out %.0f degrees to each side of the channel's centre line, radial ends; the channel (%.0f wide) meets the bore (Ø%.1f) at %.1f degrees; %.0f degrees of ring left, at least %.0f. The cables turn over the pan flange's chamfered bore edge there (PAN-11)"
+         "left out %.0f degrees to each side of the channel's centre line, radial ends; the channel (%.0f wide) meets the bore (Ø%.1f) at %.1f degrees; %.0f degrees of ring left, at least %.0f. The cables turn over the mouth's edge there (the lines below)"
          % (SPIGOT_GAP6, CH6_W, SOLE_BORE6, over_ch, 360.0 - 2 * SPIGOT_GAP6, SPIGOT_WRAP_MIN6), "deg")
+    # S1-33 (sixth review B1): what of the pan flange's top lies open under the channel, read from pan_layout, with the yoke in either hand (TLT-05)
+    hands, hr_, rim, (ms, mg, m0) = (CH6_ANGLE, CH6_ANGLE + 180.0), PAN.TIE_HEAD_D / 2, PAN.CENTRE_D / 2, MOUTH6
+    pit, pa, pb = min((abs(PAN.TIE_R * math.sin(math.radians(b_ - a_))) - CH6_W / 2 - hr_, a_, b_) for a_ in hands for b_ in PAN.TIES if PAN.TIE_R * math.cos(math.radians(b_ - a_)) + hr_ > 0)
+    toe = CH6_W / 2 - mg
+    hid = min(rim - math.hypot(m0, CH6_W / 2), rim - math.hypot(ms, toe))       # the opening at the flange's level is the channel's width before the gussets and their toes' width from there to the floor's edge: its farthest corners from the pan axis
+    line("TLT-04 no cable meets the pan flange's top, the yoke in either hand (TLT-05)", min(hid, boss - (PAN.TIE_R + hr_), CH6_FLOOR - WALL_MIN6) if CH6_FLOOR else min(pit, -PAN.CENTRE_H),
+         "pan_layout: the recess Ø%.0f x %.1f has a square rim at r %.1f (the bore's chamfer is at the recess's floor, build_pan.py:313), and the ties' head bores Ø%.1f on r %.1f at %s degrees are pits in the flange's top, r %.1f .. %.1f; the channel, %.0f wide, leaves at %.0f or %.0f degrees: "
+         "the nearest pit is the tie at %.0f with the channel at %.0f, its rim %+.2f from the channel's side (negative: under it). %s"
+         % (PAN.CENTRE_D, PAN.CENTRE_H, rim, PAN.TIE_HEAD_D, PAN.TIE_R, ", ".join("%d" % t_ for t_ in PAN.TIES), PAN.TIE_R - hr_, PAN.TIE_R + hr_, CH6_W, hands[0], hands[1], pb, pa, pit,
+            "A floor of %.1f under the channel, the sole's own and so the same in both hands, from a straight edge %.1f from the pan axis to the boss's edge (r %.1f, where the skin goes on), and a 45 degree gusset of %.1f in each lower corner from %.1f to that edge: "
+            "what is open at the flange's level reaches r %.2f at most, %.2f inside the rim; the pits end at r %.1f, under the floor; the floor's least is %.1f (WALL_MIN6)" % (CH6_FLOOR, ms, boss, mg, m0, rim - hid, hid, PAN.TIE_R + hr_, WALL_MIN6) if CH6_FLOOR else
+            "No floor: the channel is open onto the flange, the cables turn over the square rim (%.1f high) and lie across what is under the channel" % PAN.CENTRE_H))
+    line("TLT-04 the mouth's edge is rounded, and straight so it prints", min(MOUTH_R6 - MOUTH_R_MIN6, CH6_FLOOR - MOUTH_R6),
+         "a round of r %.1f on the floor's upper edge, %.1f from the pan axis and %.0f long from wall to wall; least %.1f (MOUTH_R_MIN6: half a wire of %.1f, ASSUMED); the floor is %.1f, its lower corner broken %.1f. The sole prints top down: the floor is a bridge of %.0f between the channel's walls and the gussets grow from the walls on 45 degrees"
+         % (MOUTH_R6, ms, CH6_W, MOUTH_R_MIN6, wd["motor"], CH6_FLOOR, SOLE_MOUTH6, CH6_W))
+    line("mouth: the bore's 16 stays clear, and a plug with R2 round it lies over the gussets", min(ms - BORE_D / 2, math.hypot(m0, toe) - BORE_D / 2, CH6_FLOOR - (mg - (CH6_W / 2 - HARNESS_PLUG["motor"][0] / 2 - R2_PLUG))) if CH6_FLOOR else None,
+         "the floor's edge is %.2f and the gussets' nearest corner %.2f outside the Ø%.0f that TLT-01 asks and R2's lines are calculated on (the sole's bore is Ø%.1f elsewhere); at the side of an XHP-4 with R2's %.1f (%.2f from the centre line) a gusset is %.2f high, the floor %.1f"
+         % (ms - BORE_D / 2, math.hypot(m0, toe) - BORE_D / 2, BORE_D, SOLE_BORE6, R2_PLUG, HARNESS_PLUG["motor"][0] / 2 + R2_PLUG, mg - (CH6_W / 2 - HARNESS_PLUG["motor"][0] / 2 - R2_PLUG), CH6_FLOOR))
     entry, out = inner - fin, KEY_LONG - (outline6(f, lane_x)[1] - head_y)
     line("R4 strain relief's screw, a 2.5 key from the back", min((entry - KEY_HEX) / 2 - R4_SPARE, out - R4_SPARE, plate[0] - head_y),
          "one M3 along y at x %.1f, z %.1f, its head at y %.1f, %.1f before the plate; the key passes beside the plate, %.1f wide between fin and side wall: %.2f round it; long arm %.0f, %.2f stands out of the arm's back"
@@ -1374,7 +1396,7 @@ def cables():
                               "undo the strain relief's screw from the back and take the saddle out", "undo the six foot screws (the two under the motor are the drive group's, R4)",
                               "lift the yoke about 30 mm and feed each unit end down the rise and out under the sole, and draw the tilt motor's XHP-4 up through bore, channel and rise beside the 20 wires that stay (checked below); lift the yoke off"], 1):
         print("  %d. %s" % (i, step))
-    for n, W, Ht in (("rise", rise[0][1] - rise[0][0], RISE6[1]), ("channel over the skin", CH6_W_SKIN, CH6_TOP - skin), ("channel on the flange", CH6_W, CH6_TOP)):
+    for n, W, Ht in (("rise", rise[0][1] - rise[0][0], RISE6[1]), ("channel over the skin", CH6_W_SKIN, CH6_TOP - skin), ("channel over its floor, inside the boss", CH6_W, CH6_TOP - CH6_FLOOR)):
         opening("on the way back, %s" % n, W, Ht, ["tilt motor"], None, True)
     need = sorted([(wd[k], HARNESS_WIRES * [kind(q) for q in CAB_ORDER[1:]].count(k)) for k in ("motor", "sensor")], reverse=True)
     line("R2 on the way back, bore Ø%.0f, tilt motor plug" % BORE_D, min(max((harness_place(need, r) for r in harness_rects(HARNESS_PLUG["motor"])), default=-1), 99), "as --harness: the XHP-4 comes up beside the %d wires that stay" % (HARNESS_WIRES * (len(CAB_ORDER) - 1)), "wire places")

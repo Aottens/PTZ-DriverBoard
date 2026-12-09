@@ -1053,7 +1053,8 @@ channel above it, laid over air at 20.5 mm when the sole prints top down (`check
 h20.5`), curved, so no bridge. The ring is now left out 75° to each side of the channel's centre line
 (`SPIGOT_GAP6`; the channel meets the bore at 74.5°), its two ends radial and so 1.6 thick; 210° of ring is left,
 over half a turn (`SPIGOT_WRAP_MIN6` 200), so it still centres the sole in every direction (TLT-01). In the gap the
-cables turn over the pan flange's bore edge, chamfered 0.9 (`build_pan.py`, PAN-11), not over the spigot.
+cables turn over the pan flange's bore edge, chamfered 0.9 (`build_pan.py`, PAN-11), not over the spigot
+(wrong, sixth review B1: they turn over the recess's square rim. S1-33 below gives the sole a floor there).
 `tilt_geom.py --cables`: "sole's spigot: none over the channel, and over half a turn left", red at a gap of 0.
 
 **The wire's 0.1 mm3 touch (TLT-33) is accepted as contact,** not drawn away: `check_tilt.py` reports an overlap
@@ -1153,6 +1154,46 @@ firmware knob per set-up (TLT-14, S4-03). The motor's mass (0.28 kg) enters no c
 **Not settled here:** `HEAT` takes the rated current as the sine's peak; the page's holding torque is with both
 phases at the rated current, which a sine drive reaches at 1.5 A rms (the board gives 2.0, `headboard.md` A4, ASSUMED), and then the loss is twice 5.2 W (sixth review B5). `build_tilt.py` does not yet cut the lead
 slot or draw the bushing on its reference motor, so `check_tilt.py` still checks the last build.
+
+### The mouth of the cable channel (S1-33, 2026-12-09)
+
+**What was wrong (sixth review B1).** Where the spigot is left out (S1-30) the channel was open onto the pan flange.
+The flange's chamfer is at the floor of its Ø20 recess; the recess's rim at r 10.0 is square, and the cables turned
+over it. With the channel at 30° it also lay over the pan shaft's tie at 30° (`pan_layout.TIES`, head bore Ø6.2 on
+r 13.9: a pit from r 10.8 to 17.0). Turning the channel does not help: it has to lie midway between two foot screws
+(30°, 90°, … 330°), the ties are at 30°, 150° and 270°, and of each pair of places half a turn apart (TLT-05) one
+is over a tie.
+
+**Chosen (Claude, the brief's open choice; every number a knob in `tilt_geom.py`): the sole gets its own floor
+under the channel,** so no cable lies on the pan flange's top in either hand, and the pan stage does not change.
+
+- **The floor** (`CH6_FLOOR` 1.6): from the flange's face up 1.6 mm, flush with the sole's underside, as wide as the
+  channel (16), from a straight edge 8.0 mm from the pan axis along the channel's centre line (`MOUTH6[0]`, square
+  to that line) to the boss's edge at r 31.0, where the skin goes on. The channel over it is 16 × 10.9 (it was
+  12.5 high): every plug passes with at least +1.70 mm and 20 spare wire places, the tilt motor's plug on its way
+  back with 8.
+- **The mouth's edge** is that straight edge: rounded r 1.2 on its upper corner, where the cables turn into the
+  channel (`MOUTH_R6`; at least 0.8, half the thickest wire, ASSUMED: `MOUTH_R_MIN6`), broken 0.3 on its lower one.
+  It is tangent to the Ø16 that TLT-01 asks; the sole's bore is Ø16.6 elsewhere.
+- **Two gussets** (`MOUTH6[1]`, `[2]`): in each lower corner of the channel, from 5.8 to 8.0 mm from the pan axis,
+  a right triangle across the channel: 2.2 up the wall and 2.2 along the flange's level from the wall, on 45°.
+  Between the floor's straight edge and the bore's round, the recess's rim would otherwise show in the two
+  corners. What is open at the flange's level now reaches r 9.88, 0.12 inside the rim. An XHP-4 with R2 round
+  it lies over them (1.35 high at its side, the floor 1.6).
+- **The spigot stays as S1-30 left it** (210° of ring, radial ends). Between the pan axis and the floor's edge the
+  sole is open downwards as before.
+- **Why a straight edge:** the sole prints top down, so the floor is a bridge of 16 mm between the channel's walls
+  and the gussets are corbels on 45°: no support. A floor that followed the bore's round would hang over air along
+  an arc, which is what `check_print.py` refused in S1-30's first build.
+- **Not chosen:** a whole spigot ring again (its arc beside the floor's edge hangs over air); a loose plate laid in
+  the channel (one more part to lose); rounding the rim in the pan shaft and moving its ties (the pan stage, and no
+  place for three ties clears both hands).
+- `tilt_geom.py --cables`: "TLT-04 no cable meets the pan flange's top, the yoke in either hand (TLT-05)" reads
+  the recess and the ties from `pan_layout.py`: red with no floor (-11.10: the tie's pit under the channel), +0.00
+  with it (the floor at its least, 1.6). "TLT-04 the mouth's edge is rounded, and straight so it prints" +0.40.
+  "mouth: the bore's 16 stays clear, and a plug with R2 round it lies over the gussets" +0.00.
+- Not covered: the build (`build_tilt.py` still cuts the channel down to the flange), `check_print.py` on it, and
+  how the round prints on the bridge's first layers: a fit print.
 
 ## Results (fifth pass, 2026-12-03)
 
@@ -1362,6 +1403,10 @@ last change.
 
 ## Open points
 
+- **The channel's floor, its rounded edge and the two gussets are in `tilt_geom.py` only** (S1-33: `CH6_FLOOR`,
+  `MOUTH6`, `MOUTH_R6`): `build_tilt.py` cuts the channel down to the flange, and `check_print.py` has not seen the
+  floor as a bridge. → S1-36
+- **How the mouth's round prints** on the first layers of a 16 mm bridge is not known. → `tests/hardware/tilt-fit-test.md`
 - **The lead slot, the smaller window and the motor's lead bushing are in `tilt_geom.py` only** (S1-32): `build_tilt.py` does not cut the
   slot or draw the bushing on `ref_tilt_motor`, and `check_tilt.py` has not seen them. → S1-36
 - **The lead bushing's size and place are scaled from an undimensioned drawing** (6.5 x 6.5, 1.5 proud, centre 6.5

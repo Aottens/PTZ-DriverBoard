@@ -53,6 +53,9 @@ built, S1-30: a ring left out over the cable channel).
 - [ ] Sole, top face down: the rounding of r 6 round its rim has printed clean on the bed (the first 1.8 mm are over
       45°). If not: a brim, and note it. The top face is flat within 0.3 mm over Ø174.
 - [ ] Sole: the skin of 0.6 mm under the channel and the rise is whole and does not sag below the underside.
+- [ ] Sole, the channel's floor (S1-33): 1.6 mm thick from the mouth to the boss's edge, whole, not sagging into the
+      channel; its straight edge at the mouth is rounded (r 1.2) with no ridge or loose strand a wire can catch on, and
+      the two 45° gussets beside it are whole. If the round is rough: note it, and trim it through the bore.
 - [ ] **Sole, the spigot:** the ring of Ø19.8 round the bore of Ø16.6 (1.6 wide, 1.0 high) is whole all round and
       drops into the pan flange's recess of Ø20 without play that a finger feels and without force.
 - [ ] Arm, lying on its face: support only under the roof of the stop's groove; it comes out and the groove's floor,
@@ -106,7 +109,8 @@ built, S1-30: a ring left out over the cable channel).
 - [ ] **Each of the six plugs**, in the order of the notes, passes the sole's bore of Ø16.6 beside the cables already
       laid, turns into the channel, crosses the skin's edge and goes up the rise into the east bay (least margin by
       calculation: 0.30 mm at the rise, 0.35 over the skin). Note which plug was tightest.
-- [ ] No cable is nicked at the bore's mouth or at the spigot's inner edge (broken 0.3).
+- [ ] No cable is nicked at the bore's mouth or at the spigot's inner edge (broken 0.3), and none lies on the pan
+      flange's top: they turn over the rounded edge of the channel's floor (S1-33), with the yoke in either hand.
 - [ ] The four foot screws before the arm tighten from above; the two under the arm with the L-key standing in the
       motor's empty room.
 
