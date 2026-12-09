@@ -705,6 +705,17 @@ def bay6(f):
     return (half6(f, f["top"] + FLANGE5[1] - FOOT_TOP) - wall6(f) - rail, R1_TAIL + R1_MOTOR + PLATE5[1] - PLATE5[0] + corner, eaves - (f["top"] + FLANGE5[1] - FOOT_TOP)), eaves, rail
 
 
+def heat6(f, share):
+    """heat5's estimate on form f's own walls (S1-29): (loss W, outer wall over the air at 10 and at 5 W/m2K, the motor's case over that wall, the wall's area m2, the case's m2).
+    The wall is the arm's outline (face, two flanks, the rounded rim and the lid) over the motor room's height, the sole's top to the eaves; the case is R1's motor. ASSUMED as heat5."""
+    p = HEAT[0] ** 2 * HEAT[1] * share ** 2
+    xs = [f["half"] * (i / 200 - 1) for i in range(401)]
+    back = [(x, outline6(f, x)[1]) for x in xs]
+    wall = (2 * f["half"] + 2 * (back[0][1] - f["xi"]) + sum(math.dist(a, b) for a, b in zip(back, back[1:]))) * (bay6(f)[1] - f["top"]) / 1e6
+    case = (4 * MOTOR_SQ * R1_MOTOR + 2 * MOTOR_SQ ** 2) / 1e6
+    return p, p / (10 * wall), p / (5 * wall), p / (5 * case), wall, case
+
+
 def form6(k, f=None):
     """The room one outer form gives: [(name, margin mm or None, text)]. A negative margin is a finding for the owner."""
     f, out, inner = f or FORMS6[k], [], (f or FORMS6[k])["half"] - FORM_T
@@ -1039,6 +1050,9 @@ WINDOW6 = (12.0, (34.5, 63.5))                     # a window in the east rail a
 PORT6 = ((22.5, 37.0), (34.5, 64.5))               # the port in the arm's face before that window (x, z), a slot under the disc: the four camera cables leave by it, and pliers reach the motor's plug through it
 STRAIN6 = (40.0, 41.5, (4.0, 5.5))                 # the strain relief: a boss on the east side wall, its rear face at this y, the screw at this z; a printed saddle with two notches (wide, deep), one M3 from the back
 WALL_MIN6 = 1.6                                    # least printed wall beside the channel (TLT-42's thinnest wall)
+SPIGOT6 = (19.8, 1.0)                              # the sole's spigot in the flange's recess (TLT-01): diameter, height; height 0 is no spigot
+SOLE_BORE6 = SPIGOT6[0] - 2 * WALL_MIN6            # 16.6: the bore through the sole and its spigot (S1-29; it was the pan shaft's 18, a ring of 0.9 that the mouth's break and the channel cut to a film)
+SOLE_MOUTH6 = 0.3                                  # the break on the spigot's two inner edges (TLT-04: the bore's mouth); the channel's floor is the flange's face, so the spigot is a whole ring
 KEY_HEX = 2.5 / math.cos(math.radians(30))         # a 2.5 mm key across its corners
 PLIERS = (6.0, 3.0, 40.0)                          # ASSUMED, the owner's to confirm on a fit print: long-nose pliers, jaw width, jaw thickness, reach. The motor's plug is mated and pulled with them
 GRIP = (14.0, 14.0)                                # ASSUMED, the owner's to confirm on a fit print: a finger's zone, wide and deep, on two opposite sides of a plug. The sensor's plug is mated and pulled by hand
@@ -1304,6 +1318,10 @@ def cables():
     line("R5 roof over the channel (TLT-40)", f["top"] - CH6_TOP - CHANNEL_ROOF_MIN, "the sole's top %.1f, the channel's top %.1f: %.1f (at least %.0f); the sole is cut through only in the rise, under the bay; nothing is cut under the motor's room"
          % (f["top"], CH6_TOP, f["top"] - CH6_TOP, CHANNEL_ROOF_MIN))
     line("wall between the channel and the foot screws", YOKE_R * s - CH6_W / 2 - 2.75 - WALL_MIN6, "the screws at 0 and 60 degrees on r %.0f are %.2f from the centre line; half the channel %.1f, a head's radius 2.75, a wall of %.1f" % (YOKE_R, YOKE_R * s, CH6_W / 2, WALL_MIN6))
+    sp_d, sp_h = SPIGOT6
+    line("sole's spigot: a wall of 0 or at least %.1f round the bore (TLT-01, TLT-28)" % WALL_MIN6, None if sp_h == 0 else min((sp_d - SOLE_BORE6) / 2 - WALL_MIN6, SOLE_BORE6 - BORE_D, (CENTRE_D - sp_d) / 2, CENTRE_H - sp_h, 1.0 - sp_h),
+         "Ø%.1f x %.1f in the flange's recess of Ø%.0f x %.1f, the bore through it Ø%.1f: a ring %.2f wide; the bore at least %.0f (TLT-01: R2's lines above are calculated on %.0f), the spigot at most 1.0 high"
+         % (sp_d, sp_h, CENTRE_D, CENTRE_H, SOLE_BORE6, (sp_d - SOLE_BORE6) / 2, BORE_D, BORE_D))
     entry, out = inner - fin, KEY_LONG - (outline6(f, lane_x)[1] - head_y)
     line("R4 strain relief's screw, a 2.5 key from the back", min((entry - KEY_HEX) / 2 - R4_SPARE, out - R4_SPARE, plate[0] - head_y),
          "one M3 along y at x %.1f, z %.1f, its head at y %.1f, %.1f before the plate; the key passes beside the plate, %.1f wide between fin and side wall: %.2f round it; long arm %.0f, %.2f stands out of the arm's back"
@@ -2292,6 +2310,13 @@ elif __name__ == "__main__" and "--form6" in sys.argv:
             for name, m, text in form6(k, dict(f, **change)):
                 if name.startswith(("R1 depth, 120T", "R5 camera", "pan bore", "ledge")):
                     print("    %s %s: %s%s" % ("    " if m is None else "ok  " if m >= 0 else "FAIL", name, "" if m is None else "%+.2f mm; " % m, text))
+    fh = FORMS6[CAB_FORM]
+    print("heat in %s (an estimate, no vents; ASSUMED as --form5's heat5): the outer wall round the motor's room, %.1f high, is %.4f m2 (the fifth pass: %.4f); the case of a %.0f mm motor %.4f m2"
+          % (CAB_FORM, bay6(fh)[1] - fh["top"], heat6(fh, 1.0)[4], HEAT[0] ** 2 * HEAT[1] / (5 * heat5(1.0)[2]), R1_MOTOR, heat6(fh, 1.0)[5]))
+    for share in (1.0, 0.64, 0.61, 0.53, 0.5, 0.35):
+        p, lo, hi, case = heat6(fh, share)[:4]
+        print("  heat at %3.0f %% of %.1f A: %.2f W; the wall round the motor's room %.0f to %.0f K over the air, the case %.0f K over the wall; holds %.2f / %.2f N·m at %s (asked: %.1f)"
+              % (100 * share, HEAT[0], p, lo, hi, case, *(MOTOR_HOLD * share * t / 16 * EFFICIENCY for t, _ in SETUPS.values()), " / ".join(SETUPS), UNBALANCE))
     bad = [name for name, m, _ in form6(CAB_FORM) if m is not None and m < 0]       # the exit code is the chosen form's: the others are drawn for comparison
     print("RESULT for %s: %d FAIL%s" % (CAB_FORM, len(bad), ": " + "; ".join(bad) if bad else ""))
     sys.exit(1 if bad else 0)

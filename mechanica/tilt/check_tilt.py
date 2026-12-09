@@ -43,6 +43,7 @@ TURNING = ("print_tilt_disc", "print_tilt_shaft", "print_tilt_pulley", "print_ti
            "ref_tilt_hdmi_zone", "ref_tilt_bracket", "ref_tilt_camera", "ref_tilt_lens")
 PAN_TURNING = ("print_pan_shaft", "print_pan_cap", "print_pan_spacer", "print_pan_stop_disc", "print_pan_pulley", "ref_pan_stop_at_limits")   # turn with the flange; so do bodies named `tie ...`
 TILTS = (-90, -45, 45, 90)
+WIRE_TOUCH = 0.5                                  # mm3 (a knob, S1-29): a cable drawn at margin 0.00 against the wall it lies on (--cables: the slot, the saddle's notch) is contact, not a clash; a cable is soft and its size ASSUMED
 # pairs that are meant to touch or overlap, each named with its reason. A name ending in $ is that component alone, any other a prefix
 EXPECTED = [("ref_tilt_belt", "print_tilt_pulley", "the belt lies on its pulley"), ("ref_tilt_belt", "koop_tilt_GT2_16T", "the belt lies on its pulley"),
             ("ref_tilt_motor", "koop_tilt_GT2_16T", "the pulley on the motor's shaft"),
@@ -450,6 +451,8 @@ def check():
     for (key, w), items in sorted(seen.items()):
         if w:
             print(f"expected {key[0]} <> {key[1]}: {len(items)} ({w})")
+        elif "ref_tilt_wires" in key and sum(i[0] for i in items) <= WIRE_TOUCH:
+            print(f"contact {key[0]} <> {key[1]}: {sum(i[0] for i in items):.1f} mm3, at most {WIRE_TOUCH} (a cable lying against its wall)")
         else:
             clash += 1
             line(False, f"TLT-33 CLASH at tilt 0: {key[0]} <> {key[1]}: {len(items)} pairs, {sum(i[0] for i in items):.1f} mm3; the largest {max(items)}")

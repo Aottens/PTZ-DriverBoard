@@ -1,16 +1,25 @@
-# Tilt stage, fifth pass (form E, the back opens): fit test and first build (S1-05, gate 3)
+# Tilt stage, form F174S (the back opens): fit test and first build (gate 3)
 
-Only the owner can tick these. Steps refer to `mechanica/tilt/tilt-build.md`. Nothing here has been printed; each
-box is something the model and the calculations cannot show. Stop at the first box that fails and note the measure.
+Only the owner can tick these. Steps are the 14 of `mechanica/tilt/tilt-build.md`, "Assembly" (S1-26); sections 5 to 18
+follow them one by one. Nothing here has been printed; each box is something the model and the calculations cannot
+show. Stop at the first box that fails and note the measure. Not before the blind review of F174S and a build that
+draws the sole's new spigot (S1-29).
 
 ## 1. Before buying
 
-- [ ] The motor has flying leads, a shaft of at most 24 mm from its face and tapped holes at least 4.5 mm deep.
+- [ ] The motor has flying leads, a body of at most 40 mm, a shaft of at most 24 mm from its face and tapped holes at
+      least 4.5 mm deep. **Its socket:** which face it is in, how far from the tail's end, how far the mated plug
+      stands proud (model, ASSUMED: PHR-6 of 13.8 × 4.5 × 6.85 in the east face, 6.0 from the tail, 3.0 proud).
 - [ ] The 16T pulley is at most 14 mm across its flanges, its flanges at most Ø14, its hub at most 6 mm long.
+- [ ] Both belts are closed GT2 loops of 6 mm: 320 mm for 7.5:1 and 300 mm for 6.5:1.
 - [ ] Two 1/4"-20 UNC × 3/8" button head screws and a 5/32" key are in hand, or an EU source is found.
-- [ ] The connector is chosen (the notes name the JST SM kind from memory, ASSUMED) and a mated pair measures at most
-      28 × 13 × 7 mm; its housing passes a slot of 7 × 14 mm.
-- [ ] The 2.5 mm L-key at hand has a long arm of at most 57 mm and a short arm of at most 20 mm.
+- [ ] **Short M3 inserts** (six): a type is picked that is at most 4.0 long and sets in a hole of Ø4.0; note its
+      real length and outer diameter once set (model: 4.0 long, Ø5.0).
+- [ ] The jack's hex bolt M3 × 25 has a head of 5.5 across flats and at most 2.0 high; the self-locking nut is 5.5
+      across flats and at most 4.0 high; a thin open spanner of 5.5 is in hand.
+- [ ] The 2.5 mm L-key at hand has a long arm of at most 56 mm and a short arm of at most 18 mm.
+- [ ] The cables: measure a bundle of four motor wires and of four sensor wires over the insulation (model, ASSUMED:
+      wires of 1.6 and 1.3, bundles of Ø3.9 and Ø3.1). The plugs are JST XHP-4 (12.3 × 5.95 × 7.5) and PHR-4 (9.8 × 4.5).
 
 ## 2. The clamp's test piece (`fit_clamp`), before the disc is printed
 
@@ -19,104 +28,166 @@ box is something the model and the calculations cannot show. Stop at the first b
 - [ ] **Thread depth:** each 1/4" × 3/8" screw takes at least four turns in the clamp through 5 mm of plastic and
       does not bottom.
 - [ ] **Jaw travel:** with the clamp screwed onto the piece, the moving jaw opens fully and closes on the bracket;
-      nothing of the piece is in its way (the clamp stands on the face, not in a pocket).
-- [ ] The knob: its diameter, how far it stands out, and on which side it sits. Model: Ø13 × 22 mm, middle of a
-      68 mm side. Can it be turned with fingers, the clamp on the piece and the bracket in it? (TLT-23 fails in the
-      model for a ball of 36 mm.)
+      nothing of the piece is in its way.
+- [ ] The knob: its diameter, how far it stands out, and on which side it sits (model: Ø13 × 22 mm, middle of a
+      68 mm side). Can it be turned with fingers in the disc's recess (25 to 47 from the axis, 38 wide, 3 deep)?
 - [ ] The bracket in upright jaws: does it stay put with the camera's weight on it when the knob is tight? Note
       whether it needs a stop under it (fourth review B8).
 
 ## 3. Fits, before the big prints
 
 - [ ] The pan stage's `fit_journal` and `fit_key` fit a 6806 bearing's bore, as on the pan stage.
-- [ ] **Bearing seat** (`fit_bearing`, printed open side down as the arm prints): the shoulder's 1.5 mm ledge has
-      printed clean without support; a 6806 presses in by hand or with the draw bar and sits square on the shoulder.
-- [ ] An insert goes into a test hole of Ø4.0 × 6.7 mm straight.
-- [ ] A square nut slides into a slit of 5.9 × 2.0 mm (print the shaft's flange alone, 8 mm high).
+- [ ] **Bearing seat** (`fit_bearing`, printed open side down as the arm prints): the seat's roof (a bridge of 35 mm)
+      and the shoulder's 1.5 mm ledge have printed clean without support; a 6806 presses in by hand or with the draw
+      bar and sits square on the shoulder. If the roof sags: support in the arm's front seat.
+- [ ] A standard insert goes straight into a test hole of Ø4.0 × 6.7 mm; a short one into a test hole of Ø4.0, flush.
+- [ ] **Saddle** (print it alone, with a block that has its slot of 4.0 × 8.5): six cables lie in the slot, the
+      saddle's two notches close on them without cutting, and its M3 × 16 goes home.
+- [ ] **The lid's hook** (print the top 30 mm of lid and head, if a full print is too much to risk): the tongue goes
+      under the lip leaning 15° and the bead holds; the flat of 1.0 at the bead is whole.
 
 ## 4. The prints
 
-- [ ] Sole: the support comes out of the pocket under the motor; the top face is flat within 0.3 mm over Ø165.
-- [ ] Sole: the skin of 0.6 mm under both channels and rise holes is whole, and does not sag below the underside.
-- [ ] Arm, printed lying on its face: no support was used. The stop groove's ceiling has no hanging strands.
+- [ ] Sole, top face down: the rounding of r 6 round its rim has printed clean on the bed (the first 1.8 mm are over
+      45°). If not: a brim, and note it. The top face is flat within 0.3 mm over Ø174.
+- [ ] Sole: the skin of 0.6 mm under the channel and the rise is whole and does not sag below the underside.
+- [ ] **Sole, the spigot:** the ring of Ø19.8 round the bore of Ø16.6 (1.6 wide, 1.0 high) is whole all round and
+      drops into the pan flange's recess of Ø20 without play that a finger feels and without force.
+- [ ] Arm, lying on its face: support only under the roof of the stop's groove; it comes out and the groove's floor,
+      where the finger runs, is clean. The break of 1.5 round the face has printed without curling.
 - [ ] Arm: both bearing seats take a bearing, round within 0.1 mm (they printed upright).
-- [ ] Arm: the hook's lip under the crown has printed as a clean ledge.
-- [ ] Arm: the two rims beside the lid (1.4 mm wide) are whole over their height.
-- [ ] Arm: an insert in each bridge post does not split or bulge the post (Ø7 round Ø4); the bridge's collars still
-      go over them.
-- [ ] Lid, printed standing: it did not come off the bed; its upright edges are whole.
-- [ ] Pulley: the 1 mm front lip over the teeth is clean; the belt lies on the teeth without riding on the lip.
-- [ ] Sensor bridge: the 0.5 mm lip before the board is flat within 0.2 mm (it sets the gap).
-- [ ] Sole on arm, eight screws: no step at the joint larger than 0.2 mm round the outside; the rim's chamfers meet.
+- [ ] Arm: the roof of the east rail's window (a bridge of 29 mm) has not sagged into the window.
+- [ ] Arm: the rib's three punch holes are open to the rear bearing's seat; the two posts and the block beside the
+      jack's slot are whole.
+- [ ] Arm: an insert in each bridge post does not split or bulge the post; the bridge's collars still go over them.
+- [ ] Lid, standing on its lower edge with a brim: it did not come off the bed; its edges and the tongue are whole.
+- [ ] Disc: support only under the roof of the fingers' recess; it comes out, and the clamp's seat (the bed's face)
+      is flat.
+- [ ] Pulley (120T or 104T): the 1 mm front lip over the teeth is clean; the belt lies on the teeth without riding
+      on the lip.
+- [ ] Sensor bridge: the 0.5 mm lip before the board is flat within 0.2 mm (it sets the gap); clip B's nibs are whole.
+- [ ] Sole on arm, eight screws: no step at the joint larger than 0.2 mm round the outside; the fillet's foot sits
+      in the sole's recess with an even seam (model: 0.4 mm).
 
-## 5. On the bench, steps 1 to 4
+## 5. Step 1, inserts and nut
 
-- [ ] Step 3: both bearings draw home against the rib with the bar; neither goes in askew.
-- [ ] Step 4: the three self-locking nuts stay in their pockets and the four square nuts in their slits while the
-      shaft is turned upright and the disc goes on.
-- [ ] Step 4: the disc's four countersunk screws find their nuts and pull the disc flat on the flange.
-- [ ] The disc runs with an even shadow gap of 1.5 mm to the arm, ±90°; the stop's finger meets the groove's ends at
-      ±90°, with one filler in at 75°.
+- [ ] All 15 standard inserts go in straight: joint 8 (from below), rails 4, posts 2, boss 1 (from the back).
+- [ ] The 2 short inserts go into the lid's blocks and the 4 into the back of the shaft's flange, flush.
+- [ ] The jack's nut goes into its slot in the block's rear face with tweezers and stops under the bore.
 
-## 6. On the head, steps 5 to 14
+## 6. Step 2, sole to arm
+
+- [ ] The two pins and the eight M3 × 16 go in from below; the arm's foot seats in the recess all round.
+
+## 7. Step 3, the jack
+
+- [ ] The bolt goes up through the pocket into the nut with the 5.5 spanner from the back and stops with its tip in
+      the bore; the nut does not turn in its slot.
+
+## 8. Step 4, bearings and spacer
+
+- [ ] Both bearings draw home against the rib with the bar, the spacer between their inner rings; neither goes in
+      askew. Note which of the spacer's lengths (34.9 to 35.3) leaves the inner rings neither loose nor preloaded.
+
+## 9. Step 5, disc and shaft
+
+- [ ] The three self-locking nuts stay in their pockets in the flange's front while the shaft is turned upright and
+      goes into the bearings from the face.
+- [ ] The disc's two M3 × 8 and two M3 × 6 find the short inserts and pull the disc flat on the flange; no screw's
+      tip reaches the arm's face (turn the disc a full sweep).
+- [ ] The disc runs with an even shadow gap of 1.5 mm to the arm over ±90°; the stop's finger meets the groove's ends
+      at ±90°, and at 75° with one filler in.
+
+## 10. Step 6, the head onto the pan, the harness
 
 - [ ] The gap between sole and pan cover is even all round (model: 1.5 mm) and nothing rubs over ±170° of pan.
-- [ ] **A plug** passes from the pan bore along a channel, over the skin's edge and up a rise hole into its bay, one
-      at a time (0.20 mm to spare by calculation). Both sides.
-- [ ] The two foot screws under the arm tighten with the L-key standing in the motor's empty room.
-- [ ] Six mated pairs lie in the two bays, three on edge in each, and stay clear of the plate's way in.
-- [ ] Step 7: the plate with motor and 16T goes in from the back onto the rails; its four screws start by hand.
-- [ ] **Step 9, the belt over the 16T, at both reductions:** with the plate at the top of its slots the 320 mm belt
-      goes over the 16T's flange on the 120T (8.56 mm of length to spare by calculation), and the 300 mm belt on
-      the 104T (8.29). Note how hard it was.
-- [ ] Step 10: the three ties find their nuts; drawn up, the shaft has no play along its axis that a finger feels
-      at the disc's rim, and turns freely. Note the turns from first touch.
-- [ ] Step 11: the cam turns with the 4 mm key and tightens the belt at both reductions; it stays where it is put
-      while the plate's screws are tightened; its pin does not work out of its hole.
-- [ ] Step 12: the bridge goes onto its posts and comes back to the same place (take it off and on: the sensor's
-      reading at a fixed tilt changes by less than 0.2°).
-- [ ] Step 12: the sensor reads the magnet at a field strength inside its datasheet's range (gap 0.5 mm by the
-      model). If not: a shim before the board.
-- [ ] The sensor's wire and the motor's leads stay outside the fins when the head is shaken; nothing touches the
-      belt over ±90°.
-- [ ] **The cables over the strain relief's boss (S1-25):** all six lie in the slot, the camera's four on its floor,
-      the tilt motor's last against the saddle; each stands up out of the slot's top and turns over the boss without
-      a kink (the motor's in a U forward and down to the window, model: r 8.3 on the bundle's centre). The saddle's
-      screw goes home, the motor's plug is mated with pliers under the camera cables, and the U follows the motor
-      over its slot's travel.
-- [ ] **Step 14, the hook:** the lid goes in leaning about 15°, swings shut without force, and its upper edge cannot
-      be pulled back once the two screws are in. The seam is even all round (model: 0.4 mm).
+- [ ] **Each of the six plugs**, in the order of the notes, passes the sole's bore of Ø16.6 beside the cables already
+      laid, turns into the channel, crosses the skin's edge and goes up the rise into the east bay (least margin by
+      calculation: 0.30 mm at the rise, 0.35 over the skin). Note which plug was tightest.
+- [ ] No cable is nicked at the bore's mouth or at the spigot's inner edge (broken 0.3).
+- [ ] The four foot screws before the arm tighten from above; the two under the arm with the L-key standing in the
+      motor's empty room.
 
-## 7. Taking apart (TLT-42)
+## 11. Step 7, cables in the slot and the saddle
+
+- [ ] All six lie in the slot in the notes' order, the camera's four on its floor, the tilt motor's last against the
+      saddle; each stands up out of the slot's top and turns over the boss without a kink.
+- [ ] The saddle goes in through the lane beside the plate's place, turns, and its screw goes home with the 2.5 key
+      from the back. Pull each cable by hand: none slides.
+
+## 12. Step 8, the motor
+
+- [ ] The motor's plug is mated through the window in the east rail (with pliers through the port, under the camera
+      cables); the plate with motor and 16T goes in from the back onto the rails; its four screws start by hand.
+- [ ] The motor's cable, in its U before the boss (model: r 8.3), follows the plate over its 10 mm of travel without
+      pulling on the plug.
+
+## 13. Step 9, belt and pulley
+
+- [ ] **At both reductions:** with the plate at the top of its slots the 320 mm belt goes over the 16T's flange on
+      the 120T (8.56 mm of length to spare by calculation), and the 300 mm belt on the 104T (8.29). Note how hard.
+
+## 14. Step 10, ties and magnet
+
+- [ ] The three M3 × 65 find their nuts; drawn up, the shaft has no play along its axis that a finger feels at the
+      disc's rim, and turns freely. Note the turns from first touch.
+- [ ] The magnet sits flush in the pocket of the shaft's spigot and stays there (note if it needs glue).
+
+## 15. Step 11, the sensor
+
+- [ ] The bridge goes onto its posts and comes back to the same place (off and on: the sensor's reading at a fixed
+      tilt changes by less than 0.2°).
+- [ ] The sensor reads the magnet at a field strength inside its datasheet's range (gap 0.5 mm by the model). If
+      not: move a shim.
+- [ ] The sensor's cable holds in clip A and clip B and stays clear of the 120T and the belt over ±90°, also when
+      the head is shaken.
+
+## 16. Step 12, tension
+
+- [ ] The 5.5 spanner reaches the jack's bolt from the back through the belt's loop under the bridge and turns it
+      (model: 30° each side, six grips a turn). The belt comes to 2 to 3 mm of give at mid span, at both reductions.
+- [ ] The plate stays where the jack put it while its four screws are tightened, and after an hour of moving.
+
+## 17. Step 13, the camera's cables
+
+- [ ] The four camera cables leave by the port in the face and reach their units; the loop tied on the disc's rim
+      follows ±90° of tilt without pulling at the port or touching the camera's swing.
+
+## 18. Step 14, the lid
+
+- [ ] The lid goes in leaning about 15°, swings shut without force, and its upper edge cannot be pulled back once
+      the two M3 × 6 are in. The seam is even all round (model: 0.4 mm).
+
+## 19. Taking apart (TLT-42, the notes' service table)
 
 - [ ] Sensor out and in by 4 screws, belt untouched.
-- [ ] Belt out with the 120T left on, by 4 screws: over the 16T, the 120T's rear flange, the cam and the posts.
-- [ ] Motor out by 6 screws: the plate let down about 4 mm after the belt is off, then drawn back under the bridge.
+- [ ] Belt out with the pulley left on, by 4 screws: over the 16T, the pulley's rear flange and the two posts.
+- [ ] Motor out by 6 screws: the plate let down to where it runs after the belt is off, then drawn back under the bridge.
 - [ ] The other reduction by 7 screws.
+- [ ] Cables out of the slot by 3 screws; head off the pan by 13, the cables staying with the pan.
 - [ ] Bearings out: a drift on the front one's inner ring through the rear seat, then a 3 mm punch through the rib's
       three holes on the rear one's outer ring. Note whether a seat was damaged.
 
-## 8. Stiffness, heat, first power-up
+## 20. Stiffness, heat, first power-up
 
-- [ ] **10 Hz on a loaded print:** with a 2 kg load in the clamp at the camera's place, lid off, tap the load: the
-      head's rocking is at least 8 Hz, and note whether it reaches 10 (`form_e.py --back`: 9.0 to 9.2 Hz with the
-      lid carrying nothing, 10.8 to 11.0 with the lid counted). Again with the lid on. Count it from a phone's
-      slow-motion video or its accelerometer.
+- [ ] **Rocking on a loaded print:** with a 2 kg load in the clamp at the camera's place, lid off, tap the load: the
+      head's rocking is at least 8 Hz, and note whether it reaches 10 (`form_e.py --back` on F174S: 9.0 to 9.2 Hz
+      with the lid carrying nothing, 10.5 to 10.7 with the lid counted). Again with the lid on. Count it from a
+      phone's slow-motion video or its accelerometer. Weigh the printed head: the calculation assumes 1.5 kg.
 - [ ] First power-up current-limited, motor current at its lowest setting.
 - [ ] **Motor room at hold current:** hold at standstill for 60 minutes at the default hold current (about half),
       lid on, room air noted. The motor's plate stays under 60 °C and the arm's wall by the motor under 45 °C (the
-      estimate: plate 60 to 68 °C, wall 34 to 42 °C in air of 25 °C; PETG softens from about 70 °C). Note current
-      and both temperatures; if the plate is hotter, lower the hold current or print the plate in a hotter plastic.
+      estimate on F174S's walls: plate 57 to 65 °C, wall 32 to 40 °C in air of 25 °C; PETG softens from about
+      70 °C). Note current and both temperatures; if the plate is hotter, lower the hold current or print the plate
+      in a hotter plastic.
 - [ ] 1.5 N·m is held at the clamp (a 1 kg weight 150 mm from the axis). Note the lowest hold current that does it
-      at the reduction fitted (the calculation: 53 % at 7.5:1, 61 % at 6.5:1; the default of half gives 1.42).
+      at the reduction fitted (the calculation: 53 % at 7.5:1, 61 % at 6.5:1; the default of half gives 1.42 / 1.23).
 
 ## Open points
 
-- TLT-23 fails in the model: no whole ball of 36 mm round the clamp's knob (knob ASSUMED). → S1-05
+- TLT-23: whether fingers turn the clamp's knob in the disc's recess is the test piece's to show (knob ASSUMED). → S1-05
 - Nothing stops the bracket sliding in upright jaws, and the clamp gives no balance range along the lens (B8). → S1-05
 - The camera's cable is tied about 145 mm from its port side, not within 80 (TLT-36). → S1-05
-- Belt tension needs the sensor's bridge off; the cam has no lock but the belt's own load. → S1-05
-- Heat is an estimate; half current holds 1.42 N·m, not 1.5 (B5). → S1-05
-- The connector is named from memory and its size ASSUMED (B10). → S1-05
-- The rims beside the lid are 1.4 mm wide and the lid's upright edges sharp, as the block model's seam. → S1-05
-- The pan stage's own check prints two FAILs that this build did not touch (PAN-03 1.76 of 2.0 mm, PAN-07 0.00 of 0.3 mm). → S1-05
+- Heat is an estimate; half current holds 1.42 N·m at 7.5:1 and 1.23 at 6.5:1, not 1.5 (B5). → S1-05
+- The motor's socket (PHR-6) and the wires' thickness are ASSUMED until section 1 is measured. → S1-05
+- The short M3 insert has no type or seller yet. → S1-05

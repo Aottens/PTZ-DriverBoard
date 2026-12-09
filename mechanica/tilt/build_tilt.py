@@ -50,7 +50,7 @@ V3 = adsk.core.Vector3D
 PARAMS = [
     ("tilt_shaft_d", tg.SHAFT_D, "Tilt: the shaft's journal: slides through a 30 mm bearing bore (6806); the pan stage's shaft_d is its own, for a 6807"),
     ("tilt_bore_d", tg.SHAFT_BORE6, "Tilt: the shaft's bore"),
-    ("yoke_spigot_d", 19.8, "Tilt: the sole's spigot in the flange's 20 mm centring recess"),
+    ("yoke_spigot_d", tg.SPIGOT6[0], "Tilt: the sole's spigot in the flange's 20 mm centring recess"),
     ("tilt_flange_d", 72.0, "Tilt: the shaft's flange; the disc's pocket is this + 2 x fit_clr"),
     ("clamp_side_hole_d", 6.6, "Tilt: holes in the disc's floor for the clamp's two 1/4 inch-20 screws"),
     ("magnet_pocket_d", tg.POCKET_D, "Tilt: pocket in the shaft's spigot for the 6 mm magnet"),
@@ -340,7 +340,7 @@ def build_rest(root, design):
             if len(n) == 2 and abs(n[0].dotProduct(n[1])) < 0.999:
                 yield e, pt.x * 10, pt.y * 10, pt.z * 10 - z0
 
-    form = rounded(HALF, R, RB, SR, True, (up(0, 0, 0, UNDER, BOSS_D), up(0, 0, -1.0, 0, P["yoke_spigot_d"])))
+    form = rounded(HALF, R, RB, SR, True, (up(0, 0, 0, UNDER, BOSS_D), up(0, 0, -tg.SPIGOT6[1], 0, P["yoke_spigot_d"])))
     inner = rounded(INNER, LID_IN, RB - tg.LID_T, SR - tg.LID_T, False)
 
     def tomb(w, zb):
@@ -458,6 +458,7 @@ def build_rest(root, design):
 
     # --- the sole ---
     cw, top6, wide6, ang = tg.CH6_W, tg.CH6_TOP, tg.CH6_W_SKIN, tg.CH6_ANGLE
+    sb, sh, sm = tg.SOLE_BORE6, tg.SPIGOT6[1], tg.SOLE_MOUTH6
     rise_x = (RAIL_OUT, min(x for x, _ in tg.JOINT5 if x > 0) - 3.0 - tg.WALL_MIN6)   # 25.15 .. 33.40: a wall to the joint's counterbore
     rise_y = (13.5, 13.5 + tg.RISE6[1])                                         # 13.5 .. 37.5
     skin = cut(up(0, 0, -3.0, UNDER + tg.SKIN5, 2 * R + 10), up(0, 0, -4.0, UNDER + tg.SKIN5 + 1, BOSS_D))
@@ -470,10 +471,14 @@ def build_rest(root, design):
     seat_j = UNDER + tg.JOINT4_HEAD + DZ                                         # 10.5: the joint's heads, 6 mm of M3 x 16 in the arm
     cut(sole,
         cut(channel, skin),
-        up(0, 0, -2.0, top6, P["cable_bore_d"]), up(0, 0, -1.01, -0.4, P["cable_bore_d"] + 1.2, P["cable_bore_d"]),   # the bore, its mouth broken (TLT-04)
+        up(0, 0, -2.0, top6, sb),                                                # the bore: 16.6, not the pan shaft's 18 (S1-29)
         *[up(x, y, -2.0, tg.FOOT_HEAD + 0.01, m3) for x, y in SIX], *[up(x, y, tg.FOOT_HEAD, TOP + 1, 6.5) for x, y in SIX],   # six M3 x 12 DIN 912 (TLT-02)
         *[up(x, y, UNDER - 1, TOP + 1, m3) for x, y in tg.JOINT5], *[up(x, y, UNDER - 1, seat_j, 6.0) for x, y in tg.JOINT5],   # the joint: M3 x 16 DIN 912 from below
         *[up(x, y, TOP - 4.3, TOP + 1, 4.2) for x, y in tg.PINS5])
+    # the spigot back as a whole ring, 1.6 wide (S1-29: the channel above cut it open and left a film): the channel's floor inside it is the flange's face.
+    # Its mouth to the pan's bore is broken all round, its upper inner edge only where the cables turn over it into the channel (TLT-04)
+    join(sole, cut(up(0, 0, -sh, 0, P["yoke_spigot_d"]), up(0, 0, -2.0, 1.0, sb), up(0, 0, -sh - 0.01, -sh + sm, sb + 2 * sm + 0.02, sb),
+                   op(up(0, 0, -sm, 0.01, sb, sb + 2 * sm + 0.02), INTER, copy(channel))))
 
     # --- the disc: as wide as the head, the clamp on its face, the shaft's flange in its back, the stop's finger on its back ---
     tr, (ta0, ta1), tie_d = tg.DISC_TIE6

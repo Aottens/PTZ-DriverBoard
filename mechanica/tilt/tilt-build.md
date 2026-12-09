@@ -30,7 +30,7 @@ before the arm (the owner's choice, TLT-43 d).
 
 Inside, from the face back: the front wall (3 mm), the motor's room, the motor's plate on two rails (the motor's
 leads and the cables go up the east side, in the bay beside the rail), then belt, pulleys, jack and sensor in the
-open back. Above the motor's room the arm is solid: the two bearings sit 38.9 mm apart in that block, each pressed
+open back. Above the motor's room the arm is solid: the two bearings sit 42.1 mm apart in that block, each pressed
 against a rib between them. **Every part goes in from the side it is seen from; nothing is fitted blind.**
 
 **Assumed**, and marked so where used: the bracket (legs 38 × 8 mm), the clamp's knob (Ø13 × 22 mm, in the middle of
@@ -202,13 +202,13 @@ whether the place is **an edge** (no wall, nothing to do), **by design** (a numb
 | `sensor_bridge` | 0.40 to 1.22 | by design: the 0.5 mm lip before the board (`--sensor`) and clip B's nibs (0.5 × 0.8, `--details` 4): two to four layers, as the layout has them; the posts' collars read as edges |
 | `sensor_shim` | 0.50 to 0.50 | by design: the shim is 0.5 mm thick (TLT-19); five of them move the gap |
 | `shaft` | 0.07 to 1.40 | edge: the key grooves' and the nut pockets' rims and the spigot's step (0.07); the nut pockets leave 1.6 to the bore and 1.9 to the outside (`--drive` B). The 1.40 is the journal's groove floor |
-| `sole` | 0.11 to 0.54 | **layout's:** a film of 0.11 mm at the pan shaft's spigot (x, y ±10, under the boss): it prints as nothing or as a hole. The sole's floor there needs a number (0 or at least 1.6) from the layout; not changed here (S1-26 reports it) |
+| `sole` | 0.11 to 0.54 | **cured in the layout (S1-29), the STL here is the old one:** the film was the spigot itself, a ring of 0.9 (Ø19.8 round the pan shaft's bore of 18) that the mouth's break took to 0.3 and the channel cut open. Now the sole's bore is Ø16.6, the ring 1.6 wide and whole, its two inner edges broken 0.3 (`tilt_geom.py --cables`, "sole's spigot"; `SPIGOT6`, `SOLE_BORE6`). The break will read as an edge. **Not measured: the next build's `check_print.py` shows it** |
 | `sole` | 0.60 to 0.60 | by design: the skin of 0.6 mm that closes channel and rise towards the pan cover (fourth review B7), one and a half lines of the 0.4 nozzle; **unproven: fit test** |
 | `sole` | 0.69 to 1.37 | edge: a few samples at the end of the recess's wall where it meets the rounding (x ±62.4, y 50.7 to 51.2); the wall itself is 1.6 (`--details` 3) |
 | `sole` | 1.25 to 1.52 | accepted, 0.1 to 0.35 under: the walls of the foot screws' counterbores (Ø6.5, r 25) beside the next hole (x 13 to 24, y 2 to 20 and x 22 to 30, y 8 to 22): three lines of the nozzle, a wall that prints; the screws are as the pan stage's |
 
-Not under 1.6 mm but thin for what they do, each asserted in `tilt_geom.py`: the roof over a cable channel 6.24 mm
-(least 6.0, by `form_e.py --back`: 11.5 of 20 N/mm²), the disc's floor under the clamp 5.0, the motor plate 4.0, the
+Not under 1.6 mm but thin for what they do, each asserted in `tilt_geom.py`: the roof over the cable channel 8.0 mm
+(least 8.0, by `form_e.py --back`: 6.5 of 20 N/mm²), the disc's floor under the clamp 5.0, the motor plate 4.0, the
 rails 3.35 with ends of 10.5, the joint's flange 8.5 × 9, the head's wall 3.0.
 
 
@@ -218,9 +218,9 @@ rails 3.35 with ends of 10.5, the joint's flange 8.5 × 9, the head's wall 3.0.
 | --- | --- | --- |
 | Pan flange to sole | six M3 on r 25, 5.5 mm in inserts; the sole's boss Ø62.8 on the flange | the sole's top at z 20.5; 15.5 left under the arm's recess in it (5.0 least, `--details`) |
 | Sole to arm | eight M3 × 16 at x ±38, y 16 / 35 / 49 / 63, two pins | a flange 8.5 × 9 mm along each side wall to z 29.5, insert 6.0 mm deep |
-| Arm, sole to head | face wall 3 and two side walls 3 (head 94 wide, half width 47), the back open, the lid carrying nothing (TLT-37) | **stiffness not recalculated for F174S**: `form_e.py --back` still has form E's numbers (half width 45, axis 125): roll 0.071, yaw 0.085 °/N·m, 8.9 Hz at 125 mm. A run for F174S is open |
-| Head | solid above the motor room's roof (z 76.6, the bearings' block), 46 mm deep | two 6806, 38.9 mm centre to centre, each against a rib between them with a 1.5 mm shoulder; the jack's slot in the block (z 82.95 .. 86.95) leaves 22.0 of solid over the nut |
-| Shaft | journal Ø30 with the pan shaft's bore and keys | 7.5 of 10 N/mm² across the layers (`form_e.py --back`'s figure, not repeated for F174S) |
+| Arm, sole to head | face wall 3 and two side walls 3 (head 94 wide, half width 47), the back open, the lid carrying nothing (TLT-37) | `form_e.py --back` on F174S (S1-29), conservative / optimistic: roll 0.060 / 0.026, yaw 0.084 / 0.048 °/N·m (gate: optimistic at most 0.08); rocking with a 2 kg camera 9.2 Hz at 125 mm and 9.0 at 150 conservative (gate 8), 10.7 / 10.5 optimistic (target 10). Conservative: the lid carries nothing, the front wall without the port's 14.5 mm, three joint screws' strips in the sole lost to the rise. The head's mass is ASSUMED form E's 1.5 kg |
+| Head | solid above the motor room's roof (z 76.6, the bearings' block), 46 mm deep | two 6806, 42.1 mm centre to centre, each against a rib between them with a 1.5 mm shoulder; the jack's slot in the block (z 82.95 .. 86.95) leaves 22.0 of solid over the nut |
+| Shaft | journal Ø30 with the pan shaft's bore and keys | 7.5 of 10 N/mm² across the layers (`form_e.py --back`, F174S) |
 | Shaft to disc | flange Ø72 × 4.5; two M3 × 8 and two M3 × 6 on r 31.6 at 22 / 158 / 202 / 338° into short inserts | `tilt_geom.py --mount`: 23 of 200 N per screw (pull-out ASSUMED) |
 | Disc to clamp | floor 5.0 mm; two 1/4"-20 at x −11.8 | 124 of 400 N per screw; 4.5 mm of thread ASSUMED |
 | Belt to arm | the belt's pull 82.5 N on the plate; the jack's nut 4.8 and its bolt's head 5.3 of 10 N/mm² | `--drive` A; the block's stiffness with the jack's pocket is not calculated |
@@ -312,24 +312,24 @@ board is reached with the lid and the bridge off: 4 screws.
 
 ## Heat (fourth review B5): an estimate, no vents
 
-`tilt_geom.py --form5`, function `heat5`. **ASSUMED inputs:** a motor of 1.5 A and 2.3 Ω per phase, both phases
-on (5.17 W at full current, loss with the square of the current); the heat leaves through the arm's outer wall round
-the motor's room only (face, two sides and lid over 49 mm of height: 0.0150 m²) at a film of 5 to 10 W/m²K; the
-motor's case (0.0100 m²) gives its heat to the still air of its room at 5 W/m²K; nothing is counted for what spreads
-into the head, the sole or the plate; the plastic walls' own drop is left out. **The wall areas are the fifth pass's
-and were not worked out again for F174S** (the head is 94 wide, the room's walls are as the room); the ratios are
-S1-27's.
+`tilt_geom.py --form6`, function `heat6`: F174S's own walls (S1-29). **ASSUMED inputs:** a motor of 1.5 A and 2.3 Ω per
+phase, both phases on (5.17 W at full current, loss with the square of the current); the heat leaves through the arm's
+outer wall round the motor's room only (face, two flanks, the rounded rim and the lid, over the 55.1 mm from the sole's
+top to the room's eaves: 0.0174 m²; the fifth pass had 0.0151) at a film of 5 to 10 W/m²K; the case of a 40 mm motor
+(0.0103 m²) gives its heat to the still air of its room at 5 W/m²K; nothing is counted for what spreads into the head,
+the sole or the plate; the plastic walls' own drop is left out.
 
 | Hold current | Loss | Outer wall over the air | Motor's case over the wall | Holds at 7.5:1 / 6.5:1 |
 | --- | --- | --- | --- | --- |
-| 100 % | 5.17 W | 34 to 69 K | 103 K | 2.83 / 2.46 N·m |
-| 64 % | 2.12 W | 14 to 28 K | 42 K | 1.81 / 1.57 N·m |
-| 53 % | 1.45 W | 10 to 19 K | 29 K | 1.50 / 1.30 N·m |
-| **50 % (default)** | 1.29 W | 9 to 17 K | 26 K | 1.42 / 1.23 N·m |
-| 35 % | 0.63 W | 4 to 8 K | 13 K | 0.99 / 0.86 N·m |
+| 100 % | 5.17 W | 30 to 59 K | 100 K | 2.83 / 2.46 N·m |
+| 64 % | 2.12 W | 12 to 24 K | 41 K | 1.81 / 1.57 N·m |
+| 61 % | 1.93 W | 11 to 22 K | 37 K | 1.73 / 1.50 N·m |
+| 53 % | 1.45 W | 8 to 17 K | 28 K | 1.50 / 1.30 N·m |
+| **50 % (default)** | 1.29 W | 7 to 15 K | 25 K | 1.42 / 1.23 N·m |
+| 35 % | 0.63 W | 4 to 7 K | 12 K | 0.99 / 0.86 N·m |
 
-At the default of about half, in air of 25 °C the calculation gives a wall of 34 to 42 °C and a motor case of 60 to
-68 °C; the plate the motor is bolted to is at the case's temperature, and PETG softens from about 70 °C. That is close
+At the default of about half, in air of 25 °C the calculation gives a wall of 32 to 40 °C and a motor case of 57 to
+65 °C; the plate the motor is bolted to is at the case's temperature, and PETG softens from about 70 °C. That is close
 enough to need the measurement on the fit test. Half current does **not** hold the 1.5 N·m asked: that needs 53 % at
 7.5:1 and 61 % at 6.5:1. The hold current is a firmware knob.
 
@@ -387,13 +387,15 @@ PHR-6, the cables' own stiffness in a U of r 8.33 and their order in the slot (a
   A tie point nearer would stand on the bracket.
 - **TLT-38 / A10:** the clamp cannot be turned a quarter: its 68 mm side would cover the disc's four screws. The
   3/8" thread is not used (fourth review S7).
-- **Stiffness (TLT-26, TLT-37):** `form_e.py --back` is form E's (half width 45, axis 125); it was not worked out
-  again for F174S. The sole's strength with the rise hole is still not in it (review B16).
-- **Heat:** estimated only (above), on the fifth pass's wall areas. **Plugs:** XHP-4 and PHR-4 from their datasheets; the
+- **Stiffness (TLT-26, TLT-37):** `form_e.py --back` is F174S's (S1-29): 9.0 Hz conservative, over the gate of 8 and
+  under the target of 10, which only the optimistic figure (10.5) reaches. The head's mass is still form E's 1.5 kg
+  (ASSUMED), the 120T's room in the head is not taken off the optimistic figure, and the rise is in the sole's
+  stiffness only as three screws' strips lost, not in its strength (review B16). A loaded print is the real check.
+- **Heat:** estimated only (above), on F174S's walls. **Plugs:** XHP-4 and PHR-4 from their datasheets; the
   PHR-6 at the motor and the wires' thickness ASSUMED. **Short inserts** (4.0 long): no type picked.
 - **TLT-05:** no arrow on the sole. **TLT-29:** the bodies are not live to the parameters; rebuild with
   `fusion_tilt.py tilt`.
 - The belt's tension is read by feel (2 to 3 mm at mid span): the jack gives no figure, and a spanner of 5.5 on a head of
   2.0 is a fit test's to try (`--drive` A).
-- **The sole's film of 0.11 mm** at the pan shaft's spigot (Thin places) is the layout's: it needs a floor of 0 or 1.6.
-- `tests/hardware/tilt-fit-test.md` still has form E's step numbers and the cam in it.
+- **The sole's spigot** is a whole ring of 1.6 round a bore of Ø16.6 (S1-29); the model and the STL files are still
+  S1-28's, with the film. The next build draws it.
