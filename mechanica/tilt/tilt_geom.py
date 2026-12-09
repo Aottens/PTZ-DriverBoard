@@ -1806,7 +1806,7 @@ def drive():
          + "; the factor of 1.5 is reached from %.0f %% of the rated current on (%.2f A)" % (100 * 1.5 / min(facs.values()), m["amp"] * 1.5 / min(facs.values())), "N·m")
     line("TLT-14 the default hold current holds %.1f N·m" % UNBALANCE, UNBALANCE * (min(facs[n] * HOLD6[n] for n in facs) - 1), "; ".join("%s at %.0f %%: %.2f N·m" % (n, 100 * HOLD6[n], facs[n] * HOLD6[n] * UNBALANCE) for n in facs)
          + "; a firmware knob per set-up (HOLD6). 57 %% at 6.5:1 is the owner's ruling of 2026-12-09: half holds %.2f there" % (facs["6.5:1"] * UNBALANCE / 2), "N·m")
-    line("TLT-09 the stop's load", None, "3 x %.2f N·m x 7.5 = %.2f N·m (it was 9.45 with 0.42): the finger's lines are --form4's, on this torque; F174S's own stop calculation is S1-34" % (m["hold"], 3 * m["hold"] * 7.5))
+    line("TLT-09 the stop's load", None, "3 x %.2f N·m x 7.5 = %.2f N·m (it was 9.45 with 0.42): F174S's stop, finger and fillers: tilt_calc.py (S1-34)" % (m["hold"], 3 * m["hold"] * 7.5))
     line("driver", None, "%.1f A a phase, of the 2.0 A rms the board gives (headboard A4, ASSUMED); whether the rated current is set as the sine's peak or its rms, and the heat either way, is S4-03 (HEAT). Stock in China only (42 on 2026-12-09). The same room takes a 17HS16-2004S1 (40 MAX, 0.45 N·m at 2.0 A, flying leads AWG24; stock in Germany): its bushing is at the tail's end, in the same window" % m["amp"])
     print("F. position L (A10): the shaft a quarter turn further at tilt 0, pulley and belt (TLT-48):")
     swing = 2 * (STOP4[3] - STOP4[2])                                 # the tilt's travel between the hard stops
@@ -2083,7 +2083,7 @@ def mount():
                               "bracket: whether the camera's screw can move along the lens in the leg under the camera, and how far. It is the only way to +-%.0f along the lens with this bracket" % BAL_LENS6,
                               "camera on the bracket: from its tripod thread to its back, and from the bracket's upright leg to its near side. They set the pinch's line against the camera"), 1):
         print("    %d. %s" % (i, step))
-    print("RESULT: %d FAIL%s; zero margin: %s; against the ASSUMED bracket and camera, for the owner: %d not met: %s" % (len(fails), ": " + "; ".join(fails) if fails else "", "; ".join(zeros) or "none", len(held), "; ".join(held) or "none"))
+    print("RESULT: %d FAIL, %d MISS%s; MISS: against the ASSUMED bracket and camera, for the owner (not in the exit code): %s; zero margin: %s" % (len(fails), len(held), ": " + "; ".join(fails) if fails else "", "; ".join(held) or "none", "; ".join(zeros) or "none"))
     return 1 if fails else 0
 
 
@@ -2387,6 +2387,7 @@ elif __name__ == "__main__" and "--mount" in sys.argv:
 elif __name__ == "__main__" and "--details" in sys.argv:
     sys.exit(details())
 elif __name__ == "__main__":
+    print("THIRD PASS, AN OLD HEAD: these figures are not form %s, the head being built. Its sizes: --form6, --cables, --sensor, --drive, --mount, --details; its stop and sensor stack: tilt_calc.py" % CAB_FORM)
     f = figures()
     for name in SETUPS:
         c, mesh, factor = f[name]

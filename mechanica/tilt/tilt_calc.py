@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
-"""The tilt stage's calculations, second pass (specs/modules/tilt.md): stops (TLT-09), holding (TLT-14), sensor mount
+"""The tilt stage's calculations (specs/modules/tilt.md).
+
+  python3 mechanica/tilt/tilt_calc.py           form F174S, the head being built: the stop (TLT-09) and the sensor's
+                                                stack of tolerances (TLT-19, TLT-20); exit 1 when a line is FAIL (S1-34)
+  python3 mechanica/tilt/tilt_calc.py --pass2   the SECOND PASS, an old head (stop blocks at r 51.75, foot 13.4): kept
+                                                for its record only, it is not the head being built
+
+F174S's stiffness (TLT-26, TLT-37) is `form_e.py --back` (S1-29); its other sizes are `tilt_geom.py`'s group modes.
+
+The second pass: stops (TLT-09), holding (TLT-14), sensor mount
 (TLT-20), balance range (TLT-22), stiffness and frequency (TLT-26), the box's torsion (TLT-37) and the foot's strength
 (TLT-27). Every input is written here, with what is assumed. Sizes come from tilt_geom.py; the few that live only in
 build_tilt.py (which needs Fusion) are copies marked "build_tilt.py:" and must be kept in step by hand.
-
-  python3 mechanica/tilt/tilt_calc.py        (exit 1 when any line is FAIL)
 
 ponytail: hand formulas on idealised sections, in series, pure moments. Holes, slots and fits are left out or lumped into
 a stated factor, screwed joints are springs of an ASSUMED stiffness, so the real head is softer where sections change
@@ -30,6 +37,91 @@ INSERT, M3_SHEAR = 400.0, 1700.0   # N: ASSUMED pull-out of a heat-set M3 insert
 G0 = 9.81
 FAILS = []
 f = tg.figures()
+
+
+CONTACT = 45.0               # N/mm2: PETG yields at about this in compression (as pan_calc.py)
+# --- F174S's sensor stack (TLT-19, TLT-20): every input that is not tilt_geom.py's ---
+JOURNAL_PLAY = 0.15          # mm diametral: the printed journal in a 6806's bore (pan_calc.py's 0.15, ASSUMED)
+SPIGOT_RUNOUT = 0.10         # mm: the magnet's pocket off the journal's axis, one print (ASSUMED printer error; the fit print shows it)
+POST_FIT = 0.15              # mm a side: build_tilt.py PARAMS "post_fit", the bridge's collars on its two posts
+POST_PLACE = 0.10            # mm: the posts off the bearing seat's axis, one print with the bearings' block (ASSUMED)
+BOARD_FIT = 0.20             # mm a side: the board in the bridge's slot (build_tilt.py:518 has 0.2 on three sides and 0.5 east, from the header S1-35 took away: S1-36 builds 0.2)
+CHIP_ON_BOARD = 0.15         # mm: the chip's centre off the board's centre: module cut and chip placement (ASSUMED; the owner measures, tilt-fit-test.md)
+AS5600_R = 0.25              # mm: AS5600 datasheet v1-06 p. 33: "The maximum allowed displacement of the rotational axis of the reference magnet from the center of the package is 0.25 mm" (a Ø6 magnet)
+
+
+def f174s():
+    """TLT-09, TLT-19, TLT-20 for form F174S, line by line, with their inputs. Returns the exit code."""
+    fails = []
+
+    def line(name, m, text):
+        tag = "    " if m is None else "ok  " if m >= -1e-9 else "FAIL"
+        print("  %s %s: %s%s" % (tag, name, "" if m is None else "%+.2f; " % m, text))
+        if m is not None and m < -1e-9:
+            fails.append(name)
+
+    fo = tg.FORMS6[tg.CAB_FORM]
+    dy = tg.rear6(fo) - tg.PULLEY5[1]                                    # the fifth pass's y to F174S's (as --sensor)
+    print("FORM %s (the head being built). tilt_geom.py --form6, --cables, --sensor, --drive, --mount, --details hold its sizes; form_e.py --back its stiffness (TLT-26, TLT-37)" % tg.CAB_FORM)
+
+    (g0, g1), gd, fa, ga = tg.STOP4
+    ratio_max = max(t for t, _ in tg.SETUPS.values()) / 16
+    T = 3 * tg.MOTOR_HOLD * ratio_max
+    rc = (g0 + g1) / 2
+    F = T * 1000 / rc
+    wide, deep = 2 * math.radians(fa) * rc, g1 - g0 - 1.0                # the finger: its arc at mid radius, and 0.5 short of each groove wall
+    reach = tg.DISC_GAP + gd - 0.5                                       # from the disc's back to 0.5 short of the groove's floor
+    in_groove = gd - 0.5
+    lever = tg.DISC_GAP + in_groove / 2                                  # the force at the middle of what stands in the groove
+    print("TLT-09, the stop: a finger on the disc's back (STOP4) in a groove in the arm's face at r %.1f .. %.1f, %.1f deep, its ends filled by loose fillers (build_tilt.py stop_fit 0.2 a side)" % (g0, g1, gd))
+    print("  inputs: 3 x %.2f N·m (MOTOR_HOLD, %s) x %.2f (%s, the larger ratio) = %.2f N·m at r %.1f: %.0f N. Finger %.1f wide (2 x %.0f degrees at r %.1f) x %.1f radial x %.1f long, %.1f of it in the groove; the force %.2f from its root"
+          % (tg.MOTOR_HOLD, tg.MOTOR6["part"], ratio_max, max(tg.SETUPS, key=lambda n: tg.SETUPS[n][0]), T, rc, F, wide, fa, rc, deep, reach, in_groove, lever))
+    sb = F * lever / (deep * wide ** 2 / 6)
+    line("TLT-09 finger root, bending across layers", ACROSS - sb, "%.1f N/mm2 of %.0f (the disc prints flat, the finger stands on the build axis); with the force at the tip (%.1f) %.1f" % (sb, ACROSS, reach, F * reach / (deep * wide ** 2 / 6)))
+    ss = F / (deep * wide)
+    line("TLT-09 finger root, shear", ACROSS - ss, "%.1f N/mm2 on %.0f mm2, of %.0f (across layers taken, the lower)" % (ss, deep * wide, ACROSS))
+    sc = F / (deep * in_groove)
+    line("TLT-09 finger on the filler, contact", CONTACT - sc, "%.1f N/mm2 on %.1f x %.1f, of %.0f (PETG's yield, as pan_calc.py)" % (sc, deep, in_groove, CONTACT))
+    fill = (g1 - g0 - 2 * 0.2) * gd
+    line("TLT-09 fillers on the groove's end, contact", CONTACT - F / fill, "%.1f N/mm2: the chain of fillers carries the force round the arc to the groove's end over %.1f x %.1f" % (F / fill, g1 - g0 - 0.4, gd))
+    line("TLT-09 every position of TLT-08 (information)", None, "the fillers set the travel in 15 degree steps; finger, groove and fillers keep their sections in every one, and the second print's finger (position L) is the same: the lines above hold for all. The chain presses %.1f N/mm on the groove's outer wall (%.1f N/mm2 over %.0f deep)"
+         % (F / rc, F / rc / gd, gd))
+    if abs(T - 9.45) > 0.01:
+        line("TLT-09 the torque (information)", None, "the spec's 9.45 N·m is 3 x 0.42 x 7.5, the 38 mm motor; the 17HS15-1504S1 holds 0.45 (S1-32), so %.2f is used" % T)
+
+    print("TLT-19, TLT-20, the magnet against the chip: what puts the magnet's axis off the package's centre (y in F174S's frame)")
+    yf, yr = sum(tg.BEARING5_F) / 2, sum(tg.BEARING5_R) / 2 + dy
+    span, ym = yr - yf, tg.MAGNET5 + dy - tg.MAGNET_H / 2
+    lean = JOURNAL_PLAY / span
+    stack = [("the journal in the rear ring", JOURNAL_PLAY / 2, "%.2f diametral (ASSUMED, pan_calc.py)" % JOURNAL_PLAY),
+             ("the shaft leaning in both rings", lean * (ym - yr), "%.2f over %.1f between the rings (y %.1f, %.1f), times %.2f to the magnet's middle (y %.2f)" % (JOURNAL_PLAY, span, yf, yr, ym - yr, ym)),
+             ("the magnet in its pocket", (tg.POCKET_D - tg.MAGNET_D) / 2, "Ø%.1f in Ø%.1f" % (tg.MAGNET_D, tg.POCKET_D)),
+             ("the pocket off the journal's axis", SPIGOT_RUNOUT, "one print, ASSUMED"),
+             ("the posts off the bearing seats' axis", POST_PLACE, "one print with the block, ASSUMED"),
+             ("the bridge's collars on the posts", POST_FIT, "build_tilt.py post_fit, a side"),
+             ("the board in the bridge's slot", BOARD_FIT, "a side, ASSUMED as build_tilt.py's three sides"),
+             ("the chip on the board", CHIP_ON_BOARD, "cut and placement, ASSUMED until measured")]
+    for n, v, why in stack:
+        print("    %.3f  %s: %s" % (v, n, why))
+    worst, rss = sum(v for _, v, _ in stack), math.sqrt(sum(v * v for _, v, _ in stack))
+    lim = min(AS5600_R, 0.3)
+    line("TLT-19, TLT-20 the magnet off the chip's centre, root sum of squares", lim - rss, "%.3f mm (each cause independent and at its limit); all at once %.2f. Limit %.2f: the AS5600's %.2f (datasheet v1-06 p. 33) under TLT-19's 0.3"
+         % (rss, worst, lim, AS5600_R, ))
+    magnet_side = math.sqrt(sum(v * v for _, v, _ in stack[:4]))
+    board_side = math.sqrt(sum(v * v for _, v, _ in stack[4:]))
+    line("where it comes from (information)", None, "the magnet's side %.3f, the board's side %.3f: the board, on three fits in series (posts, collars, slot) and its own chip, is the larger" % (magnet_side, board_side))
+    win = {n: 360 / 200 * 4 / (t / 16) / 2 for n, (t, _) in tg.SETUPS.items()}
+    line("TLT-20 the window (information)", None, "the motor's electrical cycle is found after a restart within +-%s degrees (ENC-06). The datasheet gives no angle error against displacement: inside %.2f its stated accuracy applies, outside it no figure does. "
+         "The offset is fixed while the head is assembled, so its error repeats with the angle and a table measured on the head (a firmware knob) takes it out until the bridge is taken off"
+         % (" / ".join("%.2f at %s" % (w, n) for n, w in win.items()), AS5600_R))
+    print("RESULT: %d FAIL%s" % (len(fails), ": " + "; ".join(fails) if fails else ""))
+    print("TLT-41: F174S's TLT-26 and TLT-37 are form_e.py --back's (S1-29); --pass2 is an old head and is not the check")
+    return 1 if fails else 0
+
+
+if "--pass2" not in sys.argv:
+    sys.exit(f174s())
+print("SECOND PASS: AN OLD HEAD (stop blocks at r 51.75, a foot 13.4 thick, a camera 61 mm off the pan axis). Kept for its record; F174S is this file without --pass2")
 
 
 def ok(label, v, lim, ge=False):
