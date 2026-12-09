@@ -475,10 +475,12 @@ def build_rest(root, design):
         *[up(x, y, -2.0, tg.FOOT_HEAD + 0.01, m3) for x, y in SIX], *[up(x, y, tg.FOOT_HEAD, TOP + 1, 6.5) for x, y in SIX],   # six M3 x 12 DIN 912 (TLT-02)
         *[up(x, y, UNDER - 1, TOP + 1, m3) for x, y in tg.JOINT5], *[up(x, y, UNDER - 1, seat_j, 6.0) for x, y in tg.JOINT5],   # the joint: M3 x 16 DIN 912 from below
         *[up(x, y, TOP - 4.3, TOP + 1, 4.2) for x, y in tg.PINS5])
-    # the spigot back as a whole ring, 1.6 wide (S1-29: the channel above cut it open and left a film): the channel's floor inside it is the flange's face.
-    # Its mouth to the pan's bore is broken all round, its upper inner edge only where the cables turn over it into the channel (TLT-04)
-    join(sole, cut(up(0, 0, -sh, 0, P["yoke_spigot_d"]), up(0, 0, -2.0, 1.0, sb), up(0, 0, -sh - 0.01, -sh + sm, sb + 2 * sm + 0.02, sb),
-                   op(up(0, 0, -sm, 0.01, sb, sb + 2 * sm + 0.02), INTER, copy(channel))))
+    # the spigot back as a ring 1.6 wide (S1-29), left out over the channel between two radial ends (S1-30: whole, its arc there was 1.0 high with
+    # the channel above it, printed over air). Its mouth to the pan's bore is broken all round; in the gap the cables turn over the pan flange's chamfer
+    ga, gb = (math.radians(ang + sgn * tg.SPIGOT_GAP6) for sgn in (-1, 1))
+    gap = lambda: op(up(0, 0, -sh - 0.1, 0, P["yoke_spigot_d"] + 2.0), INTER, half((0, 0, 0), (math.sin(ga), -math.cos(ga), 0)), half((0, 0, 0), (-math.sin(gb), math.cos(gb), 0)))
+    cut(sole, gap())                                                             # and what the channel left of the form's own spigot beside it: two feathered ends
+    join(sole, cut(up(0, 0, -sh, 0, P["yoke_spigot_d"]), up(0, 0, -2.0, 1.0, sb), up(0, 0, -sh - 0.01, -sh + sm, sb + 2 * sm + 0.02, sb), gap()))
 
     # --- the disc: as wide as the head, the clamp on its face, the shaft's flange in its back, the stop's finger on its back ---
     tr, (ta0, ta1), tie_d = tg.DISC_TIE6

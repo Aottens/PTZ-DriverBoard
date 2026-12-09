@@ -202,10 +202,10 @@ whether the place is **an edge** (no wall, nothing to do), **by design** (a numb
 | `sensor_bridge` | 0.40 to 1.22 | by design: the 0.5 mm lip before the board (`--sensor`) and clip B's nibs (0.5 × 0.8, `--details` 4): two to four layers, as the layout has them; the posts' collars read as edges |
 | `sensor_shim` | 0.50 to 0.50 | by design: the shim is 0.5 mm thick (TLT-19); five of them move the gap |
 | `shaft` | 0.07 to 1.40 | edge: the key grooves' and the nut pockets' rims and the spigot's step (0.07); the nut pockets leave 1.6 to the bore and 1.9 to the outside (`--drive` B). The 1.40 is the journal's groove floor |
-| `sole` | 0.11 to 0.54 | **cured in the layout (S1-29), the STL here is the old one:** the film was the spigot itself, a ring of 0.9 (Ø19.8 round the pan shaft's bore of 18) that the mouth's break took to 0.3 and the channel cut open. Now the sole's bore is Ø16.6, the ring 1.6 wide and whole, its two inner edges broken 0.3 (`tilt_geom.py --cables`, "sole's spigot"; `SPIGOT6`, `SOLE_BORE6`). The break will read as an edge. **Not measured: the next build's `check_print.py` shows it** |
+| `sole` | 1.59 to 1.59 | not under: the spigot, a ring 1.6 wide (Ø19.8 round the sole's bore of Ø16.6, `SPIGOT6`, `SOLE_BORE6`) read 0.01 short on the STL's facets. It is left out 75° to each side of the channel (S1-30, `SPIGOT_GAP6`; 210° left, radial ends) and its mouth is broken 0.3. S1-28's film of 0.11 is gone: measured on S1-30's build (`tilt_geom.py --cables`, "sole's spigot", two lines) |
 | `sole` | 0.60 to 0.60 | by design: the skin of 0.6 mm that closes channel and rise towards the pan cover (fourth review B7), one and a half lines of the 0.4 nozzle; **unproven: fit test** |
 | `sole` | 0.69 to 1.37 | edge: a few samples at the end of the recess's wall where it meets the rounding (x ±62.4, y 50.7 to 51.2); the wall itself is 1.6 (`--details` 3) |
-| `sole` | 1.25 to 1.52 | accepted, 0.1 to 0.35 under: the walls of the foot screws' counterbores (Ø6.5, r 25) beside the next hole (x 13 to 24, y 2 to 20 and x 22 to 30, y 8 to 22): three lines of the nozzle, a wall that prints; the screws are as the pan stage's |
+| `sole` | 1.25 to 1.56 | accepted, 0.05 to 0.35 under: the walls of the foot screws' counterbores (Ø6.5, r 25) beside the next hole (x 13 to 24, y 2 to 20 and x 22 to 30, y 8 to 22): three lines of the nozzle, a wall that prints; the screws are as the pan stage's |
 
 Not under 1.6 mm but thin for what they do, each asserted in `tilt_geom.py`: the roof over the cable channel 8.0 mm
 (least 8.0, by `form_e.py --back`: 6.5 of 20 N/mm²), the disc's floor under the clamp 5.0, the motor plate 4.0, the
@@ -397,5 +397,6 @@ PHR-6, the cables' own stiffness in a U of r 8.33 and their order in the slot (a
   `fusion_tilt.py tilt`.
 - The belt's tension is read by feel (2 to 3 mm at mid span): the jack gives no figure, and a spanner of 5.5 on a head of
   2.0 is a fit test's to try (`--drive` A).
-- **The sole's spigot** is a whole ring of 1.6 round a bore of Ø16.6 (S1-29); the model and the STL files are still
-  S1-28's, with the film. The next build draws it.
+- **The sole's spigot** is a ring of 1.6 round a bore of Ø16.6 (S1-29), left out over the cable channel (S1-30, 210°
+  left); the model is S1-30's build. The STL files in `export/` are older: `check_print.py` ran on a fresh export
+  (`fusion_tilt.py export DIR`, `--dir=DIR`).

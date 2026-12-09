@@ -4,6 +4,21 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-09 — The sole's spigot is left out over the cable channel
+
+**Decision:** the ring of 1.6 round the sole's bore (below) is left out 75° to each side of the channel's centre
+line, with radial ends; 210° of it is left (S1-30; `tilt_geom.py` `SPIGOT_GAP6`, `SPIGOT_WRAP_MIN6`). The owner chose
+it (chat, "A: ring open").
+
+**Alternatives considered:** the whole ring printed on a support in the channel, taken out through the bore; the
+whole ring printed over air and judged on the print.
+
+**Why:** where the channel crosses it the whole ring is an arc 1.6 wide and 1.0 high with air above it, laid at
+20.5 mm when the sole prints top down, and curved, so not a bridge (`check_print.py`: `FAIL: sole support h20.5`).
+Over half a turn still centres the sole; the cables turn over the pan flange's chamfered bore edge there (PAN-11).
+
+---
+
 ## 2026-12-09 — The sole's spigot is a whole ring of 1.6 round a bore of 16.6
 
 **Decision:** the bore through the tilt sole and its spigot is Ø16.6, not the pan shaft's Ø18, so the spigot of Ø19.8

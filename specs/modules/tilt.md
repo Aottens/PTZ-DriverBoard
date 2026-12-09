@@ -1046,6 +1046,15 @@ itself (TLT-01): Ø19.8 round a bore of Ø18, the pan shaft's, is a ring of 0.9;
 - `build_tilt.py` draws it; **it was not run** (no Fusion build in this task), so the model, the STL files and
   `check_print.py`'s row are still S1-28's.
 
+**Changed in S1-30 (the owner's choice, chat, 2026-12-09: "A: ring open"): the spigot is left out over the channel.**
+The first build showed what the whole ring is where the channel crosses it: an arc 1.6 wide and 1.0 high with the
+channel above it, laid over air at 20.5 mm when the sole prints top down (`check_print.py`: `FAIL: sole support
+h20.5`), curved, so no bridge. The ring is now left out 75° to each side of the channel's centre line
+(`SPIGOT_GAP6`; the channel meets the bore at 74.5°), its two ends radial and so 1.6 thick; 210° of ring is left,
+over half a turn (`SPIGOT_WRAP_MIN6` 200), so it still centres the sole in every direction (TLT-01). In the gap the
+cables turn over the pan flange's bore edge, chamfered 0.9 (`build_pan.py`, PAN-11), not over the spigot.
+`tilt_geom.py --cables`: "sole's spigot: none over the channel, and over half a turn left", red at a gap of 0.
+
 **The wire's 0.1 mm3 touch (TLT-33) is accepted as contact,** not drawn away: `check_tilt.py` reports an overlap
 of `ref_tilt_wires` with one part of at most `WIRE_TOUCH` = 0.5 mm3 as "contact". The cable lies against the slot's
 wall and the saddle's notch by design (`--cables`: margin 0.00) and is soft; a thinner or coarser rod would hide the
@@ -1283,8 +1292,6 @@ last change.
 
 - **F174S's stiffness reaches the gate of 8 Hz (9.0) and not the target of 10 in its conservative figure** (S1-29), on
   an ASSUMED head mass of 1.5 kg; the hook, the saddle's squeeze and the clips are not shown by any built check. → `tests/hardware/tilt-fit-test.md`
-- **The sole's whole spigot (S1-29) and the wires' contact rule are not built:** `build_tilt.py` and `check_tilt.py`
-  compile but were not run; the model and the STL files are S1-28's. → S1-30
 - **The camera envelope is a guess** (A2): a swing of 105 mm for the full range, and where a camera's centre
   of mass lies from its tripod thread. A camera outside it shows on the first try. → `tests/hardware/tilt-fit-test.md`
 - **S1-25's cable route is not built:** `build_tilt.py` reads `tilt_geom.wires6` but was not run, so `check_tilt.py`'s

@@ -24,15 +24,15 @@ ok   TLT-43 F174S the tilt axis is 130.00 mm above the flange (form F174S: 130.0
 expected koop_tilt_GT2_16T <> ref_tilt_belt: 1 (the belt lies on its pulley)
 expected koop_tilt_turning_clamp <> koop_tilt_turning_clamp_screws: 2 (the clamp's screws in its own threads)
 expected koop_tilt_turning_clamp <> ref_tilt_bracket: 1 (the bracket's dovetail in the clamp's jaws)
-FAIL TLT-33 CLASH at tilt 0: print_tilt_arm <> ref_tilt_wires: 1 pairs, 0.1 mm3; the largest (0.1, 'arm', 'cables: trunk, motor, camera')
+contact print_tilt_arm <> ref_tilt_wires: 0.1 mm3, at most 0.5 (a cable lying against its wall)
 expected print_tilt_pulley_120T <> ref_tilt_belt: 1 (the belt lies on its pulley)
-FAIL TLT-33 CLASH at tilt 0: print_tilt_saddle <> ref_tilt_wires: 1 pairs, 0.1 mm3; the largest (0.1, 'saddle', 'cables: trunk, motor, camera')
+contact print_tilt_saddle <> ref_tilt_wires: 0.1 mm3, at most 0.5 (a cable lying against its wall)
 expected ref_tilt_bracket <> ref_tilt_swing: 2 (references drawn through each other)
 expected ref_tilt_camera <> ref_tilt_lens: 1 (references drawn through each other)
 expected ref_tilt_camera <> ref_tilt_swing: 1 (references drawn through each other)
 expected ref_tilt_hdmi_zone <> ref_tilt_swing: 1 (references drawn through each other)
 expected ref_tilt_lens <> ref_tilt_swing: 1 (references drawn through each other)
-FAIL TLT-33 tilt 0: 2 unexpected interferences among 395 bodies
+ok   TLT-33 tilt 0: 0 unexpected interferences among 395 bodies
 ok   TLT-33 tilt -90 degrees: no interference
 ok   TLT-33 tilt -45 degrees: no interference
 ok   TLT-33 tilt +45 degrees: no interference
