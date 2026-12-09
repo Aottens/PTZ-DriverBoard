@@ -2,8 +2,8 @@
 
 Only the owner can tick these. Steps are the 14 of `mechanica/tilt/tilt-build.md`, "Assembly" (S1-26); sections 5 to 18
 follow them one by one. Nothing here has been printed; each box is something the model and the calculations cannot
-show. Stop at the first box that fails and note the measure. Not before the blind review of F174S and a build that
-draws the sole's new spigot (S1-29).
+show. Stop at the first box that fails and note the measure. Not before the blind review of F174S (the sole's spigot is
+built, S1-30: a ring left out over the cable channel).
 
 ## 1. Before buying
 

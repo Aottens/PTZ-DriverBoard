@@ -1052,7 +1052,9 @@ STRAIN6 = (40.0, 41.5, (4.0, 5.5))                 # the strain relief: a boss o
 WALL_MIN6 = 1.6                                    # least printed wall beside the channel (TLT-42's thinnest wall)
 SPIGOT6 = (19.8, 1.0)                              # the sole's spigot in the flange's recess (TLT-01): diameter, height; height 0 is no spigot
 SOLE_BORE6 = SPIGOT6[0] - 2 * WALL_MIN6            # 16.6: the bore through the sole and its spigot (S1-29; it was the pan shaft's 18, a ring of 0.9 that the mouth's break and the channel cut to a film)
-SOLE_MOUTH6 = 0.3                                  # the break on the spigot's two inner edges (TLT-04: the bore's mouth); the channel's floor is the flange's face, so the spigot is a whole ring
+SOLE_MOUTH6 = 0.3                                  # the break on the spigot's lower inner edge (TLT-04: the bore's mouth)
+SPIGOT_GAP6 = 75.0                                 # degrees to each side of the channel's centre line where the spigot is left out (S1-30, the owner's choice: its 1.0 x 1.6 arc over the channel printed over air); the ends are radial, so 1.6 thick
+SPIGOT_WRAP_MIN6 = 200.0                           # degrees of spigot left at least (a knob): over half a turn, so it centres the sole in every direction
 KEY_HEX = 2.5 / math.cos(math.radians(30))         # a 2.5 mm key across its corners
 PLIERS = (6.0, 3.0, 40.0)                          # ASSUMED, the owner's to confirm on a fit print: long-nose pliers, jaw width, jaw thickness, reach. The motor's plug is mated and pulled with them
 GRIP = (14.0, 14.0)                                # ASSUMED, the owner's to confirm on a fit print: a finger's zone, wide and deep, on two opposite sides of a plug. The sensor's plug is mated and pulled by hand
@@ -1322,6 +1324,10 @@ def cables():
     line("sole's spigot: a wall of 0 or at least %.1f round the bore (TLT-01, TLT-28)" % WALL_MIN6, None if sp_h == 0 else min((sp_d - SOLE_BORE6) / 2 - WALL_MIN6, SOLE_BORE6 - BORE_D, (CENTRE_D - sp_d) / 2, CENTRE_H - sp_h, 1.0 - sp_h),
          "Ø%.1f x %.1f in the flange's recess of Ø%.0f x %.1f, the bore through it Ø%.1f: a ring %.2f wide; the bore at least %.0f (TLT-01: R2's lines above are calculated on %.0f), the spigot at most 1.0 high"
          % (sp_d, sp_h, CENTRE_D, CENTRE_H, SOLE_BORE6, (sp_d - SOLE_BORE6) / 2, BORE_D, BORE_D))
+    over_ch = math.degrees(math.asin(CH6_W / SOLE_BORE6))
+    line("sole's spigot: none over the channel, and over half a turn left (TLT-01, TLT-42)", None if sp_h == 0 else min(SPIGOT_GAP6 - over_ch, 360.0 - 2 * SPIGOT_GAP6 - SPIGOT_WRAP_MIN6),
+         "left out %.0f degrees to each side of the channel's centre line, radial ends; the channel (%.0f wide) meets the bore (Ø%.1f) at %.1f degrees; %.0f degrees of ring left, at least %.0f. The cables turn over the pan flange's chamfered bore edge there (PAN-11)"
+         % (SPIGOT_GAP6, CH6_W, SOLE_BORE6, over_ch, 360.0 - 2 * SPIGOT_GAP6, SPIGOT_WRAP_MIN6), "deg")
     entry, out = inner - fin, KEY_LONG - (outline6(f, lane_x)[1] - head_y)
     line("R4 strain relief's screw, a 2.5 key from the back", min((entry - KEY_HEX) / 2 - R4_SPARE, out - R4_SPARE, plate[0] - head_y),
          "one M3 along y at x %.1f, z %.1f, its head at y %.1f, %.1f before the plate; the key passes beside the plate, %.1f wide between fin and side wall: %.2f round it; long arm %.0f, %.2f stands out of the arm's back"

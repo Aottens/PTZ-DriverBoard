@@ -123,7 +123,7 @@ ok   TLT-28 print print_tilt_saddle: box 8 x 9 x 13 mm, bed side -z: 0 faces loo
 ok   TLT-28 print print_tilt_sensor_bridge: box 7 x 40 x 63 mm, bed side +y: 4 faces look down, 415 mm2 in all; the largest: (height above bed, mm2, box) [(6.5, 348.9, 23.4, 23.4), (2.4, 22.9, 9.7, 9.7), (4.2, 20.4, 3.4, 6.0)]
 ok   TLT-28 print print_tilt_sensor_shim: box 1 x 23 x 23 mm, bed side +y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_shaft: box 66 x 72 x 72 mm, bed side -y: 6 faces look down, 338 mm2 in all; the largest: (height above bed, mm2, box) [(4.0, 109.4, 11.8, 11.8), (57.8, 50.3, 8.0, 8.0), (5.0, 23.1, 6.1, 7.0)]
-ok   TLT-28 print print_tilt_sole: box 21 x 174 x 174 mm, bed side +z: 12 faces look down, 2213 mm2 in all; the largest: (height above bed, mm2, box) [(1.6, 889.4, 18.5, 63.7), (16.3, 236.3, 12.6, 32.4), (20.5, 25.2, 11.2, 15.2), (14.0, 24.1, 6.5, 6.5), (4.3, 13.9, 4.2, 4.2)]
+ok   TLT-28 print print_tilt_sole: box 21 x 174 x 174 mm, bed side +z: 11 faces look down, 2188 mm2 in all; the largest: (height above bed, mm2, box) [(1.6, 889.4, 18.5, 63.7), (16.3, 236.3, 12.6, 32.4), (14.0, 24.1, 6.5, 6.5), (4.3, 13.9, 4.2, 4.2)]
 ok   TLT-28 print print_tilt_spacer: box 34 x 35 x 35 mm, bed side -y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_spacer_trim: box 35 x 35 x 35 mm, bed side -y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
 ok   TLT-28 print print_tilt_spacer_trim: box 35 x 35 x 35 mm, bed side -y: 0 faces look down, 0 mm2 in all; the largest: (height above bed, mm2, box) []
