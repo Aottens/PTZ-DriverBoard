@@ -1143,7 +1143,7 @@ BerryBase, Joy-IT: sockets on the body.
 | --- | --- | --- |
 | TLT-14, full current | 3.04 N·m, factor 2.02 at 7.5:1; 2.63 N·m, factor 1.76 at 6.5:1. The factor of 1.5 is reached from 85 % of the rated current on | 1.89, 1.64 |
 | TLT-14, default hold current | 1.52 N·m at 7.5:1 at half; 1.50 N·m at 6.5:1 at 57 % (the owner's ruling; half holds 1.32) | 1.42, 1.23 at half |
-| TLT-09, the stop's load | 3 x 0.45 x 7.5 = 10.12 N·m: 260 N at r 39, the finger 5.6 N/mm² across layers (limit 10), shear 4.3, contact 18.5 (`--form4`'s line; F174S's own calculation is S1-34) | 9.45 N·m, 242 N, 5.2 |
+| TLT-09, the stop's load | 3 x 0.45 x 7.5 = 10.12 N·m: 260 N at r 39, the finger 5.6 N/mm² across layers (limit 10), shear 4.3, contact 18.5 (`tilt_calc.py`, F174S's finger and fillers, S1-34) | 9.45 N·m, 242 N, 5.2 |
 | Belt's pull on the plate at stall | 88.4 N | 82.5 N |
 | Heat | 1.5² x 2.3 = 5.2 W at full current, 1.3 W at half, 1.7 W at 57 % | 5.2 W |
 
@@ -1253,6 +1253,22 @@ What else was read on 2026-12-09, kept for the record:
   SCL and SDA are pads 1, 3, 4 and 5: a five-way header with one place empty.
 - **Not read through:** Soldered's AS5600 board (22 × 22, Croatia), Seeed's Grove board (out of stock at Kiwi until
   2026-12-11).
+
+### The stop and the sensor's stack, calculated for F174S (S1-34, 2026-12-09)
+
+`python3 mechanica/tilt/tilt_calc.py` (exit 1 on a FAIL; the second pass is `--pass2`, an old head):
+
+- **TLT-09 met by calculation.** 3 x 0.45 x 7.5 = 10.12 N·m, 260 N at r 39 on a finger 15.0 x 4.0, 3.25 from its
+  root: 5.6 N/mm² across layers (10), shear 4.3, on the filler 18.5 and the fillers on the groove's end 14.1 (45).
+- **TLT-19, TLT-20 met by calculation, by 0.01 mm.** What puts the magnet off the chip's centre: journal 0.075 and
+  lean 0.048 (0.15 play, ASSUMED), magnet in pocket 0.05, pocket off axis 0.10 (ASSUMED), posts off the seats 0.10
+  (ASSUMED), collars on posts 0.05 (`POST_FIT6`), board in its slot 0.05 (`BOARD_FIT6`), chip on board 0.15
+  (ASSUMED): 0.24 root sum of squares, 0.62 all at once, against the AS5600's 0.25 (datasheet v1-06 p. 33, "the
+  maximum allowed displacement of the rotational axis of the reference magnet from the center of the package"). With
+  the fits first laid out (collars 0.15, slot 0.2 and 0.5 east) it was 0.34: the owner's ruling, `DECISIONS.md`
+  2026-12-09. The datasheet gives no angle error against displacement, so the window of ±0.48° is checked on the
+  head (fit test, step 11); a fixed offset's error repeats with the angle, and a table measured on the head in
+  firmware is the knob that takes it out.
 
 ## Results (fifth pass, 2026-12-03)
 
