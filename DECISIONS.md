@@ -4,6 +4,27 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-09 — Bought parts in standard sizes only; the tilt stage's second set-up becomes 6.5:1 on a 300 belt
+
+**Decision (owner, chat: "Een riem van 290 bestaat denk ik niet, daar zie ik je nu over, ik wil standaard maten!
+Dat is heel belangrijk."):** a bought part is specified only in a size a normal shop stocks, and the layout
+follows the part, not the other way round. For closed GT2 belts of 6 mm that is 280, 300 or 320 mm (TinyTronics,
+looked up 2026-12-09; `tilt_geom.STOCK`), checked by a line in `--form6` and `--drive`. Following from it (Claude's
+choice within brief S1-27, confirmed by the owner in chat, 2026-12-09: "Ja, 6,5:1 is goed"): the tilt stage's second set-up is 6.5:1, a printed 104T on the 300 mm belt,
+in place of 6.25:1 with a 100T on a 290. 7.5:1 keeps the 320. The slot stays 77.0 .. 87.10 below the axis.
+
+**Alternatives considered:** 100T on the 280 (6.25:1 kept; the slot grows to 15.6 mm and the jack and the cable
+route fail nine lines); 100T on the 300 (the motor comes 1.08 into the sole's top, or the axis rises to 132.1);
+ordering the 290 from an industrial catalogue (MISUMI lists it, not priced).
+
+**Reasoning:** a belt nobody stocks cannot be bought by a maker who builds the head, and a layout sized on it has
+to be redone when it is not found. The pulley is printed, so its tooth count is free; 104T on the 300 runs 0.19 mm
+from the 120T on the 320, so nothing in the printed arm changes and every mode of `tilt_geom.py` exits 0 (S1-27;
+`specs/modules/tilt.md`, "The second set-up on a standard belt"). The ratio is a firmware number per axis.
+
+**Reversal trigger:** the rig or the owner wants 6.25:1 exactly on the tilt axis (then the 280, with the jack and
+the cable route laid out again); or a shop's list of lengths changes, which is a new date in `STOCK`.
+
 ## 2026-12-09 — F174S's tilt axis goes from 128.5 to 130.0, for six teeth at 7.5:1
 
 **Decision (owner, chat: "A: as naar 130,0"):** the tilt axis of form F174S is 130.0 mm above the pan flange; the

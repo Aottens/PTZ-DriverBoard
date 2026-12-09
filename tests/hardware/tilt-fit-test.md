@@ -67,8 +67,8 @@ box is something the model and the calculations cannot show. Stop at the first b
 - [ ] Six mated pairs lie in the two bays, three on edge in each, and stay clear of the plate's way in.
 - [ ] Step 7: the plate with motor and 16T goes in from the back onto the rails; its four screws start by hand.
 - [ ] **Step 9, the belt over the 16T, at both reductions:** with the plate at the top of its slots the 320 mm belt
-      goes over the 16T's flange on the 120T (0.56 mm of length to spare by calculation), and the 300 mm belt on
-      the 100T. Note how hard it was.
+      goes over the 16T's flange on the 120T (8.56 mm of length to spare by calculation), and the 300 mm belt on
+      the 104T (8.29). Note how hard it was.
 - [ ] Step 10: the three ties find their nuts; drawn up, the shaft has no play along its axis that a finger feels
       at the disc's rim, and turns freely. Note the turns from first touch.
 - [ ] Step 11: the cam turns with the 4 mm key and tightens the belt at both reductions; it stays where it is put
@@ -103,7 +103,7 @@ box is something the model and the calculations cannot show. Stop at the first b
       estimate: plate 60 to 68 °C, wall 34 to 42 °C in air of 25 °C; PETG softens from about 70 °C). Note current
       and both temperatures; if the plate is hotter, lower the hold current or print the plate in a hotter plastic.
 - [ ] 1.5 N·m is held at the clamp (a 1 kg weight 150 mm from the axis). Note the lowest hold current that does it
-      at the reduction fitted (the calculation: 53 % at 7.5:1, 64 % at 6.25:1; the default of half gives 1.42).
+      at the reduction fitted (the calculation: 53 % at 7.5:1, 61 % at 6.5:1; the default of half gives 1.42).
 
 ## Open points
 

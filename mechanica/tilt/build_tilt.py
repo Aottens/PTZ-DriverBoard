@@ -75,7 +75,7 @@ MOTOR_Y = (XI + WALL + tg.R1_TAIL, XI + WALL + tg.R1_TAIL + tg.R1_MOTOR)
 PLATE = (MOTOR_Y[1], MOTOR_Y[1] + tg.PLATE5[1] - tg.PLATE5[0])
 BELTS, SLOT = tg.belts6(FM)                              # belt lengths; the motor's axis below the tilt axis
 SETUPS = {name: (tg.SETUPS[name][0], BELTS[name]) for name in tg.SETUPS}
-C75, C625 = tg.centres(*SETUPS["7.5:1"]), tg.centres(*SETUPS["6.25:1"])
+C75, C65 = tg.centres(*SETUPS["7.5:1"]), tg.centres(*SETUPS["6.5:1"])
 ROOF = tg.bay6(FM)[1]                                    # 76.6: the motor room's roof
 RAIL_OUT = tg.bay6(FM)[2]                                # 25.15
 RAIL_IN = RAIL_OUT - tg.RAIL_MIN                         # 22.15
@@ -610,14 +610,14 @@ def build_rest(root, design):
 
     # --- references ---
     motors, a = [], tg.MOTOR_SQ / 2
-    for label, c_ in (("7.5:1", C75), ("6.25:1", C625), ("slot upper end", SLOT[0]), ("slot lower end", SLOT[1])):
+    for label, c_ in (("7.5:1", C75), ("6.5:1", C65), ("slot upper end", SLOT[0]), ("slot lower end", SLOT[1])):
         zc = H - c_
         m = op(brick(-a, m0, zc - a, a, m1, zc + a), INTER, slab((0, (m0 + m1) / 2, zc), (1 / math.sqrt(2), 0, 1 / math.sqrt(2)), (0, 1, 0), (tg.MOTOR_DIAG, m1 - m0, tg.MOTOR_DIAG)))
         cut(m, *[rod((sx, m1 - 4.5, zc + sz_), (sx, m1 + 0.1, zc + sz_), 3.2) for sx in (-SCREW_X, SCREW_X) for sz_ in (-SCREW_X, SCREW_X)])   # its four tapped holes
         motors.append((f"tilt motor {label}", join(m, rod((0, m1, zc), (0, m1 + 2.0, zc), 22.0), rod((0, m1, zc), (0, m1 + tg.MOTOR_SHAFT, zc), 4.9))))
     add("ref_tilt_motor", motors, hide=(1, 2, 3))
     belts = []
-    for name, c_ in (("7.5:1", C75), ("6.25:1", C625)):                         # the belt's back, 1.6 thick, the motor at the end of its tension travel
+    for name, c_ in (("7.5:1", C75), ("6.5:1", C65)):                         # the belt's back, 1.6 thick, the motor at the end of its tension travel
         teeth, length = SETUPS[name]
         r1_, r2_, d = teeth / math.pi + 0.8, 16 / math.pi + 0.8, c_ + tg.TRAVEL
         sb = (r1_ - r2_) / d

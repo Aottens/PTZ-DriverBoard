@@ -147,7 +147,7 @@ for k in range(6):
     e1 = dipole(off, g + (tg.MAGNET[1] - tg.MAGNET[0]) / 2, math.degrees(lean), BT)
     worst = max(worst, e1)
     print(f"  gap {g:.2f}: error of the field angle {e1:.2f} degrees with offset, lean and board tilt ({dipole(0, g + 1.25, 0, 0):.2f} with none)")
-print(f"  {ok('TLT-20 window', worst + LSB, min(win.values()))} worst {worst:.2f} + one step {LSB:.2f} = {worst + LSB:.2f} degrees against the window +-{win['7.5:1']:.2f} (7.5:1) and +-{win['6.25:1']:.2f} (6.25:1), the smaller counts; the shims are the knob: the error at the larger gaps is lower")
+print(f"  {ok('TLT-20 window', worst + LSB, min(win.values()))} worst {worst:.2f} + one step {LSB:.2f} = {worst + LSB:.2f} degrees against the window +-{win['7.5:1']:.2f} (7.5:1) and +-{win['6.5:1']:.2f} (6.5:1), the smaller counts; the shims are the knob: the error at the larger gaps is lower")
 print("  a point dipole is a far-field model; a magnet of 6 mm at 0.5 to 3 mm is not far-field, so this is a size of the effect and the sensor's own offset/gap chart is the check")
 
 print("TLT-22 and TLT-07, the camera's centre of mass")
