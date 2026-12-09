@@ -121,6 +121,7 @@ MOUNT_BOSS_D = 62.0           # through the belt cover's hole of 66
 
 # --- drive: both set-ups on one slot (TLT-11) ---
 SETUPS = {"7.5:1": (120, 320), "6.25:1": (100, 300)}   # teeth, belt length; both belts at TinyTronics, 2026-12-01
+STOCK = (280, 300, 320)       # closed GT2 belts, 6 mm wide, a normal shop sells (TinyTronics, looked up 2026-12-09). Owner, 2026-12-09: bought parts in standard sizes only, the layout follows the part
 TRAVEL = 1.5                  # tension travel beyond each nominal centre distance
 SLACK = 1.0                   # and this much nearer the axis than the shortest, to lay the belt on (second review B11; was 0.5)
 MOTOR_STALL, EFFICIENCY, UNBALANCE = 0.42, 0.9, 1.5   # N·m, -, N·m (A1, A3)
@@ -730,6 +731,8 @@ def form6(k, f=None):
     for n, (t, old) in SETUPS.items():
         out.append(("%s belt over the 16T's flange (R3)" % n, pick[n] - over_flange(slot[0], t) - R3_BELT, "a closed GT2 belt of %d mm: needs %.1f at the slot's top (centres %.1f), runs at %.2f, tight to %.2f. Today's %d has %.2f at 81.33 and wants the axis at %.1f"
                     % (pick[n], over_flange(slot[0], t), slot[0], centres(t, pick[n]), centres(t, pick[n]) + TRAVEL, old, old - over_flange(SLOT5[0], t), f["top"] + R3_PASS + MOTOR_SQ / 2 + centres(t, old) + TRAVEL)))
+    for n in SETUPS:                        # TLT-11: both lengths for sale. The margin is the distance to the nearest length in stock, 0 when it is one
+        out.append(("%s belt is a length in stock (TLT-11)" % n, 0.0 - min(abs(pick[n] - b) for b in STOCK), "a closed GT2 belt of %d mm; in stock: %s (STOCK)" % (pick[n], ", ".join(map(str, STOCK)))))
     for n, (t, _) in SETUPS.items():        # TLT-11, as a margin of centre distance: the mesh is 6 where the belt's strands leave the 16T 45 degrees apart
         c, c6 = centres(t, pick[n]), (t - 16) * 2 / math.pi / math.radians(180 - MESH_MIN * 360 / 16)
         out.append(("%s teeth in mesh on the 16T (TLT-11)" % n, c - c6, "%.2f teeth at the running centres %.2f on the %d belt (at least %.0f, without idlers): centres of %.2f or more give them" % (belts.teeth_in_mesh(c, 16, t), c, pick[n], MESH_MIN, c6)))
@@ -1508,6 +1511,7 @@ def drive():
           % (jl, JACK6[0], kh, yj, NUT3[0], NUT3[2], *nut, LUG6[0], *plate, seat, zm_lo + seat, zm_hi + seat, pk, yj - pk, r1b, eaves, roof_p, bore_end, *SPAN55, SPAN_SWING6 / 2))
     print("  range: one slot for both ratios, %.2f of travel (--form6): " % travel + "; ".join("%s (%dT, belt %d) goes on at centres %.2f with R3's %.0f mm over the 16T's flange, runs at %.2f, tight to %.2f" % (n, t, pick[n], fit_centre(t, pick[n] - R3_BELT), R3_BELT, centres(t, pick[n]), centres(t, pick[n]) + TRAVEL) for n, (t, _) in SETUPS.items())
           + "; the %.1f past each nominal centre (TRAVEL) is for the tension and, ASSUMED, 0.5 of tolerance (the belt's length +-0.4 is 0.2 of centre distance, the printed slot and pulley 0.3). M3's pitch %.1f: %.1f turns for the whole slot, 2 for a millimetre" % (TRAVEL, M3N[4], travel / M3N[4]))
+    line("TLT-11 both belts are lengths in stock", 0.0 - max(min(abs(pick[n] - b) for b in STOCK) for n in SETUPS), "; ".join("%s belt %d" % (n, pick[n]) for n in SETUPS) + "; in stock: %s (STOCK)" % ", ".join(map(str, STOCK)))
     line("TLT-11 teeth in mesh on the 16T, both ratios, without idlers", min(mesh.values()) - MESH_MIN, "; ".join("%s %.2f at the running centres %.2f (belt %d)" % (n, mesh[n], centres(t, pick[n]), pick[n]) for n, (t, _) in SETUPS.items()) + "; at least %.0f" % MESH_MIN, "teeth")
 
     def obs(zm):
