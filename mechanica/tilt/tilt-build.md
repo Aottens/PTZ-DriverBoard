@@ -1,5 +1,15 @@
 # Tilt stage, fifth pass (form E, the back opens): parts, printing and assembly (TLT-02, TLT-10, TLT-28, TLT-31, TLT-40, TLT-42, TLT-43)
 
+**The model is now form F174S (S1-21); everything below the next block still describes form E** (parts, screws,
+bought parts, `Support` and `Thin places` tables, assembly, service, cables). Do not buy or print from it.
+
+What differs in F174S (`build_tilt.py`, `tilt_geom.py --details`, `--drive`, `--sensor`, `--mount`, `--harness`):
+sole Ø174, tilt axis 128.5, head half width 47; belts 310 / 290 mm; a motor of 40 mm; the jack (M3 × 25 hex bolt and
+nyloc nut) instead of the cam; ties M3 × 65; the magnet in a spigot on the shaft, no plug; a spacer between the
+bearings (35.1, and four trim lengths); cables on a saddle (M3 × 16) and two printed clips, no plug pairs and no
+cable tie in the bay; lid screws M3 × 6 in short inserts; a second disc for position L.
+Pictures: `export/form8/`. The STL files in `export/` are still form E's.
+
 Belongs to `specs/modules/tilt.md`, "Fifth pass". Nothing here has been built or printed: lengths, reach and order
 are worked out from the model (`build_tilt.py`, `tilt_geom.py --form5`), from `check_tilt.py` (in Fusion, log in
 `export/check.log`), `check_print.py` (on the exported STL files) and `form_e.py --back`. Nothing was ordered. What

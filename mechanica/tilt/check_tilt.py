@@ -28,9 +28,17 @@ import importlib  # noqa: E402
 import tilt_geom as tg  # noqa: E402
 
 tg = importlib.reload(tg)   # Fusion keeps modules between runs: read the numbers as they are now
+# form F174S (S1-21): the names below that are the fifth pass's take this form's values, here and nowhere else
+_F = tg.FORMS6["F174S"]
+_dy = tg.rear6(_F) - tg.PULLEY5[1]
+_belts, tg.SLOT5 = tg.belts6(_F)
+tg.SETUPS = {n: (t, _belts[n]) for n, (t, _) in tg.SETUPS.items()}
+tg.H, tg.FOOT_TOP, tg.R_BASE, tg.FORM_HALF, tg.LID_W5 = _F["h"], _F["top"], _F["back"], _F["half"], tg.LID6["open"]
+tg.BEARING5_R = tuple(v + _dy for v in tg.BEARING5_R)
+tg.LID_BOSS = dict(tg.LID_BOSS, B=[(s * tg.LID6["screw"][0], _F["top"] + tg.LID6["screw"][1]) for s in (1, -1)])
 
 LOOSE_FROM_X, LOOSE_X = 140.0, 200.0
-TURNING = ("print_tilt_disc", "print_tilt_shaft", "print_tilt_pulley", "print_tilt_magnet_plug", "koop_tilt_turning", "koop_tilt_magnet", "ref_tilt_swing",
+TURNING = ("print_tilt_disc", "print_tilt_shaft", "print_tilt_pulley", "print_tilt_magnet_plug", "koop_tilt_turning", "koop_tilt_magnet", "print_tilt_spacer", "ref_tilt_swing",
            "ref_tilt_hdmi_zone", "ref_tilt_bracket", "ref_tilt_camera", "ref_tilt_lens")
 PAN_TURNING = ("print_pan_shaft", "print_pan_cap", "print_pan_spacer", "print_pan_stop_disc", "print_pan_pulley", "ref_pan_stop_at_limits")   # turn with the flange; so do bodies named `tie ...`
 TILTS = (-90, -45, 45, 90)
@@ -45,7 +53,8 @@ EXPECTED = [("ref_tilt_belt", "print_tilt_pulley", "the belt lies on its pulley"
 # how each printed part lies on the bed: which way is down. The builder fills this in; it is a statement, not a limit
 BED = {"print_tilt_sole": "+z", "print_tilt_arm": "-y", "print_tilt_joint_pin_1": "-z", "print_tilt_joint_pin_2": "-z", "print_tilt_back_lid": "-z", "print_tilt_disc": "-y",
        "print_tilt_shaft": "-y", "print_tilt_pulley_120T": "+y", "print_tilt_pulley_100T": "+y", "print_tilt_magnet_plug": "-y", "print_tilt_motor_plate": "-y", "print_tilt_cam": "+y",
-       "print_tilt_sensor_bridge": "+y", "print_tilt_sensor_shim": "+y", "print_tilt_stop_filler": "+y", "print_tilt_fit_clamp": "+y", "print_tilt_fit_bearing": "-y"}
+       "print_tilt_sensor_bridge": "+y", "print_tilt_sensor_shim": "+y", "print_tilt_stop_filler": "+y", "print_tilt_fit_clamp": "+y", "print_tilt_fit_bearing": "-y",
+       "print_tilt_disc_L": "-y", "print_tilt_saddle": "-z", "print_tilt_spacer": "-y", "print_tilt_spacer_trim": "-y"}
 # smallest gaps that are a criterion: (a, b, at least, criterion)
 GAPS = [("ref_tilt_swing", "print_tilt_sole", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_arm", 3.0, "TLT-08"), ("ref_tilt_swing", "print_tilt_back_lid", 3.0, "TLT-08"),
         ("ref_tilt_swing", "print_pan_cover", 3.0, "TLT-08"), ("ref_tilt_swing", "print_base_shell", 3.0, "TLT-08"), ("ref_tilt_swing", "koop_tilt_fixed", 3.0, "TLT-08: screw heads in the sole's top"),
@@ -70,7 +79,7 @@ GAPS = [("ref_tilt_swing", "print_tilt_sole", 3.0, "TLT-08"), ("ref_tilt_swing",
 # --- TLT-43, the fourth pass's form (written before the model exists; the builder runs it) ---
 # Body names the builder must use: print_tilt_sole, print_tilt_arm, print_tilt_back_lid (fixed), print_tilt_disc (tilts), koop_tilt_* bought parts,
 # ref_ references; tilt_geom.py must define FORM_XI (the arm's inner face from the pan axis) and FORM_HALF (45). Units: the API's cm, here mm.
-R_BASE, EDGE_MAX, EDGE_SIZE = 82.5, 3.0, 1.5   # a chamfer of 1.5 on the corner of 123 degrees between the arm's side and its back is 2.63 wide
+R_BASE, EDGE_MAX, EDGE_SIZE = tg.R_BASE, 3.0, 1.5   # a chamfer of 1.5 on the corner of 123 degrees between the arm's side and its back is 2.63 wide
 MM = lambda p: (p.x * 10, p.y * 10, p.z * 10)
 
 
@@ -131,8 +140,8 @@ def tlt_43_b_sole_disc(c):
                         ok, p = f.evaluator.getPointAtParameter(adsk.core.Point2D.create(u, v))
                         if ok:
                             bins.add(int((math.degrees(math.atan2(p.y, p.x)) % 360) // 10))
-    c.line(bool(rims) and all(abs(d - 165.0) <= 0.3 for d in rims) and len(bins) == 36,
-           "TLT-43 b the sole's rim: %d cylinder faces about the pan axis, diameters %s (165 +- 0.3), %d of 36 ten-degree sectors covered" % (len(rims), sorted(set(round(d, 2) for d in rims)), len(bins)))
+    c.line(bool(rims) and all(abs(d - 2 * R_BASE) <= 0.3 for d in rims) and len(bins) == 36,
+           "TLT-43 b the sole's rim: %d cylinder faces about the pan axis, diameters %s (2 x R_BASE +- 0.3), %d of 36 ten-degree sectors covered" % (len(rims), sorted(set(round(d, 2) for d in rims)), len(bins)))
     if not cover:
         return c.line(False, "TLT-43 b no such body: print_pan_cover (the gap to the base cannot be measured)")
     tokens = {id_: k for k, bs in (("sole", sole), ("cover", cover)) for id_ in (b.entityToken for b in bs)}

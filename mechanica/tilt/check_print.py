@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TLT-42: is each exported tilt part printable as the build notes say it lies? Stdlib only, no Fusion.
 
-  python3 mechanica/tilt/check_print.py [--selftest] [part ...]     (exit 1 on any FAIL)
+  python3 mechanica/tilt/check_print.py [--selftest] [--dir=STL_FOLDER] [part ...]     (exit 1 on any FAIL)
 
 Reads mechanica/tilt/export/*.stl (binary STL, mm) and, per part lying on the bed as BED in check_tilt.py says (parsed as text):
   - the thinnest wall, by ray casting from sample points on every face along the inward normal (blind spots are printed);
@@ -286,7 +286,7 @@ def main():
     print("Support table in tilt-build.md: " + ("found" if table is not None else "MISSING (`## Support`), so every supported face fails"))
     names = [a for a in sys.argv[1:] if not a.startswith("-")]
     fails = []
-    for path in sorted(glob.glob(os.path.join(HERE, "export", "*.stl"))):
+    for path in sorted(glob.glob(os.path.join(next((a[6:] for a in sys.argv if a.startswith("--dir=")), os.path.join(HERE, "export")), "*.stl"))):
         name = os.path.basename(path)[:-4]
         if names and name not in names:
             continue
