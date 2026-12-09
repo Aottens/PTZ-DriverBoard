@@ -4,6 +4,28 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-09 — The tilt stage's cables leave the strain relief over the boss's top, none sideways
+
+**Decision (Claude, the open choice of brief S1-25; every number a knob):** each of the six cables stands straight
+up through the slot of the strain relief's boss and turns over its top (z 50.5, 25.1 mm of room under the bearings'
+block): the camera's four forward to the port's top, the tilt motor's in a U forward and down before the boss to the
+rail's window, the sensor's back over the saddle. In the slot the camera's lie on the floor, the motor's last against
+the saddle. Boss, saddle, port, window and outer form stay as S1-23 left them. A wire that lies still may touch a
+fixed part and may not cross it (minimum 0). Numbers: `tilt_geom.wires6`, `specs/modules/tilt.md`, "The cables past
+the strain relief's boss".
+
+**Alternatives considered:** a notch through the boss's west wall or the slot's floor at z 49.5 for the motor's and
+the camera's cables (it opens the wall that hides the saddle, TLT-43 e, and thins the slot's floor below 1.6); the
+tilt motor's cable past the strain relief, straight from the rise to the window (it is then held nowhere); a lower
+boss (the insert and the saddle's screw need its height: +0.60 now).
+
+**Reasoning:** the room over the boss is there and unused, no printed part changes, and the motor cable's U takes
+up the motor's 10.10 mm of travel along its slot. The camera cables at the port's top leave the pliers' way to the
+motor's plug free at the running centres (+1.28).
+
+**Reversal trigger:** the fit print shows a cable of four AWG 22 wires will not take a U of r 8.33 in 20 mm, or the
+cables will not stay in that order in the slot; then the boss is cut or lowered and TLT-43 e is checked again.
+
 ## 2026-12-09 — Bought parts in standard sizes only; the tilt stage's second set-up becomes 6.5:1 on a 300 belt
 
 **Decision (owner, chat: "Een riem van 290 bestaat denk ik niet, daar zie ik je nu over, ik wil standaard maten!

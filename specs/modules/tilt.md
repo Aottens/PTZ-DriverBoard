@@ -960,6 +960,72 @@ Not done here: the model still holds the reference bodies and the loose pulley o
 `check_tilt.py` carry the new names, neither was run), and `tilt-build.md`'s print tables name `pulley_100T`.
 The 104T's flange (Ø70 by the 120T's rule of pitch diameter plus 3.6) is not drawn.
 
+### The cables past the strain relief's boss (S1-25, 2026-12-09)
+
+**What was wrong.** S1-23 made the boss larger (x 27.8 .. 44.0, z 36.0 .. 50.5, front on 45 degrees, rear face
+y 40.0) so that its own wall closes the slot's west side and hides the saddle. S1-24 still drew the tilt motor's
+and the camera's cables out of the slot sideways at z 49.5, through that wall and the slot's floor (40 mm3 in
+`check_tilt.py`, TLT-33). `tilt_geom.py --cables` had no line for it: its route went by the saddle's screw, not by
+the slot.
+
+**Chosen (Claude, the brief's open choice; every number a knob): no cable leaves the slot sideways.** Each of the
+six stands straight up through the slot (x 30.4 .. 34.4, centre 32.4) and turns over the boss's top. Boss, saddle,
+port, window and outer form do not change, so TLT-43 e's line of sight is as S1-23 left it (+0.34). The room over
+the boss is 25.1 mm, from its top at 50.5 to the bearings' block at 75.6.
+
+- **Order in the slot's depth** (y 31.5 .. 42.5, boss and saddle together): the four camera cables on the slot's
+  floor (centre y 33.43), the sensor's in the middle (37.0), the tilt motor's last, against the saddle (40.57).
+  The motor's cable then has 20.07 mm along y to the socket at y 20.5 for a full U of 16.66 (+3.41).
+- **The bend:** a bundle's centre line turns on 4 wire diameters inside it: r 8.33 for a motor bundle (Ø3.86),
+  6.77 for a sensor bundle (Ø3.14). A cable's centre leaves the slot 1.0 above the boss's top (`ROUTE6_OVER`,
+  z 51.5) and has turned level at z 59.83.
+- **The runs,** centre lines in the arm's frame (x across, y from the pan axis back, z from the flange's face),
+  `tilt_geom.wires6(form, motor's axis z)`; `build_tilt.py` draws these points as they stand, rods of Ø3.9 (motor,
+  camera) and Ø3.1 (sensor) with a sphere at each corner, joined to one body:
+
+| Run | Points (x, y, z) |
+| --- | --- |
+| shared foot | top of the rise (30.47, 21.5, 20.5), up beside the joint's flange (30.47, 37.0, 29.5), under the slot (32.4, 37.0, 33.0) |
+| tilt motor | into the slot (32.4, 40.57, 36.0), out of its top (32.4, 40.57, 51.5), turned forward (32.4, 32.24, 59.83), over the boss's front (32.4, 28.83, 59.83), turned down before the boss (32.4, 20.5, the higher of 51.5 and the motor's axis), the window (26.65, 20.5, the motor's axis: 44.40 at 7.5:1, 44.59 at 6.5:1) |
+| camera (four cables) | into the slot (32.4, 33.43, 36.0), out of its top (32.4, 33.43, 51.5), turned forward (32.4, 25.10, 59.83), the port at its top (30.75, 9.5, 59.64) |
+| tilt sensor | into the slot (32.4, 37.0, 36.0), out of its top (32.4, 37.0, 51.5), turned back over the saddle (32.4, 43.77, 55.0), the lane outside the fin (38.3, 62.0, 55.0), then the clips as S1-24 drew them |
+
+- **The foot moved:** the trunk goes up the rise's east side (x 30.47, R3's 1.0 inside the rise's edge) and up
+  beside the joint's flange to its top (z 29.5) before it leans east under the slot. The slot stands 0.9 over that
+  flange, and a trunk leaning straight from the rise's middle to the slot cut the flange's edge by 0.01.
+- **The camera cables leave at the port's top,** two on two about z 59.64 (1.0 under the port's edge at 64.5),
+  where S1-24 had them in its middle at 49.5. Their underside is at z 55.77; the motor's plug with the pliers'
+  jaws reaches 54.49 at the running centres (+1.28), so the pliers pass under them. Above an axis of 45.87 (the
+  belt goes on at 53.0) the cables are pushed aside by hand.
+- **The U takes up the motor's travel** of 10.10 mm along its slot: the leg before the boss shortens as the motor
+  rises.
+
+`tilt_geom.py --cables` (**exits 0**; it failed by -1.93 on the old runs, commit 29e2945) checks the runs at the
+motor's two running places and at both ends of the slot, sampled 40 times a leg, less the bundle's radius:
+
+| Line | Margin |
+| --- | --- |
+| TLT-33 no wire's path crosses the boss (four motor places) | 0.00 in the slot's line, where a cable lies against the slot's wall (the slot's fit is `--details`'); 1.15 outside it |
+| TLT-33 no wire's path crosses the rest of the arm or the saddle | 0.00: the motor's cable against the saddle's notch, by construction |
+| five cables over the boss, two abreast, under the bearings' block | +6.11 |
+| bend of the tilt motor's cable over the boss, forward and down | +3.41 |
+| bend out of the slot's top, under the bearings' block | +13.84 |
+| bend out of the motor's plug, up the bay before the boss | +7.65 (15.65 of room; it was counted to the side wall, 19.85) |
+| bend from the rise back into the strain relief | +15.50 |
+| pliers under the camera cables at the running centres | +1.28 |
+| tilt sensor cable clear of motor, plate, belt and pulleys | +1.40 over the 1.5 asked (was +1.92) |
+
+A wire that lies still may touch a fixed part and may not cross it: the minimum is 0 (Claude's rule, a knob;
+R3's 1.0 is for parts that pass each other, TLT-11's 1.5 for moving ones). Nothing that tilts stands in the east
+bay, so these lines hold over the tilt range; the belt and the 120T keep their own lines at 1.5. `--details`,
+`--drive` and `--form6` exit 0 unchanged.
+
+Not covered: nothing is built (`build_tilt.py` reads `wires6` and compiles; it was not run, and `check_tilt.py`'s
+clash line is the next build's to show); a run is a centre line with one bundle's radius, so how the five cables
+lie against one another over the boss is the builder's hand (the stack line gives the room); corners are chords
+of the bends, not arcs; fan-out of the motor's four wires at the PHR-6; the cables' own stiffness in a U of r 8.33
+and the order in the slot are a fit print's to show; the camera cables' loop outside the port (TLT-25, TLT-36).
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
@@ -1172,6 +1238,10 @@ last change.
   the hook, the saddle's squeeze and the clips are not shown by any built check. → S1-05
 - **The camera envelope is a guess** (A2): a swing of 105 mm for the full range, and where a camera's centre
   of mass lies from its tripod thread. A camera outside it shows on the first try. → `tests/hardware/tilt-fit-test.md`
+- **S1-25's cable route is not built:** `build_tilt.py` reads `tilt_geom.wires6` but was not run, so `check_tilt.py`'s
+  clash of the wires with the arm is still the last build's. → S1-28
+- **Whether a cable takes the U of r 8.33 over the boss,** and stays in its order in the slot, is a print's to
+  show. → `tests/hardware/tilt-fit-test.md`
 - **The rig has not run:** reduction, motor and sensor can still change. → R-T1
 - **The pan stage is not printed:** its flange, recess and lid hole are the model's (A8). → `tests/hardware/pan-fit-test.md`
 - **The whole head's stiffness** was budgeted in PAN-20 without a yoke; TLT-26 lowers the expected wobble from

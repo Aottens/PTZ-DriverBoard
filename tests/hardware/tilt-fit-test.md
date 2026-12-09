@@ -79,6 +79,11 @@ box is something the model and the calculations cannot show. Stop at the first b
       model). If not: a shim before the board.
 - [ ] The sensor's wire and the motor's leads stay outside the fins when the head is shaken; nothing touches the
       belt over ±90°.
+- [ ] **The cables over the strain relief's boss (S1-25):** all six lie in the slot, the camera's four on its floor,
+      the tilt motor's last against the saddle; each stands up out of the slot's top and turns over the boss without
+      a kink (the motor's in a U forward and down to the window, model: r 8.3 on the bundle's centre). The saddle's
+      screw goes home, the motor's plug is mated with pliers under the camera cables, and the U follows the motor
+      over its slot's travel.
 - [ ] **Step 14, the hook:** the lid goes in leaning about 15°, swings shut without force, and its upper edge cannot
       be pulled back once the two screws are in. The seam is even all round (model: 0.4 mm).
 

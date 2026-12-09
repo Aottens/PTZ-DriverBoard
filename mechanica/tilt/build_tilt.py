@@ -645,14 +645,12 @@ def build_rest(root, design):
                           ("2 flat in the channel, on the flange", slab((c * 16.0, sn * 16.0, pt_ / 2 + 0.3), (-sn, c, 0), (c, sn, 0), (pw, plen, pt_))),
                           ("3 rising through the sole into the east bay", slab((sum(rise_x) / 2, mid_y, 12.5), (1, 0, 0), (0, 1, 0), (pt_, pw, plen)))])
     # the wires that lie still, from the top of the rise: --cables' points, through the strain relief's slot and the two clips of --details.
-    # One body: the cables share one trunk. Over clip A and B the sensor's cable leaves straight up first (the bundle's radius more)
-    slot_x, slot_y = s0 + sw / 2, ry - sd / 2 - 1.0
+    # S1-25: the runs are tilt_geom.wires6's points as they stand (the motor at 7.5:1's running centres): each cable straight up through the slot and over the boss's top; the sensor's goes on through the clips
     ax_c, bx_c = (c0 + ch / 2, ay + 1.7), (bx + cw_ + ch / 2, floor + 1.7)
-    out = (slot_x, slot_y, 49.5)
-    runs = [(3.9, [(29.3, 21.5, TOP), (slot_x, slot_y, sz0 - 3.0), out]),
-            (3.9, [out, (26.6, 18.5, 49.2)]),                                    # the tilt motor, through the window
-            (3.9, [out, (30.8, XI, 49.5)]),                                      # the camera's cables, out of the port
-            (3.1, [out, (lane_x, 62.0, 55.0), (*ax_c, az0), (*ax_c, az1 + 1.7), (*bx_c, bz0 - 2.0), (*bx_c, bz0 + clong + 2.0), (tg.HDR_MX + 5.1 + 1.6, bd + 4.65, H + tg.HDR5_Z)])]
+    w6 = tg.wires6(FM, H - C75)
+    run = lambda k: [q for _, q in w6[k][1]]
+    runs = [(3.9, run("tilt motor")), (3.9, run("camera")),                    # through the window; out of the port, at its top
+            (3.1, run("tilt sensor") + [(*ax_c, az0), (*ax_c, az1 + 1.7), (*bx_c, bz0 - 2.0), (*bx_c, bz0 + clong + 2.0), (tg.HDR_MX + 5.1 + 1.6, bd + 4.65, H + tg.HDR5_Z)])]
     wires = [b for dia, pts in runs for b in [tb.createSphere(wp(*p), cm(dia / 2)) for p in pts[1:-1]] + [rod(p, q, dia) for p, q in zip(pts, pts[1:])] + [tb.createSphere(wp(*pts[0]), cm(dia / 2))]]
     add("ref_tilt_wires", [("cables: trunk, motor, camera, sensor", join(*wires))])
 
