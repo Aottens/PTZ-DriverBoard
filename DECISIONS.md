@@ -4,6 +4,50 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-09 — The tilt sensor is the white AS5600 module, its cable soldered to it
+
+**Decision:** the owner chose the white 23 × 23 AS5600 module he has (TinyTronics 004634, €3.00, magnet included;
+chat: "Volgens mij heb ik het witte bordje zelfs in huis! Dus die.") and, after asking how these boards are wired,
+to solder the cable to it ("Draden direct solderen"). Pads, from the shop's photographs: DIR, SCL, SDA, GPO on one
+edge, VCC, OUT, GND on the opposite one. The four wires go on VCC, GND, SCL, SDA from the rear, a link joins DIR to
+GND, OUT and GPO stay free; the shims behind the board are slotted for joints and wires and the bridge plate stays
+whole (`tilt_geom.py` `SENSOR_PADS6`, `WIRE_CH6`, `SHIMS_FRONT6`, `TAIL_MAX6`).
+
+**Alternatives considered:** a side-entry header in the row of four with VCC brought in on the GPO pad (Claude's
+first layout, in this PR's history): users of this board report GPO joined to GND through a resistor, so R4 would
+have to come off, and the header's tails had 0.05 mm under the turning tie heads. The Adafruit 6357, documented by
+its EagleCAD file but with two JST SH sockets that stand 0.9 mm into those tie heads.
+
+**Why:** it is how this board is wired everywhere, nothing is taken off a new board, and the tightest margin of the
+sensor group goes. The price: no plug at the sensor; the cable unplugs at the driver board and a new board means
+four joints.
+
+**Reversal trigger:** the owner's measures put the rows elsewhere, or a wire over a joint is higher than 1.9 mm
+behind the board: then the slot or the shims follow. A wish for a plug at the sensor brings the header back, with R4.
+
+---
+
+## 2026-12-09 — The sole carries its own floor under the cable channel's mouth
+
+**Decision:** the sole gets a floor of 1.6 mm under the channel, from a straight, rounded edge (r 1.2) 8.0 mm from
+the pan axis to the boss's edge, and a 45° gusset of 2.2 in each lower corner of the channel before that edge
+(S1-33; `tilt_geom.py` `CH6_FLOOR`, `MOUTH6`, `MOUTH_R6`). The cables turn over that edge and lie on that floor, with
+the yoke in either hand. The spigot stays as below; the pan stage does not change. Claude's choice, within the brief.
+
+**Alternatives considered:** a floor that follows the bore's round, with the spigot whole again; a loose printed
+plate in the channel; a rounded rim on the pan shaft's recess and other places for its three ties.
+
+**Why:** the sixth review (B1) found the cables turning over the square rim of the pan flange's recess and lying
+across a tie's head bore. A channel midway between two foot screws is over a tie in one of the two hands whatever
+its angle, so the cure has to turn with the yoke. A straight edge prints as a bridge of 16 mm when the sole lies
+top down; an edge round the bore hangs over air, as the arc of S1-30 did. The channel is left 10.9 high, where a
+plug with R2 round it needs 7.95.
+
+**Reversal trigger:** the fit print shows the round on the bridge's first layers too rough to trim; then the floor
+becomes a loose plate printed flat.
+
+---
+
 ## 2026-12-09 — The sole's spigot is left out over the cable channel
 
 **Decision:** the ring of 1.6 round the sole's bore (below) is left out 75° to each side of the channel's centre

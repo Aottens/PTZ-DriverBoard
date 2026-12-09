@@ -53,6 +53,9 @@ built, S1-30: a ring left out over the cable channel).
 - [ ] Sole, top face down: the rounding of r 6 round its rim has printed clean on the bed (the first 1.8 mm are over
       45°). If not: a brim, and note it. The top face is flat within 0.3 mm over Ø174.
 - [ ] Sole: the skin of 0.6 mm under the channel and the rise is whole and does not sag below the underside.
+- [ ] Sole, the channel's floor (S1-33): 1.6 mm thick from the mouth to the boss's edge, whole, not sagging into the
+      channel; its straight edge at the mouth is rounded (r 1.2) with no ridge or loose strand a wire can catch on, and
+      the two 45° gussets beside it are whole. If the round is rough: note it, and trim it through the bore.
 - [ ] **Sole, the spigot:** the ring of Ø19.8 round the bore of Ø16.6 (1.6 wide, 1.0 high) is whole all round and
       drops into the pan flange's recess of Ø20 without play that a finger feels and without force.
 - [ ] Arm, lying on its face: support only under the roof of the stop's groove; it comes out and the groove's floor,
@@ -67,6 +70,16 @@ built, S1-30: a ring left out over the cable channel).
       is flat.
 - [ ] Pulley (120T or 104T): the 1 mm front lip over the teeth is clean; the belt lies on the teeth without riding
       on the lip.
+- [ ] **The sensor board, before the shims are printed** (S1-35; the model has these from photographs): the board is
+      23 × 23 and ___ thick (1.6); the row DIR, SCL, SDA, GPO lies ___ mm in from its edge (2.5) and is centred on it
+      within 0.5; the row VCC, OUT, GND likewise. Note what differs.
+- [ ] The sensor board, with a meter, nothing connected: note what DIR reads to GND and to VCC (expected: open to
+      both) and what GPO reads to GND (users report about 1 kΩ; nothing is connected to GPO either way).
+- [ ] The sensor board, soldered: the cable's four wires on VCC, GND, SCL and SDA, from the rear; a short link DIR
+      to GND on the rear; OUT and GPO free. On the chip's side nothing stands higher than 0.3 mm at the pads (file
+      the solder). On the rear a wire over a joint is ___ high (1.9 at most). The PHR-4's order matches the port.
+- [ ] The board with its wires slides into the bridge from the east, the wires in the shims' slot, with at most
+      one shim before the board; the wires are not pinched between board and plate.
 - [ ] Sensor bridge: the 0.5 mm lip before the board is flat within 0.2 mm (it sets the gap); clip B's nibs are whole.
 - [ ] Sole on arm, eight screws: no step at the joint larger than 0.2 mm round the outside; the fillet's foot sits
       in the sole's recess with an even seam (model: 0.4 mm).
@@ -106,7 +119,8 @@ built, S1-30: a ring left out over the cable channel).
 - [ ] **Each of the six plugs**, in the order of the notes, passes the sole's bore of Ø16.6 beside the cables already
       laid, turns into the channel, crosses the skin's edge and goes up the rise into the east bay (least margin by
       calculation: 0.30 mm at the rise, 0.35 over the skin). Note which plug was tightest.
-- [ ] No cable is nicked at the bore's mouth or at the spigot's inner edge (broken 0.3).
+- [ ] No cable is nicked at the bore's mouth or at the spigot's inner edge (broken 0.3), and none lies on the pan
+      flange's top: they turn over the rounded edge of the channel's floor (S1-33), with the yoke in either hand.
 - [ ] The four foot screws before the arm tighten from above; the two under the arm with the L-key standing in the
       motor's empty room.
 

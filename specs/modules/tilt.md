@@ -1053,7 +1053,8 @@ channel above it, laid over air at 20.5 mm when the sole prints top down (`check
 h20.5`), curved, so no bridge. The ring is now left out 75° to each side of the channel's centre line
 (`SPIGOT_GAP6`; the channel meets the bore at 74.5°), its two ends radial and so 1.6 thick; 210° of ring is left,
 over half a turn (`SPIGOT_WRAP_MIN6` 200), so it still centres the sole in every direction (TLT-01). In the gap the
-cables turn over the pan flange's bore edge, chamfered 0.9 (`build_pan.py`, PAN-11), not over the spigot.
+cables turn over the pan flange's bore edge, chamfered 0.9 (`build_pan.py`, PAN-11), not over the spigot
+(wrong, sixth review B1: they turn over the recess's square rim. S1-33 below gives the sole a floor there).
 `tilt_geom.py --cables`: "sole's spigot: none over the channel, and over half a turn left", red at a gap of 0.
 
 **The wire's 0.1 mm3 touch (TLT-33) is accepted as contact,** not drawn away: `check_tilt.py` reports an overlap
@@ -1153,6 +1154,105 @@ firmware knob per set-up (TLT-14, S4-03). The motor's mass (0.28 kg) enters no c
 **Not settled here:** `HEAT` takes the rated current as the sine's peak; the page's holding torque is with both
 phases at the rated current, which a sine drive reaches at 1.5 A rms (the board gives 2.0, `headboard.md` A4, ASSUMED), and then the loss is twice 5.2 W (sixth review B5). `build_tilt.py` does not yet cut the lead
 slot or draw the bushing on its reference motor, so `check_tilt.py` still checks the last build.
+
+### The mouth of the cable channel (S1-33, 2026-12-09)
+
+**What was wrong (sixth review B1).** Where the spigot is left out (S1-30) the channel was open onto the pan flange.
+The flange's chamfer is at the floor of its Ø20 recess; the recess's rim at r 10.0 is square, and the cables turned
+over it. With the channel at 30° it also lay over the pan shaft's tie at 30° (`pan_layout.TIES`, head bore Ø6.2 on
+r 13.9: a pit from r 10.8 to 17.0). Turning the channel does not help: it has to lie midway between two foot screws
+(30°, 90°, … 330°), the ties are at 30°, 150° and 270°, and of each pair of places half a turn apart (TLT-05) one
+is over a tie.
+
+**Chosen (Claude, the brief's open choice; every number a knob in `tilt_geom.py`): the sole gets its own floor
+under the channel,** so no cable lies on the pan flange's top in either hand, and the pan stage does not change.
+
+- **The floor** (`CH6_FLOOR` 1.6): from the flange's face up 1.6 mm, flush with the sole's underside, as wide as the
+  channel (16), from a straight edge 8.0 mm from the pan axis along the channel's centre line (`MOUTH6[0]`, square
+  to that line) to the boss's edge at r 31.0, where the skin goes on. The channel over it is 16 × 10.9 (it was
+  12.5 high): every plug passes with at least +1.70 mm and 20 spare wire places, the tilt motor's plug on its way
+  back with 8.
+- **The mouth's edge** is that straight edge: rounded r 1.2 on its upper corner, where the cables turn into the
+  channel (`MOUTH_R6`; at least 0.8, half the thickest wire, ASSUMED: `MOUTH_R_MIN6`), broken 0.3 on its lower one.
+  It is tangent to the Ø16 that TLT-01 asks; the sole's bore is Ø16.6 elsewhere.
+- **Two gussets** (`MOUTH6[1]`, `[2]`): in each lower corner of the channel, from 5.8 to 8.0 mm from the pan axis,
+  a right triangle across the channel: 2.2 up the wall and 2.2 along the flange's level from the wall, on 45°.
+  Between the floor's straight edge and the bore's round, the recess's rim would otherwise show in the two
+  corners. What is open at the flange's level now reaches r 9.88, 0.12 inside the rim. An XHP-4 with R2 round
+  it lies over them (1.35 high at its side, the floor 1.6).
+- **The spigot stays as S1-30 left it** (210° of ring, radial ends). Between the pan axis and the floor's edge the
+  sole is open downwards as before.
+- **Why a straight edge:** the sole prints top down, so the floor is a bridge of 16 mm between the channel's walls
+  and the gussets are corbels on 45°: no support. A floor that followed the bore's round would hang over air along
+  an arc, which is what `check_print.py` refused in S1-30's first build.
+- **Not chosen:** a whole spigot ring again (its arc beside the floor's edge hangs over air); a loose plate laid in
+  the channel (one more part to lose); rounding the rim in the pan shaft and moving its ties (the pan stage, and no
+  place for three ties clears both hands).
+- `tilt_geom.py --cables`: "TLT-04 no cable meets the pan flange's top, the yoke in either hand (TLT-05)" reads
+  the recess and the ties from `pan_layout.py`: red with no floor (-11.10: the tie's pit under the channel), +0.00
+  with it (the floor at its least, 1.6). "TLT-04 the mouth's edge is rounded, and straight so it prints" +0.40.
+  "mouth: the bore's 16 stays clear, and a plug with R2 round it lies over the gussets" +0.00.
+- Not covered: the build (`build_tilt.py` still cuts the channel down to the flange), `check_print.py` on it, and
+  how the round prints on the bridge's first layers: a fit print.
+
+### The sensor board as chosen: the white module, its cable soldered on (S1-35, 2026-12-09)
+
+**The owner chose the white 23 × 23 module he has** (chat, 2026-12-09: "Volgens mij heb ik het witte bordje zelfs
+in huis! Dus die."), TinyTronics 004634, and sent the shop's two photographs and its table (23 × 23, holes Ø3.7).
+They show, chip's side up: one row of four pads on one edge, **DIR, SCL, SDA, GPO**; one row of three on the
+opposite edge, **VCC, OUT, GND**; the AS5600 in the centre; a hole in each corner; R1 to R4, C1 and C2 round the
+chip. No pad's place is dimensioned: the rows are taken 2.5 mm in from their edges and centred on them, the holes
+3.0 in (ASSUMED, `SENSOR_PADS6`, `SENSOR_HOLE6`), for the owner to measure.
+
+**How this board is wired, as its users write** (read 2026-12-09; no schematic of it was found): VCC and GND on one
+edge, SCL and SDA on the other, DIR tied to GND (it is joined to nothing on the board and must not float), OUT and
+GPO left free. GPO is reported joined to GND through a resistor on the white board (R4, about 1 kΩ, by two users of
+the SimpleFOC forum and tk233's notes; one user names R1), so nothing is fed through that pad. The board runs on
+3.3 V as delivered, which is what the driver board's sensor port gives. Pages: tk233.gitbook.io
+`/notes/electrical/as5600-modification`; community.simplefoc.com `/t/as5600-angle-sensor-support/42?page=3`;
+github.com/RobTillaart/AS5600; shillehtek.com's manual of its 23 × 23 AS5600 module.
+
+**The owner chose to solder the cable to the board** (chat, 2026-12-09: "Draden direct solderen"), over a header
+with R4 taken off. Laid out (Claude's choices, knobs in `tilt_geom.py`; `--sensor` exits 0, "B3 the wires land on
+pads the chosen board has" +1.84):
+
+- **The row of four lies east, DIR at the top,** the chip towards the magnet. The cable's four wires are soldered
+  to VCC, GND, SCL and SDA from the rear, and a short link joins DIR to GND, on the rear too. No header, no plug at
+  the board, no notch in the bridge plate: the plate stays whole. The cable unplugs at the driver board (PHR-4);
+  the bridge comes off with the board on its cable, and to change the board its four wires are soldered over.
+- **The shims behind the board are slotted** for |z| ≤ 5.5 from x −10.3 to their east edge (`WIRE_CH6`): joints and
+  wires lie there, between the board's rear and the plate (+0.30 round the joints, a joint taken as r 1.0 and 0.6
+  high, ASSUMED). The wires of the west row cross the east row's joints: 0.6 + 1.3 of the 2.5 behind the board,
+  +0.10 left with one shim before the board, which is the most that may go there (`SHIMS_FRONT6`). A strip of 6.0
+  above and below the slot backs the board (55 %).
+- **Nothing is added on the chip's side.** The pads lie at r 9.0 to 9.8, where the tie heads turn (r 9.1 to 14.6,
+  2.05 before the board at the smallest gap): the wires end in the board and what solder comes through is filed to
+  0.3 mm at most (+0.25 of the 0.55 that is left).
+- The four wires leave the slot east at the board's edge (x 11.5) and turn down to **clip B**, which keeps its place
+  (`CLIP6`): 18.1 mm free to it (30 allowed); under the lid +6.00.
+
+What else was read on 2026-12-09, kept for the record:
+
+- **The white 23 × 23 module** (TinyTronics 004634, the parts list's board; €3.00, magnet included, 3.3 V; the
+  Dutch page says "10+ stuks op voorraad", the English page "Not in stock"). The page names no pad; its datasheet
+  link refuses to open. One other seller of a board that looks the same (ShillehTek's manual) writes: "VCC, OUT and
+  GND on one side, and DIR, SCL, SDA and GPO on the other", DIR never left floating. Not confirmed for this board,
+  and no page gives where the rows lie. If so, supply and bus are on opposite edges: two plugs, and DIR tied on the
+  board.
+- **Adafruit 6357** (AS5600, STEMMA QT; €11.25 at opencircuit.shop, "100 in external warehouse", 10 to 12 days;
+  $5.95 at adafruit.com). Its EagleCAD board file (github.com/adafruit/Adafruit-AS5600-Magnetic-Angle-Sensor-PCB,
+  `Adafruit AS5600 Magnetic Angle Sensor.brd`) gives: outline 25.4 × 17.78 with corners of r 2.54; the chip in the
+  exact centre (12.7, 8.89), top side; four plated holes of Ø2.5 at 2.54 from the edges (20.32 × 12.7 apart); one
+  row of six pads at 2.54 pitch, 2.54 from a long edge, x 6.35 to 19.05: VIN, 3Vo, GND, SCL, SDA, OUT; DIR on a
+  jumper on the back, closed to GND; 10 kΩ pull-ups; VIN 3 to 5 V through a 3.3 V regulator. **It does not fit as
+  the layout stands:** a JST SH socket stands at each end on the chip's side, 7.5 to 12.4 mm from the chip's
+  centre and about 2.95 high (ASSUMED, JST's sheet not read). The three tie heads turn at r 9.1 to 14.6 with
+  their tops level with the magnet's face, 2.05 mm before the board at the smallest gap: the sockets stand 0.9 mm
+  into the heads. It fits with the magnet 2.4 mm further back (a longer spigot; the bridge then keeps +1.9 to the
+  lid, clip B has to move), from a gap of 2.9 mm on, or with the two sockets taken off the board. Supply, ground,
+  SCL and SDA are pads 1, 3, 4 and 5: a five-way header with one place empty.
+- **Not read through:** Soldered's AS5600 board (22 × 22, Croatia), Seeed's Grove board (out of stock at Kiwi until
+  2026-12-11).
 
 ## Results (fifth pass, 2026-12-03)
 
@@ -1362,6 +1462,15 @@ last change.
 
 ## Open points
 
+- **The white sensor board's pads are placed from photographs** (S1-35): the rows 2.5 in from their edges and centred,
+  the holes 3.0 in, a joint r 1.0 and 0.6 high, all ASSUMED; what GPO and DIR are joined to on the board is read
+  from users' reports, not from a schematic. The owner measures and checks. → `tests/hardware/tilt-fit-test.md`
+- **The slotted shim and the whole bridge plate are in `tilt_geom.py` only** (S1-35); `build_tilt.py:517` and `:635`
+  still read `BRIDGE_NOTCH6` and `HDR5_Z`, which are gone, and will stop there. → S1-36
+- **The channel's floor, its rounded edge and the two gussets are in `tilt_geom.py` only** (S1-33: `CH6_FLOOR`,
+  `MOUTH6`, `MOUTH_R6`): `build_tilt.py` cuts the channel down to the flange, and `check_print.py` has not seen the
+  floor as a bridge. → S1-36
+- **How the mouth's round prints** on the first layers of a 16 mm bridge is not known. → `tests/hardware/tilt-fit-test.md`
 - **The lead slot, the smaller window and the motor's lead bushing are in `tilt_geom.py` only** (S1-32): `build_tilt.py` does not cut the
   slot or draw the bushing on `ref_tilt_motor`, and `check_tilt.py` has not seen them. → S1-36
 - **The lead bushing's size and place are scaled from an undimensioned drawing** (6.5 x 6.5, 1.5 proud, centre 6.5
