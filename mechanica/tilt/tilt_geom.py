@@ -626,7 +626,7 @@ FORMS6 = {  # sole: its radius. xi: the arm's face from the pan axis. back: the 
     # waist: the arm's half width at the sole's top; each flank then runs straight to where it is tangent to the head's circle (half, about the tilt axis)
     "F174T": dict(name="F174 with a waist", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=127.0, top=19.0, waist=36.0),
     # rb: the back rim rounded, up both sides and over the head. fil: a concave fillet between the sole's top and the two flanks. sr: the sole's upper outer edge
-    "F174S": dict(name="F174 with soft edges", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=128.5, top=20.5, rb=10.0, fil=15.0, sr=6.0),   # sole and axis 1.5 higher than F174 (owner, 2026-12-04): an XHP-4 passes the channel over the skin (--cables)
+    "F174S": dict(name="F174 with soft edges", sole=87.0, xi=FORM_XI, back=87.0, rc=0.0, half=47.0, h=130.0, top=20.5, rb=10.0, fil=15.0, sr=6.0),   # axis 130.0 (owner, 2026-12-09, S1-23: the 320 belt gives 7.5:1 its 6 teeth and the motor stays R3 over the sole; it was 128.5). Sole 1.5 higher than F174 (owner, 2026-12-04): an XHP-4 passes the channel over the skin (--cables)
 }
 ALT6 = {"G": ("the face at 7.5, as far as the depth alone asks", dict(xi=7.5)),          # what the other side of a pull gives: printed, not built
         "H": ("the column as far north as a ledge of 8 allows", dict(xi=-6.5, back=67.0))}

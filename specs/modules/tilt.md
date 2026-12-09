@@ -894,9 +894,9 @@ on the layout as built (commit "red lines for F174S's four layout faults"):
 | The lid's bead in the lip's 45 degrees, 11.1 mm3 (TLT-31, TLT-33) | `--details`: bead clear of the lip's 45 degrees; hook past the lip, swung shut | -0.69 | +0.01 |
 | A horn of 0.06 mm on the sole at \|x\| 62.4 (TLT-43) | `--details`: no horn where the recess's wall crosses the rounded edge | -5.4 degrees | +45.0 |
 | The saddle seen through the port (TLT-43 e) | `--details`: saddle and its screw's head hidden behind the boss | -4.03 | +0.34 |
-| 7.5:1 has 5.90 teeth in mesh (TLT-11) | `--form6`, `--drive`: teeth in mesh on the 16T | -0.10 teeth | **-0.10: waits for the owner** |
+| 7.5:1 has 5.90 teeth in mesh (TLT-11) | `--form6`, `--drive`: teeth in mesh on the 16T | -0.10 teeth | +0.03 teeth, on way A below |
 
-The first three are fixed in items 1 to 3 above, inside F174S's outline. `build_tilt.py` still draws S1-22's
+The first three are fixed in items 1 to 3 above, inside F174S's outline; the fourth by the owner's ruling below. `build_tilt.py` still draws S1-22's
 shapes (square bead, blade, straight recess wall): S1-24 builds from the numbers here.
 
 **7.5:1 cannot have 6 teeth under an axis of 128.5 with every minimum kept.** Six teeth need centres of 84.30 or
@@ -911,8 +911,19 @@ the sole's top. The ways out, by calculation:
 | C. Keep the 310, accept 5.90 teeth | TLT-11's "at least 6" becomes 5.9 for 7.5:1 | nothing moves; `belts.py` accepts 5 for the rig at low load |
 | D. The 320 with less tension travel | 0.25 past the nominal centres with R3's 1.0 to the sole, 0.95 with 0.3 | TLT-10's travel past nominal falls from 1.5 |
 
-Not for sale where it was looked for (TinyTronics lists 280, 300 and 320): the 310, and the 290 of 6.25:1 (in
-MISUMI's catalogue as 290-2GT; not priced). TLT-11 asks that both lengths were found for sale.
+**The owner chose A (chat, 2026-12-09: "A: as naar 130,0"; `DECISIONS.md`).** F174S's tilt axis is 130.0 above
+the flange (R6: at most 140), the sole's top stays 20.5, the printed outline is 174 x 174 x 173.5. `--form6` then
+picks 320 / 290 and one slot of 77.0 .. 87.10 below the axis (10.10 of travel; it was 74.5 .. 84.18): 7.5:1 runs
+at centres 85.60 with 6.03 teeth, 6.25:1 at 82.68 with 6.35; the motor's underside stays 1.25 over the sole's top
+at the slot's lower end (R3 1.0), the camera's swing clears the sole by 4.5 (3 asked). Everything inside is placed
+from the axis or from the sole's top as before and no knob of a group changed; the margins that moved: the 290
+over the 16T's flange at the slot's top +0.10 (was +4.85), the bay's height +3.10 (was +4.10), the motor room's
+ridge under the bearings' block +8.25 (was +5.75), the rail's window for the motor's plug +0.50. All seven modes
+exit 0. Where an older paragraph of this spec says 128.5, 172, 310 or a slot from 74.5, this one replaces it.
+Not recalculated for the higher axis: stiffness and rocking (`form_e.py` does not know F174S), TLT-09's stop.
+
+Not for sale where it was looked for (TinyTronics lists 280, 300 and 320): the 290 of 6.25:1 (in MISUMI's
+catalogue as 290-2GT; not priced). TLT-11 asks that both lengths were found for sale: the 320 is, the 290 is open.
 
 ## Results (fifth pass, 2026-12-03)
 
