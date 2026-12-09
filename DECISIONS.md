@@ -4,6 +4,24 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-09 — F174S's tilt axis goes from 128.5 to 130.0, for six teeth at 7.5:1
+
+**Decision (owner, chat: "A: as naar 130,0"):** the tilt axis of form F174S is 130.0 mm above the pan flange; the
+sole's top stays 20.5. 7.5:1 runs on a closed GT2 belt of 320 mm (6.03 teeth in mesh on the 16T), 6.25:1 on 290.
+The head is 1.5 mm higher (173.5).
+
+**Alternatives considered:** a pocket of 1.5 in the sole under the motor (it lies over the cable channel, whose
+roof is exactly TLT-40's 8.0); 5.90 teeth on the 310 belt, against TLT-11's six; the 320 with 0.25 to 0.95 of
+tension travel instead of 1.5.
+
+**Reasoning:** six teeth need centres of 84.30 or more, so a belt of 318 or longer; under an axis of 128.5 the
+motor then comes 0.25 under the sole's top at the slot's lower end. With 130.0 every mode of `tilt_geom.py` exits 0
+and no minimum is touched (S1-23; `specs/modules/tilt.md`, "What the built F174S showed"). R6 allows 140. The 320
+is stocked at TinyTronics; the 310 was not found there.
+
+**Reversal trigger:** a seller for 6.25:1's 290 belt is not found and another length asks for a different slot; or
+the stiffness calculation for F174S, still to be made, fails at this height.
+
 ## 2026-12-08 — A Fable task fixes F174S's missing numbers before it is built
 
 **Decision (owner, chat: "A: eerst Fable"):** the numbers of F174S's back lid, strain relief and back foot corner are
