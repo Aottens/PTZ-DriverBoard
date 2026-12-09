@@ -1195,6 +1195,32 @@ under the channel,** so no cable lies on the pan flange's top in either hand, an
 - Not covered: the build (`build_tilt.py` still cuts the channel down to the flange), `check_print.py` on it, and
   how the round prints on the bridge's first layers: a fit print.
 
+### The sensor board: what the makers' pages show (S1-35, 2026-12-09, open: the owner chooses)
+
+No board is chosen. `tilt_geom.py --sensor` exits 1 on "B3 the header sits on pads the chosen board has" until one
+is (`SENSOR_PADS6`). Read on 2026-12-09:
+
+- **The white 23 × 23 module** (TinyTronics 004634, the parts list's board; €3.00, magnet included, 3.3 V; the
+  Dutch page says "10+ stuks op voorraad", the English page "Not in stock"). The page names no pad; its datasheet
+  link refuses to open. One other seller of a board that looks the same (ShillehTek's manual) writes: "VCC, OUT and
+  GND on one side, and DIR, SCL, SDA and GPO on the other", DIR never left floating. Not confirmed for this board,
+  and no page gives where the rows lie. If so, supply and bus are on opposite edges: two plugs, and DIR tied on the
+  board.
+- **Adafruit 6357** (AS5600, STEMMA QT; €11.25 at opencircuit.shop, "100 in external warehouse", 10 to 12 days;
+  $5.95 at adafruit.com). Its EagleCAD board file (github.com/adafruit/Adafruit-AS5600-Magnetic-Angle-Sensor-PCB,
+  `Adafruit AS5600 Magnetic Angle Sensor.brd`) gives: outline 25.4 × 17.78 with corners of r 2.54; the chip in the
+  exact centre (12.7, 8.89), top side; four plated holes of Ø2.5 at 2.54 from the edges (20.32 × 12.7 apart); one
+  row of six pads at 2.54 pitch, 2.54 from a long edge, x 6.35 to 19.05: VIN, 3Vo, GND, SCL, SDA, OUT; DIR on a
+  jumper on the back, closed to GND; 10 kΩ pull-ups; VIN 3 to 5 V through a 3.3 V regulator. **It does not fit as
+  the layout stands:** a JST SH socket stands at each end on the chip's side, 7.5 to 12.4 mm from the chip's
+  centre and about 2.95 high (ASSUMED, JST's sheet not read). The three tie heads turn at r 9.1 to 14.6 with
+  their tops level with the magnet's face, 2.05 mm before the board at the smallest gap: the sockets stand 0.9 mm
+  into the heads. It fits with the magnet 2.4 mm further back (a longer spigot; the bridge then keeps +1.9 to the
+  lid, clip B has to move), from a gap of 2.9 mm on, or with the two sockets taken off the board. Supply, ground,
+  SCL and SDA are pads 1, 3, 4 and 5: a five-way header with one place empty.
+- **Not read through:** Soldered's AS5600 board (22 × 22, Croatia), Seeed's Grove board (out of stock at Kiwi until
+  2026-12-11).
+
 ## Results (fifth pass, 2026-12-03)
 
 Built by `build_tilt.py` with the back lid (commits 6eca785, 88269fb), checked by `fusion_tilt.py check`
@@ -1403,6 +1429,8 @@ last change.
 
 ## Open points
 
+- **No sensor board is chosen** (S1-35): the documented one (Adafruit 6357) meets the tie heads, the cheap one has no
+  documented pads. `--sensor` exits 1 on its B3 line until the owner chooses. → S1-35
 - **The channel's floor, its rounded edge and the two gussets are in `tilt_geom.py` only** (S1-33: `CH6_FLOOR`,
   `MOUTH6`, `MOUTH_R6`): `build_tilt.py` cuts the channel down to the flange, and `check_print.py` has not seen the
   floor as a bridge. → S1-36
