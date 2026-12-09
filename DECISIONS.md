@@ -1079,29 +1079,34 @@ from below, the screw clamps brass against the tripod's plate, so clamping does 
 
 **Reversal trigger:** an insert turns or creeps out in the fit test or on a tripod (`tests/hardware/base-fit-test.md`).
 
-## 2026-12-09 — The tilt motor is a StepperOnline 17HS16-2004S1 with flying leads
+## 2026-12-09 — The tilt motor is a StepperOnline 17HS15-1504S1 with flying leads
 
-**Decision:** The tilt stage's motor is a StepperOnline 17HS16-2004S1: 42.3 x 42.3 x 40 mm, 0.45 N·m at 2.0 A a
-phase, 1.3 Ω, four flying leads AWG24 of 1 m out of a bushing in one side face at the tail, holes tapped 4.5 MIN
-(page and drawing read 2026-12-09, https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-64oz-in-2a-42x42x40mm-4-wires-w-1m-cable-connector-17hs16-2004s1; in stock in its German warehouse that day). The arm gets a lead slot through the east rail,
-from the window back to the plate, and the window shrinks to the lead bushing with R2 round it
-(`specs/modules/tilt.md`, "The tilt motor as chosen"; S1-32). The owner, chat, 2026-12-09, on the motor: "ja de
-draden komen direct uit de motor. Maar we kunnen ook gewoon een motor selecteren hoor, nieuw kopen is een optie!"; on
-the sensor board (S1-35): "Idem, nieuw kopen is een optie, dus doe wat nodig is."
+**Decision:** The tilt stage's motor is a StepperOnline 17HS15-1504S1: 42.3 x 42.3 x 39 ±1 mm, 0.45 N·m at 1.5 A a
+phase, 2.3 Ω, four flying leads AWG26 of 1 m out of one side face at the tail, holes tapped 4.5 MIN (page and drawing
+read 2026-12-09, https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1; 42 in stock in China that day, no EU warehouse). The arm gets a lead slot through the east
+rail, from the window back to the plate, and the window is sized on the lead bushing with R2 round it
+(`specs/modules/tilt.md`, "The tilt motor as chosen"; S1-32). The default hold current is half at 7.5:1 and 57 % at
+6.5:1. The owner, chat, 2026-12-09, on the motor: "ja de draden komen direct uit de motor. Maar we kunnen ook gewoon
+een motor selecteren hoor, nieuw kopen is een optie!"; on the sensor board (S1-35): "Idem, nieuw kopen is een optie,
+dus doe wat nodig is."; and on PR #47, which proposed the 17HS16-2004S1 at 2.0 A from the German warehouse:
+"57% accepteren, en ik denk gewoon 1,5A".
 
-**Alternatives considered:** The owner's Wantai 42BYGHW208 (34 mm, wires straight out of the body, 0.255 N·m by
+**Alternatives considered:** The 17HS16-2004S1 (40 MAX, the same 0.45 N·m at 2.0 A, flying leads, in stock in
+Germany): it fits the same room, at the board's ceiling of 2.0 A. The owner's Wantai 42BYGHW208 (34 mm, 0.255 N·m by
 hobbyelectronica.nl's page): a factor of 0.99 at 6.5:1 where TLT-14 asks 1.5. The 17HE15-1504S of A1 or a
 17HS15-1504S-X1 with a way for the header (16 wide, 6.5 mm out) through the east rail: a larger cut in the rail and
-a plug mated with pliers through the port. A 17HS15-1504S1 (39 mm, 0.45 N·m at 1.5 A, flying leads): fits the same
-room, stock in China only. A 48 mm motor (0.59 N·m): R1's room and the outer form do not take it.
+a plug mated with pliers through the port. A 48 mm motor (0.59 N·m), which would hold at half current at 6.5:1:
+R1's room and the outer form do not take it.
 
 **Reasoning:** Flying leads need only a slot 8.5 high where a header needs a way 18 high through the rail's thick
 end, between the plate's inserts. 0.45 N·m gives TLT-14 a factor of 2.02 and 1.76 at full current (it was 1.89 and
-1.64), and at half current 7.5:1 now holds the 1.5 N·m. It ships from inside the EU.
+1.64). At 1.5 A the driver module runs at three quarters of what the board gives. 57 % at 6.5:1 holds the 1.5 N·m
+(1.50) for 1.7 W in the motor where half is 1.3 W.
 
 **Reversal trigger:** the bought motor's lead bushing is larger than 6.5 x 6.5 x 1.5 or lies elsewhere (it is scaled
-from the drawing, not dimensioned): then `LEADS6`, the slot and the window follow the part. Or the driver module
-runs too hot at 2.0 A: then the 17HS15-1504S1 goes in the same room at 1.5 A.
+from the drawing, not dimensioned): then `LEADS6`, the slot and the window follow the part. Or the motor cannot be
+had from China at a fair cost: then the 17HS16-2004S1 goes in the same room, `MOTOR6` and `LEADS6` reread from its
+drawing.
 
 ## 2026-11-30 — Rev B ordered before the JLC preview check
 

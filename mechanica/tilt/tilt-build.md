@@ -36,8 +36,8 @@ against a rib between them. **Every part goes in from the side it is seen from; 
 **Assumed**, and marked so where used: the bracket (legs 38 × 8 mm), the clamp's knob (Ø13 × 22 mm, in the middle of
 a 68 mm side), which way the pair of 1/4" holes lies in the clamp, the clamp's thread depth and jaw travel, a camera
 of 125 × 120 mm, the wires' thickness over the insulation (motor 1.6, sensor 1.3; a bundle of four is Ø3.86 and
-Ø3.14), the tilt motor's lead bushing (6.5 × 6.5, 1.5 proud, its centre 3.25 from the tail's end in the east face: scaled
-from the 17HS16-2004S1's drawing), the 16T pulley (14 mm across its flanges, hub 6 mm, at the shaft's free end), a motor shaft of 24 mm with
+Ø3.14), the tilt motor's lead bushing (6.5 × 6.5, 1.5 proud, its centre 6.5 from the tail's end in the east face: scaled
+from the 17HS15-1504S1's drawing), the 16T pulley (14 mm across its flanges, hub 6 mm, at the shaft's free end), a motor shaft of 24 mm with
 tapped holes 4.5 mm deep, the sensor board (23 × 23 × 1.6 mm, chip central), the jack's bolt head (5.5 across flats,
 2.0 high) and its nut (5.5 × 4.0), the 5.5 spanner, a 2.5 mm L-key with arms of 18 and 56 mm, the short heat-set
 inserts (4.0 long: no type picked).
@@ -52,7 +52,7 @@ Prices: none looked up in this pass. No stock was checked.
 | 1 | Timing belt GT2, closed, 6 mm wide, 320 mm (160 teeth) | Gates 2GT | Drive at 7.5:1 |
 | 1 | Timing belt GT2, closed, 6 mm wide, 300 mm (150 teeth) | Gates 2GT (TinyTronics stocks 280, 300, 320; looked up 2026-12-09) | Drive at 6.5:1 on the printed 104T, instead of the 320 |
 | 1 | Timing pulley GT2, 16 teeth, 5 mm bore, at most 14 mm across its flanges (Ø14), hub at most 6 mm | as on the rig | On the motor, hub outward |
-| 1 | Stepper motor StepperOnline 17HS16-2004S1: NEMA 17, body 40 mm, 0.45 N·m at 2.0 A, flying leads AWG24 of 1 m, shaft 23 ±1, holes tapped 4.5 MIN (S1-32) | omc-stepperonline.com, German warehouse | Tilt |
+| 1 | Stepper motor StepperOnline 17HS15-1504S1: NEMA 17, body 39 ±1 mm, 0.45 N·m at 1.5 A, flying leads AWG26 of 1 m, shaft 24 ±1, holes tapped 4.5 MIN (S1-32) | omc-stepperonline.com, China stock only (2026-12-09) | Tilt |
 | 1 | Diametric magnet Ø6 × 2.5 mm | | In the pocket of the shaft's spigot (TLT-18) |
 | 1 | Sensor board AS5600 or MT6701, about 23 × 23 mm | the rig chooses | In the sensor bridge |
 | 15 | Heat-set insert M3, brass, Ø4.6 × 5.7 mm | Ruthex RX-M3x5.7 | Arm: joint 8, plate 4, bridge 2, saddle 1 |
@@ -64,7 +64,7 @@ Prices: none looked up in this pass. No stock was checked.
 | 1 | Hex key 5/32" | imperial | Those screws |
 | 6 | The harness's six cables of four wires: tilt, zoom and focus motors with JST XHP-4 plugs (12.3 × 5.95 × 7.5), tilt, zoom and focus sensors with JST PHR-4 plugs (9.8 × 4.5), as `--cables` names them | JST eXH and PH datasheets, read | Driver board to the units; **wire sizes ASSUMED** (1.6 motor, 1.3 sensor over the insulation) |
 | 1 | JST XHP-4 on a side-entry header S4B-XH-A | JST eXH datasheet | The sensor board's rear (`--sensor`) |
-| 1 | Housing JST XHP-4 with four crimp contacts, for the tilt motor's own leads | the leads' 2.54 mm housing is cut off | The motor has no plug at its body (S1-32) |
+| 1 | Housing JST XHP-4 with four crimp contacts, for the tilt motor's own leads | the leads' Harwin housing is cut off | The motor has no plug at its body (S1-32) |
 | 2 | Cable tie 2.5 mm | | Camera's cable on the disc (2 holes, TLT-36) |
 
 No cable pair or plug lies in the arm (TLT-04): each cable runs unbroken from the driver board to its unit, and the
@@ -359,7 +359,7 @@ motor's axis z)`; the model draws these points (`ref_tilt_wires`).
 
 | Cable | Over the boss | To | Margin |
 | --- | --- | --- | --- |
-| Tilt motor | out of the slot at z 51.5, forward at z 59.83, a U down before the boss | the window in the east rail (x 26.65, y 17.75, the motor's axis: 44.40 at 7.5:1, 44.59 at 6.5:1), the motor's lead bushing | U +6.16; clear of motor, plate, belt, pulleys +2.07 |
+| Tilt motor | out of the slot at z 51.5, forward at z 59.83, a U down before the boss | the window in the east rail (x 26.65, y 21.0, the motor's axis: 44.40 at 7.5:1, 44.59 at 6.5:1), the motor's lead bushing | U +2.91; clear of motor, plate, belt, pulleys +2.07 |
 | Camera (four cables) | forward at z 59.83 | the port's top (30.75, 9.5, 59.64), two on two | |
 | Tilt sensor | back over the saddle at z 55.0 | the lane outside the east fin (38.3, 62.0), clips A (east fin) and B (the bridge's stem), the board | +1.40 clear of motor, plate, belt, pulleys |
 

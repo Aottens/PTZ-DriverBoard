@@ -7,11 +7,11 @@ built, S1-30: a ring left out over the cable channel).
 
 ## 1. Before buying
 
-- [ ] The motor is a StepperOnline 17HS16-2004S1 (S1-32): flying leads, a body of at most 40 mm, a shaft of at most
+- [ ] The motor is a StepperOnline 17HS15-1504S1 (S1-32; in stock in China only on 2026-12-09): flying leads, a body of at most 40 mm, a shaft of at most
       24 mm from its face and tapped holes at least 4.5 mm deep. **Its lead bushing, measured before printing the
       arm:** which face it is in, its size along the body and across, how far it stands out of the square and how far
-      its centre is from the tail's end (model, ASSUMED from the drawing's scale: 6.5 × 6.5, 1.5 proud, centre 3.25
-      from the tail; the slot in the east rail is 8.5 high, the window 12.0 × 19.0). The leads' thickness (model 1.6).
+      its centre is from the tail's end (model, ASSUMED from the drawing's scale: 6.5 × 6.5, 1.5 proud, centre 6.5
+      from the tail; the slot in the east rail is 8.5 high, the window 15.0 × 19.0). The body's length (39 ±1). The leads' thickness (model 1.6).
 - [ ] The 16T pulley is at most 14 mm across its flanges, its flanges at most Ø14, its hub at most 6 mm long.
 - [ ] Both belts are closed GT2 loops of 6 mm: 320 mm for 7.5:1 and 300 mm for 6.5:1.
 - [ ] Two 1/4"-20 UNC × 3/8" button head screws and a 5/32" key are in hand, or an EU source is found.
@@ -192,6 +192,6 @@ built, S1-30: a ring left out over the cable channel).
 - TLT-23: whether fingers turn the clamp's knob in the disc's recess is the test piece's to show (knob ASSUMED). → S1-05
 - Nothing stops the bracket sliding in upright jaws, and the clamp gives no balance range along the lens (B8). → S1-05
 - The camera's cable is tied about 145 mm from its port side, not within 80 (TLT-36). → S1-05
-- Heat is an estimate; half current holds 1.52 N·m at 7.5:1 and 1.32 at 6.5:1 (1.5 asked; S1-32, B5). → S4-03
+- Heat is an estimate; the default hold current is half at 7.5:1 (1.52 N·m) and 57 % at 6.5:1 (1.50; S1-32, B5). → S4-03
 - The motor's lead bushing and the wires' thickness are ASSUMED until section 1 is measured. → S1-36
 - The short M3 insert has no type or seller yet. → S1-05
