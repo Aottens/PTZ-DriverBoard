@@ -4,6 +4,26 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-09 — The tilt sensor is the white AS5600 module, one plug on its row of four
+
+**Decision:** the owner chose the white 23 × 23 AS5600 module he has (TinyTronics 004634, €3.00, magnet included;
+chat: "Volgens mij heb ik het witte bordje zelfs in huis! Dus die."). Its pads, from the shop's photographs: DIR,
+SCL, SDA, GPO on one edge, VCC, OUT, GND on the opposite one. Claude's layout (S1-35): a side-entry S4B-XH-A on the
+rear in the row of four, east, with GND, SCL, SDA, VCC on it and two wire links on the chip's side (DIR to GND, GPO
+to VCC); the header's tails cut to 0.5 mm (`tilt_geom.py` `SENSOR_PADS6`, `HDR5_Z`, `HDR_PIN6`, `TAIL_MAX6`).
+
+**Alternatives considered:** the Adafruit 6357, documented by its EagleCAD file but with two JST SH sockets on the
+chip's side that stand 0.9 mm into the turning tie heads (the magnet 2.4 mm further back, or the sockets taken
+off); a header and plug on each edge of the white module.
+
+**Why:** the board is in the house and its chip's side is nearly bare, so nothing else in the head moves. One plug
+keeps the cable as it was (PHR-4 to XHP-4); landing GND on DIR ties DIR low with the same wire.
+
+**Reversal trigger:** the owner's meter shows GPO joined to GND on the board, or the rows are not where the
+photographs suggest: then the links or the header's place follow the board. `--sensor`'s B3 line holds the pads.
+
+---
+
 ## 2026-12-09 — The sole carries its own floor under the cable channel's mouth
 
 **Decision:** the sole gets a floor of 1.6 mm under the channel, from a straight, rounded edge (r 1.2) 8.0 mm from

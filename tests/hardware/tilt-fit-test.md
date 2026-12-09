@@ -70,6 +70,15 @@ built, S1-30: a ring left out over the cable channel).
       is flat.
 - [ ] Pulley (120T or 104T): the 1 mm front lip over the teeth is clean; the belt lies on the teeth without riding
       on the lip.
+- [ ] **The sensor board, before the bridge is printed** (S1-35; the model has these from photographs): the board is
+      23 × 23 and ___ thick (1.6); the row DIR, SCL, SDA, GPO lies ___ mm in from its edge (2.5) and is centred on it
+      within 0.5; the row VCC, OUT, GND likewise; no part on the chip's side further than 9 mm from the chip's centre
+      is higher than 0.5 mm. On the S4B-XH-A: the pins are ___ mm from its back end (1.8). Note what differs.
+- [ ] The sensor board, with a meter, nothing connected: GPO to GND reads open or over 10 kΩ (if not: stop, VCC must
+      not go on that pad); note what DIR reads to GND and to VCC.
+- [ ] The sensor board, soldered: header on the rear in DIR .. GPO, mouth away from the chip; its four tails cut to
+      0.5 mm on the chip's side; a link DIR to GND and a link GPO to VCC on the chip's side along the edges, glued
+      down, nothing standing higher than 0.5 mm beyond 9 mm from the centre. On the port: GND, SCL, SDA, VCC.
 - [ ] Sensor bridge: the 0.5 mm lip before the board is flat within 0.2 mm (it sets the gap); clip B's nibs are whole.
 - [ ] Sole on arm, eight screws: no step at the joint larger than 0.2 mm round the outside; the fillet's foot sits
       in the sole's recess with an even seam (model: 0.4 mm).

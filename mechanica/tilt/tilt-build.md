@@ -54,7 +54,7 @@ Prices: none looked up in this pass. No stock was checked.
 | 1 | Timing pulley GT2, 16 teeth, 5 mm bore, at most 14 mm across its flanges (Ø14), hub at most 6 mm | as on the rig | On the motor, hub outward |
 | 1 | Stepper motor StepperOnline 17HS15-1504S1: NEMA 17, body 39 ±1 mm, 0.45 N·m at 1.5 A, flying leads AWG26 of 1 m, shaft 24 ±1, holes tapped 4.5 MIN (S1-32) | omc-stepperonline.com, China stock only (2026-12-09) | Tilt |
 | 1 | Diametric magnet Ø6 × 2.5 mm | | In the pocket of the shaft's spigot (TLT-18) |
-| 1 | Sensor board AS5600 or MT6701, about 23 × 23 mm | the rig chooses | In the sensor bridge |
+| 1 | Sensor board AS5600, the white 23 × 23 mm module (S1-35) | TinyTronics 004634 | In the sensor bridge; two links of 30 AWG wire on its chip's side |
 | 15 | Heat-set insert M3, brass, Ø4.6 × 5.7 mm | Ruthex RX-M3x5.7 | Arm: joint 8, plate 4, bridge 2, saddle 1 |
 | 6 | Heat-set insert M3, short: 4.0 long, hole 4.0, Ø5.0 once set | **ASSUMED: no type picked and no shop looked up; buy and measure (`DECISIONS.md`: a new part to buy)** | In the shaft flange's back, for the disc, 4 (TLT-48); in the arm's two lid blocks, 2 |
 | 4 | Self-locking nut M3, 4.0 high, 5.5 across flats | DIN 985 | In the shaft flange's front, for the 3 ties; 1 in the block's slot, for the jack |
