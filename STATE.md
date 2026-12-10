@@ -30,9 +30,11 @@ model; on a yes that task runs in its own session (`CLAUDE.md`, "The director an
 written as a trial: `docs/briefs/S1-07.md` (run, with its report) and `docs/briefs/S1-05-tilt-form.md` (not started).
 
 ## Next
-1. While the boards travel: the owner buys the modules and through-hole parts for one head: `hardware/sourcing/owner_bom.md`. The loose parts
-   come from Reichelt (`owner_bom_reichelt.csv`), the modules and socket strips from TinyTronics.
-2. When they arrive: bring-up from `tests/hardware/bringup-rev-b.md`, step 0.2 first, soldering section by section (RB-04).
+1. The boards are in (2026-12-10). The owner buys the hand parts: `hardware/sourcing/owner_bom.md`, one table by bring-up
+   step with stock of 2026-12-10 (RB-11). Not to be had that day: the MCU module (TinyTronics, 2 to 4 weeks), the
+   straight 3-pin home headers and the AS5600 boards.
+2. Bring-up from `tests/hardware/bringup-rev-b.md`, step 0.2 first, soldering section by section (RB-04). Steps 1 and 2
+   need no module.
 3. Head v2 (`specs/modules/head-v2.md`): the owner fills in `tests/hardware/measure-sheet.md`; then S1-42 (pan) and
    S1-43 (tilt), each a bare drive that ends in a print. The first design is reference.
 4. The first firmware spec (FW-01): four axes of step pulses on the ESP32-S3, with `firmware/include/pins.h` as given.

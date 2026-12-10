@@ -39,12 +39,12 @@ of BASE-03, (±46, 43.0) and (±46, -29.0), both ways:
 
 | For | Part | Count | Notes |
 | --- | --- | --- | --- |
-| A201 | ESP32-S3-DevKitC-1U, board version 1.1 | 1 | Any memory variant: the board uses no pin that the N16R8's memory takes. The "1U" has the antenna connector. Its pin rows are 22.86 mm apart: a clone with rows 25.4 mm apart does not fit. On a version 1.0 board the RGB LED hangs on GPIO48, which is home input 3 here |
+| A201 | ESP32-S3-DevKitC-1U, board version 1.1 | 1 | Any memory variant except the N16R16V (and N32R16V), whose GPIO47 and GPIO48 run at 1.8 V (ESP32-S3-WROOM-1 data sheet v1.8, p. 4 and 12): GPIO48 is home input 3. The board uses no pin that the N16R8's memory takes. The "1U" has the antenna connector. Its pin rows are 22.86 mm apart: a clone with rows 25.4 mm apart does not fit. On a version 1.0 board the RGB LED hangs on GPIO48, which is home input 3 here |
 | A201 | Female header 1×22, 2.54 mm, 8.5 mm tall | 2 | Use sockets: a regulator and other parts up to 2.1 mm tall sit under the module, and it is the part most likely to be swapped |
 | A301 … A601 | TMC2240 driver in StepStick format, with heat sink | 4 | Drawn for the BIGTREETECH TMC2240 V1.0. TMC2209 modules fit after cutting three jumpers each; on a BIGTREETECH TMC2209 V1.3 the DIAG pin beside EN points up, and must be turned down to reach the socket |
 | A301 … A601 | Female header 1×8 (two per socket) and 1×2 (one per socket) | 8 + 4 | The 1×2 takes the module's AIN and DIAG pins beside its EN pin |
 | A202 | WIZnet WIZ850io, or a module sold as compatible | 1 | Solder it in, or use sockets no taller than 5 mm: on 8.5 mm sockets its jack is 28 mm above the board |
-| U101 | 5 V 1 A switching regulator, SIP-3, 7805 pin order | 1 | Traco TSR 1-2450 (the one on the shopping list), or a K7805-1000R3 of Mornsun or YLPTEC. Not a RECOM R-78E: it may charge 220 µF at most, and the board with its modules holds about 230 µF. Not a linear 7805: it would burn 4 W |
+| U101 | 5 V 1 A switching regulator, SIP-3, 7805 pin order | 1 | Traco TSRN 1-2450 (the one on the shopping list), TSR 1-2450, or a K7805-1000R3 of Mornsun or YLPTEC. Not a RECOM R-78E: it may charge 220 µF at most, and the board with its modules holds about 230 µF. Not a linear 7805: it would burn 4 W |
 | F101, F102 | Radial fuse, 5.08 mm pitch (TR5), time-lag: 5 A and 1 A | 1 + 1 | With a holder each, or soldered in. Schurter MST 250 is rated for DC |
 | C101 … C104 | Electrolytic capacitor 100 µF 35 V, 6.3 mm, 2.5 mm pitch | 4 | A general-purpose type, not low-ESR: its resistance damps the supply lead (`calc/power.py`) |
 | J101 | JST B2P-VH header, with VHR-2N housing and contacts | 1 | Supply. Pin 1 is plus |
@@ -53,7 +53,7 @@ of BASE-03, (±46, 43.0) and (±46, -29.0), both ways:
 | J302 … J602 | JST B3B-PH-K-S header, with PHR-3 housings | 4 | Home inputs; fit only the ones the head uses |
 | J701, J801 | Pin header 1×4 and 1×2, 2.54 mm | 1 + 1 | Spare I2C port and fan; fit when used. The fan output is 5 V only: a 5 V fan of at most 0.2 A |
 | antenna | U.FL to SMA bulkhead lead, 2.4 GHz antenna | 1 | The module's connector is first-generation U.FL (Espressif datasheet v1.8, 10.2) |
-| sensors | MT6701 or AS5600 board | up to 4 | Which one is the rig's question (R-T2) |
+| sensors | AS5600 board, the white 23 × 23 module | 2 | Pan and tilt (`DECISIONS.md`, 2026-12-09). The ports also take an MT6701 |
 
 The shopping list with part numbers, quantities and shop links is `hardware/sourcing/owner_bom.md`, made from the
 schematic by `sourcing/owner_bom.py`; `sourcing/owner_bom_reichelt.csv` has Reichelt's article numbers and quantities.
