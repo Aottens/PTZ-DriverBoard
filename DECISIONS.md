@@ -1257,6 +1257,9 @@ the catalogue size and the part is pressed in, with a coupon only when it does n
 "de inserts, ik werk met het merk ruthex al jaren en ik houd gewoon de maten van de verpakking aan ... Idem met de
 lagers. Ik heb altijd gewoon de maat geprint en vervolgens erin gedrukt. Het is plastic he... geen staal."
 
+The short M3 insert is Ruthex's RX-M3Sx4.0 ("M3 Short": 4.6 outside, 4.0 hole), not the Voron M3x5x4; the owner buys
+what is needed (chat, 2026-12-10: "akkoord met korte m3 insert voor ruthex, ik koop wat nodig is").
+
 **Alternatives considered:** Measure every part (S1-41's 95 slots); a stepped coupon for every seat and hole.
 
 **Reasoning:** The owner has printed and pressed these parts for years. A bought part from a named maker or standard is
