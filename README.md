@@ -6,8 +6,8 @@ A driver board for PTZ camera heads and its firmware, designed together: one pri
 Rev B of the board is ordered at JLC: a cheap two-layer carrier for plug-in drivers, MCU and Ethernet, five
 boards of which two assembled, €56.04 in all. Expected early December; nothing is measured yet.
 Rev A, which would have cost almost €400, is under the git tag `rev-a`. There is no firmware yet.
-The test rig for the mechanics is modelled, not printed. The base shell that holds the board and the
-pan stage on it are modelled in Fusion on Ø174, and blind reviewed; its two critical findings are fixed in the layout and wait for a rebuild; not printed. The tilt stage is modelled in the approved form F174S, not ready to print.
+The head is designed again from the ground on print, measure, adjust (`specs/modules/head-v2.md`); the first design
+of base, pan and tilt is reference. Next: the owner measures his parts, then a bare drive per axis is printed.
 Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
 
 ## What works today
@@ -20,6 +20,12 @@ Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
 - `hardware/calc/`: the power calculations and the cost estimate of one JLC order, from the real BOM.
 - `tests/hardware/bringup-rev-b.md`: the current-limited first power-up, for the owner to run on the real board.
 - `mechanica/rig/`: the test rig model and its checks.
+- Head v2 (`specs/modules/head-v2.md`): `mechanica/standard_parts.py` holds the fixed inputs (the board with its
+  connectors, the belts the owner's shops sell, a slot per bought part) and is red when a design reads a part not yet
+  measured; `tests/hardware/measure-sheet.md` is what the owner measures; `specs/modules/pitfalls.md` turns the first
+  design's review findings into rules.
+- **Reference only, the first design** (not built on, not printed): `mechanica/tilt/`, `mechanica/pan/` and
+  `mechanica/base/` below.
 - `mechanica/tilt/`: a fifth pass of the tilt stage on the pan flange (a disc sole, an arm with the belt inside and a lid on its back, a round tilting disc with a quick-release clamp), built in Fusion by `build_tilt.py`, with its check, calculations
   (`tilt_calc.py`), build notes and blind reviews. Open findings: `specs/modules/tilt.md`.
 - `mechanica/pan/`: the pan stage on that shell (deck, motor, hollow shaft on two bearings, sensor take-off, flange),
