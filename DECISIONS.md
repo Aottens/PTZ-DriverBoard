@@ -1248,3 +1248,22 @@ drives (S1-42, S1-43). Where a spec says R-T1 or R-T2 is run on the rig, read: o
 meant to test, without a second build.
 
 **Reversal trigger:** a question of R-T1 or R-T2 that the bare drives cannot answer.
+
+## 2026-12-10 — Bought sizes come from the catalogue; seats and insert holes are pressed in
+
+**Decision:** A bought part's size that its maker, standard or datasheet fixes is taken from there, with the source in
+`mechanica/standard_parts.CATALOGUE`; the owner measures only the rest. Bearing seats and insert holes are printed at
+the catalogue size and the part is pressed in, with a coupon only when it does not go in. The owner, chat, 2026-12-10:
+"de inserts, ik werk met het merk ruthex al jaren en ik houd gewoon de maten van de verpakking aan ... Idem met de
+lagers. Ik heb altijd gewoon de maat geprint en vervolgens erin gedrukt. Het is plastic he... geen staal."
+
+The short M3 insert is Ruthex's RX-M3Sx4.0 ("M3 Short": 4.6 outside, 4.0 hole), not the Voron M3x5x4; the owner buys
+what is needed (chat, 2026-12-10: "akkoord met korte m3 insert voor ruthex, ik koop wat nodig is").
+
+**Alternatives considered:** Measure every part (S1-41's 95 slots); a stepped coupon for every seat and hole.
+
+**Reasoning:** The owner has printed and pressed these parts for years. A bought part from a named maker or standard is
+the size on its sheet to well within what FDM holds.
+
+**Reversal trigger:** a bearing or insert does not go in, turns or falls out of a print at its catalogue size: then a
+coupon sets that one fit.

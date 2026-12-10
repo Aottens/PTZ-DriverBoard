@@ -8,9 +8,10 @@ This file is the handoff: where we are, what is next, what waits. It is not a lo
 **The head is designed again from the ground: head v2** (S1-41, 2026-12-10; `specs/modules/head-v2.md`). The first
 design of base, pan and tilt (everything in `mechanica/base/`, `pan/`, `tilt/` and their fit tests) is **reference**:
 read, not built on, not printed. Phase 0 is laid: `mechanica/standard_parts.py` holds the board with its connectors,
-belts from the owner's shops only (`DECISIONS.md`, 2026-12-10) and a slot per bought part, all 95 still empty; the
-first design's findings are rules in `specs/modules/pitfalls.md`. **Next: the owner measures his parts on
-`tests/hardware/measure-sheet.md`**; then phase 1, a bare drive per axis that ends in a print (S1-42 pan, S1-43 tilt).
+belts from the owner's shops only (`DECISIONS.md`, 2026-12-10) and a slot per bought part: 50 are filled from catalogues (S1-44), 52 are left for the
+owner; the first design's findings are rules in `specs/modules/pitfalls.md`. **Next: the owner fills in "Nu" on
+`tests/hardware/measure-sheet.md`** (pan motor, 16T, belt, sensor boards, magnet); then phase 1, a bare drive per axis
+that ends in a print (S1-42 pan, S1-43 tilt).
 The motor rig is dropped (S1-40): R-T1 and R-T2 run on those drives.
 
 **Rev B of the board is ordered** (RB-03, 2026-11-30): five bare boards, two assembled, €56.04 in all, inside the
