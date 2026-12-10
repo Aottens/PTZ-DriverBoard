@@ -4,6 +4,17 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
+## 2026-12-10 — Rev B hand parts: wait for the TSR 1-2450, and sockets are bought to length
+
+**Decision:** The shopping list keeps the Traco TSR 1-2450, which Reichelt expects on 2026-12-14 (the owner, chat:
+"Wachten op TSR"). Female headers are bought as 1×8 and 1×2; the 1×22 is cut from a 1×40 because TinyTronics has none
+(the owner: "die wil ik op maat! Niet knippen", then "Anders de 22 wel knippen als die er niet op lengte is").
+
+**Alternatives considered:** The Traco TSRN 1-2450, in stock at €14.34, the fallback if the TSR slips; RECOM
+R-78B5.0-1.0 (fits, 17.5 mm tall). A 1×22 of Würth or Samtec exists at distributors outside the owner's shops.
+
+**Reasoning:** Four days costs less than €7.37 and keeps the part the design names.
+
 ## 2026-12-09 — The tilt sensor's board sits on fits of 0.05 a side, the magnet stays on the tilt shaft
 
 **Decision:** S1-34 found the magnet 0.34 mm off the chip (root sum of squares of eight causes, `tilt_calc.py`)
