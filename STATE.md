@@ -46,6 +46,7 @@ written as a trial: `docs/briefs/S1-07.md` (run, with its report) and `docs/brie
 7. The first firmware spec (FW-01): four axes of step pulses on the ESP32-S3, with `firmware/include/pins.h` as given.
 
 ## Waiting for a run on hardware (gate 3, owner)
+- **Start at `tests/hardware/print-plan.md`:** one order for the first print of base, pan and tilt (S1-37).
 - Rev B bring-up: `tests/hardware/bringup-rev-b.md` (boards expected the first week of December).
 - Base shell fit test and first print: `tests/hardware/base-fit-test.md`.
 - Pan stage fit test and first build: `tests/hardware/pan-fit-test.md`.
