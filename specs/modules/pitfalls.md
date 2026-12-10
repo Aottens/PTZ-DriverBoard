@@ -9,6 +9,8 @@ P = `mechanica/pan/review/base-pan-blind-review.md` (base and pan stage); C = `m
 
 ## Bought parts are their whole envelope
 
+"Measured" here includes a size its maker, standard or datasheet fixes (`catalogue` in `mechanica/standard_parts.py`).
+
 - **PF-01** A motor's lead exit (header with its plug, or bushing with its wires' bend) is part of the motor's envelope,
   on the side where the measured motor has it. — T6 K1, P K2
 - **PF-02** A motor's room is sized on the measured motor's length plus its stated tolerance, with clearance on every

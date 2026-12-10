@@ -7,7 +7,7 @@ Rev B of the board is ordered at JLC: a cheap two-layer carrier for plug-in driv
 boards of which two assembled, €56.04 in all. Expected early December; nothing is measured yet.
 Rev A, which would have cost almost €400, is under the git tag `rev-a`. There is no firmware yet.
 The head is designed again from the ground on print, measure, adjust (`specs/modules/head-v2.md`); the first design
-of base, pan and tilt is reference. Next: the owner measures his parts, then a bare drive per axis is printed.
+of base, pan and tilt is reference. Next: the owner measures what no catalogue fixes, then a bare drive per axis.
 Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
 
 ## What works today
@@ -21,9 +21,9 @@ Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
 - `tests/hardware/bringup-rev-b.md`: the current-limited first power-up, for the owner to run on the real board.
 - `mechanica/rig/`: reference only, the test rig that was dropped before it was built.
 - Head v2 (`specs/modules/head-v2.md`): `mechanica/standard_parts.py` holds the fixed inputs (the board with its
-  connectors, the belts the owner's shops sell, a slot per bought part) and is red when a design reads a part not yet
-  measured; `tests/hardware/measure-sheet.md` is what the owner measures; `specs/modules/pitfalls.md` turns the first
-  design's review findings into rules.
+  connectors, the belts the owner's shops sell, each bought part's size from its maker, standard or datasheet) and is
+  red when a design reads a size not yet known; `tests/hardware/measure-sheet.md` is what is left for the owner to
+  measure; `specs/modules/pitfalls.md` turns the first design's review findings into rules.
 - **Reference only, the first design** (not built on, not printed): `mechanica/tilt/`, `mechanica/pan/` and
   `mechanica/base/` below.
 - `mechanica/tilt/`: a fifth pass of the tilt stage on the pan flange (a disc sole, an arm with the belt inside and a lid on its back, a round tilting disc with a quick-release clamp), built in Fusion by `build_tilt.py`, with its check, calculations

@@ -49,11 +49,19 @@ Not kept: every layout, outer size, clearance, fit and build script of `mechanic
 `mechanica/tilt/`; the checklists `tests/hardware/print-plan.md`, `base-fit-test.md`, `pan-fit-test.md`,
 `tilt-fit-test.md`. What their reviews found is in `specs/modules/pitfalls.md` as rules.
 
+## Fits
+
+A bought part's size comes from its maker, standard or datasheet where one fixes it (`catalogue` in
+`standard_parts.py`); the owner measures only the rest. Bearing seats and insert holes are printed at the catalogue
+size (an insert's hole is Ruthex's `hole`) and the part is pressed in: no interference and no clearance is designed
+into them, and a coupon is printed only when a part does not go in. The owner, 2026-12-10: "Ik heb altijd gewoon de
+maat geprint en vervolgens erin gedrukt. Het is plastic he... geen staal." No other fit is tighter than that.
+
 ## Phases
 
 | Phase | What | Ends in |
 | --- | --- | --- |
-| 0. Fixed inputs | `mechanica/standard_parts.py` holds the board, the stocked belts and a slot per bought part; the owner measures the parts (`tests/hardware/measure-sheet.md`); `specs/modules/pitfalls.md` holds the rules | the sheet filled in for what phase 1 reads |
+| 0. Fixed inputs | `mechanica/standard_parts.py` holds the board, the stocked belts and a slot per bought part, filled from the catalogue where one fixes it; the owner measures the rest (`tests/hardware/measure-sheet.md`); `specs/modules/pitfalls.md` holds the rules | the sheet filled in for what phase 1 reads |
 | 1. A bare drive per axis | per axis, on a flat printed plate with no housing: motor, 16T, belt, large pulley, bearings, shaft, magnet and sensor board, tensioner, hard stop; one geometry script per axis in `mechanica/v2/` | a print the owner assembles and measures: belt goes on and tensions, play at the output, sensor reading over the range, motor temperature at the hold current |
 | 2. The form | the measured bare drives go into the outer form, with base, board, cable route and camera mount, per group (cables, sensor, drive, camera mount) | coupons and parts the owner prints and measures, group by group |
 | 3. One blind review and the full print | one blind review of the whole head against `pitfalls.md` and the criteria; KRITIEK and BELANGRIJK fixed or accepted | the whole head printed and assembled by the owner |
@@ -74,8 +82,8 @@ printed one.
 | --- | --- | --- |
 | H2-01 | The board's outline, four holes and every connector (J-refs, the MCU and Ethernet modules) are read from `hardware/ptz-driver.kicad_pcb`, nowhere typed in | `python3 mechanica/standard_parts.py` prints them |
 | H2-02 | Every belt length in `GT2_6` comes from a page of a shop the owner accepts (`DECISIONS.md`, 2026-12-10), with shop, page and date | the assert on `SHOPS` in `standard_parts.py`; every belt the designs read printed ok or red |
-| H2-03 | Every dimension of a bought part a v2 design reads has a slot in `standard_parts.PARTS` and a row with the same key on the measure sheet | `standard_parts.py` is red on a slot missing from the sheet |
+| H2-03 | Every dimension of a bought part a v2 design reads has a slot in `standard_parts.PARTS`, either filled from a named catalogue source or, where none fixes it, a row with the same key on the measure sheet | `standard_parts.py` is red on an owner's slot missing from the sheet and on a catalogue slot still on it |
 | H2-04 | A v2 geometry script cannot use an unmeasured value: `measured()` raises `Unmeasured` on an empty slot | `standard_parts.py`'s self-check, and red on every `mechanica/v2/**/*_geom.py` that reads an empty slot |
-| H2-05 | Phase 0 is done when the slots phase 1 reads are measured: both motors, the bearings, the 16T, both sensor boards, the magnet, the M3 inserts | the owner fills in the sheet; `standard_parts.py` no longer lists those parts as unmeasured |
+| H2-05 | Phase 0 is done when the slots phase 1 reads are filled, from the catalogue or measured: the pan motor, the bearings, the 16T and belt, both sensor boards, the magnet (the tilt motor's lead exit waits until it is bought) | the owner fills in the sheet; `standard_parts.py` no longer lists those parts as unmeasured |
 | H2-06 | Every KRITIEK and BELANGRIJK finding of the first design's eight blind reviews is a rule in `pitfalls.md`, with its source | the index at the end of `pitfalls.md`; the phase 3 review checks it |
 | H2-07 | A v2 script over 300 lines is reported | `standard_parts.py` prints `warn` for it |

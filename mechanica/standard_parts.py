@@ -6,11 +6,14 @@ SHOPS: the shops the owner accepts (DECISIONS.md, 2026-12-10). A part or belt fr
 GT2_6: closed GT2 belts of 6 mm, by length in mm, with the accepted shop that lists it, its page and the day it was read.
   A length joins only from a shop page that was read; a search result is not enough.
 PCB_*: the Rev B board, read from hardware/ptz-driver.kicad_pcb; x east and y south from its north-west corner.
-PARTS: one slot per bought part's dimension, None until the owner measures it (tests/hardware/measure-sheet.md,
-  same key). A design script reads a slot only through measured(), which raises Unmeasured on an empty slot.
+PARTS: one slot per bought part's dimension, in mm. CATALOGUE fills every slot a maker, standard or datasheet fixes,
+  each with its source (marked `catalogue`); the rest is None until the owner measures it
+  (tests/hardware/measure-sheet.md, same key). A design script reads a slot only through measured(), which raises
+  Unmeasured on an empty slot.
 
-The check prints every belt as ok or red, every empty slot, and exits 1 when a v2 geometry script
-(mechanica/v2/**/*_geom.py) reads an empty slot, a counted belt is not stocked, or a slot is missing from the sheet.
+The check prints every belt as ok or red, every catalogue source and empty slot, and exits 1 when a v2 geometry script
+(mechanica/v2/**/*_geom.py) reads an empty slot, a counted belt is not stocked, an owner's slot is missing from the
+sheet or a catalogue slot is still on it.
 """
 import glob
 import os
@@ -57,41 +60,75 @@ def _board():
 
 PCB_SIZE, PCB_HOLES, PCB_HOLE_D, PCB_CONNECTORS = _board()   # connectors: ref -> (footprint, x, y, rotation in degrees)
 
-# Bought parts, in mm. Key = "<part>.<dimension>", as named and drawn in tests/hardware/measure-sheet.md.
+# The owner's slots: nothing published fixes them. Key = "<part>.<dimension>", as named and drawn in
+# tests/hardware/measure-sheet.md. A number he reports replaces its None.
 PARTS = dict.fromkeys((
-    # the owner's test motors, NEMA 17 (pan and tilt)
-    "motor_pan.square", "motor_pan.length", "motor_pan.boss_d", "motor_pan.boss_h", "motor_pan.shaft_d",
-    "motor_pan.shaft_len", "motor_pan.hole_pitch", "motor_pan.thread_depth",
+    # the owner's pan test motor, NEMA 17: what the NEMA standard leaves open
+    "motor_pan.length", "motor_pan.shaft_len", "motor_pan.thread_depth",
     "motor_pan.lead_w", "motor_pan.lead_h", "motor_pan.lead_out", "motor_pan.lead_from_back",
-    "motor_tilt.square", "motor_tilt.length", "motor_tilt.boss_d", "motor_tilt.boss_h", "motor_tilt.shaft_d",
-    "motor_tilt.shaft_len", "motor_tilt.hole_pitch", "motor_tilt.thread_depth",
+    # 17HS15-1504S1: the drawing leaves the lead bushing undimensioned (specs/modules/tilt.md, "The tilt motor as chosen")
     "motor_tilt.lead_w", "motor_tilt.lead_h", "motor_tilt.lead_out", "motor_tilt.lead_from_back",
-    # bearings
-    "bearing_pan.d", "bearing_pan.D", "bearing_pan.B",
-    "bearing_tilt.d", "bearing_tilt.D", "bearing_tilt.B",
-    "bearing_idler.d", "bearing_idler.D", "bearing_idler.B", "bearing_idler.flange_d", "bearing_idler.flange_t",
-    # GT2 16T motor pulley
-    "pulley_16t.bore", "pulley_16t.flange_d", "pulley_16t.flange_t", "pulley_16t.hub_d", "pulley_16t.hub_len",
+    # GT2 16T motor pulley: no accepted shop publishes a drawing, and makers differ
+    "pulley_16t.flange_d", "pulley_16t.flange_t", "pulley_16t.hub_d", "pulley_16t.hub_len",
     "pulley_16t.total_len", "pulley_16t.between_flanges",
-    # angle sensor boards and their magnet
+    "belt.t",   # published as 1.38 (generic GT2) and 1.52 (Gates): measured
+    # clone angle sensor boards and their magnet
     "sensor_tilt.w", "sensor_tilt.h", "sensor_tilt.t", "sensor_tilt.chip_dx", "sensor_tilt.chip_dy",
     "sensor_tilt.pads_from_edge", "sensor_tilt.hole_d", "sensor_tilt.hole_pitch",
     "sensor_pan.w", "sensor_pan.h", "sensor_pan.t", "sensor_pan.chip_dx", "sensor_pan.chip_dy",
     "sensor_pan.pads_from_edge", "sensor_pan.hole_d", "sensor_pan.hole_pitch",
     "magnet.d", "magnet.h",
-    # screws and inserts
-    "insert_m3.d", "insert_m3.len", "insert_m3_short.d", "insert_m3_short.len",
-    "insert_quarter.d", "insert_quarter.len", "insert_3_8.d", "insert_3_8.len",
-    "screw_m3_912.head_d", "screw_m3_912.head_h", "screw_m3_7991.head_d",
-    # plugs and cables of the head's harness
-    "plug_xh4.w", "plug_xh4.t", "plug_xh4.len", "plug_ph4.w", "plug_ph4.t", "plug_ph4.len",
-    "cable_motor.d", "cable_sensor.d",
     # camera, bracket and clamp (the owner's; the head is sized on an envelope, this is one example)
     "camera.w", "camera.h", "camera.d", "camera.thread_from_front", "camera.thread_from_side", "camera.lens_axis_h",
     "camera.lens_d", "camera.lens_len",
     "clamp.w", "clamp.l", "clamp.h", "clamp.knob_d", "clamp.knob_out",
     "bracket.leg_w", "bracket.leg_t", "bracket.len",
 ))
+
+# `catalogue` slots: source (with the day it was read) -> values. Bearing seats and insert holes are printed at these
+# sizes and the part is pressed in (specs/modules/head-v2.md, "Fits").
+CATALOGUE = {
+    # insert: d = d1, the knurl's outside; hole = d3; len = L. Ruthex's minimum wall W round the hole: M3 1.6,
+    # 1/4" 3.3, 3/8" 6.0; hole depth L + 1 minimum.
+    "Ruthex size table on ruthex.de (RX-M3x5.7, RX-M3Sx4.0, RX-1/4x6.4, RX-3/8x12.7), 2026-12-10": {
+        "insert_m3.d": 4.6, "insert_m3.len": 5.7, "insert_m3.hole": 4.0,
+        "insert_m3_short.d": 4.6, "insert_m3_short.len": 4.0, "insert_m3_short.hole": 4.0,
+        "insert_quarter.d": 8.7, "insert_quarter.len": 6.4, "insert_quarter.hole": 8.0,
+        "insert_3_8.d": 12.6, "insert_3_8.len": 12.7, "insert_3_8.hole": 11.9},
+    "SKF 61807 (6807), ISO dimension series 18; RS 207-6962, 2026-12-10": {
+        "bearing_pan.d": 35.0, "bearing_pan.D": 47.0, "bearing_pan.B": 7.0},
+    "SKF 61806 (6806), ISO dimension series 18; RS 207-6960, 2026-12-10": {
+        "bearing_tilt.d": 30.0, "bearing_tilt.D": 42.0, "bearing_tilt.B": 7.0},
+    "F623-ZZ datasheet, miniaturebearings.com.au, 2026-12-10": {
+        "bearing_idler.d": 3.0, "bearing_idler.D": 10.0, "bearing_idler.B": 4.0,
+        "bearing_idler.flange_d": 11.5, "bearing_idler.flange_t": 1.0},
+    # square is the maximum; boss_h the standard's deepest pilot (0.09 in), so a recess takes any NEMA 17
+    "NEMA ICS 16-2001, size 17 (aspina-group.com table; 31 mm pattern as on StepperOnline's drawing), 2026-12-10": {
+        "motor_pan.square": 42.3, "motor_pan.boss_d": 22.0, "motor_pan.boss_h": 2.3,
+        "motor_pan.shaft_d": 5.0, "motor_pan.hole_pitch": 31.0},
+    # length +-1; shaft_len from the mounting face, +-1; thread_depth is the minimum; mass in grams
+    "StepperOnline 17HS15-1504S1 product page and dimension drawing, 2026-12-10": {
+        "motor_tilt.square": 42.3, "motor_tilt.length": 39.0, "motor_tilt.boss_d": 22.0, "motor_tilt.boss_h": 2.0,
+        "motor_tilt.shaft_d": 5.0, "motor_tilt.shaft_len": 24.0, "motor_tilt.hole_pitch": 31.0,
+        "motor_tilt.thread_depth": 4.5, "motor_tilt.mass": 280},
+    "TinyTronics 001773, GT2 pulley 16T for a 5 mm shaft, 2026-12-10": {"pulley_16t.bore": 5.0},
+    "the 6 mm belts of GT2_6 above": {"belt.w": 6.0},
+    "ISO 4762 (DIN 912) M3, accu-components.com SSC-M3-20-A2, 2026-12-10": {
+        "screw_m3_912.head_d": 5.5, "screw_m3_912.head_h": 3.0},
+    "DIN 7991 M3 table, boltsparts.github.io, 2026-12-10": {"screw_m3_7991.head_d": 6.0},
+    # w, t (over the rib), len = the housing alone
+    "JST eXH.pdf p.4, XHP-4, read 2026-12-04 (specs/modules/headboard.md)": {
+        "plug_xh4.w": 12.3, "plug_xh4.t": 5.95, "plug_xh4.len": 7.5},
+    "JST ePH.pdf p.3, PHR-4, read 2026-12-04 (specs/modules/headboard.md)": {
+        "plug_ph4.w": 9.8, "plug_ph4.t": 4.5, "plug_ph4.len": 6.85},
+    # upper bound, not a measured cable: four wires of the thickest insulation the contact takes, (1 + sqrt 2) x OD
+    "JST's largest insulation, XH 1.9 and PH 1.5 mm, as a bundle of four": {
+        "cable_motor.d": 4.6, "cable_sensor.d": 3.6},
+}
+for _source, _dims in CATALOGUE.items():
+    assert not PARTS.keys() & _dims.keys(), "a slot filled twice: %s" % _source
+    PARTS.update(_dims)
+FROM_CATALOGUE = {k for d in CATALOGUE.values() for k in d}
 
 
 SCRIPT_WARN = 300   # lines; head-v2.md H2-07
@@ -102,7 +139,7 @@ class Unmeasured(LookupError):
 
 
 def measured(key):
-    """The owner's number for a slot; raises Unmeasured while the slot is empty."""
+    """A slot's number, from the catalogue or the owner; raises Unmeasured while the slot is empty."""
     if PARTS[key] is None:
         raise Unmeasured("Unmeasured: %s (tests/hardware/measure-sheet.md)" % key)
     return PARTS[key]
@@ -147,15 +184,19 @@ if __name__ == "__main__":
                 name, length, max((x for x in GT2_6 if x < length), default="-"),
                 min((x for x in GT2_6 if x > length), default="-"), "" if counted else "  (reference, not counted)"))
     empty = [k for k, v in PARTS.items() if v is None]
-    print("\n%d of %d part slots unmeasured:" % (len(empty), len(PARTS)))
+    print("\ncatalogue:")
+    for source, dims in CATALOGUE.items():
+        print("     %2d  %s" % (len(dims), source))
+    print("\n%d of %d part slots unmeasured (%d from the catalogue):" % (len(empty), len(PARTS), len(FROM_CATALOGUE)))
     for part in dict.fromkeys(k.split(".")[0] for k in empty):
         print("     %-15s %s" % (part, ", ".join(k.split(".")[1] for k in empty if k.startswith(part + "."))))
     with open(os.path.join(ROOT, "tests", "hardware", "measure-sheet.md")) as f:
         sheet = f.read()
     for key in PARTS:
-        if "`%s`" % key not in sheet:
+        if ("`%s`" % key in sheet) == (key in FROM_CATALOGUE):
             red += 1
-            print("red  slot %s is not on tests/hardware/measure-sheet.md" % key)
+            print("red  slot %s %s tests/hardware/measure-sheet.md"
+                  % (key, "is from the catalogue but still on" if key in FROM_CATALOGUE else "is not on"))
     for script in sorted(glob.glob(os.path.join(HERE, "v2", "**", "*_geom.py"), recursive=True)):
         run = subprocess.run([sys.executable, script], capture_output=True, text=True)
         reads = [l for l in (run.stdout + run.stderr).splitlines() if "Unmeasured:" in l]

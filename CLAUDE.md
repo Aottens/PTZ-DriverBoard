@@ -147,9 +147,12 @@ and then only the owner orders:
   prints (a coupon or a part) and a measurement the owner reports. No new design pass without a measurement or a
   print that asks for it.
 - **Design fits for FDM:** start at 0.2–0.3 mm of clearance, set the value with a stepped coupon on the owner's
-  P1S, and give the part something to adjust. Never a fit tighter than the printer's scatter.
+  P1S, and give the part something to adjust. Never a fit tighter than the printer's scatter. Bearing seats and
+  insert holes are the exception: printed at the catalogue size and pressed in, with a coupon only when a part does
+  not go in.
 - **Standard parts are fixed inputs.** `mechanica/standard_parts.py` holds the belt lengths a normal EU shop
-  stocks and the Rev B board's outline and holes. The design goes towards these; it exits 1 on any other belt.
+  stocks, the Rev B board's outline and holes, and every bought part's size a maker, standard or datasheet fixes;
+  the owner measures only the rest. The design goes towards these; it exits 1 on any other belt.
 - **Each build's report gives the owner pictures and one paragraph, in plain Dutch,** "wat is er veranderd en
   waarom".
 - **Calculate first, Fusion second.** The module's geometry script (`mechanica/<module>/*_geom.py`) holds
