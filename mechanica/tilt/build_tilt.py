@@ -56,7 +56,7 @@ PARAMS = [
     ("magnet_pocket_d", tg.POCKET_D, "Tilt: pocket in the shaft's spigot for the 6 mm magnet"),
     ("stop_fit", 0.2, "Tilt: per side round a stop filler in its groove"),
     ("hook_fit", tg.HOOK6["fit"], "Tilt: between the lid's tongue and the lip under the head (fit test)"),
-    ("post_fit", 0.15, "Tilt: per side between the sensor bridge's collars and its two posts: more lets the chip sit off the axis"),
+    ("post_fit", tg.POST_FIT6, "Tilt: per side between the sensor bridge's collars and its two posts: more lets the chip sit off the axis (S1-34: 0.05, the fit test's coupons print 0.0, 0.05, 0.10)"),
 ]
 
 # --- form F174S ---------------------------------------------------------------------------------------------------------------------
@@ -430,6 +430,11 @@ def build_rest(root, design):
              brick(c0 + ch - nw, ay + deep, az0, c0 + ch + 0.01, ay + deep + nl, az1),
              op(brick(c0 - 0.01, ay - cw_ - (ch + cw_), az0, c0 + ch + cw_, ay - cw_ + 0.01, az1), INTER, half((c0, ay - cw_ - (ch + cw_), 0), (1, -1, 0)))]
     join(arm, *[inside(b) for b in adds])
+    # the lead slot (S1-32, R3): through the east rail and its thick end, from the window back to the plate, LEAD_SLOT6 high about the middle of the motor's travel: the motor's lead bushing goes in along it, tail first
+    lead_z = H - sum(SLOT) / 2
+    lead = [brick(RAIL_IN - 0.1, wall + wl - 0.01, lead_z - tg.LEAD_SLOT6 / 2, RAIL_OUT + 0.1, ey1, lead_z + tg.LEAD_SLOT6 / 2),
+            brick(RAIL_IN - 0.1, ey1 - 0.01, lead_z - tg.LEAD_SLOT6 / 2, FIN_OUT + 0.1, pl0 + 0.01, lead_z + tg.LEAD_SLOT6 / 2)]
+    cut(arm, *lead)
     blocks = [op(brick(s * FIN_IN, by0, TOP, s * INNER, R + 5, bz), INTER, half((0, by0, FLANGE_Z), (0, -1, 1))) for s in (1, -1)]   # the lid's screw bosses: their faces are the lid's inside
     boss = op(brick(tg.SADDLE6["west"], face_y, sz0, INNER, ry, sz1), INTER, half((INNER, face_y, 0), (-1, -1, 0)))   # the strain relief's boss (TLT-44), its own wall closes the slot's west side (S1-23)
     join(arm, *[op(b, INTER, copy(env)) for b in blocks + [boss]])
@@ -469,9 +474,18 @@ def build_rest(root, design):
     op(channel, INTER, brick(-100, -100, -5, rise_x[1], 100, 50))                # it ends in the rise: the wall to the joint's counterbore at (38, 16)
     join(channel, brick(rise_x[0], rise_y[0], UNDER, rise_x[1], rise_y[1], TOP + 1))
     seat_j = UNDER + tg.JOINT4_HEAD + DZ                                         # 10.5: the joint's heads, 6 mm of M3 x 16 in the arm
+    # the channel's floor (S1-33, TLT-04): CH6_FLOOR thick from the flange's face, from a straight edge MOUTH6[0] from the pan axis (square to the channel, so the sole prints it as a plain bridge from wall to wall)
+    # to the boss's edge, where the skin goes on. The edge is rounded MOUTH_R6 above and broken SOLE_MOUTH6 below; a 45 degree gusset in each lower corner before the edge
+    ms6, mg6, m06 = tg.MOUTH6
+    fl6, rr6 = tg.CH6_FLOOR, tg.MOUTH_R6
+    cpt = lambda u, v, z: (c * u - sn * v, sn * u + c * v, z)                    # a point in the channel's frame (along, across, z from the flange) in the model's
+    floor6 = op(slab(cpt(ms6 + 40.0, 0, (fl6 - 1.0) / 2), along, across, (80.0, 40.0, fl6 + 1.0)), INTER, up(0, 0, -2.0, fl6 + 1.0, BOSS_D))
+    cut(floor6, cut(slab(cpt(ms6 + rr6 / 2 - 0.005, 0, fl6 - rr6 / 2 + 0.005), along, across, (rr6 + 0.01, 40.0, rr6 + 0.01)), rod(cpt(ms6 + rr6, -25.0, fl6 - rr6), cpt(ms6 + rr6, 25.0, fl6 - rr6), 2 * rr6)),   # the round
+        op(slab(cpt(ms6 + sm / 2, 0, sm / 2), along, across, (sm + 0.02, 40.0, sm + 0.02)), INTER, half(cpt(ms6 + sm, 0, 0), (c, sn, 1))))                                                   # the break
+    gussets = [op(slab(cpt((m06 + ms6) / 2, s * (cw / 2 - mg6 / 2 + 0.025), mg6 / 2), along, across, (ms6 - m06, mg6 + 0.05, mg6)), INTER, half(cpt(m06, s * (cw / 2 - mg6), 0), (s * sn, -s * c, 1))) for s in (1, -1)]
     cut(sole,
-        cut(channel, skin),
-        up(0, 0, -2.0, top6, sb),                                                # the bore: 16.6, not the pan shaft's 18 (S1-29)
+        cut(cut(channel, skin), copy(floor6)),
+        cut(up(0, 0, -2.0, top6, sb), copy(floor6)),                             # the bore: 16.6, not the pan shaft's 18 (S1-29); the floor's edge stays where MOUTH6 puts it
         *[up(x, y, -2.0, tg.FOOT_HEAD + 0.01, m3) for x, y in SIX], *[up(x, y, tg.FOOT_HEAD, TOP + 1, 6.5) for x, y in SIX],   # six M3 x 12 DIN 912 (TLT-02)
         *[up(x, y, UNDER - 1, TOP + 1, m3) for x, y in tg.JOINT5], *[up(x, y, UNDER - 1, seat_j, 6.0) for x, y in tg.JOINT5],   # the joint: M3 x 16 DIN 912 from below
         *[up(x, y, TOP - 4.3, TOP + 1, 4.2) for x, y in tg.PINS5])
@@ -479,6 +493,7 @@ def build_rest(root, design):
     # the channel above it, printed over air). Its mouth to the pan's bore is broken all round; in the gap the cables turn over the pan flange's chamfer
     ga, gb = (math.radians(ang + sgn * tg.SPIGOT_GAP6) for sgn in (-1, 1))
     gap = lambda: op(up(0, 0, -sh - 0.1, 0, P["yoke_spigot_d"] + 2.0), INTER, half((0, 0, 0), (math.sin(ga), -math.cos(ga), 0)), half((0, 0, 0), (-math.sin(gb), math.cos(gb), 0)))
+    join(sole, *gussets)
     cut(sole, gap())                                                             # and what the channel left of the form's own spigot beside it: two feathered ends
     join(sole, cut(up(0, 0, -sh, 0, P["yoke_spigot_d"]), up(0, 0, -2.0, 1.0, sb), up(0, 0, -sh - 0.01, -sh + sm, sb + 2 * sm + 0.02, sb), gap()))
 
@@ -514,12 +529,11 @@ def build_rest(root, design):
         *[slot_z(s * tg.PLATE5_SCREW[0], pl0 - 0.1, pl1 + 0.1, zm + z - (H - SLOT[0]), zm + z - (H - SLOT[1]), m3) for s in (1, -1) for z in PLATE_Z])
     bd = BOARD
     stem, stem_lo = tg.BRIDGE_STEM5[0], FEET[0][1] - 3.5                        # |x| 15.5, z 81.5
-    nx, nz = tg.BRIDGE_NOTCH6
+    bw, bh = tg.SENSOR_BOARD[0] / 2 + tg.BOARD_FIT6, tg.SENSOR_BOARD[1] / 2 + tg.BOARD_FIT6   # the board's slot, BOARD_FIT6 a side all round (S1-34); open to the east, the board slides in from there; no header and no notch (S1-35)
     bridge = join(brick(-stem, b0, stem_lo, stem, b1, 113.5), brick(-13.7, b0, 113.4, 13.7, b1, H + 13.7),
-                  cut(brick(-13.7, bd - LIP, H - 13.7, 11.7, b0 + 0.01, H + 13.7), brick(-11.7, bd, H - 11.7, 12.0, b0 + 0.02, H + 11.7)),   # the board's slot
+                  cut(brick(-13.7, bd - LIP, H - 13.7, bw, b0 + 0.01, H + 13.7), brick(-bw, bd, H - bh, bw + 0.3, b0 + 0.02, H + bh)),   # the board's slot
                   *[ring(tg.POST5_D / 2 + P["post_fit"], 5.5, b0 - 2.5, b0 + 0.01, x, z - H) for x, z in FEET])
     cut(bridge, ax(0, 0, bd - LIP - 0.1, bd + 0.1, 10.4),                       # the chip looks through here
-        brick(nx, bd - LIP - 0.1, H + nz, 40.0, b1 + 0.1, H + 20.0),            # the header's notch, open east and up
         *[ax(x, z - H, b0 - 0.1, b1 + 0.1, m3) for x, z in FEET], *[ax(x, z - H, b1 - 1.45, b1 + 0.01, m3, 6.3) for x, z in FEET])
     bx = stem                                                                   # clip B on the stem's east edge
     bz0 = H + tg.CLIP6["b_z"] - clong / 2                                       # 104.5
@@ -539,13 +553,26 @@ def build_rest(root, design):
     # --- the stop's fillers, the shims, the fit pieces ---
     sf = P["stop_fit"]
     fillers = [("print 8: one for each 15 degrees a stop comes in", loose(sector(90 - 7.3, 90 + 7.3, g0 + sf, g1 - sf, XI + 0.1, XI + gd - sf)))]
-    shim = loose(cut(brick(-11.4, b0 - tg.SHIM, H - 11.4, 11.4, b0, H + 11.4), ax(0, 0, b0 - 1, b0 + 1, 12.0)))
+    wz, wx = tg.WIRE_CH6                                                        # the shims behind the board are slotted for the wires' soldered joints (S1-35): |z| <= wz, from x = -wx to their east edge
+    shim = loose(cut(brick(-11.4, b0 - tg.SHIM, H - 11.4, 11.4, b0, H + 11.4), ax(0, 0, b0 - 1, b0 + 1, 12.0), brick(-wx, b0 - tg.SHIM - 0.1, H - wz, 11.5, b0 + 0.1, H + wz)))
     fit_clamp = loose(cut(brick(-34.0, D1, H - 26.0, 10.0, FL, H + 26.0), *[ax(x, z, D1 - 0.1, FL + 0.1, P["clamp_side_hole_d"]) for x, z in SIDE]))
     fit_bearing = loose(cut(ax(0, 0, f0, f1 + 3.0, 50.0), ax(0, 0, f0 - 0.1, f1, 42.0 + fit), ax(0, 0, f1 - 0.01, f1 + 1.5, 39.0, tg.RIB5_BORE), ax(0, 0, f1 + 1.49, f1 + 3.1, tg.RIB5_BORE)))
+    # the sensor bridge's fit coupons (S1-34, POST_STEPS6): collars on a post and the board's slot, at 0.0, 0.05 and 0.10 a side, loose beyond the other fit pieces. Sizes as the bridge's own: the collar Ø11 x 2.5,
+    # the slot's lip, depth and open east side; the post is a stub of the arm's
+    pd, depth, cx0 = tg.POST5_D, b0 - bd, LOOSE_X + 100.0
+    fit_collar = [(f"collar, {st:.2f} a side", cut(ax(cx0 + 14.0 * i, 0, 0, 2.5, 11.0), ax(cx0 + 14.0 * i, 0, -0.1, 2.6, pd + 2 * st))) for i, st in enumerate(tg.POST_STEPS6)]
+    fit_post = [("post, a stub of the arm's", join(ax(cx0 - 20.0, 0, 0, 1.5, 14.0), ax(cx0 - 20.0, 0, 1.4, 8.0, pd)))]
+    fit_slot = []
+    for i, st in enumerate(tg.POST_STEPS6):
+        x, w_ = cx0 + 32.0 * i, tg.SENSOR_BOARD[0] / 2 + st
+        fit_slot.append((f"slot, {st:.2f} a side", cut(brick(x - 13.7, -LIP, H - 40.0 - 13.7, x + w_, depth + 0.01, H - 40.0 + 13.7), brick(x - w_, 0, H - 40.0 - w_, x + w_ + 0.3, depth + 0.02, H - 40.0 + w_), ax(x, -40.0, -LIP - 0.1, 0.1, 10.4))))
     for name, b in (("print_tilt_sole", sole), ("print_tilt_arm", arm), ("print_tilt_back_lid", lid), ("print_tilt_disc", disc), ("print_tilt_disc_L", disc_l), ("print_tilt_motor_plate", plate),
                     ("print_tilt_sensor_bridge", bridge), ("print_tilt_saddle", saddle), ("print_tilt_spacer", spacer), ("print_tilt_sensor_shim", shim), ("print_tilt_fit_clamp", fit_clamp), ("print_tilt_fit_bearing", fit_bearing)):
         add(name, [(name[len("print_tilt_"):], b)])
     add("print_tilt_spacer_trim", trims)
+    add("print_tilt_fit_collar", fit_collar)
+    add("print_tilt_fit_post", fit_post)
+    add("print_tilt_fit_slot", fit_slot)
     add("print_tilt_stop_filler", fillers)
     for i, pt in enumerate(tg.PINS5):
         add(f"print_tilt_joint_pin_{i + 1}", [("pin", up(*pt, TOP - 4.0, TOP + 4.0, 4.0))])
@@ -617,12 +644,14 @@ def build_rest(root, design):
 
     # --- references ---
     motors, a = [], tg.MOTOR_SQ / 2
-    for label, c_ in (("7.5:1", C75), ("6.5:1", C65), ("slot upper end", SLOT[0]), ("slot lower end", SLOT[1])):
+    for label, c_ in (("7.5:1", C75), ("6.5:1", C65), ("slot upper end", SLOT[0]), ("slot lower end", SLOT[1]), ("slot middle", sum(SLOT) / 2)):
         zc = H - c_
         m = op(brick(-a, m0, zc - a, a, m1, zc + a), INTER, slab((0, (m0 + m1) / 2, zc), (1 / math.sqrt(2), 0, 1 / math.sqrt(2)), (0, 1, 0), (tg.MOTOR_DIAG, m1 - m0, tg.MOTOR_DIAG)))
         cut(m, *[rod((sx, m1 - 4.5, zc + sz_), (sx, m1 + 0.1, zc + sz_), 3.2) for sx in (-SCREW_X, SCREW_X) for sz_ in (-SCREW_X, SCREW_X)])   # its four tapped holes
-        motors.append((f"tilt motor {label}", join(m, rod((0, m1, zc), (0, m1 + 2.0, zc), 22.0), rod((0, m1, zc), (0, m1 + tg.MOTOR_SHAFT, zc), 4.9))))
-    add("ref_tilt_motor", motors, hide=(1, 2, 3))
+        bat, bsq, bout = tg.LEADS6                                              # the lead bushing (S1-32, ASSUMED size): in the middle of the east face, bat from the tail's end, bout proud of it
+        bush = brick(a - 0.1, m0 + bat - bsq / 2, zc - bsq / 2, a + bout, m0 + bat + bsq / 2, zc + bsq / 2)
+        motors.append((f"tilt motor {label}", join(m, bush, rod((0, m1, zc), (0, m1 + 2.0, zc), 22.0), rod((0, m1, zc), (0, m1 + tg.MOTOR_SHAFT, zc), 4.9))))
+    add("ref_tilt_motor", motors, hide=(1, 2, 3, 4))
     belts = []
     for name, c_ in (("7.5:1", C75), ("6.5:1", C65)):                         # the belt's back, 1.6 thick, the motor at the end of its tension travel
         teeth, length = SETUPS[name]
@@ -632,10 +661,7 @@ def build_rest(root, design):
         spans = [slab((s * cb * (r1_ + r2_ - 1.6) / 2, BELT_Y, H - d / 2 - sb * (r1_ + r2_ - 1.6) / 2), (s * sb, 0, cb), (0, 1, 0), (d * cb, 6.0, 1.6)) for s in (1, -1)]
         belts.append((f"belt {name}: {length} mm on the {teeth}T", join(ring(r1_ - 1.6, r1_, BELT_Y - 3.0, BELT_Y + 3.0), ring(r2_ - 1.6, r2_, BELT_Y - 3.0, BELT_Y + 3.0, 0, -d), *spans)))
     add("ref_tilt_belt", belts, hide=(1,))
-    hz = H + tg.HDR5_Z
-    add("ref_tilt_sensor_board", [("board 23 x 23, gap 0.5 mm: all five shims behind it", brick(-11.5, bd, H - 11.5, 11.5, bd + 1.6, H + 11.5)), ("chip", brick(-2.5, bd - tg.CHIP_H, H - 2.0, 2.5, bd, H + 2.0)),
-                                  ("header S4B-XH-A, side entry", brick(tg.HDR_MX - 9.2, bd + 1.6, hz - 6.2, tg.HDR_MX, bd + 7.7, hz + 6.2)),
-                                  ("plug XHP-4, mated", brick(tg.HDR_MX, bd + 1.65, hz - 6.15, tg.HDR_MX + 5.1, bd + 7.6, hz + 6.15))])
+    add("ref_tilt_sensor_board", [("board 23 x 23, the cable soldered to it (no header, S1-35); the shims behind it", brick(-11.5, bd, H - 11.5, 11.5, bd + 1.6, H + 11.5)), ("chip", brick(-2.5, bd - tg.CHIP_H, H - 2.0, 2.5, bd, H + 2.0))])
     near = XI - tg.STACK5                                                       # -21.5: the camera's near side
     add("ref_tilt_swing", [(f"camera's swing, r {tg.SWING_R:.0f}, from the clamp's face to the far side of a camera {tg.CAMERA_W[1]:.0f} wide (TLT-08)", rod((0, far, H), (0, near - tg.CAMERA_W[1], H), 2 * tg.SWING_R))])
     bw, bt, bu, bl = tg.BRACKET
@@ -649,15 +675,17 @@ def build_rest(root, design):
     pw, pt_, plen = 12.3, 5.95, 7.5                                              # XHP-4 (JST eXH.pdf p.4)
     mid_y = sum(rise_y) / 2
     add("ref_tilt_plug", [("1 in the pan bore, upright", slab((0, -1.5, -3.0), (1, 0, 0), (0, 0, 1), (pw, plen, pt_))),
-                          ("2 flat in the channel, on the flange", slab((c * 16.0, sn * 16.0, pt_ / 2 + 0.3), (-sn, c, 0), (c, sn, 0), (pw, plen, pt_))),
+                          ("2 flat in the channel, on the flange", slab((c * 16.0, sn * 16.0, tg.CH6_FLOOR + pt_ / 2 + 0.3), (-sn, c, 0), (c, sn, 0), (pw, plen, pt_))),
                           ("3 rising through the sole into the east bay", slab((sum(rise_x) / 2, mid_y, 12.5), (1, 0, 0), (0, 1, 0), (pt_, pw, plen)))])
     # the wires that lie still, from the top of the rise: --cables' points, through the strain relief's slot and the two clips of --details.
     # S1-25: the runs are tilt_geom.wires6's points as they stand (the motor at 7.5:1's running centres): each cable straight up through the slot and over the boss's top; the sensor's goes on through the clips
     ax_c, bx_c = (c0 + ch / 2, ay + 1.7), (bx + cw_ + ch / 2, floor + 1.7)
     w6 = tg.wires6(FM, H - C75)
     run = lambda k: [q for _, q in w6[k][1]]
-    runs = [(3.9, run("tilt motor")), (3.9, run("camera")),                    # through the window; out of the port, at its top
-            (3.1, run("tilt sensor") + [(*ax_c, az0), (*ax_c, az1 + 1.7), (*bx_c, bz0 - 2.0), (*bx_c, bz0 + clong + 2.0), (tg.HDR_MX + 5.1 + 1.6, bd + 4.65, H + tg.HDR5_Z)])]
+    mw = run("tilt motor")                                                      # through the window and on to the lead bushing's face (S1-36): its last point, 0.05 off the face
+    sw_y = (bd + 1.6 + b0) / 2                                                  # the sensor's cable ends in the shims' slot behind the board, east of the bridge plate (the four wires go on to the pads, S1-35)
+    runs = [(3.9, mw[:-1] + [(tg.MOTOR_SQ / 2 + tg.LEADS6[2] + 3.9 / 2 + 0.05, mw[-1][1], mw[-1][2])]), (3.9, run("camera")),                    # through the window; out of the port, at its top
+            (3.1, run("tilt sensor") + [(*ax_c, az0), (*ax_c, az1 + 1.7), (*bx_c, bz0 - 2.0), (*bx_c, bz0 + clong + 2.0), (bx_c[0], bx_c[1], H + tg.SENS_EXIT_Z), (bx_c[0], sw_y, H + tg.SENS_EXIT_Z)])]
     wires = [b for dia, pts in runs for b in [tb.createSphere(wp(*p), cm(dia / 2)) for p in pts[1:-1]] + [rod(p, q, dia) for p, q in zip(pts, pts[1:])] + [tb.createSphere(wp(*pts[0]), cm(dia / 2))]]
     add("ref_tilt_wires", [("cables: trunk, motor, camera, sensor", join(*wires))])
 

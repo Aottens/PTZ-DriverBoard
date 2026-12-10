@@ -114,11 +114,14 @@ parameters: **print and try the pan stage's `fit_journal` and `fit_key` first**,
 | `saddle` | flat, on its back (-z) | 13 x 8.5 mm, 9 high | The strain relief behind the boss; M3 x 16 into a standard insert. Fit print first |
 | `spacer`, `spacer_trim` | flat | Ø34.5 x 35.1 | Between the bearings' inner rings; four trim lengths 34.9 to 35.3 |
 | `disc_L` | the camera's face down | Ø94, 14.5 high | The second disc, position L |
-| `sensor_shim` | flat; print 7 | 23 × 23 × 0.5 | |
+| `sensor_shim` | flat; print 7 | 23 × 23 × 0.5 | Slotted for the board's soldered wires: \|z\| ≤ 5.5 from x −10.3 to the east edge (`WIRE_CH6`, S1-35) |
 | `stop_filler` | flat; print 8 | 10.5 × 4.9 × 3.7 | |
 | `joint_pin_1`, `_2` | standing | Ø4 × 8 | |
 | `fit_clamp` | flat | 44 × 52 × 5 | The disc's floor under the clamp: hole pattern, thread depth |
 | `fit_bearing` | open side down | Ø50 × 10 | One bearing seat with its shoulder, as it prints in the arm |
+| `fit_collar` | flat, -y down | three rings Ø11 × 2.5 | The bridge's collar at 0.00, 0.05 and 0.10 a side on `fit_post` (S1-34, `POST_STEPS6`); the snug one that goes on by hand is kept |
+| `fit_post` | base down | Ø14 × 8 | A stub of the arm's post (Ø7.0) for the collar rings |
+| `fit_slot` | lip down | three frames 27 × 27 × 4.6 | The bridge's board slot at 0.00, 0.05 and 0.10 a side: the owner's board must slide in from the east (S1-34) |
 
 ## Support
 
@@ -139,7 +142,8 @@ plus 101.9, the bed is y 9.5 for the arm) and from `tilt_geom.py --details --dri
 | `arm` | 6.8 | 332 | none: the boss's front is one plane on 45° (`--details`, 2: x 27.8 to 44.0, y 16.3 to 32.5), stair-stepped but unsupported |
 | `arm` | 7.0 | 293 | none, on the evidence of `fit_bearing`: the roof of the front bearing's seat (Ø42, 7.0 deep) is a bridge of 35 mm; print `fit_bearing` first. If its shoulder sags, add support in the seat: that is a tool's choice, not a change of shape |
 | `arm` | 7.8 | 28 each, 2 | none: the roof of a joint insert hole (Ø4.0, round, at x ±38, y 16), a bridge of 4 mm |
-| `arm` | 15.0 | 87 | none: the roof of the east rail's window (y 24.5, x 22.1 to 25.1), a bridge of 29.0 mm, 1.0 under the 30 limit. If it sags the window is the layout's (S1-25's) |
+| `arm` | 18.0 | 16 each, 2 | none (S1-36): the roof of the east rail's window (now 15.0 long, to y 27.5), left in two pieces either side of the lead slot (z 43.70 .. 52.20): each a bridge of 3.0 to 5.2 mm across x 22.1 to 25.1 |
+| `arm` | 45.0 | 14 | none (S1-36): the fin's front end (x 31.0 to 32.6, y 54.5) where the lead slot cuts the flare away under it: 1.6 × 8.5 mm, a bridge of 1.6 mm |
 | `arm` | 26.8 | 28 each, 2 | none: the roof of a joint insert hole, as at 7.8 (y 35) |
 | `arm` | 31.1 | 374 each, 2 | none: the rails' thick ends on 45° (x 25.15 to 29.95, y 40.6 to 45.4, `--details`) |
 | `arm` | 40.8 | 28 each, 2 | none: the roof of a joint insert hole, as at 7.8 (y 49) |
@@ -174,6 +178,8 @@ plus 101.9, the bed is y 9.5 for the arm) and from `tilt_geom.py --details --dri
 | `sole` | 4.3 | 14 each, 2 | none: the roof of a pin's hole (Ø4.2), a bridge of 4 mm |
 | `sole` | 14.0 | 24 each, 6 | none: the roof of a foot screw's counterbore (Ø6.5), a bridge of 6.5 mm |
 | `sole` | 16.3 | 237 | none: the roof of the rise through the sole, a bridge of 12.6 mm |
+| `sole` | 18.9 | 353 | none (S1-36, TLT-04): the channel's floor (`CH6_FLOOR` 1.6, `MOUTH6`), a bridge of 16 mm wall to wall, 23 mm long; the sole prints top down. Its edge at 8.0 from the pan axis is rounded 1.2 (`MOUTH_R6`) on the side that prints last. **Unproven: fit test**, how the bridge and the round print |
+| `sole` | 18.3 | 7 each, 2 | none (S1-36): the gussets in the floor's lower corners, 45° from the wall (`MOUTH6`, leg 2.2): a corbel of 2.2 mm, no overhang steeper than 45° |
 
 ## Thin places
 
@@ -189,6 +195,7 @@ whether the place is **an edge** (no wall, nothing to do), **by design** (a numb
 | `arm` | 0.21 to 1.00 | by design, accepted: the rib's three Ø3 holes for the bearing punch (x ±16 and 0, y 17 to 51) run into the rib's bore of Ø36 and break through at their rims (0.21 at two places); the holes reach the outer ring's face on purpose (Service, bearings out). **Unproven: fit test** |
 | `arm` | 0.27 to 0.51 | edge: the rim of the upper punch hole and the post's root where the jack's slot cuts between the posts (x ±1.3, 0, y 17 to 51; x ±31.4 to 36.0, y 73 to 78); a rim, no wall |
 | `arm` | 0.35 to 0.50 | edge: one sample at the rail's window rim (x 22.5, y 12.6) and the east side of the boss's slot; no wall |
+| `arm` | 1.16 to 1.16 | edge (S1-36): the flare's 45° tip beside the lead slot (x 31.5 to 32.0, y 53.4 to 53.9); the rail's wedge and the fin's inside face meet on a line, a wall read along a slanted normal |
 | `arm` | 1.00 to 1.02 | by design: 1.0 of roof over the end of a joint insert hole (x ±36 to 40, z 130.4 to 131.4: the flange to z 29.5, the inserts to 28.5), over the plate's and the lid's inserts (y 47 to 54; x 31.5 to 39.7) and under the lid's hook (y 72 to 85). 0.6 under 1.6; **accepted: the insert needs the depth, the roof is 5 layers at 0.2** |
 | `arm` | 1.49 to 1.54 | accepted, 0.1 under: the posts' roots beside the jack's slot (x ±8.5 to 15.5, y 69.7 to 75.6), the jack bolt's bore and the boss's slot wall; `--drive`'s own line reads them as 3.49 of block, the check reads the short way across the post |
 | `back_lid` | 0.05 to 1.00 | edge: the lid's seam all round (0.4) and the tongue's and bead's edges; the lid is 3.0 thick (`--details` 1). A rim of 1.0 stays at the bead's flat (0.7 long): **unproven: fit print of the hook** |
@@ -200,9 +207,13 @@ whether the place is **an edge** (no wall, nothing to do), **by design** (a numb
 | `saddle` | 1.28 to 1.28 | accepted, 0.3 under: one place beside the screw's hole where the 45° west side meets the notch; the saddle is a fit print first (spec, `--details` 2) |
 | `sensor_bridge` | 0.40 to 1.22 | by design: the 0.5 mm lip before the board (`--sensor`) and clip B's nibs (0.5 × 0.8, `--details` 4): two to four layers, as the layout has them; the posts' collars read as edges |
 | `sensor_shim` | 0.50 to 0.50 | by design: the shim is 0.5 mm thick (TLT-19); five of them move the gap |
+| `sensor_shim` | 1.10 to 1.10 | by design (S1-36): the shim's west strip beside the wire slot (x −11.4 to −10.3, `WIRE_CH6`); the shim is 0.5 thick anyway |
+| `fit_slot` | 0.50 to 0.50 | by design (S1-36): the 0.5 mm lip before the board, as the bridge's (`sensor_bridge` above) |
+| `fit_post` | 1.50 to 1.50 | by design (S1-36): the stub's base of 1.5, a test piece |
 | `shaft` | 0.07 to 1.40 | edge: the key grooves' and the nut pockets' rims and the spigot's step (0.07); the nut pockets leave 1.6 to the bore and 1.9 to the outside (`--drive` B). The 1.40 is the journal's groove floor |
 | `sole` | 1.59 to 1.59 | not under: the spigot, a ring 1.6 wide (Ø19.8 round the sole's bore of Ø16.6, `SPIGOT6`, `SOLE_BORE6`) read 0.01 short on the STL's facets. It is left out 75° to each side of the channel (S1-30, `SPIGOT_GAP6`; 210° left, radial ends) and its mouth is broken 0.3. S1-28's film of 0.11 is gone: measured on S1-30's build (`tilt_geom.py --cables`, "sole's spigot", two lines) |
 | `sole` | 0.60 to 0.60 | by design: the skin of 0.6 mm that closes channel and rise towards the pan cover (fourth review B7), one and a half lines of the 0.4 nozzle; **unproven: fit test** |
+| `sole` | 0.07 to 0.21 | edge (S1-36): the toes of the two gussets (x 2.1 to 3.7, y 8.3 to 9.2 and x 8.3 to 9.9, y −2.3 to −1.2), a 45° wedge feathering to nothing against the channel's floor, and one place at the boss's rim where the floor meets the skin (x 22.2, y 22.2, 5 samples); no wall |
 | `sole` | 0.69 to 1.37 | edge: a few samples at the end of the recess's wall where it meets the rounding (x ±62.4, y 50.7 to 51.2); the wall itself is 1.6 (`--details` 3) |
 | `sole` | 1.25 to 1.56 | accepted, 0.05 to 0.35 under: the walls of the foot screws' counterbores (Ø6.5, r 25) beside the next hole (x 13 to 24, y 2 to 20 and x 22 to 30, y 8 to 22): three lines of the nozzle, a wall that prints; the screws are as the pan stage's |
 
@@ -290,7 +301,7 @@ What is swept in the model (`check_tilt.py`, `slides` and `reach`) is said so; t
 | Belt tension | **2**: lid 2; the plate's four slackened | The spanner through the belt's loop under the bridge, which stays; turn the bolt, tighten the four. The sensor needs no reading (the bridge is not moved) |
 | Belt out | **4**: lid 2, bridge 2; the plate's four slackened | Bolt up, plate to the top of its slots; the belt off the 16T's free end, then over the 120T's (or 104T's) rear flange (1.8 mm over the pitch line), and the two posts. **Unproven: fit test** |
 | Other reduction | **7**: lid 2, bridge 2, ties 3; the plate's four slackened | The pulley comes straight back off the shaft with the belt (swept, TLT-11). Then steps 9 to 12. The motor stays: both belts go on at the slot's top |
-| Motor out | **6**: lid 2, plate 4 | Belt off the 16T at the slot's top, then **let the plate down to where it runs** (85.6 below the axis at 7.5:1, 8.6 mm under the slot's top) before drawing it back; the bridge stays (swept at that height, TLT-10). The motor's plug is unplugged by the window |
+| Motor out | **6**: lid 2, plate 4 | Belt off the 16T at the slot's top, then **put the plate at the middle of the travel, where the lead slot is** (82.0 below the axis, 3.6 mm above where it runs at 7.5:1: the motor's lead bushing must go through the slot, z 43.70 .. 52.20) before drawing it back; the bridge stays and the jack's bolt is not there (swept at that height, TLT-10, S1-36). The motor's plug is unplugged by the window |
 | Axial play | **4**: lid 2, bridge 2 | Then turn the three ties' heads |
 | Head off the pan | **13**: lid 2, saddle 1, plate 4, foot 6 | The plugs at the motor, the sensor and the camera's units apart (TLT-04), the saddle off and the cables lifted out of the slot: they are one piece to the driver board and stay with the pan. The two north foot screws by L-key in the motor's empty room (accepted by the owner) |
 | Cables out of the slot | **3**: lid 2, saddle 1 | The saddle off the boss's rear face with the 2.5 key; the cables lift out backwards, the motor's last. Put back in step 7's order |

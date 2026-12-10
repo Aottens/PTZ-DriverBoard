@@ -83,8 +83,8 @@ built, S1-30: a ring left out over the cable channel).
 - [ ] Sensor bridge: the 0.5 mm lip before the board is flat within 0.2 mm (it sets the gap); clip B's nibs are whole.
 - [ ] The sensor board: the chip's centre is ___ mm from the board's centre across and ___ along (0.15 at most,
       `tilt_calc.py`; measure from two edges to the chip's sides with the calliper).
-- [ ] Sensor bridge's fits (S1-34, `POST_STEPS6`): of the collar coupons at 0.0, 0.05 and 0.10 a side, the tightest
-      that goes over the printed post by hand is ___; of the board slot coupons, the tightest the board slides into
+- [ ] Sensor bridge's fits (S1-34, `POST_STEPS6`): of the collar coupons (`fit_collar`, three rings) at 0.0, 0.05 and 0.10 a side, the tightest
+      that goes over the stub post (`fit_post`, Ø7.0) by hand is ___; of the board slot coupons (`fit_slot`, three frames), the tightest the board slides into
       is ___. Both should be 0.05; a looser one costs the sensor its margin (0.01 mm by the calculation).
 - [ ] Sole on arm, eight screws: no step at the joint larger than 0.2 mm round the outside; the fillet's foot sits
       in the sole's recess with an even seam (model: 0.4 mm).

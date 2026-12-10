@@ -21,6 +21,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WALL_MIN, BRIDGE_MAX, MIN_AREA, CAP, CELL, ON_BED = 1.6, 30.0, 5.0, 6.0, 4.0, 0.05
+FLOOR = ("sole", 16.0, 0.6, 100.0)   # S1-36 (TLT-04, CH6_FLOOR): the sole prints top down and the channel's floor is a bridge of CH6_W between the channel's walls: part, span, tolerance, least area (mm2)
 DIRS = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0), "+z": (0, 0, 1), "-z": (0, 0, -1)}
 sub = lambda a, b: (a[0] - b[0], a[1] - b[1], a[2] - b[2])
 dot = lambda a, b: a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -243,6 +244,20 @@ def check(name, tris, bed, table, spacing=1.5, thin=None):
         if s > BRIDGE_MAX and not known:
             fails.append(f"{name} bridge {s:.0f}")
         print(f"  {'ok  ' if s <= BRIDGE_MAX else 'listed' if known else 'FAIL'} bridge {s:.1f} mm span (limit {BRIDGE_MAX:.0f}) at {h:.1f} mm above the bed, {a:.0f} mm2")
+    if name == FLOOR[0]:                                              # the channel's floor: a bridge of 16 with no supported face (its Support row says "none")
+        down, fl = DIRS[bed], []
+        h0 = max(dot(v, down) for t in tris for v in t)
+        for sp, h, a in bridges:                                      # the span read off the x/y box is the channel's, turned: take the face's least width over all directions instead
+            pts = [v for t in tris if dot(unit_normal(t)[0], down) > 0.985 and abs((h0 - sum(dot(v, down) for v in t) / 3) - h) < 0.05 for v in t]
+            if a >= FLOOR[3] and pts:
+                ax = [m for m in range(3) if abs(down[m]) < 0.5]
+                w = min(max(math.cos(r) * v[ax[0]] + math.sin(r) * v[ax[1]] for v in pts) - min(math.cos(r) * v[ax[0]] + math.sin(r) * v[ax[1]] for v in pts) for r in (k * math.pi / 360 for k in range(360)))
+                if abs(w - FLOOR[1]) <= FLOOR[2]:
+                    fl.append((w, h, a))
+        none = [h for w, h, a in fl if any(abs(rh - h) <= 1.0 and how.startswith("none") for rh, how in (table or {}).get(name, []))]
+        print(f"  {'ok  ' if none else 'FAIL'} channel's floor: " + (f"a bridge {fl[0][0]:.1f} mm wide at {fl[0][1]:.1f} above the bed, {fl[0][2]:.0f} mm2" + ("" if none else ", but no `none` row for it in the Support table") if fl else f"no flat face over {FLOOR[3]:.0f} mm2 that is {FLOOR[1]:.0f} +-{FLOOR[2]} mm wide"))
+        if not none:
+            fails.append(f"{name} floor")
     return fails
 
 
