@@ -119,7 +119,7 @@ NOT_ON_THE_BOARD = [("004634", "AS5600 sensor board, white, one each for pan and
 
 
 # Shop article -> [(Mouser part number, maker's part number, description, euro each without VAT at one board's quantity,
-# stock)], read on nl.mouser.com on READ. An empty list: Mouser does not sell it, see MOUSER_ELSEWHERE.
+# stock)], read on nl.mouser.com on READ. An empty list: bought elsewhere, see MOUSER_NL.
 MOUSER = {
     "008309": [("356-SP32S3DKC1UN16R8", "ESP32-S3-DevKitC-1U-N16R8", "MCU module, WROOM-1U with U.FL", 11.76, 258)],
     "LITT 56000001009": [("576-56000001009", "56000001009", "Fuse holder TR5", 0.959, 40666)],
@@ -142,8 +142,7 @@ MOUSER = {
     "000159": [("200-SSW12201TS", "SSW-122-01-T-S", "Female header 1x22, 8.5 mm: module socket", 2.06, 895)],
     "000504": [("710-61300811821", "61300811821", "Female header 1x8, 8.5 mm: driver socket", 0.364, 21147)],
     "000498": [("710-61300211821", "61300211821", "Female header 1x2, 8.5 mm: driver socket", 0.337, 2827)],
-    "003515": [("712-CSI-SGFE-2-UFFR", "CSI-SGFE-200-UFFR", "U.FL to SMA bulkhead jack lead, 200 mm", 10.75, 394),
-               ("712-ANT-2.4-CW-HWSMA", "ANT-2.4-CW-HW-SMA", "2.4 GHz half-wave antenna, SMA male", 10.25, 163)],
+    "003515": [],       # owner, 2026-12-10: antenna and lead from TinyTronics, EUR 2.50 against 21.00 at Mouser
     "001759": [],
     "005468": [],
     "004634": [],
@@ -176,8 +175,9 @@ verzendkosten staan pas in het mandje en zijn niet gelezen.
 
 - **Reichelt: niets.** Alles van de Reichelt-lijst staat in het Mouser-bestand; bestel die lijst niet ook.
 - **TinyTronics:** de vier TMC2240-drivermodules (005468, €39.00), de W5500-module (001759, €9.00) en de
-  AS5600-bordjes die je nog niet hebt (004634, uitverkocht). Prijzen met btw.
-- **Niet ook bij TinyTronics bestellen:** 008309, 000159, 000504, 000498 en 003515; die staan in het Mouser-bestand.
+  AS5600-bordjes die je nog niet hebt (004634, uitverkocht), en de antenne met kabel (003515, €2.50; je keuze,
+  bij Mouser €21.00 zonder btw). Prijzen met btw.
+- **Niet ook bij TinyTronics bestellen:** 008309, 000159, 000504 en 000498; die staan in het Mouser-bestand.
 
 **Wat Mouser niet heeft (en dus niet in het bestand staat).**
 
@@ -188,9 +188,6 @@ verzendkosten staan pas in het mandje en zijn niet gelezen.
 
 **Even op letten.**
 
-- Antennekabel plus antenne kosten bij Mouser €21.00 zonder btw, bij TinyTronics €2.50 met btw. Bestel je daar toch,
-  dan kun je die twee regels uit het Mouser-mandje halen. De paneeldikte van de Mouser-kabel is niet uit een tekening
-  gelezen (de wand van de basis is 3 mm, het gat 6,6 mm).
 - De sokkels 1×2 en 1×8 in een driverplaats overlappen op papier 0,23 mm (bij TinyTronics 0,14): de 1×8 is 2,5 mm
   breed en de 1×2 5,58 mm lang (Würth-tekeningen 61300811821 en 61300211821, rev. 002.001, 2024-04-10, p. 1). Past
   het niet, vijl dan een fractie van het uiteinde van de 1×2.

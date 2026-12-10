@@ -38,7 +38,7 @@ lines to order, the TSR included; whether Reichelt's cart takes it as an upload 
 
 ## Bestellen bij Mouser
 
-`owner_bom_mouser.csv` bevat 23 regels voor 1 bord: **€61.27 zonder btw, ongeveer €74.14 met 21 % btw**,
+`owner_bom_mouser.csv` bevat 21 regels voor 1 bord: **€40.27 zonder btw, ongeveer €48.73 met 21 % btw**,
 gelezen op 2026-12-10. Gebruik **nl.mouser.com**: mouser.nl is niet van Mouser (de naam stond te koop).
 
 1. Log in op nl.mouser.com en open de [BOM Tool](https://nl.mouser.com/bomtool/).
@@ -62,8 +62,9 @@ verzendkosten staan pas in het mandje en zijn niet gelezen.
 
 - **Reichelt: niets.** Alles van de Reichelt-lijst staat in het Mouser-bestand; bestel die lijst niet ook.
 - **TinyTronics:** de vier TMC2240-drivermodules (005468, €39.00), de W5500-module (001759, €9.00) en de
-  AS5600-bordjes die je nog niet hebt (004634, uitverkocht). Prijzen met btw.
-- **Niet ook bij TinyTronics bestellen:** 008309, 000159, 000504, 000498 en 003515; die staan in het Mouser-bestand.
+  AS5600-bordjes die je nog niet hebt (004634, uitverkocht), en de antenne met kabel (003515, €2.50; je keuze,
+  bij Mouser €21.00 zonder btw). Prijzen met btw.
+- **Niet ook bij TinyTronics bestellen:** 008309, 000159, 000504 en 000498; die staan in het Mouser-bestand.
 
 **Wat Mouser niet heeft (en dus niet in het bestand staat).**
 
@@ -74,9 +75,6 @@ verzendkosten staan pas in het mandje en zijn niet gelezen.
 
 **Even op letten.**
 
-- Antennekabel plus antenne kosten bij Mouser €21.00 zonder btw, bij TinyTronics €2.50 met btw. Bestel je daar toch,
-  dan kun je die twee regels uit het Mouser-mandje halen. De paneeldikte van de Mouser-kabel is niet uit een tekening
-  gelezen (de wand van de basis is 3 mm, het gat 6,6 mm).
 - De sokkels 1×2 en 1×8 in een driverplaats overlappen op papier 0,23 mm (bij TinyTronics 0,14): de 1×8 is 2,5 mm
   breed en de 1×2 5,58 mm lang (Würth-tekeningen 61300811821 en 61300211821, rev. 002.001, 2024-04-10, p. 1). Past
   het niet, vijl dan een fractie van het uiteinde van de 1×2.
