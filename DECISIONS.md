@@ -1234,3 +1234,17 @@ use is not a source he can buy from.
 
 **Reversal trigger:** a part the head needs is sold by none of these shops: then the owner names another shop for that
 part, and it is recorded here.
+
+## 2026-12-10 — The motor rig is dropped
+
+**Decision:** The one-axis test rig (`specs/modules/rig.md`, `mechanica/rig/`) is not printed or built (S1-40). The
+owner, chat, 2026-12-10: "Ja, laat vallen". Its files stay as reference and its belts (`belts.RIG_BELTS`, 240 and
+270 mm) no longer count in `mechanica/standard_parts.py`. R-T1 and R-T2 are not dropped: they run on head v2's bare
+drives (S1-42, S1-43). Where a spec says R-T1 or R-T2 is run on the rig, read: on those drives.
+
+**Alternatives considered:** Lay the rig out on stocked belt lengths and build it.
+
+**Reasoning:** Head v2's bare drives per axis test the motors with the real parts, so they test what the rig was
+meant to test, without a second build.
+
+**Reversal trigger:** a question of R-T1 or R-T2 that the bare drives cannot answer.

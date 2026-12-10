@@ -19,7 +19,7 @@ Plan in `BACKLOG.md`, handoff in `STATE.md`, decisions in `DECISIONS.md`.
   (the board with its modules and plugs in the base).
 - `hardware/calc/`: the power calculations and the cost estimate of one JLC order, from the real BOM.
 - `tests/hardware/bringup-rev-b.md`: the current-limited first power-up, for the owner to run on the real board.
-- `mechanica/rig/`: the test rig model and its checks.
+- `mechanica/rig/`: reference only, the test rig that was dropped before it was built.
 - Head v2 (`specs/modules/head-v2.md`): `mechanica/standard_parts.py` holds the fixed inputs (the board with its
   connectors, the belts the owner's shops sell, a slot per bought part) and is red when a design reads a part not yet
   measured; `tests/hardware/measure-sheet.md` is what the owner measures; `specs/modules/pitfalls.md` turns the first

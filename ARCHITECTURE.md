@@ -2,7 +2,7 @@
 
 This describes **Rev B as designed** (2026-11-11, `hardware/`): a two-layer carrier board for plug-in modules. The
 firmware part is still a proposal. Rev A, with its drivers on the board, is under the git tag `rev-a`.
-The research questions in `docs/research/README.md` stay open: the rig can still overturn a part choice.
+The research questions in `docs/research/README.md` stay open: R-T1 and R-T2 can still overturn a part choice.
 
 ## Blocks
 
@@ -54,7 +54,7 @@ pulses, so the watchdog and the limits are firmware's (FW-07).
 | `specs/` | PRD and module specs with numbered criteria |
 | `hardware/` | KiCad project, checks (`check_netlist.py`, `check_board.py`, `check_fit.py`), `tools/` that generate schematic and board, `calc/`, `fab/`, `review/`, `sourcing/`, `datasheets/` |
 | `firmware/` | So far only `include/pins.h` |
-| `mechanica/` | Belt calculations and the test rig |
+| `mechanica/` | Belt calculations, the fixed inputs and the head's design |
 | `tests/hardware/` | Bring-up checklists and runs (gate 3) |
 | `docs/history/` | Earlier designs, kept for reference only; never a source of requirements |
 

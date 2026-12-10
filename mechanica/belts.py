@@ -11,7 +11,7 @@ MOTOR_HALF = 21.0  # NEMA 17
 PULLEY_FLANGE_R = 7.0  # 16T flange, estimated until measured
 IDLER_FLANGE_R = 5.75  # F623, flange 11.5 mm
 IDLER_PITCH_R = 5.35  # bearing radius 5 plus about the belt's back to pitch line
-RIG_BELTS = {"6.25:1": 240, "7.5:1": 270}  # the rig's closed belts; checked against standard_parts.py
+RIG_BELTS = {"6.25:1": 240, "7.5:1": 270}  # the dropped rig's closed belts, reference only
 
 
 def pitch_d(teeth):

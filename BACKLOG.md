@@ -27,20 +27,20 @@ Questions and first findings: `docs/research/README.md`. Each closes with an ent
 | Id | Task (one sentence, verifiable) | Spec ids | Size | Status |
 | --- | --- | --- | --- | --- |
 | R-01 | The owner approves the targets, and gives the longest lens and sensor size. | CORE-01, TGT-01..05 | S | done (2026-11-04, #1) |
-| R-02 | The motor technology is decided in `DECISIONS.md`, with R-T1 as evidence. | DRV-01 | S · opus | todo |
-| R-03 | The driver is decided, on its datasheet and R-T1. | DRV-02..06 | M · opus | doing: TMC5240 datasheet checked, rig left |
+| R-02 | The motor technology is decided in `DECISIONS.md`, with R-T1, on the bare drives (S1-42, S1-43), as evidence. | DRV-01 | S · opus | todo |
+| R-03 | The driver is decided, on its datasheet and R-T1 on the bare drives (S1-42, S1-43). | DRV-02..06 | M · opus | doing: TMC5240 datasheet checked, R-T1 left |
 | R-04 | The MCU is decided, with a pin table for every signal checked against its datasheet, including strapping pins. | CTL-01 | M · opus | todo |
-| R-05 | The sensor and bus are decided on repeatability data and R-T2. | ENC-01..04 | M · opus | todo |
+| R-05 | The sensor and bus are decided on repeatability data and R-T2 on the bare drives (S1-42, S1-43). | ENC-01..04 | M · opus | todo |
 | R-06 | The board size, heat path and base layout are agreed with a first 3D concept, with a calculation of temperature at the current per axis. | BRD-01, BRD-04, DRV-05, MEC-01..08 | L · fable | todo |
 | R-07 | The supply voltage is decided from the R-01 numbers. | POW-01, POW-04 | S · opus | todo |
-| R-08 | The reduction per axis is decided from R-T1. | TGT-02..05 | S · opus | todo |
-| R-TR | A one-axis test rig is designed with the owner, printed and running on a TMC5240 breakout. | RIG-01..12 | L · sonnet | doing: frame modelled for Ø165, firmware next |
-| R-T1 | The owner's run on the rig records slowest clean move, fastest quiet move and the stop, on screen and by ear at 1 and 2 m, at 6.25:1 and 7.5:1. | TGT-02..05 | M · owner | todo |
-| R-T2 | On the rig, the owner's run counts sensor read errors over the longest cable next to the motor, I2C against SPI, records read noise at standstill, and how close a preset lands after a restart. | ENC-04, ENC-06 | M · owner | todo |
+| R-08 | The reduction per axis is decided from R-T1 on the bare drives (S1-42, S1-43). | TGT-02..05 | S · opus | todo |
+| R-TR | A one-axis test rig is designed with the owner, printed and running on a TMC5240 breakout. | RIG-01..12 | L · sonnet | done (2026-12-10, dropped: the bare drives of S1-42 and S1-43 test the motors with the real parts) |
+| R-T1 | The owner's run on the bare drives (S1-42, S1-43) records slowest clean move, fastest quiet move and the stop, on screen and by ear at 1 and 2 m, at both reductions of each axis. | TGT-02..05 | M · owner | todo (after S1-42, S1-43; needs motion firmware, which their checklists do not cover) |
+| R-T2 | The owner's run on the bare drives (S1-42, S1-43) counts sensor read errors over the longest cable next to the motor, I2C against SPI, records read noise at standstill, and how close a preset lands after a restart. | ENC-04, ENC-06 | M · owner | todo (after S1-42, S1-43; their checklists do not cover read errors, noise or preset landing) |
 
 ## Rev A — one run
 
-Covers S2-01 to S3-03 below. The research questions and slice 1 stay open: the rig can still overturn part choices, and the 3D head follows the board.
+Covers S2-01 to S3-03 below. The research questions and slice 1 stay open: R-T1 and R-T2 can still overturn part choices, and the 3D head follows the board.
 
 | Id | Task (one sentence, verifiable) | Spec ids | Size | Status |
 | --- | --- | --- | --- | --- |
@@ -89,7 +89,7 @@ Covers S2-01 to S3-03 below. The research questions and slice 1 stay open: the r
 | S1-37 | `tests/hardware/print-plan.md` puts the three fit tests of base, pan and tilt into one Dutch order (buy, measure, coupons, large parts, what to report), each item pointing to its checklist line. | — | S · sonnet | done (2026-12-10, #52) |
 | S1-38 | `CLAUDE.md` makes print, measure, adjust the loop for mechanics, and `mechanica/standard_parts.py` holds the stocked GT2 belts and the Rev B outline and holes, with a check that exits 1 on any other belt. | — | S · sonnet | done (2026-12-10) |
 | S1-39 | The pan's drive belts are stocked lengths: 270 mm (7.5:1; nearest 260 and 280) and 240 mm (6.25:1; nearest 232 and 260) are replaced in `pan_layout.SETUPS`, with the idlers and centres laid out on the new lengths, and `mechanica/standard_parts.py` shows no red pan line. | PAN-31..37 | M · fable | done (2026-12-10, dropped: the first design is reference, S1-41) |
-| S1-40 | The rig's two belts in `belts.RIG_BELTS` (240 and 270 mm) are stocked lengths, or the rig is dropped in `DECISIONS.md`, and `mechanica/standard_parts.py` exits 0 for the rig. | RIG-02 | S · fable | todo |
+| S1-40 | The rig's two belts in `belts.RIG_BELTS` (240 and 270 mm) are stocked lengths, or the rig is dropped in `DECISIONS.md`, and `mechanica/standard_parts.py` exits 0 for the rig. | RIG-02 | S · fable | done (2026-12-10, dropped: the owner dropped the rig, its belts are reference) |
 | S1-41 | Head v2's phase 0: `mechanica/standard_parts.py` holds the board with its connectors, belts from the owner's shops only and an empty slot per bought part that a v2 script cannot read unmeasured; `tests/hardware/measure-sheet.md`, `specs/modules/pitfalls.md` and `specs/modules/head-v2.md` exist; the first design is reference. | H2-01..07 | M · opus | done (2026-12-10, #54) |
 | S1-42 | Head v2 phase 1, pan: a bare drive on a flat printed plate (motor, 16T, a stocked belt, the large pulley, bearings, shaft, magnet and sensor board, tensioner, hard stop), laid out in one script under `mechanica/v2/` that reads only measured slots, passes `specs/modules/pitfalls.md`, and ends in STLs and a Dutch checklist in `tests/hardware/` for the owner to print, assemble and measure (belt on and tensioned, play at the output, sensor over the range, motor temperature at hold). | H2-05, MEC-02, MEC-03, TGT-01 | L · fable | todo |
 | S1-43 | Head v2 phase 1, tilt: the same bare drive for the tilt axis on the 17HS15-1504S1, in its own script under `mechanica/v2/`, ending in STLs and a Dutch checklist for the owner's print and measurements. | H2-05, MEC-02, TGT-01 | L · fable | todo |
