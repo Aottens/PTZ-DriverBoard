@@ -1,10 +1,14 @@
 # PTZ driver board — State
 
-_Last updated: 2026-12-09_
+_Last updated: 2026-12-10_
 
 This file is the handoff: where we are, what is next, what waits. It is not a log.
 
 ## Current focus
+**Mechanics goes print, measure, adjust** (S1-38, 2026-12-10, `CLAUDE.md`, "Mechanics rules"): no new design pass without
+a print or a measurement that asks for it. Belts and the board are fixed inputs in `mechanica/standard_parts.py`; it is
+red on the pan's and the rig's 270 and 240 mm (S1-39, S1-40).
+
 **Rev B of the board is ordered** (RB-03, 2026-11-30): five bare boards, two assembled, €56.04 in all, inside the
 €100 of COST-01. Expected in the first week of December. The JLC preview was checked after paying and matches every polar
 part; step 0.2 of `tests/hardware/bringup-rev-b.md` repeats it on the real boards before any power (`DECISIONS.md`). Nothing is measured.
