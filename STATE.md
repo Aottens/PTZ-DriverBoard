@@ -30,9 +30,9 @@ model; on a yes that task runs in its own session (`CLAUDE.md`, "The director an
 written as a trial: `docs/briefs/S1-07.md` (run, with its report) and `docs/briefs/S1-05-tilt-form.md` (not started).
 
 ## Next
-1. The boards are in (2026-12-10). The owner buys the hand parts: `hardware/sourcing/owner_bom.md`, one table by bring-up
-   step with stock of 2026-12-10 (RB-11); the Reichelt cart goes from 2026-12-14, when the TSR regulator is due. Not to be had that day: the MCU module (TinyTronics, 2 to 4 weeks), the
-   straight 3-pin home headers and the AS5600 boards.
+1. The boards are in (2026-12-10). The owner buys the hand parts: `hardware/sourcing/owner_bom.md`, "Bestellen bij
+   Mouser": upload `owner_bom_mouser.csv` (RB-12; module, home headers and regulator in stock that day), then from
+   TinyTronics only the drivers, the W5500 module, the antenna with its lead and the AS5600 boards (sold out). The Reichelt cart is then not needed.
 2. Bring-up from `tests/hardware/bringup-rev-b.md`, step 0.2 first, soldering section by section (RB-04). Steps 1 and 2
    need no module.
 3. Head v2 (`specs/modules/head-v2.md`): the owner fills in `tests/hardware/measure-sheet.md`; then S1-42 (pan) and

@@ -36,6 +36,57 @@ fail. LCSC is not used: its parcel pays import duty per kind of product (`DECISI
 To order: Reichelt €21.45 (with €6.95 DPD €28.40), TinyTronics €53.58 (shipping not read). `owner_bom_reichelt.csv` holds the Reichelt
 lines to order, the TSR included; whether Reichelt's cart takes it as an upload was not tried.
 
+## Bestellen bij Mouser
+
+`owner_bom_mouser.csv` bevat 21 regels voor 1 bord: **€40.27 zonder btw, ongeveer €48.73 met 21 % btw**,
+gelezen op 2026-12-10. Gebruik **nl.mouser.com**: mouser.nl is niet van Mouser (de naam stond te koop).
+
+1. Log in op nl.mouser.com en open de [BOM Tool](https://nl.mouser.com/bomtool/).
+2. Kies *Upload Spreadsheet*, dan *Browse*, kies `owner_bom_mouser.csv` en klik *Upload My Spreadsheet*.
+3. Koppel de kolommen *Mouser Part Number*, *Manufacturer Part Number* en *Quantity*, en klik *Next*.
+4. Geef de BOM een naam, kies EUR als valuta en laat hem verwerken.
+5. Controleer op de resultaatpagina dat de filters *Not Exact*, *No Matches* en *Not Orderable* leeg zijn, selecteer alle
+   regels en klik *Add to Basket*. De BOM blijft staan onder *Saved BOMs*; de prijzen daarin gelden 30 dagen.
+
+Stappen volgens Mousers [How to Create a New BOM](https://nl.mouser.com/en/help/tools/how-to-create-a-new-bom) (XLS,
+XLSX of CSV, kleiner dan 4 MB; minstens een van de twee nummerkolommen) en
+[View BOM Matches](https://nl.mouser.com/en/help/tools/view-bom-matches), gelezen op 2026-12-10. De upload zelf is niet
+geprobeerd: dat kan alleen in jouw account.
+
+**Verzendkosten.** Gratis verzending "on most orders over €75" ([New Customers](https://nl.mouser.com/en/new-customers/),
+2026-12-10). Mousers prijzen zijn zonder btw ([Sales Terms](https://nl.mouser.com/en/saleterms/)); de site zegt *Incoterms: DDP*, met
+invoerrechten in de prijs bij bepaalde verzendwijzen. Deze lijst blijft onder de €75, met en zonder btw; de
+verzendkosten staan pas in het mandje en zijn niet gelezen.
+
+**Wat dan nog elders komt.**
+
+- **Reichelt: niets.** Alles van de Reichelt-lijst staat in het Mouser-bestand; bestel die lijst niet ook.
+- **TinyTronics:** de vier TMC2240-drivermodules (005468, €39.00), de W5500-module (001759, €9.00) en de
+  AS5600-bordjes die je nog niet hebt (004634, uitverkocht), en de antenne met kabel (003515, €2.50; je keuze,
+  bij Mouser €21.00 zonder btw). Prijzen met btw.
+- **Niet ook bij TinyTronics bestellen:** 008309, 000159, 000504 en 000498; die staan in het Mouser-bestand.
+
+**Wat Mouser niet heeft (en dus niet in het bestand staat).**
+
+- TMC2240-module in StepStick-vorm: zoeken gaf alleen evaluatieborden en SilentStepSticks met een andere chip.
+- W5500-module: WIZnet WIZ850io (€19.64 zonder btw) had voorraad 0.
+- AS5600, het witte bordje van 23 × 23 mm: Mouser heeft alleen andere bordjes (Seeed 101020692, €5.77, 38 stuks;
+  Adafruit 6357, voorraad 0). Die hebben andere maten en passen niet in de houder van de kop.
+
+**Even op letten.**
+
+- De sokkels 1×2 en 1×8 in een driverplaats overlappen op papier 0,23 mm (bij TinyTronics 0,14): de 1×8 is 2,5 mm
+  breed en de 1×2 5,58 mm lang (Würth-tekeningen 61300811821 en 61300211821, rev. 002.001, 2024-04-10, p. 1). Past
+  het niet, vijl dan een fractie van het uiteinde van de 1×2.
+- De 1×22 is een Samtec-sokkel van 8,51 mm hoog ([catalogusblad](https://suddendocs.samtec.com/catalog_english/ssw_th.pdf),
+  F-226): niets af te knippen.
+- PHR-3-BK is de zwarte PHR-3; de gewone is bij Mouser alleen op bestelling.
+- De module: Mousers omschrijving noemt de varianten niet apart; volgens Espressifs
+  [user guide v1.1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html)
+  draagt de ESP32-S3-DevKitC-1U-N16R8 een ESP32-S3-WROOM-1U met antenne-aansluiting.
+- De zekeringen zijn dezelfde Littelfuse als op de Reichelt-lijst (geen DC-waarde bekend). Een Schurter MST 250 gaf
+  Mousers zoekfunctie niet.
+
 ## Not in stock on 2026-12-10
 
 **U101, the 5 V regulator (step 1).** Reichelt expects the Traco TSR 1-2450 on 2026-12-14, and the owner waits for it:
@@ -50,14 +101,16 @@ Also in stock, not on the list: RECOM R-78B5.0-1.0, €11.29, 17.5 mm tall, 470 
 6.5 to 32 V in ([data sheet](https://cdn-reichelt.de/documents/datenblatt/D400/R-78BXX-10_L.pdf), REV 0/2014,
 p. 1, 2 and 4); it is not the R-78E, which stays unfit.
 
-**A201, the MCU module (step 3).** None of the shops has an ESP32-S3-DevKitC-1U today. TinyTronics' N8R8 is
+**A201, the MCU module (step 3).** Mouser has it (see *Bestellen bij Mouser*). None
+of the other shops has an ESP32-S3-DevKitC-1U today. TinyTronics' N8R8 is
 discontinued; its N16R8 (€20.00, on the list) is expected in 2 to 4 weeks. Reichelt sells only the version without
 the U.FL connector, and had none either; Kiwi Electronics has no DevKitC; Amazon was not checked. AliExpress lists
 boards, but no listing was found good enough to name: check that the pin rows are 22.86 mm apart and that it is
 **not an N16R16V**, whose GPIO47 and GPIO48 run at 1.8 V (ESP32-S3-WROOM-1 data sheet v1.8, p. 4 and 12; GPIO48 is a
 home input here). Steps 1 and 2 do not need the module.
 
-**J302 to J602, the home connectors (step 5): none found** that is straight and in stock (Reichelt: B3B-PH-K-S
+**J302 to J602, the home connectors (step 5):** Mouser has the straight one (see *Bestellen bij Mouser*). Elsewhere
+none was found that is straight and in stock (Reichelt: B3B-PH-K-S
 expected 2027-02-01; TinyTronics, Kiwi and 123-3D: no loose PH header found). Head v2 names no home switch yet, and
 step 5.6 can be done on the bare pads with a wire. If they must go on now: JST S3B-PH-K-S, the right-angle one,
 [€0.24 at Reichelt](https://www.reichelt.com/nl/nl/a-p185057.html): same pitch and pin order, but its body lies flat
