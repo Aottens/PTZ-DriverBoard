@@ -1192,3 +1192,25 @@ real boards before any power.
 
 **Reversal trigger:** step 0.2 finds a part turned on a real board. Then the preview does not show what JLC places,
 and the footprint's rotation is fixed in `make_jlc.py` before the next order.
+
+## 2026-12-10 — Mechanics goes print, measure, adjust; standard belt lengths are a fixed input
+
+**Decision:** The loop for mechanics is print → measure → adjust (`CLAUDE.md`, "Mechanics rules"). Every build ends in
+a coupon or a part the owner prints and a measurement the owner reports, there is one blind review before the print of
+a whole stage, no new design pass without a measurement or a print that asks for it, and fits are designed for FDM with
+something to adjust. The closed GT2 belt lengths a normal EU shop stocks, and the Rev B board's outline and holes, are
+fixed inputs in `mechanica/standard_parts.py`: the layout goes towards them. The owner, chat, 2026-12-10: "Ik ben het
+eens met de werkwijze, maar riemen kan ik niet op voorhand kopen, want moet ik dan elke lengte hebben liggen? Daar moet
+je naartoe ontwerpen, de standaard maten, dat zijn een soort fixed gegevens. Motoren ben ik het mee eens, maar daar
+heb ik ook wel tijdelijke test units voor liggen. Het enige echt vaste gegeven wat we hebben is de PCB".
+
+**Alternatives considered:** Go on with design passes on paper, each with its own blind review, and print when the
+design is closed. Or buy the belts first and design round what is in the house.
+
+**Reasoning:** 6 or more tilt passes in 9 days gave 0 prints and 213 ASSUMED marks, and one pass ended on a fit of
+0.05 mm where FDM scatters about 0.1 mm. Only a print answers those. Belts come in fixed lengths and the owner cannot
+hold every one, so the length follows the shop and the centre distance follows the length. On 2026-12-10 the pan's and
+the rig's 270 and 240 mm belts were on none of the shop lists that could be read (S1-39, S1-40).
+
+**Reversal trigger:** a part needs a fit that a coupon on the P1S cannot hold with any adjustment, or a layout cannot be
+closed on any stocked length. Then that one part is made or bought another way, and the choice is recorded here.

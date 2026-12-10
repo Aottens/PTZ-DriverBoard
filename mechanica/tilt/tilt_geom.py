@@ -39,6 +39,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pan"))
 import belts  # noqa: E402
+import standard_parts  # noqa: E402
 import pan_layout as PAN  # noqa: E402
 
 # --- the pan stage, as modelled (A8) ---
@@ -122,7 +123,7 @@ MOUNT_BOSS_D = 62.0           # through the belt cover's hole of 66
 # --- drive: both set-ups on one slot (TLT-11) ---
 SETUPS = {"7.5:1": (120, 320), "6.5:1": (104, 300)}   # teeth, belt length; both belts in STOCK. The second set-up was 6.25:1 (100T) until S1-27: under an axis of 130.0 a 100T runs on a 290, which no shop stocks,
 #   or on a 280 with a slot of 15.6 (the jack and the cable route fail); 104T on the 300 runs 0.19 from the 120T on the 320, so the slot of S1-23 serves both and the arm does not change
-STOCK = (280, 300, 320)       # closed GT2 belts, 6 mm wide, a normal shop sells (TinyTronics, looked up 2026-12-09). Owner, 2026-12-09: bought parts in standard sizes only, the layout follows the part
+STOCK = tuple(sorted(standard_parts.GT2_6))   # the closed 6 mm GT2 belts a normal shop sells. Owner, 2026-12-09: bought parts in standard sizes only, the layout follows the part
 TRAVEL = 1.5                  # tension travel beyond each nominal centre distance
 SLACK = 1.0                   # and this much nearer the axis than the shortest, to lay the belt on (second review B11; was 0.5)
 MOTOR_STALL, EFFICIENCY, UNBALANCE = 0.45, 0.9, 1.5   # N·m, -, N·m (A1, A3). 0.45: the 17HS15-1504S1 (S1-32, MOTOR6 below; it was 0.42)
