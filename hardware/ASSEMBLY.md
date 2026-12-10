@@ -56,7 +56,8 @@ of BASE-03, (±46, 43.0) and (±46, -29.0), both ways:
 | sensors | AS5600 board, the white 23 × 23 module | 2 | Pan and tilt (`DECISIONS.md`, 2026-12-09). The ports also take an MT6701 |
 
 The shopping list with part numbers, quantities and shop links is `hardware/sourcing/owner_bom.md`, made from the
-schematic by `sourcing/owner_bom.py`; `sourcing/owner_bom_reichelt.csv` has Reichelt's article numbers and quantities.
+schematic by `sourcing/owner_bom.py`; `sourcing/owner_bom_reichelt.csv` has Reichelt's article numbers and quantities,
+`sourcing/owner_bom_mouser.csv` the lines for Mouser's BOM Tool.
 
 ## Soldering, in the order the bring-up checklist asks for it
 
