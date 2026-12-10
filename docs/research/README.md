@@ -206,7 +206,7 @@ A ring turning less than once allows an absolute sensor on a matching gear; othe
 
 ## Test rig
 
-A one-axis rig answers R-02, R-03, R-05, R-07 and R-08 on real hardware before any board exists. Its spec, parts and tests are in `specs/modules/rig.md`.
+Dropped (2026-12-10, `DECISIONS.md`): head v2's bare drives (S1-42, S1-43) answer R-02, R-03, R-05 and R-08 through R-T1 and R-T2. The rig's spec stays as reference in `specs/modules/rig.md`.
 
 ## Sources
 

@@ -1,6 +1,7 @@
 # Module spec: test rig (RIG)
 
-Status: **approved by the owner (2026-11-04).** Built by R-TR, run by R-T1 and R-T2.
+Status: **reference only: the rig is dropped** (owner, 2026-12-10; `DECISIONS.md`). Approved 2026-11-04, never built.
+R-T1 and R-T2 run on head v2's bare drives (S1-42, S1-43).
 
 One real pan axis, carrying the real camera, before any board exists. It exists to answer questions, so it stays a test tool:
 it is allowed to be ugly, and nothing here is a design for the final head. It answers R-02 (motor), R-03 (driver), R-05 (sensor),

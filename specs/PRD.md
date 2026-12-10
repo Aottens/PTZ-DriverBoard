@@ -2,7 +2,7 @@
 
 Status: **The hardware and cost sections are approved for Rev B by the owner (2026-11-11, gate 1), including the lines marked *(proposal)*.** The firmware and mechanics sections are still a draft. Rev A was designed and not ordered: the JLC quote came to almost €400 for five boards (2026-11-11). Rev B moves drivers, MCU and Ethernet onto plug-in modules and keeps the board itself cheap. Lines marked **[OPEN]** wait for an owner decision. Ids are stable; struck ids stay, so old references still resolve.
 
-**Part names are candidates** until the rig closes the research (`docs/research/README.md`). What the board must do is the requirement; which chip does it is not.
+**Part names are candidates** until R-T1 and R-T2 close the research (`docs/research/README.md`). What the board must do is the requirement; which chip does it is not.
 
 ## Core value
 

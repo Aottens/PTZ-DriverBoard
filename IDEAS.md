@@ -13,7 +13,7 @@ How an idea moves: **new** → **triaged** → **specced** → **backlog** → *
 | IDEA-01 | Field control box with joystick over ESP-NOW | triaged | after v1 | firmware |
 | IDEA-02 | Remote axis node above pan | new | decide in R-06 | hardware |
 | IDEA-03 | Power over Ethernet | new | after v1 | hardware |
-| IDEA-04 | Capstan drive instead of a belt | new | if the rig shows a visible wave | mechanics |
+| IDEA-04 | Capstan drive instead of a belt | new | if R-T1 shows a visible wave | mechanics |
 | IDEA-06 | Machined, anodised, thicker cradle in place of the bought L-bracket | new | after a loaded print of the tilt stage | mechanics |
 | IDEA-07 | Passive breakout board in the tilt arm's foot | dropped | superseded by IDEA-02 if that comes | hardware |
 | IDEA-05 | Ruthex tripod inserts instead of the two captive nuts | planned | RB-10 | mechanics |

@@ -116,14 +116,15 @@ def board_data_matches(d):
 
 
 def belts():
-    """(name, length, counted): the rig counts; the first head design is reference only (head-v2.md)."""
+    """(name, length, counted): the first head design (head-v2.md) and the dropped rig (DECISIONS.md, 2026-12-10)
+    are reference only. S1-42 and S1-43 add the v2 belts here, counted."""
     import belts as rig
     import pan_layout
     import tilt_geom
     return ([("ref pan %s (pan_layout.SETUPS)" % n, s[1], False) for n, s in pan_layout.SETUPS.items()]
             + [("ref pan sensor (pan_layout.SENSOR_BELT)", pan_layout.SENSOR_BELT, False)]
             + [("ref tilt %s (tilt_geom.SETUPS)" % n, s[1], False) for n, s in tilt_geom.SETUPS.items()]
-            + [("rig %s (belts.RIG_BELTS)" % n, b, True) for n, b in rig.RIG_BELTS.items()])
+            + [("ref rig %s (belts.RIG_BELTS)" % n, b, False) for n, b in rig.RIG_BELTS.items()])
 
 
 if __name__ == "__main__":
