@@ -11,6 +11,7 @@ MOTOR_HALF = 21.0  # NEMA 17
 PULLEY_FLANGE_R = 7.0  # 16T flange, estimated until measured
 IDLER_FLANGE_R = 5.75  # F623, flange 11.5 mm
 IDLER_PITCH_R = 5.35  # bearing radius 5 plus about the belt's back to pitch line
+RIG_BELTS = {"6.25:1": 240, "7.5:1": 270}  # the rig's closed belts; checked against standard_parts.py
 
 
 def pitch_d(teeth):
@@ -69,13 +70,14 @@ if __name__ == "__main__":
     r = pitch_d(20) / 2
     assert abs(belt_with_idlers(20, 20, 50, r, -25, 1e-6)[0] - belt_length(50, 20, 20)) < 1e-3
 
-    c = center_distance(240, 16, 100)
+    c = center_distance(RIG_BELTS["6.25:1"], 16, 100)
     mesh = teeth_in_mesh(c, 16, 100)
-    print(f"6.25:1, no idlers: 16T-100T, belt 240 mm, C = {c:.1f} mm, {mesh:.1f} teeth in mesh, base {base_diameter(c, 100):.0f} mm")
+    print(f"6.25:1, no idlers: 16T-100T, belt {RIG_BELTS['6.25:1']} mm, C = {c:.1f} mm, {mesh:.1f} teeth in mesh, base {base_diameter(c, 100):.0f} mm")
     assert mesh >= MIN_MESH and base_diameter(c, 100) <= BASE_D + 0.5
 
     c, ix, iy = 55.7, 12.2, -48.6
     length, wrap = belt_with_idlers(16, 120, c, ix, iy)
     print(f"7.5:1, idlers at +-{ix}, {iy}: 16T-120T, belt {length:.1f} mm, C = {c} mm, {wrap / 360 * 16:.1f} teeth in mesh, base {base_diameter(c, 120):.0f} mm")
     print(f"  clearance: idler to 120T {math.hypot(ix, iy) - pitch_d(120) / 2 - IDLER_FLANGE_R:.1f} mm, to 16T flange {math.hypot(ix, iy + c) - PULLEY_FLANGE_R - IDLER_FLANGE_R:.1f} mm")
+    assert abs(length - RIG_BELTS["7.5:1"]) < 1
     assert wrap / 360 * 16 >= 6 and base_diameter(c, 120) <= BASE_D + 0.5

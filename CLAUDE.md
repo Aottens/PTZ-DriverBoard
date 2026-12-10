@@ -143,6 +143,15 @@ and then only the owner orders:
 
 ## Mechanics rules
 
+- **Print, measure, adjust.** That is the loop for mechanics. Every mechanics build ends in something the owner
+  prints (a coupon or a part) and a measurement the owner reports. No new design pass without a measurement or a
+  print that asks for it.
+- **Design fits for FDM:** start at 0.2–0.3 mm of clearance, set the value with a stepped coupon on the owner's
+  P1S, and give the part something to adjust. Never a fit tighter than the printer's scatter.
+- **Standard parts are fixed inputs.** `mechanica/standard_parts.py` holds the belt lengths a normal EU shop
+  stocks and the Rev B board's outline and holes. The design goes towards these; it exits 1 on any other belt.
+- **Each build's report gives the owner pictures and one paragraph, in plain Dutch,** "wat is er veranderd en
+  waarom".
 - **Calculate first, Fusion second.** The module's geometry script (`mechanica/<module>/*_geom.py`) holds
   the whole layout and runs without Fusion. Design happens there; Fusion builds only what that script
   passes.
@@ -151,8 +160,8 @@ and then only the owner orders:
   minimum is a gap in the spec.
 - **Real parts before detail.** A bought part's size is measured by the owner or read from its datasheet
   before anything is fitted round it; until then it is marked ASSUMED and sized on the largest candidate.
-- **Build per group** (cables, sensor, drive, camera mount), each with its own criteria and checks, and
-  **one blind review before printing,** not one per pass.
+- **Build per group** (cables, sensor, drive, camera mount), each with its own criteria and checks.
+  **One blind review only before the print of a whole stage,** not per pass and not per coupon.
 - **Outer form first.** The owner picks the form from block models; the technique goes in after.
 - The owner's saved Fusion documents are never saved, closed or changed; a build goes in a new document.
 

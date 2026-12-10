@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 import belts  # noqa: E402
 import pan_layout as L  # noqa: E402
+import standard_parts  # noqa: E402
 
 
 def consts(path):
@@ -43,6 +44,7 @@ def consts(path):
 BASE = consts(os.path.join(HERE, "..", "base", "build_base.py"))
 P = {n: v for n, v, _ in BASE["PARAMS"]}
 BOARD = json.load(open(os.path.join(HERE, "..", "base", "board_data.json")))
+assert standard_parts.board_data_matches(BOARD), "board_data.json is not this board: run mechanica/base/board_data.py"
 
 # --- the minimums (PAN-31..38): knobs ---
 MOTOR_WALL, MOTOR_TAIL, MOTOR_EDGE, MOTOR_BOX = 1.0, 2.0, 1.0, 2.0   # PAN-31: to the wall, under the tail, to the board's edge, to a box on it
