@@ -34,7 +34,7 @@ that Extended line.
 | C101 … C104 | 100 µF 35 V aluminium electrolytic, radial, Ø 6.3 mm, 2.5 mm pitch | none | owner | one per driver; chosen for its ESR, which damps a hot-plug |
 | C105 | 10 µF 50 V 1206 | C13585 | JLC | |
 | C106, C109, C112 | 100 nF 50 V 0603 | C14663 | JLC | |
-| U101 | 5 V, 1 A switching regulator, SIP-3, pins 1 = in, 2 = ground, 3 = out | none | owner | Traco TSR 1-2450 (6.5 to 36 V in, 470 µF load), or its sister TSRN 1-2450 (sheet Rev. 2026-10-08: 6.5 to 36 V in, 470 µF load, 11.7 × 7.5 × 10.2 mm), the one on the shopping list; or a K7805-1000R3 of Mornsun (8 to 36 V, 680 µF) or of YLPTEC (LCSC C2992391; sheet V1.00 06/2013: 8 to 36 V in, 680 µF load, 11.5 × 7.55 × 10.2 mm). Not the RECOM R-78E5.0-1.0: its 220 µF limit is below what this board and its modules hold (POW-07) |
+| U101 | 5 V, 1 A switching regulator, SIP-3, pins 1 = in, 2 = ground, 3 = out | none | owner | Traco TSR 1-2450 (6.5 to 36 V in, 470 µF load), the one on the shopping list, or its sister TSRN 1-2450 (sheet Rev. 2026-10-08: 6.5 to 36 V in, 470 µF load, 11.7 × 7.5 × 10.2 mm); or a K7805-1000R3 of Mornsun (8 to 36 V, 680 µF) or of YLPTEC (LCSC C2992391; sheet V1.00 06/2013: 8 to 36 V in, 680 µF load, 11.5 × 7.55 × 10.2 mm). Not the RECOM R-78E5.0-1.0: its 220 µF limit is below what this board and its modules hold (POW-07) |
 | D102 | SS34 Schottky, 40 V 3 A, SMA | C8678 | JLC | MDD Rev 2024A5; band = cathode |
 | C108 | 22 µF 25 V 0805 | C45783 | JLC | |
 | C107, C110, C113 | 10 µF 25 V 0805 | C15850 | JLC | |

@@ -14,7 +14,7 @@ from Reichelt and ride with the modules from TinyTronics. Prices and stock are t
 a browser; nothing is checked when this script runs.
 
 Writes owner_bom.md (one table, ordered by bring-up step) and owner_bom_reichelt.csv (article number and quantity of
-every Reichelt line that was in stock).
+every Reichelt line in stock, and the TSR the owner waits for).
 """
 import csv
 import math
@@ -48,7 +48,7 @@ R = {
     "LITT 37211000411": (242278, "Littelfuse 37211000411", 1.63, IN),
     "LITT 56000001009": (229165, "Littelfuse 56000001009", 0.87, IN),
     "ECON SL40G1E": (404310, "Econ Connect SL40G1E", 0.68, IN),
-    "TSRN 1-2450": (124097, "Traco TSRN 1-2450", 14.34, IN),
+    "TSR 1-2450": (116850, "Traco TSR 1-2450", 6.97, "**expected 2026-12-14**"),
 }
 # TinyTronics' article number (SKU) -> (page, euro each with 21 % VAT, stock on READ)
 FEMALE = "cables-and-connectors/connectors/pin-headers/female/"
@@ -111,7 +111,7 @@ BUY = {
         ("000504", "Female header 1×8, 8.5 mm: driver socket, two each", 2),
         ("000498", "Female header 1×2, 8.5 mm: driver socket, one each", 1)],
     ("WIZ850io", "WIZ850io"): [("001759", "W5500 module, WIZ850io compatible (a clone: check its pin order)", 1)],
-    ("5 V 1 A SIP-3", "SIP3_DCDC_7805"): [("TSRN 1-2450", "5 V regulator, 6.5 to 36 V in (substitute, see below)", 1)],
+    ("5 V 1 A SIP-3", "SIP3_DCDC_7805"): [("TSR 1-2450", "5 V regulator, 6.5 to 36 V in (see below)", 1)],
 }
 # Bought but not on the schematic: (article, what, how many per board, bring-up step)
 NOT_ON_THE_BOARD = [("004634", "AS5600 sensor board, white, one each for pan and tilt", 2, 5)]
@@ -120,14 +120,15 @@ NOT_ON_THE_BOARD = [("004634", "AS5600 sensor board, white, one each for pan and
 # Printed under the table: what is not in stock, and what to know while ordering
 NOTES = """## Not in stock on 2026-12-10
 
-**U101, the 5 V regulator (step 1).** Reichelt expects the Traco TSR 1-2450 (€6.97) on 2026-12-14. The list has its
-sister, the **Traco TSRN 1-2450**: 6.5 to 36 V in, 1 A, at most 470 µF load, pins 1 in, 2 ground, 3 out, 11.7 × 7.5 ×
-10.2 mm ([data sheet](https://www.tracopower.com/tsrn1-datasheet/), Rev. October 8, 2026, p. 1, 2 and 4), so it meets
-POW-07 as the TSR does, with the same height. Its pins sit 2.4 mm from the labelled face, the TSR's 2.0 mm
-([TSR 1 sheet](https://cdn-reichelt.de/documents/datenblatt/C700/TSR1-2450.pdf), Rev. September 20, 2023, p. 4), as read
-from the two drawings: by calculation the body then reaches 0.1 mm into D102's courtyard and not D102 itself.
-**Look before soldering:** the pins must be nearer the labelled face, which points into the board; if they are nearer
-the back, do not solder it. To save €7.37, wait four days and order the TSR 1-2450 instead. Also in stock, not on the list: RECOM R-78B5.0-1.0, €11.29, 17.5 mm tall, 470 µF,
+**U101, the 5 V regulator (step 1).** Reichelt expects the Traco TSR 1-2450 on 2026-12-14, and the owner waits for it:
+order the Reichelt cart from that day, so it ships once. If it is still out then, the **Traco TSRN 1-2450** (€14.34, in
+stock on 2026-12-10, [article](https://www.reichelt.com/nl/nl/a-p124097.html)) stands in: 6.5 to 36 V in, 1 A, at most
+470 µF load, pins 1 in, 2 ground, 3 out, 11.7 × 7.5 × 10.2 mm ([data sheet](https://www.tracopower.com/tsrn1-datasheet/),
+Rev. October 8, 2026, p. 1, 2 and 4), so it meets POW-07 with the same height. Its pins sit 2.4 mm from the labelled
+face, the TSR's 2.0 mm ([TSR 1 sheet](https://cdn-reichelt.de/documents/datenblatt/C700/TSR1-2450.pdf), Rev.
+September 20, 2023, p. 4), as read from the two drawings. Look before soldering a TSRN: the pins must be nearer the
+labelled face, which points into the board; if they are nearer the back, do not solder it.
+Also in stock, not on the list: RECOM R-78B5.0-1.0, €11.29, 17.5 mm tall, 470 µF,
 6.5 to 32 V in ([data sheet](https://cdn-reichelt.de/documents/datenblatt/D400/R-78BXX-10_L.pdf), REV 0/2014,
 p. 1, 2 and 4); it is not the R-78E, which stays unfit.
 
@@ -206,9 +207,9 @@ def main():
            "fail. LCSC is not used: its parcel pays import duty per kind of product (`DECISIONS.md`).", "",
            "| Step | What | For | Needed | Order | Shop and article | € each | € line | Stock |",
            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |", *rows, "",
-           f"In stock: Reichelt €{total['Reichelt']:.2f} (with €{SHIPPING:.2f} DPD €{total['Reichelt'] + SHIPPING:.2f}), "
+           f"To order: Reichelt €{total['Reichelt']:.2f} (with €{SHIPPING:.2f} DPD €{total['Reichelt'] + SHIPPING:.2f}), "
            f"TinyTronics €{total['TinyTronics']:.2f} (shipping not read). `owner_bom_reichelt.csv` holds the Reichelt",
-           "lines that were in stock; whether Reichelt's cart takes it as an upload was not tried."]
+           "lines to order, the TSR included; whether Reichelt's cart takes it as an upload was not tried."]
     out += ["", NOTES]
     open(os.path.join(HERE, "owner_bom.md"), "w").write("\n".join(out) + "\n")
     print(f"owner_bom.md, owner_bom_reichelt.csv: {len(rows)} lines, {len(cart)} for Reichelt's cart, "

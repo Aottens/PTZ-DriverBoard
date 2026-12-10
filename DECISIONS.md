@@ -4,17 +4,16 @@ Append-only. Newest at top. Each entry: date, decision, alternatives, why, rever
 
 ---
 
-## 2026-12-10 — Rev B hand parts: the Traco TSRN 1-2450 stands in for the TSR, and sockets are bought to length
+## 2026-12-10 — Rev B hand parts: wait for the TSR 1-2450, and sockets are bought to length
 
-**Decision:** The shopping list takes the Traco TSRN 1-2450 while Reichelt has no TSR 1-2450 (expected 2026-12-14).
-Female headers are bought as 1×8 and 1×2; the 1×22 is cut from a 1×40 because TinyTronics has none (the owner, chat:
-"die wil ik op maat! Niet knippen", then "Anders de 22 wel knippen als die er niet op lengte is").
+**Decision:** The shopping list keeps the Traco TSR 1-2450, which Reichelt expects on 2026-12-14 (the owner, chat:
+"Wachten op TSR"). Female headers are bought as 1×8 and 1×2; the 1×22 is cut from a 1×40 because TinyTronics has none
+(the owner: "die wil ik op maat! Niet knippen", then "Anders de 22 wel knippen als die er niet op lengte is").
 
-**Alternatives considered:** Wait four days for the TSR (€7.37 cheaper; still open to the owner); RECOM R-78B5.0-1.0
-(fits, 17.5 mm tall). A 1×22 of Würth or Samtec exists at distributors outside the owner's shops.
+**Alternatives considered:** The Traco TSRN 1-2450, in stock at €14.34, the fallback if the TSR slips; RECOM
+R-78B5.0-1.0 (fits, 17.5 mm tall). A 1×22 of Würth or Samtec exists at distributors outside the owner's shops.
 
-**Reasoning:** Same maker, ratings, pin order and height, so POW-07 holds (`owner_bom.md` cites the sheets). Step 1 of
-the bring-up needs the regulator first.
+**Reasoning:** Four days costs less than €7.37 and keeps the part the design names.
 
 ## 2026-12-09 — The tilt sensor's board sits on fits of 0.05 a side, the magnet stays on the tilt shaft
 

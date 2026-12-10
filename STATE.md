@@ -31,7 +31,7 @@ written as a trial: `docs/briefs/S1-07.md` (run, with its report) and `docs/brie
 
 ## Next
 1. The boards are in (2026-12-10). The owner buys the hand parts: `hardware/sourcing/owner_bom.md`, one table by bring-up
-   step with stock of 2026-12-10 (RB-11). Not to be had that day: the MCU module (TinyTronics, 2 to 4 weeks), the
+   step with stock of 2026-12-10 (RB-11); the Reichelt cart goes from 2026-12-14, when the TSR regulator is due. Not to be had that day: the MCU module (TinyTronics, 2 to 4 weeks), the
    straight 3-pin home headers and the AS5600 boards.
 2. Bring-up from `tests/hardware/bringup-rev-b.md`, step 0.2 first, soldering section by section (RB-04). Steps 1 and 2
    need no module.

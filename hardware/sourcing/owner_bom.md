@@ -12,7 +12,7 @@ fail. LCSC is not used: its parcel pays import duty per kind of product (`DECISI
 | 1 | Supply connector on the board: the B2P-VH in PBT, same pins and holes (JST B2P-VH-B) | J101 | 1 | 1 | Reichelt [JST B2P-VH-B](https://www.reichelt.com/nl/nl/a-p190557.html) | 0.25 | 0.25 | in stock |
 | 1 | Its plug housing (JST VHR-2N) | J101 | 1 | 2 | Reichelt [JST VH2P BU](https://www.reichelt.com/nl/nl/a-p185107.html) | 0.10 | 0.20 | in stock |
 | 1 | Crimp contact for VH, 18 to 22 AWG (JST SVH-21T-P1.1) | J101 | 2 | 6 | Reichelt [JST VH CKS](https://www.reichelt.com/nl/nl/a-p185113.html) | 0.10 | 0.60 | in stock |
-| 1 | 5 V regulator, 6.5 to 36 V in (substitute, see below) (Traco TSRN 1-2450) | U101 | 1 | 1 | Reichelt [TSRN 1-2450](https://www.reichelt.com/nl/nl/a-p124097.html) | 14.34 | 14.34 | in stock |
+| 1 | 5 V regulator, 6.5 to 36 V in (see below) (Traco TSR 1-2450) | U101 | 1 | 1 | Reichelt [TSR 1-2450](https://www.reichelt.com/nl/nl/a-p116850.html) | 6.97 | 6.97 | **expected 2026-12-14** |
 | 2 | Bulk capacitor 100 µF 35 V, 6.3 × 11 mm, 105 °C (Frei, no part number) | C101, C102, C103, C104 | 4 | 5 | Reichelt [RAD 105 100/35](https://www.reichelt.com/nl/nl/a-p42401.html) | 0.07 | 0.35 | in stock |
 | 2 | Motor fuse T 5 A, TR5, and a spare (Littelfuse 37215000411) | F101 | 2 | 2 | Reichelt [LITT 37215000411](https://www.reichelt.com/nl/nl/a-p242285.html) | 1.12 | 2.24 | in stock |
 | 3 | ESP32-S3-DevKitC-1U-N16R8, the MCU module | A201 | 1 | 1 | TinyTronics [008309](https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/espressif-esp32-s3-devkitc-1u-n16r8-16mb-flash-8mb-psram) | 20.00 | 20.00 | **no: 2 to 4 weeks** |
@@ -33,19 +33,20 @@ fail. LCSC is not used: its parcel pays import duty per kind of product (`DECISI
 | 7 | Its plug housing (JST XHP-4) | J301, J401, J501, J601 | 4 | 4 | Reichelt [JST XH4P BU](https://www.reichelt.com/nl/nl/a-p185087.html) | 0.07 | 0.28 | limited |
 | 7 | Crimp contact for XH, 22 to 28 AWG (JST SXH-001T-P0.6) | J301, J401, J501, J601 | 16 | 25 | Reichelt [JST XH1 CKS](https://www.reichelt.com/nl/nl/a-p405981.html) | 0.04 | 1.00 | in stock |
 
-In stock: Reichelt €28.82 (with €6.95 DPD €35.77), TinyTronics €53.58 (shipping not read). `owner_bom_reichelt.csv` holds the Reichelt
-lines that were in stock; whether Reichelt's cart takes it as an upload was not tried.
+To order: Reichelt €21.45 (with €6.95 DPD €28.40), TinyTronics €53.58 (shipping not read). `owner_bom_reichelt.csv` holds the Reichelt
+lines to order, the TSR included; whether Reichelt's cart takes it as an upload was not tried.
 
 ## Not in stock on 2026-12-10
 
-**U101, the 5 V regulator (step 1).** Reichelt expects the Traco TSR 1-2450 (€6.97) on 2026-12-14. The list has its
-sister, the **Traco TSRN 1-2450**: 6.5 to 36 V in, 1 A, at most 470 µF load, pins 1 in, 2 ground, 3 out, 11.7 × 7.5 ×
-10.2 mm ([data sheet](https://www.tracopower.com/tsrn1-datasheet/), Rev. October 8, 2026, p. 1, 2 and 4), so it meets
-POW-07 as the TSR does, with the same height. Its pins sit 2.4 mm from the labelled face, the TSR's 2.0 mm
-([TSR 1 sheet](https://cdn-reichelt.de/documents/datenblatt/C700/TSR1-2450.pdf), Rev. September 20, 2023, p. 4), as read
-from the two drawings: by calculation the body then reaches 0.1 mm into D102's courtyard and not D102 itself.
-**Look before soldering:** the pins must be nearer the labelled face, which points into the board; if they are nearer
-the back, do not solder it. To save €7.37, wait four days and order the TSR 1-2450 instead. Also in stock, not on the list: RECOM R-78B5.0-1.0, €11.29, 17.5 mm tall, 470 µF,
+**U101, the 5 V regulator (step 1).** Reichelt expects the Traco TSR 1-2450 on 2026-12-14, and the owner waits for it:
+order the Reichelt cart from that day, so it ships once. If it is still out then, the **Traco TSRN 1-2450** (€14.34, in
+stock on 2026-12-10, [article](https://www.reichelt.com/nl/nl/a-p124097.html)) stands in: 6.5 to 36 V in, 1 A, at most
+470 µF load, pins 1 in, 2 ground, 3 out, 11.7 × 7.5 × 10.2 mm ([data sheet](https://www.tracopower.com/tsrn1-datasheet/),
+Rev. October 8, 2026, p. 1, 2 and 4), so it meets POW-07 with the same height. Its pins sit 2.4 mm from the labelled
+face, the TSR's 2.0 mm ([TSR 1 sheet](https://cdn-reichelt.de/documents/datenblatt/C700/TSR1-2450.pdf), Rev.
+September 20, 2023, p. 4), as read from the two drawings. Look before soldering a TSRN: the pins must be nearer the
+labelled face, which points into the board; if they are nearer the back, do not solder it.
+Also in stock, not on the list: RECOM R-78B5.0-1.0, €11.29, 17.5 mm tall, 470 µF,
 6.5 to 32 V in ([data sheet](https://cdn-reichelt.de/documents/datenblatt/D400/R-78BXX-10_L.pdf), REV 0/2014,
 p. 1, 2 and 4); it is not the R-78E, which stays unfit.
 
