@@ -1214,3 +1214,23 @@ the rig's 270 and 240 mm belts were on none of the shop lists that could be read
 
 **Reversal trigger:** a part needs a fit that a coupon on the P1S cannot hold with any adjustment, or a layout cannot be
 closed on any stocked length. Then that one part is made or bought another way, and the choice is recorded here.
+
+## 2026-12-10 — The head is designed again from the ground; bought parts come from the owner's shops
+
+**Decision:** The head (base, pan and tilt) is designed again from the ground on print, measure, adjust
+(`specs/modules/head-v2.md`); the first design is reference and its files stay as they are. Bought parts and belts
+come only from shops the owner accepts: TinyTronics, Reichelt, Kiwi Electronics, 3DJake, 123-3D, Amazon.nl,
+Amazon.de and AliExpress, the last with a long lead time (`mechanica/standard_parts.SHOPS`). The 232 mm belt of
+HC-Maschinentechnik is rejected, and every other HC length goes with it. The owner, chat, 2026-12-10: "vanaf de grond
+af aan opnieuw, met de nieuwe werkwijze"; on the shops: "Winkellijst klopt, ali mag er wel bij. Doe kiwi electronics
+ook nog 3djake 123-3d".
+
+**Alternatives considered:** Correct the first design's belts and print it (S1-39, S1-40); any EU shop that lists a
+length.
+
+**Reasoning:** The first design never reached a print and carries its findings into every pass; its calculations and
+ratios do not depend on its layout and are kept (`head-v2.md`, "Kept from the first design"). A shop the owner does not
+use is not a source he can buy from.
+
+**Reversal trigger:** a part the head needs is sold by none of these shops: then the owner names another shop for that
+part, and it is recorded here.
