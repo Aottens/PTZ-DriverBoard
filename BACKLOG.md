@@ -94,6 +94,7 @@ Covers S2-01 to S3-03 below. The research questions and slice 1 stay open: R-T1 
 | S1-42 | Head v2 phase 1, pan: a bare drive on a flat printed plate (motor, 16T, a stocked belt, the large pulley, bearings, shaft, magnet and sensor board, tensioner, hard stop), laid out in one script under `mechanica/v2/` that reads only measured slots, passes `specs/modules/pitfalls.md`, and ends in STLs and a Dutch checklist in `tests/hardware/` for the owner to print, assemble and measure (belt on and tensioned, play at the output, sensor over the range, motor temperature at hold). | H2-05, MEC-02, MEC-03, TGT-01 | L · fable | todo |
 | S1-43 | Head v2 phase 1, tilt: the same bare drive for the tilt axis on the 17HS15-1504S1, in its own script under `mechanica/v2/`, ending in STLs and a Dutch checklist for the owner's print and measurements. | H2-05, MEC-02, TGT-01 | L · fable | todo |
 | S1-44 | Every slot in `mechanica/standard_parts.py` that a maker, standard or datasheet fixes is filled from that source and named beside it, and the measure sheet holds only what has no published size. | H2-03, H2-05 | S · sonnet | done (2026-12-10, #56) |
+| S1-45 | Pan and tilt both on the StepperOnline 17HS15-1504S-X1, the white AS5600 on both axes and belt thickness 1.52 mm are recorded; the catalogue holds the X1, and the measure sheet asks only for the 16T pulley, one AS5600 board and the magnet. | H2-03, H2-05 | S · sonnet | doing |
 
 ## Slice 2 — schematic
 
