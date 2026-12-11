@@ -126,6 +126,14 @@ Solder the driver sockets (2 × 8 pins and the 2-pin piece each) and the motor c
       IOIN register (0x04) over SPI with `DRV1_CS` (GPIO13): the version field is neither 0x00 nor 0xFF.
 - [ ] 7.3 Set DIAG0 to push-pull, active high (`diag0_pushpull` in GCONF: as an open-drain output it cannot raise
       the shared line); force a fault flag (or stall test later): `DIAG` goes to about 3 V.
+- [ ] 7.3a **Before a motor is plugged in for the first time** (the 17HS15-1504S-X1, `DECISIONS.md`, 2026-12-11): its
+      cable ends in a Dupont housing; re-terminate it to a JST XH 4-pin plug first. Then, supply off, find the coil
+      pairs with an ohmmeter: two wires that read about 2.3 Ω (StepperOnline's page) are one coil, and the pair
+      across the two coils reads open. Plug the coils so that one coil is on `Mn_1` and `Mn_2` (connector pins 1 and 2)
+      and the other on `Mn_3` and `Mn_4` (pins 3 and 4), as drawn in `specs/modules/drive.md`, DRV-07 and its socket
+      table: do not guess it from wire colours (the page lists black A+, green A-, red B+, blue B-, which a
+      re-terminated cable can lose). Which wire of a pair is first only turns the motor the other way, and direction is
+      a firmware setting, so a motor that turns the wrong way is not a wiring fault.
 - [ ] 7.4 Motor on `M1`, current set to 0.3 A, limit of the supply 1 A, `ENN` low: the motor holds, and turns on
       step pulses (GPIO12 step, GPIO11 direction). `ENN` high: it is free.
 - [ ] 7.5 Repeat 7.2 to 7.4 for sockets 2, 3 and 4, then with all four modules in. Read all four over SPI in turn:

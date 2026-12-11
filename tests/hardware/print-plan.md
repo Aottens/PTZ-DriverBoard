@@ -17,7 +17,7 @@ Vink door wat je al in huis hebt. "Geen winkel" = de specs noemen er geen; voorr
 (B3.1, P1.1). De onderdelen voor de print zelf (connectoren, modules) staan in `hardware/sourcing/owner_bom.md`.
 
 **Langste levertijd**
-- [ ] Tiltmotor StepperOnline **17HS15-1504S1**, 1×, omc-stepperonline.com, alleen voorraad China (2026-12-09): 1 à 2 weken plus invoerkosten (T1.1). Alternatief uit Duitsland dat volgens de spec in dezelfde ruimte past: 17HS16-2004S1.
+- [ ] *Vervangen (`DECISIONS.md`, 2026-12-11): pan én tilt krijgen de **17HS15-1504S-X1**, 2×, Duits magazijn.* Tiltmotor StepperOnline **17HS15-1504S1**, 1×, omc-stepperonline.com, alleen voorraad China (2026-12-09): 1 à 2 weken plus invoerkosten (T1.1). Alternatief uit Duitsland dat volgens de spec in dezelfde ruimte past: 17HS16-2004S1.
 
 **Riemen, pulleys, lagers**
 - [ ] GT2-riemen, gesloten, 6 mm. Tilt (TinyTronics): **320** mm bij 7,5:1, **300** mm bij 6,5:1 (T1.3)
