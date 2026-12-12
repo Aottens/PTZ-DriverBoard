@@ -7,7 +7,7 @@ built, S1-30: a ring left out over the cable channel).
 
 ## 1. Before buying
 
-- [ ] The motor is a StepperOnline 17HS15-1504S1 (S1-32; in stock in China only on 2026-12-09): flying leads, a body of at most 40 mm, a shaft of at most
+- [ ] *Superseded for head v2: both axes take the 17HS15-1504S-X1 with a plug on the motor (`DECISIONS.md`, 2026-12-11).* The motor is a StepperOnline 17HS15-1504S1 (S1-32; in stock in China only on 2026-12-09): flying leads, a body of at most 40 mm, a shaft of at most
       24 mm from its face and tapped holes at least 4.5 mm deep. **Its lead bushing, measured before printing the
       arm:** which face it is in, its size along the body and across, how far it stands out of the square and how far
       its centre is from the tail's end (model, ASSUMED from the drawing's scale: 6.5 × 6.5, 1.5 proud, centre 6.5

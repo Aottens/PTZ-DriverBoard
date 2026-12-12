@@ -1091,6 +1091,8 @@ side. The owner (chat, 2026-12-09): his own motor (a Wantai 42BYGHW208, 34 mm) h
 and "nieuw kopen is een optie". His motor holds 0.255 N·m by its shop's page: 0.255 x 6.5 x 0.9 = 1.49 N·m, a factor of
 0.99 on A3's 1.5 N·m where TLT-14 asks 1.5; it is not used.
 
+*Superseded for head v2: both axes take the 17HS15-1504S-X1, which has a plug on the motor (`DECISIONS.md`, 2026-12-11).*
+
 **The motor: StepperOnline 17HS15-1504S1** (the owner, chat, 2026-12-09, between this one and the 17HS16-2004S1 at
 2.0 A: "ik denk gewoon 1,5A"). From its product page and the dimension drawing on that page (read 2026-12-09; the
 drawing carries no revision), https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1:

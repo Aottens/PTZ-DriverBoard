@@ -63,16 +63,14 @@ PCB_SIZE, PCB_HOLES, PCB_HOLE_D, PCB_CONNECTORS = _board()   # connectors: ref -
 # The owner's slots: nothing published fixes them. Key = "<part>.<dimension>", as named and drawn in
 # tests/hardware/measure-sheet.md. A number he reports replaces its None.
 PARTS = dict.fromkeys((
-    # the owner's pan test motor, NEMA 17: what the NEMA standard leaves open
-    "motor_pan.length", "motor_pan.shaft_len", "motor_pan.thread_depth",
-    "motor_pan.lead_w", "motor_pan.lead_h", "motor_pan.lead_out", "motor_pan.lead_from_back",
-    # 17HS15-1504S1: the drawing leaves the lead bushing undimensioned (specs/modules/tilt.md, "The tilt motor as chosen")
-    "motor_tilt.lead_w", "motor_tilt.lead_h", "motor_tilt.lead_out", "motor_tilt.lead_from_back",
+    # 17HS15-1504S-X1 (both axes, DECISIONS.md 2026-12-11): the drawing gives the plug's width and how far it stands
+    # out, not its height along the motor or its distance from the back
+    "motor_pan.lead_h", "motor_pan.lead_from_back", "motor_tilt.lead_h", "motor_tilt.lead_from_back",
     # GT2 16T motor pulley: no accepted shop publishes a drawing, and makers differ
     "pulley_16t.flange_d", "pulley_16t.flange_t", "pulley_16t.hub_d", "pulley_16t.hub_len",
     "pulley_16t.total_len", "pulley_16t.between_flanges",
-    "belt.t",   # published as 1.38 (generic GT2) and 1.52 (Gates): measured
-    # clone angle sensor boards and their magnet
+    # clone angle sensor boards and their magnet: the same white AS5600 board on both axes (owner, 2026-12-10), measured
+    # once; the owner's number goes into both keys
     "sensor_tilt.w", "sensor_tilt.h", "sensor_tilt.t", "sensor_tilt.chip_dx", "sensor_tilt.chip_dy",
     "sensor_tilt.pads_from_edge", "sensor_tilt.hole_d", "sensor_tilt.hole_pitch",
     "sensor_pan.w", "sensor_pan.h", "sensor_pan.t", "sensor_pan.chip_dx", "sensor_pan.chip_dy",
@@ -102,15 +100,17 @@ CATALOGUE = {
     "F623-ZZ datasheet, miniaturebearings.com.au, 2026-12-10": {
         "bearing_idler.d": 3.0, "bearing_idler.D": 10.0, "bearing_idler.B": 4.0,
         "bearing_idler.flange_d": 11.5, "bearing_idler.flange_t": 1.0},
-    # square is the maximum; boss_h the standard's deepest pilot (0.09 in), so a recess takes any NEMA 17
-    "NEMA ICS 16-2001, size 17 (aspina-group.com table; 31 mm pattern as on StepperOnline's drawing), 2026-12-10": {
-        "motor_pan.square": 42.3, "motor_pan.boss_d": 22.0, "motor_pan.boss_h": 2.3,
-        "motor_pan.shaft_d": 5.0, "motor_pan.hole_pitch": 31.0},
-    # length +-1; shaft_len from the mounting face, +-1; thread_depth is the minimum; mass in grams
-    "StepperOnline 17HS15-1504S1 product page and dimension drawing, 2026-12-10": {
-        "motor_tilt.square": 42.3, "motor_tilt.length": 39.0, "motor_tilt.boss_d": 22.0, "motor_tilt.boss_h": 2.0,
-        "motor_tilt.shaft_d": 5.0, "motor_tilt.shaft_len": 24.0, "motor_tilt.hole_pitch": 31.0,
-        "motor_tilt.thread_depth": 4.5, "motor_tilt.mass": 280},
+    # 17HS15-1504S-X1, pan and tilt alike. square and length are the drawing's maximum (42.3, 40; the page title says 39,
+    # the drawing, specification and series table say 40: the larger is taken); shaft_len from the mounting face, +-1;
+    # thread_depth is the minimum; mass in grams. Plug on the motor: HX PH-6Y, six positions of which four are used,
+    # lead_w = its width (16), lead_out = how far it stands outside the 42.3 square (6.5); the drawing gives neither
+    # its height along the motor nor its distance from the back, and names no JST housing: those two slots stay empty
+    "StepperOnline 17HS15-1504S-X1 product page and dimension drawing (omc-stepperonline.com), 2026-12-11": {
+        "%s.%s" % (axis, k): v for axis in ("motor_pan", "motor_tilt") for k, v in {
+            "square": 42.3, "length": 40.0, "boss_d": 22.0, "boss_h": 2.0, "shaft_d": 5.0, "shaft_len": 24.0,
+            "hole_pitch": 31.0, "thread_depth": 4.5, "mass": 280, "lead_w": 16.0, "lead_out": 6.5}.items()},
+    # belt.t: published as 1.38 (generic GT2) and 1.52 (Gates); the larger is the safe side (DECISIONS.md, 2026-12-11)
+    "GT2 belt thickness, Gates' published 1.52 mm; owner's choice 2026-12-11": {"belt.t": 1.52},
     "TinyTronics 001773, GT2 pulley 16T for a 5 mm shaft, 2026-12-10": {"pulley_16t.bore": 5.0},
     "the 6 mm belts of GT2_6 above": {"belt.w": 6.0},
     "ISO 4762 (DIN 912) M3, accu-components.com SSC-M3-20-A2, 2026-12-10": {

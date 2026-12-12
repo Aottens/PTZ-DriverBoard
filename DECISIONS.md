@@ -1278,3 +1278,30 @@ the size on its sheet to well within what FDM holds.
 
 **Reversal trigger:** a bearing or insert does not go in, turns or falls out of a print at its catalogue size: then a
 coupon sets that one fit.
+
+## 2026-12-11 — Both axes on the 17HS15-1504S-X1; one white AS5600 board on both; belt thickness 1.52
+
+**Decision:** (1) Pan and tilt both take the StepperOnline 17HS15-1504S-X1 (NEMA 17, 1.5 A, 45 N·cm, 2.3 Ω a phase,
+a plug on the motor, a 1 m cable with a Dupont housing at the far end), two pieces, in stock in StepperOnline's German
+warehouse. It replaces the 17HS15-1504S1 of the tilt stage (DECISIONS.md, 2026-12-09: flying leads, China stock only)
+and the owner's old test motor on pan. Its sizes are in `mechanica/standard_parts.CATALOGUE` from the product page and
+dimension drawing, read 2026-12-11. (2) Pan takes the same white AS5600 board as tilt (owner, 2026-12-10); it is
+measured once and both keys take the number. (3) `belt.t` is 1.52 mm, Gates' published GT2 value, taken from the
+catalogue (the generic GT2 profile is published at 1.38). The owner chose all three, chat, 2026-12-10 and 2026-12-11.
+
+**Alternatives considered:** The 17HS15-1504S1 on tilt with the owner's old motor on pan (two motor types, one of them
+unmeasured). The S1 with flying leads in the German warehouse (it is China stock only). Measuring the belt (a
+catalogue value with a safe side needs no caliper).
+
+**Reasoning:** One motor type for both axes means one set of sizes, one spare, one current setting and one cable.
+A plug on the motor lets the motor go into its room first and the cable after, so the room needs no way for a lead
+bushing and a motor swaps without unsoldering. The larger belt thickness is the safe side: a groove or a clearance
+sized on 1.52 takes a 1.38 belt, the other way round it does not.
+
+**Open at the time:** the X1's body length is 40 mm on its drawing (40 MAX), its specification and its series table
+and 39 only in the page title; the catalogue takes 40. The drawing gives the plug's width (16) and how far it stands
+out of the square (6.5), not its height along the motor or its distance from the back: those two slots are on the
+measure sheet until the motors arrive.
+
+**Reversal trigger:** an X1 arrives that does not match its drawing; or R-T1 (the bare drives) shows 45 N·cm is not
+enough on an axis.

@@ -37,7 +37,7 @@ v2 script only with their inputs.
 | Tilt holding torque: 0.45 N·m x ratio x 0.9 against the 1.5 N·m unbalance, factor ≥ 1.5 (TLT-14) | `mechanica/tilt/tilt_geom.py:129`, `mechanica/tilt/tilt_calc.py:204-207` | the method and the gate |
 | Default hold current per set-up, a firmware knob: 50 % at 7.5:1, 57 % at 6.5:1 | `mechanica/tilt/tilt_geom.py:1047` | the owner's ruling (2026-12-09) |
 | Motor heat: I²R at the hold share, over the wall and over the motor case | `mechanica/tilt/tilt_geom.py:344`, `:710-719` | the method; the walls are v2's |
-| The tilt motor: StepperOnline 17HS15-1504S1, 0.45 N·m at 1.5 A, flying leads | `DECISIONS.md`, 2026-12-09 | the choice; its sizes come from the measure sheet |
+| The tilt motor: StepperOnline 17HS15-1504S1, 0.45 N·m at 1.5 A, flying leads. **Superseded:** pan and tilt are both the 17HS15-1504S-X1 (plug on the motor), `DECISIONS.md`, 2026-12-11 | `DECISIONS.md`, 2026-12-09 | the choice; its sizes come from `standard_parts.py` |
 | Stop at three times stall through the reduction, finger and fillers in PETG | `mechanica/tilt/tilt_calc.py:53-90`, `mechanica/pan/pan_calc.py:23-34` | the load case and the limits |
 | Sensor stack: magnet off the chip as a root sum of squares against the AS5600's 0.25 mm | `mechanica/tilt/tilt_calc.py:92-114` | the method (PF-28) |
 | Rocking frequency of the head on its joints, gate 8 Hz conservative, target 10 Hz | `mechanica/tilt/form_e.py:257` | the method and the gate |
